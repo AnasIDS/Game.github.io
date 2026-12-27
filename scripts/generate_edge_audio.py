@@ -13,7 +13,10 @@ import json
 import pathlib
 import re
 import sys
-import edge_tts
+try:
+    import edge_tts
+except ImportError:
+    edge_tts = None
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AUDIO_DIR = ROOT / "audio"
