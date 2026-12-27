@@ -1864,7 +1864,10 @@
                         const t = audio.currentTime;
                         let idx = -1;
                         for (let i = 0; i < words.length; i++) {
-                            if (t >= words[i].start - 0.03 && t <= words[i].end + 0.06) {
+                            const w = words[i];
+                            const ws = (w.start !== undefined) ? w.start : (w.o || 0);
+                            const we = (w.end !== undefined) ? w.end : (ws + (w.d || 0));
+                            if (t >= ws - 0.03 && t <= we + 0.06) {
                                 idx = i;
                                 break;
                             }

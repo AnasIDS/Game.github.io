@@ -117,7 +117,7 @@ def pick_best_voice(api_key: str, requested: str) -> tuple[str, str]:
 
 
 def alignment_to_words(alignment: dict | None, text: str) -> list[dict]:
-    """Convert ElevenLabs character-level alignment into word-level [{t, o, d}] (seconds)."""
+    """Convert ElevenLabs character-level alignment into word-level [{text, start, end}] (seconds)."""
     if not alignment:
         return []
     chars = alignment.get("characters") or []
@@ -135,9 +135,9 @@ def alignment_to_words(alignment: dict | None, text: str) -> list[dict]:
         if ch.isspace():
             if cur_chars and cur_start is not None:
                 words.append({
-                    "t": "".join(cur_chars),
-                    "o": round(float(cur_start), 3),
-                    "d": round(max(0.05, float(cur_end - cur_start)), 3),
+                    "text": "".join(cur_chars),
+                    "start": round(float(cur_start), 3),
+                    "end": round(max(float(cur_start) + 0.05, float(cur_end)), 3),
                 })
                 cur_chars = []
                 cur_start = None
@@ -149,9 +149,9 @@ def alignment_to_words(alignment: dict | None, text: str) -> list[dict]:
 
     if cur_chars and cur_start is not None:
         words.append({
-            "t": "".join(cur_chars),
-            "o": round(float(cur_start), 3),
-            "d": round(max(0.05, float(cur_end - cur_start)), 3),
+            "text": "".join(cur_chars),
+            "start": round(float(cur_start), 3),
+            "end": round(max(float(cur_start) + 0.05, float(cur_end)), 3),
         })
     return words
 
