@@ -224,6 +224,41 @@
         .recording-pulse {
             animation: pulseRec 1.3s infinite;
         }
+
+        /* ملصقات الصور المقصوصة بشكل احترافي (Die-cut Photo Stickers) */
+        .sticker-cutout-frame {
+            position: relative;
+            overflow: hidden;
+            border-radius: 9999px;
+            border: 4px solid #ffffff;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22), 0 0 0 2.5px rgba(236, 72, 153, 0.35);
+            background: #fdf2f8;
+        }
+        .sticker-cutout-frame img {
+            position: absolute;
+            max-width: none !important;
+            pointer-events: none;
+            user-select: none;
+        }
+        .sticker-slot-mask {
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            background: rgba(255, 255, 255, 0.58);
+            border: 3px dashed #ec4899;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), 0 6px 18px rgba(124, 58, 237, 0.22);
+        }
+        .sticker-placed-pill {
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+        }
+        .story-library-card {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .story-library-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 34px rgba(124, 58, 237, 0.16);
+        }
     </style>
 </head>
 <body class="text-slate-800 flex flex-col">
@@ -242,18 +277,24 @@
                 <span class="hidden sm:inline">الرئيسية</span>
             </button>
             <div class="flex items-center gap-2 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border-2 border-pink-200 shadow-sm">
-                <span class="text-2xl">👑</span>
-                <h1 class="font-title text-base sm:text-xl text-pink-600 leading-tight">قصة الأميرة ليلى</h1>
+                <span id="headerStoryIcon" class="text-2xl">👑</span>
+                <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-pink-600 leading-tight">عالم القصص والحروف</h1>
             </div>
         </div>
 
-        <!-- عداد قطع البازل الـ 50 وأزرار الأوضاع والصوت -->
+        <!-- عداد الملصقات وتبويبات اللعبة والصوت -->
         <div class="flex items-center gap-2 flex-wrap">
-            <!-- عداد الـ 50 قطعة في القصة -->
+            <!-- عداد القطع/الملصقات -->
             <div class="bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-amber-800 font-extrabold text-sm sm:text-base shadow-sm">
                 <span>🧩</span>
                 <span id="totalPiecesCounter">0 / 50 قطعة</span>
             </div>
+
+            <!-- تبويب القصص (القصص الإسلامية المصورة + الأميرة ليلى) -->
+            <button id="navStoriesTabBtn" onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
+                <span>📚</span>
+                <span>القصص</span>
+            </button>
 
             <!-- زر تحدي بازل الـ 50 قطعة الكامل -->
             <button onclick="openBigJigsawScreen()" class="btn-bubbly bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
@@ -285,18 +326,18 @@
 
             <div class="max-w-2xl">
                 <h2 class="font-title text-3xl sm:text-5xl text-purple-700 mb-3">
-                    الأميرة ليلى وغابة الحروف السحرية
+                    عالم القصص العربية والملصقات التفاعلية
                 </h2>
                 <p class="text-lg sm:text-2xl text-slate-600 font-bold leading-relaxed">
-                    قصة مصوّرة من <span class="text-pink-600">10 صفحات</span> و<span class="text-emerald-600">50 قطعة بازل</span> من الشخصيات والأشجار والطبيعة!
-                    استمعي للصوت وضعي كل شخصية في مكانها لتُقرأ لكِ القصة! ✨
+                    قصص مصوّرة بقيم إسلامية من حياتنا اليومية مع <span class="text-pink-600">ملصقات بأسمائها العربية</span>،
+                    وعند وضع كل ملصق في مكانه تُفتح نافذة <span class="text-emerald-600">التهجئة والكتابة بقلم الآيباد</span>! ✨
                 </p>
             </div>
 
-            <!-- شريط تقدم القصة -->
+            <!-- شريط تقدم القصة الحالية -->
             <div class="w-full max-w-md bg-white/90 rounded-3xl p-4 border-2 border-purple-200 shadow-sm flex flex-col gap-2">
                 <div class="flex items-center justify-between text-sm font-extrabold">
-                    <span class="text-purple-700">تقدّم القصة:</span>
+                    <span class="text-purple-700">تقدّم قصة الأميرة ليلى:</span>
                     <span id="welcomeProgressText" class="text-pink-600">0 من 10 صفحات (0 / 50 قطعة)</span>
                 </div>
                 <div class="w-full h-4 bg-purple-100 rounded-full overflow-hidden border border-purple-200">
@@ -305,36 +346,73 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-4 mt-1">
-                <button onclick="startStoryAdventure()" class="btn-bubbly btn-pink text-white font-title text-2xl sm:text-3xl px-10 py-4 rounded-3xl flex items-center gap-3">
-                    <span>ابدئي القصة</span>
-                    <span class="text-3xl">📖</span>
+                <button onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-title text-2xl sm:text-3xl px-9 py-4 rounded-3xl flex items-center gap-3">
+                    <span>القصص المصوّرة</span>
+                    <span class="text-3xl">📚</span>
                 </button>
-                <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-title text-xl sm:text-2xl px-8 py-4 rounded-3xl flex items-center gap-2">
-                    <span>تحدي بازل الـ 50 قطعة</span>
+                <button onclick="startStoryAdventure('princess_layla')" class="btn-bubbly btn-teal text-white font-title text-xl sm:text-2xl px-7 py-4 rounded-3xl flex items-center gap-2">
+                    <span>قصة الأميرة ليلى</span>
+                    <span class="text-2xl">👑</span>
+                </button>
+                <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-title text-xl sm:text-2xl px-7 py-4 rounded-3xl flex items-center gap-2">
+                    <span>بازل الـ 50 قطعة</span>
                     <span class="text-2xl">🧩</span>
                 </button>
             </div>
 
             <p class="text-sm text-slate-500 font-bold bg-white/80 px-5 py-2 rounded-full border border-pink-100">
-                ✏️ تدعم السحب والكتابة بقلم Apple Pencil على iPad Pro M4 مع النطق العربي الكامل!
+                ✏️ تدعم السحب والكتابة بقلم Apple Pencil على iPad Pro M4 مع النطق العربي الفصيح!
             </p>
         </section>
 
-        <!-- ============ 2. شاشة القصة التفاعلية (10 صفحات × 5 قطع = 50 قطعة) ============ -->
+        <!-- ============ 1.5 تبويب القصص (مكتبة القصص العربية المصوّرة) ============ -->
+        <section id="storiesScreen" class="hidden flex-col gap-4 py-2 animate-pop">
+            <div class="bg-white/95 backdrop-blur rounded-3xl p-5 border-4 border-pink-200 shadow-md flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl">📚</span>
+                        <h2 class="font-title text-2xl sm:text-3xl text-purple-800">القصص العربية المصوّرة</h2>
+                    </div>
+                    <p class="text-sm sm:text-base font-bold text-slate-600 mt-1">
+                        اختاري قصة لتعيشي أحداثها بالصور والملصقات! عند وضع كل ملصق في مكانه ستظهر لكِ نافذة التهجئة والكتابة بالقلم ✏️✨
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="storiesCountBadge" class="bg-purple-100 text-purple-800 border-2 border-purple-200 font-extrabold px-4 py-2 rounded-2xl text-sm">
+                        4 قصص تفاعلية
+                    </span>
+                </div>
+            </div>
+
+            <!-- شبكة بطاقات القصص -->
+            <div id="storiesLibraryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- يتم ملؤها برمجياً بجميع القصص -->
+            </div>
+        </section>
+
+        <!-- ============ 2. شاشة القصة التفاعلية (قصص مصوّرة بالملصقات + الأميرة ليلى) ============ -->
         <section id="storyScreen" class="hidden flex-col gap-3 sm:gap-4">
 
-            <!-- شريط صفحات القصة العشر (1 إلى 10) -->
+            <!-- شريط صفحات القصة -->
             <div class="bg-white/90 backdrop-blur rounded-3xl p-2.5 sm:p-3 border-2 border-purple-100 shadow-sm flex flex-col gap-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="openStoriesLibrary()" class="btn-bubbly bg-pink-50 border-2 border-pink-200 text-pink-700 font-extrabold px-3 py-1 rounded-xl text-xs sm:text-sm flex items-center gap-1">
+                            <span>📚</span>
+                            <span>القصص</span>
+                        </button>
                         <span id="pageNumberBadge" class="bg-pink-500 text-white font-title text-sm sm:text-base px-3.5 py-1 rounded-full shadow-sm">
                             الصفحة ١ من ١٠
                         </span>
                         <h2 id="pageTitleText" class="font-title text-lg sm:text-2xl text-purple-800">قصر الأميرة ليلى</h2>
                     </div>
 
-                    <!-- تعليمات الصوت الحالية -->
-                    <div class="flex items-center gap-2">
+                    <!-- تعليمات الصوت وإعداد نافذة الكتابة التلقائية -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="autoWriteToggleBtn" onclick="toggleAutoWritePopup()" class="btn-bubbly bg-emerald-50 border-2 border-emerald-300 text-emerald-800 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
+                            <span>✏️</span>
+                            <span>كتابة تلقائية: نعم</span>
+                        </button>
                         <button onclick="repeatCurrentPrompt()" class="btn-bubbly btn-teal text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
                             <span>🔊</span>
                             <span>اسمعي التعليمات</span>
@@ -345,9 +423,9 @@
                     </div>
                 </div>
 
-                <!-- أزرار القفز السريع بين الصفحات الـ 10 -->
+                <!-- أزرار القفز السريع بين صفحات القصة -->
                 <div id="pagesNavStrip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                    <!-- يتم ملؤها بـ 10 أزرار -->
+                    <!-- يتم ملؤها بأزرار الصفحات -->
                 </div>
             </div>
 
@@ -366,31 +444,31 @@
                 </div>
             </div>
 
-            <!-- منطقة اللعب الرئيسية: مشهد القصة + صينية القطع الخارجية -->
+            <!-- منطقة اللعب الرئيسية: مشهد القصة + صينية الملصقات الخارجية -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
                 <!-- 1. إطار مشهد القصة (8 أعمدة على الآيباد بالعرض) -->
                 <div class="lg:col-span-8 flex flex-col gap-3">
                     <div id="storyFrame" class="story-frame w-full rounded-3xl border-4 border-white bg-sky-100">
-                        <!-- خلفية الطبيعة والأشجار SVG -->
+                        <!-- خلفية المشهد (صورة مرسومة أو SVG) -->
                         <div id="sceneBackground" class="absolute inset-0 w-full h-full pointer-events-none"></div>
 
-                        <!-- أماكن قطع البازل (الظلال والقطع المثبتة) -->
+                        <!-- أماكن الملصقات / القطع -->
                         <div id="sceneSlotsLayer" class="absolute inset-0 w-full h-full"></div>
 
                         <!-- طبقة احتفال صغيرة داخل المشهد -->
                         <div id="sceneCompleteBadge" class="hidden absolute top-3 left-3 bg-emerald-500/95 text-white font-title text-sm sm:text-base px-4 py-1.5 rounded-full shadow-lg animate-pop flex items-center gap-1.5 z-20">
                             <span>✨</span>
-                            <span>اكتملت اللوحة!</span>
+                            <span>اكتملت الصفحة!</span>
                         </div>
                     </div>
 
-                    <!-- بطاقة القصة المقروءة (تظهر بالكامل وتقرأ تلقائياً عند إكمال القطع الـ 5) -->
+                    <!-- بطاقة القصة المقروءة (تظهر بالكامل وتقرأ تلقائياً عند إكمال الملصقات) -->
                     <div id="storyReaderCard" class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 border-4 border-purple-200 shadow-lg flex flex-col gap-3 transition-all">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="text-2xl">📖</span>
-                                <h3 id="readerHeading" class="font-title text-lg sm:text-xl text-purple-700">أكملي وضع الشخصيات لتقرأ القصة!</h3>
+                                <h3 id="readerHeading" class="font-title text-lg sm:text-xl text-purple-700">أكملي وضع الملصقات لتُقرأ القصة!</h3>
                             </div>
                             <div id="readerAudioControls" class="hidden flex items-center gap-2 flex-wrap">
                                 <button onclick="readCurrentPageStory()" class="btn-bubbly btn-teal text-white font-bold px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
@@ -406,7 +484,7 @@
 
                         <!-- نص القصة المشكّل مع التظليل كلمة بكلمة -->
                         <div id="storyTextContainer" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-700 leading-loose bg-purple-50/60 rounded-2xl p-4 border-2 border-purple-100 min-h-[5.5rem] flex flex-wrap items-center gap-y-1">
-                            <span class="text-slate-400 text-lg sm:text-xl font-bold">ضعي جميع الشخصيات والأشجار داخل الإطار لتتفتّح قصة هذه الصفحة! 🌸</span>
+                            <span class="text-slate-400 text-lg sm:text-xl font-bold">ضعي جميع الملصقات داخل الصورة لتتفتّح قصة هذه الصفحة! 🌸</span>
                         </div>
 
                         <!-- أزرار التنقل بين الصفحات -->
@@ -424,18 +502,18 @@
                     </div>
                 </div>
 
-                <!-- 2. صينية قطع البازل الخارجية (4 أعمدة على الآيباد بالعرض) -->
+                <!-- 2. صينية الملصقات / القطع الخارجية (4 أعمدة على الآيباد بالعرض) -->
                 <div class="lg:col-span-4 bg-white/90 backdrop-blur rounded-3xl p-4 border-4 border-pink-200 shadow-xl flex flex-col gap-3">
                     <div class="flex items-center justify-between border-b-2 border-pink-100 pb-2">
                         <div>
-                            <h3 class="font-title text-lg sm:text-xl text-pink-600">🧩 شخصيات وعناصر الصفحة</h3>
-                            <p class="text-xs sm:text-sm text-slate-500 font-bold">اسحبي القطعة إلى مكانها (أو اضغطي عليها ثم مكانها)</p>
+                            <h3 id="trayHeading" class="font-title text-lg sm:text-xl text-pink-600">🏷️ ملصقات الصفحة</h3>
+                            <p id="traySubheading" class="text-xs sm:text-sm text-slate-500 font-bold">اسحبي الملصق إلى مكانه (أو اضغطي عليه ثم مكانه)</p>
                         </div>
                     </div>
 
-                    <!-- شبكة القطع الخارجية -->
+                    <!-- شبكة الملصقات الخارجية -->
                     <div id="piecesTray" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
-                        <!-- يتم توليد 5 قطع بازل هنا -->
+                        <!-- يتم توليد الملصقات هنا -->
                     </div>
 
                     <!-- بطاقة كلمة الصفحة التعليمية -->
@@ -513,37 +591,40 @@
 
     </main>
 
-    <!-- ============ نافذة التدرب على كلمة الصفحة (تهجئة + نطق + كتابة بقلم الآيباد) ============ -->
+    <!-- ============ نافذة تهجئة وكتابة الملصق / الكلمة (نطق + تهجئة + كتابة بقلم الآيباد) ============ -->
     <div id="wordPracticeModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 border-4 border-purple-300 shadow-2xl animate-pop flex flex-col gap-4 max-h-[94dvh] overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 border-4 border-purple-300 shadow-2xl animate-pop flex flex-col gap-3.5 max-h-[94dvh] overflow-y-auto">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="text-2xl">✏️</span>
-                    <h3 class="font-title text-xl sm:text-2xl text-purple-700">تعلّمي واكتبي كلمة الصفحة</h3>
+                    <h3 id="modalPracticeTitle" class="font-title text-xl sm:text-2xl text-purple-700">تعلّمي وتهجّي واكتبي الكلمة بالقلم!</h3>
                 </div>
                 <button onclick="closeWordPracticeModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-black text-xl">✕</button>
             </div>
 
-            <!-- الكلمة وحروفها للتهجئة والنطق -->
+            <!-- صورة الملصق + الكلمة وحروفها للتهجئة والنطق -->
             <div class="bg-gradient-to-r from-pink-50 via-purple-50 to-sky-50 border-2 border-purple-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div class="flex flex-col items-center sm:items-start gap-2">
-                    <div id="modalWordBig" class="text-5xl font-black text-purple-800">قَصْر</div>
-                    <div id="modalWordLetters" class="flex items-center gap-2 flex-wrap"></div>
+                <div class="flex items-center gap-3.5">
+                    <div id="modalStickerPreview" class="hidden shrink-0"></div>
+                    <div class="flex flex-col items-center sm:items-start gap-2">
+                        <div id="modalWordBig" class="text-4xl sm:text-5xl font-black text-purple-800">قَصْر</div>
+                        <div id="modalWordLetters" class="flex items-center gap-1.5 sm:gap-2 flex-wrap"></div>
+                    </div>
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2">
-                    <button onclick="speakPageKeyword()" class="btn-bubbly btn-teal text-white font-bold px-4 py-2.5 rounded-2xl text-sm flex items-center gap-1.5">
+                    <button onclick="speakModalWord()" class="btn-bubbly btn-teal text-white font-bold px-3.5 py-2 rounded-2xl text-sm flex items-center gap-1.5">
                         <span>🔊</span>
                         <span>اسمعيها</span>
                     </button>
-                    <button onclick="speakPageKeywordSlow()" class="btn-bubbly btn-purple text-white font-bold px-4 py-2.5 rounded-2xl text-sm flex items-center gap-1.5">
+                    <button onclick="speakModalWordSlow()" class="btn-bubbly btn-purple text-white font-bold px-3.5 py-2 rounded-2xl text-sm flex items-center gap-1.5">
                         <span>🐢</span>
                         <span>تهجئة</span>
                     </button>
-                    <button id="recWordBtn" onclick="toggleWordRecording()" class="btn-bubbly btn-pink text-white font-bold px-4 py-2.5 rounded-2xl text-sm flex items-center gap-1.5">
+                    <button id="recWordBtn" onclick="toggleWordRecording()" class="btn-bubbly btn-pink text-white font-bold px-3.5 py-2 rounded-2xl text-sm flex items-center gap-1.5">
                         <span id="recWordIcon">⏺️</span>
                         <span id="recWordText">سجّلي صوتكِ</span>
                     </button>
-                    <button id="playWordRecBtn" onclick="playWordRecording()" class="hidden btn-bubbly btn-gold text-amber-950 font-bold px-4 py-2.5 rounded-2xl text-sm">
+                    <button id="playWordRecBtn" onclick="playWordRecording()" class="hidden btn-bubbly btn-gold text-amber-950 font-bold px-3.5 py-2 rounded-2xl text-sm">
                         ▶️ اسمعي صوتكِ
                     </button>
                 </div>
@@ -573,29 +654,32 @@
                 <canvas id="writeCanvas"></canvas>
             </div>
 
-            <div class="flex justify-center gap-3">
-                <button onclick="celebrateWordWritten()" class="btn-bubbly btn-green text-white font-title text-xl px-8 py-3 rounded-2xl flex items-center gap-2">
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="celebrateWordWritten()" class="btn-bubbly btn-green text-white font-title text-lg sm:text-xl px-7 py-3 rounded-2xl flex items-center gap-2">
                     <span>أحسنتِ! انتهيتُ من الكتابة</span>
                     <span>🌟</span>
+                </button>
+                <button onclick="closeWordPracticeModal()" class="btn-bubbly bg-slate-100 border-2 border-slate-200 text-slate-600 font-bold text-base px-5 py-3 rounded-2xl">
+                    تخطي ⏭️
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ============ نافذة الاحتفال بإنهاء القصة كاملة (10 صفحات) ============ -->
+    <!-- ============ نافذة الاحتفال بإنهاء القصة كاملة ============ -->
     <div id="storyFinishModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-amber-300 shadow-2xl animate-pop text-center flex flex-col gap-4">
             <div class="text-6xl">👑🏆🦋🎉</div>
-            <h3 class="font-title text-3xl text-purple-700">أنتِ بطلة القصة يا أميرة!</h3>
-            <p class="text-lg font-bold text-slate-600 leading-relaxed">
-                ما شاء الله! أكملتِ جميع صفحات القصة العشر وركّبتِ <span class="text-pink-600 font-black">50 قطعة بازل</span> من الشخصيات والطبيعة الساحرة!
+            <h3 class="font-title text-3xl text-purple-700">أنتِ بطلة القصة!</h3>
+            <p id="storyFinishDesc" class="text-lg font-bold text-slate-600 leading-relaxed">
+                ما شاء الله! أكملتِ جميع صفحات هذه القصة بذكاء وإبداع!
             </p>
             <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                <button onclick="closeStoryFinishModal(); openBigJigsawScreen();" class="btn-bubbly btn-purple text-white font-title text-lg px-6 py-3 rounded-2xl">
-                    🧩 جرّبي بازل الـ 50 قطعة الكبير!
+                <button onclick="closeStoryFinishModal(); openStoriesLibrary();" class="btn-bubbly btn-purple text-white font-title text-lg px-6 py-3 rounded-2xl">
+                    📚 اختاري قصة أخرى
                 </button>
                 <button onclick="closeStoryFinishModal(); goToPage(0);" class="btn-bubbly btn-pink text-white font-title text-lg px-6 py-3 rounded-2xl">
-                    📖 ابدئي القصة من جديد
+                    📖 أعيدي هذه القصة
                 </button>
             </div>
         </div>
@@ -1324,14 +1408,34 @@
         ];
 
         /* =====================================================================
-           4. حالة التطبيق والتخزين المحلي
+           4. كتالوج القصص المتعددة وحالة التطبيق والتخزين المحلي
            ===================================================================== */
+        const PRINCESS_LAYLA_STORY = {
+            id: 'princess_layla',
+            mode: 'svg',
+            title: 'الْأَمِيرَةُ لَيْلَى وَغَابَةُ الْحُرُوفِ',
+            subtitle: 'قِصَّةٌ تَفَاعُلِيَّةٌ مِنْ ١٠ صَفَحَاتٍ وَ٥٠ قِطْعَةَ بَازِلٍ',
+            valueBadge: '👑 غَابَةُ الْحُرُوفِ',
+            valueColor: 'purple',
+            coverImage: '',
+            totalPlannedPages: 10,
+            description: 'ضَعِي الشَّخْصِيَّاتِ وَالْأَشْجَارَ وَالْحَيَوَانَاتِ فِي أَمَاكِنِهَا لِتُقْرَأَ لَكِ قِصَّةُ الْأَمِيرَةِ لَيْلَى السِّحْرِيَّةُ!',
+            pages: STORY_PAGES
+        };
+
+        let storiesCatalog = [PRINCESS_LAYLA_STORY];
+        let activePracticeWord = null;
+        let pendingAfterPracticeClose = null;
+
         const state = {
+            activeStoryId: 'princess_layla',
+            storyPageMap: {}, // { storyId: pageIdx }
             currentPageIdx: 0,
             placedPieces: {}, // { pieceId: true }
-            completedPages: {}, // { pageNum: true }
+            completedPages: {}, // { pageKey: true }
             selectedTapPieceId: null,
             activeReadingToken: 0,
+            autoWritePopup: true,
 
             // إعدادات الصوت
             voiceEngine: 'nutuq',
@@ -1345,7 +1449,7 @@
             nutuqStageText: '',
             nabraErrorMsg: '',
 
-            // حالة الكتابة والتسجيل في نافذة كلمة الصفحة
+            // حالة الكتابة والتسجيل في نافذة الكلمة والملصق
             writeColor: '#ec4899',
             writeRainbow: false,
             writeHue: 330,
@@ -1365,7 +1469,10 @@
                 const p = JSON.parse(saved);
                 state.placedPieces = p.placedPieces || {};
                 state.completedPages = p.completedPages || {};
-                if (typeof p.currentPageIdx === 'number') state.currentPageIdx = Math.min(9, Math.max(0, p.currentPageIdx));
+                state.storyPageMap = p.storyPageMap || {};
+                if (typeof p.activeStoryId === 'string') state.activeStoryId = p.activeStoryId;
+                if (typeof p.currentPageIdx === 'number') state.currentPageIdx = Math.max(0, p.currentPageIdx);
+                if (typeof p.autoWritePopup === 'boolean') state.autoWritePopup = p.autoWritePopup;
                 if (p.voiceEngine) state.voiceEngine = (p.voiceEngine === 'nabra') ? 'nutuq' : p.voiceEngine;
                 if (p.nutuqVoiceId && ['nabra', 'nipponjo', 'kareem', 'bayan'].includes(p.nutuqVoiceId)) state.nutuqVoiceId = p.nutuqVoiceId;
                 if (typeof p.nipponjoSpeaker === 'number') state.nipponjoSpeaker = Math.min(3, Math.max(0, p.nipponjoSpeaker));
@@ -1374,12 +1481,74 @@
             }
         } catch (e) {}
 
+        function getActiveStory() {
+            return storiesCatalog.find(s => s.id === state.activeStoryId) || PRINCESS_LAYLA_STORY;
+        }
+
+        function getActivePages() {
+            return getActiveStory().pages || [];
+        }
+
+        function getPageItems(pg) {
+            if (!pg) return [];
+            return pg.stickers || pg.pieces || [];
+        }
+
+        function getStoryStats(story) {
+            const pages = story.pages || [];
+            let placed = 0, total = 0, pagesDone = 0;
+            pages.forEach(pg => {
+                const items = getPageItems(pg);
+                total += items.length;
+                let pgPlaced = 0;
+                items.forEach(it => { if (state.placedPieces[it.id]) pgPlaced++; });
+                placed += pgPlaced;
+                if (items.length > 0 && pgPlaced === items.length) pagesDone++;
+            });
+            return { placed, total, pagesDone, pageCount: pages.length };
+        }
+
+        async function loadStoriesCatalog() {
+            try {
+                const res = await fetch('./data/stories/index.json', { cache: 'no-cache' });
+                if (!res.ok) return;
+                const manifest = await res.json();
+                const urls = Array.isArray(manifest.stories) ? manifest.stories : [];
+                const loaded = [];
+                for (const u of urls) {
+                    try {
+                        const r = await fetch(`./${u}`, { cache: 'no-cache' });
+                        if (r.ok) {
+                            const story = await r.json();
+                            if (story && story.id && Array.isArray(story.pages) && story.pages.length) {
+                                loaded.push(story);
+                            }
+                        }
+                    } catch (e) { console.warn('Failed to load story:', u, e); }
+                }
+                storiesCatalog = [...loaded, PRINCESS_LAYLA_STORY];
+                if (!storiesCatalog.some(s => s.id === state.activeStoryId)) {
+                    state.activeStoryId = storiesCatalog[0].id;
+                }
+                updateGlobalCounters();
+                if (!document.getElementById('storiesScreen').classList.contains('hidden')) {
+                    renderStoriesLibrary();
+                }
+            } catch (e) {
+                console.warn('Stories manifest load skipped:', e);
+            }
+        }
+
         function saveState() {
+            state.storyPageMap[state.activeStoryId] = state.currentPageIdx;
             try {
                 localStorage.setItem('princess_story_puzzle_v1', JSON.stringify({
+                    activeStoryId: state.activeStoryId,
+                    storyPageMap: state.storyPageMap,
                     placedPieces: state.placedPieces,
                     completedPages: state.completedPages,
                     currentPageIdx: state.currentPageIdx,
+                    autoWritePopup: state.autoWritePopup,
                     voiceEngine: state.voiceEngine,
                     nutuqVoiceId: state.nutuqVoiceId,
                     nipponjoSpeaker: state.nipponjoSpeaker,
@@ -1391,25 +1560,34 @@
         }
 
         function getTotalPlacedCount() {
-            let count = 0;
-            STORY_PAGES.forEach(pg => {
-                pg.pieces.forEach(pc => {
-                    if (state.placedPieces[pc.id]) count++;
-                });
-            });
-            return count;
+            return getStoryStats(getActiveStory()).placed;
         }
 
         function updateGlobalCounters() {
-            const totalPieces = getTotalPlacedCount();
-            const pagesDone = Object.keys(state.completedPages).length;
+            const active = getActiveStory();
+            const stats = getStoryStats(active);
+            const unit = active.mode === 'illustrated' ? 'ملصق' : 'قطعة';
             const counterEl = document.getElementById('totalPiecesCounter');
-            if (counterEl) counterEl.textContent = `${totalPieces} / 50 قطعة`;
+            if (counterEl) counterEl.textContent = `${stats.placed} / ${stats.total} ${unit}`;
 
+            const pStats = getStoryStats(PRINCESS_LAYLA_STORY);
             const wText = document.getElementById('welcomeProgressText');
             const wBar = document.getElementById('welcomeProgressBar');
-            if (wText) wText.textContent = `${pagesDone} من 10 صفحات (${totalPieces} / 50 قطعة)`;
-            if (wBar) wBar.style.width = `${Math.round((totalPieces / 50) * 100)}%`;
+            if (wText) wText.textContent = `${pStats.pagesDone} من ${pStats.pageCount} صفحات (${pStats.placed} / ${pStats.total} قطعة)`;
+            if (wBar) wBar.style.width = `${pStats.total ? Math.round((pStats.placed / pStats.total) * 100) : 0}%`;
+
+            const badge = document.getElementById('storiesCountBadge');
+            if (badge) badge.textContent = `${storiesCatalog.length} قصص تفاعلية`;
+
+            const awBtn = document.getElementById('autoWriteToggleBtn');
+            if (awBtn) {
+                awBtn.innerHTML = state.autoWritePopup
+                    ? '<span>✏️</span><span>كتابة تلقائية: نعم</span>'
+                    : '<span>✏️</span><span>كتابة تلقائية: لا</span>';
+                awBtn.className = state.autoWritePopup
+                    ? 'btn-bubbly bg-emerald-50 border-2 border-emerald-300 text-emerald-800 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1'
+                    : 'btn-bubbly bg-slate-100 border-2 border-slate-300 text-slate-600 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1';
+            }
         }
 
         /* =====================================================================
@@ -1977,11 +2155,12 @@
         }
 
         /* =====================================================================
-           6. التنقل بين الشاشات
+           6. التنقل بين الشاشات وتبويب «القصص»
            ===================================================================== */
         function showScreen(name) {
             stopAllSpeech();
             document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('storiesScreen').classList.add('hidden');
             document.getElementById('storyScreen').classList.add('hidden');
             document.getElementById('bigJigsawScreen').classList.add('hidden');
             const backBtn = document.getElementById('backHomeBtn');
@@ -1989,11 +2168,24 @@
             if (name === 'welcome') {
                 document.getElementById('welcomeScreen').classList.remove('hidden');
                 backBtn.classList.add('hidden');
+                document.getElementById('headerStoryIcon').textContent = '👑';
+                document.getElementById('headerStoryTitle').textContent = 'عالم القصص والحروف';
+                updateGlobalCounters();
+            } else if (name === 'stories') {
+                document.getElementById('storiesScreen').classList.remove('hidden');
+                document.getElementById('storiesScreen').classList.add('flex');
+                backBtn.classList.remove('hidden');
+                document.getElementById('headerStoryIcon').textContent = '📚';
+                document.getElementById('headerStoryTitle').textContent = 'مكتبة القصص';
+                renderStoriesLibrary();
                 updateGlobalCounters();
             } else if (name === 'story') {
                 document.getElementById('storyScreen').classList.remove('hidden');
                 document.getElementById('storyScreen').classList.add('flex');
                 backBtn.classList.remove('hidden');
+                const story = getActiveStory();
+                document.getElementById('headerStoryIcon').textContent = story.mode === 'illustrated' ? '📖' : '👑';
+                document.getElementById('headerStoryTitle').textContent = story.title;
                 renderCurrentPage(false);
             } else if (name === 'bigJigsaw') {
                 document.getElementById('bigJigsawScreen').classList.remove('hidden');
@@ -2003,9 +2195,86 @@
             }
         }
 
-        function startStoryAdventure() {
+        function openStoriesLibrary() {
             initAudio();
             playPopSound();
+            showScreen('stories');
+        }
+
+        function renderStoriesLibrary() {
+            const grid = document.getElementById('storiesLibraryGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const badgeStyles = {
+                sky: 'bg-sky-100 text-sky-800 border-sky-200',
+                pink: 'bg-pink-100 text-pink-800 border-pink-200',
+                emerald: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                purple: 'bg-purple-100 text-purple-800 border-purple-200'
+            };
+
+            storiesCatalog.forEach(story => {
+                const stats = getStoryStats(story);
+                const pct = stats.total ? Math.round((stats.placed / stats.total) * 100) : 0;
+                const unit = story.mode === 'illustrated' ? 'ملصق' : 'قطعة';
+                const badgeCls = badgeStyles[story.valueColor] || badgeStyles.purple;
+                const isPartial = story.totalPlannedPages && stats.pageCount < story.totalPlannedPages;
+
+                const card = document.createElement('div');
+                card.className = 'story-library-card bg-white/95 rounded-3xl border-4 border-purple-200 shadow-lg overflow-hidden flex flex-col';
+
+                const coverHtml = story.coverImage
+                    ? `<img src="${story.coverImage}" alt="${story.title}" class="w-full h-full object-cover">`
+                    : `<div class="w-full h-full bg-gradient-to-br from-pink-100 via-purple-100 to-emerald-100 flex items-center justify-center p-4"><div class="w-36 h-36">${ART.princess}</div></div>`;
+
+                card.innerHTML = `
+                    <div class="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+                        ${coverHtml}
+                        <span class="absolute top-3 right-3 ${badgeCls} border-2 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full shadow-sm">
+                            ${story.valueBadge || '📖 قصة'}
+                        </span>
+                        <span class="absolute bottom-3 left-3 bg-slate-900/75 text-white font-bold text-xs px-3 py-1 rounded-full backdrop-blur-sm">
+                            ${stats.pageCount} صفحات${isPartial ? ` (قريباً ${story.totalPlannedPages})` : ''} · ${stats.total} ${unit}
+                        </span>
+                    </div>
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                            <h3 class="font-title text-xl sm:text-2xl text-purple-800 mb-1">${story.title}</h3>
+                            <p class="text-sm font-bold text-slate-600 leading-relaxed">${story.description || story.subtitle || ''}</p>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-center justify-between text-xs font-extrabold">
+                                <span class="text-purple-700">التقدّم: ${stats.pagesDone} / ${stats.pageCount} صفحات</span>
+                                <span class="text-pink-600">${stats.placed} / ${stats.total} ${unit}</span>
+                            </div>
+                            <div class="w-full h-3 bg-purple-100 rounded-full overflow-hidden border border-purple-200">
+                                <div class="magic-progress h-full rounded-full transition-all duration-500" style="width:${pct}%"></div>
+                            </div>
+                            <button onclick="startStoryAdventure('${story.id}')" class="btn-bubbly btn-pink text-white font-title text-lg sm:text-xl py-3 px-5 rounded-2xl mt-1 flex items-center justify-center gap-2">
+                                <span>${stats.placed > 0 ? 'تابعي القصة' : 'ابدئي القصة'}</span>
+                                <span>📖</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function startStoryAdventure(storyId = null) {
+            initAudio();
+            playPopSound();
+            if (storyId && storiesCatalog.some(s => s.id === storyId)) {
+                state.activeStoryId = storyId;
+                const pages = getActivePages();
+                const savedIdx = state.storyPageMap[storyId];
+                state.currentPageIdx = (typeof savedIdx === 'number') ? Math.min(pages.length - 1, Math.max(0, savedIdx)) : 0;
+                state.selectedTapPieceId = null;
+                saveState();
+            } else {
+                const pages = getActivePages();
+                state.currentPageIdx = Math.min(pages.length - 1, Math.max(0, state.currentPageIdx));
+            }
             showScreen('story');
             renderCurrentPage(true);
         }
@@ -2017,8 +2286,15 @@
             speakArabic('هَيَّا نُرَكِّبْ بَازِلَ الْخَمْسِينَ قِطْعَةً الْكَبِيرَ مَعًا!');
         }
 
+        function toggleAutoWritePopup() {
+            playPopSound();
+            state.autoWritePopup = !state.autoWritePopup;
+            saveState();
+            showToast(state.autoWritePopup ? '✏️ تم تفعيل نافذة التهجئة والكتابة التلقائية بعد كل ملصق!' : 'تم إيقاف الفتح التلقائي لنافذة الكتابة');
+        }
+
         /* =====================================================================
-           7. محرك القصة التفاعلية (10 صفحات × 5 قطع = 50 قطعة مع توجيه صوتي)
+           7. محرك القصة التفاعلية (قصص مصوّرة بالملصقات المقصوصة + الأميرة ليلى)
            ===================================================================== */
         function getArabicPageNum(n) {
             const nums = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠'];
@@ -2026,11 +2302,27 @@
         }
 
         function getNextUnplacedPiece(pageObj) {
-            return pageObj.pieces.find(pc => !state.placedPieces[pc.id]) || null;
+            const items = getPageItems(pageObj);
+            return items.find(pc => !state.placedPieces[pc.id]) || null;
+        }
+
+        // توليد ملصق صورة دائري مقصوص بدقة من نفس صفحة القصة (Die-cut Photo Sticker)
+        function buildPhotoStickerCutout(imgSrc, x, y, sizeClass = 'w-20 h-20 sm:w-24 sm:h-24', emoji = '', accentColor = '#ec4899') {
+            const zoomX = 420;
+            const zoomY = 236.25; // يحافظ على نسبة 16:9 داخل إطار مربع 1:1
+            const leftPct = Math.max(100 - zoomX, Math.min(0, 50 - (zoomX / 100) * x));
+            const topPct = Math.max(100 - zoomY, Math.min(0, 50 - (zoomY / 100) * y));
+            return `
+                <div class="sticker-cutout-frame ${sizeClass}" style="box-shadow: 0 6px 16px rgba(15,23,42,0.22), 0 0 0 3px ${accentColor}55;">
+                    <img src="${imgSrc}" alt="" draggable="false" style="width:${zoomX}%;height:${zoomY}%;left:${leftPct}%;top:${topPct}%;">
+                    ${emoji ? `<span class="absolute bottom-0.5 right-0.5 bg-white/95 rounded-full w-6 h-6 flex items-center justify-center text-sm shadow">${emoji}</span>` : ''}
+                </div>
+            `;
         }
 
         function goToPage(idx) {
-            if (idx < 0 || idx >= STORY_PAGES.length) return;
+            const pages = getActivePages();
+            if (idx < 0 || idx >= pages.length) return;
             playPopSound();
             state.currentPageIdx = idx;
             state.selectedTapPieceId = null;
@@ -2040,13 +2332,21 @@
 
         function goNextPageOrCelebrate() {
             playPopSound();
-            if (state.currentPageIdx < STORY_PAGES.length - 1) {
+            const story = getActiveStory();
+            const pages = getActivePages();
+            if (state.currentPageIdx < pages.length - 1) {
                 goToPage(state.currentPageIdx + 1);
             } else {
                 playFanfare();
                 launchConfetti();
+                const descEl = document.getElementById('storyFinishDesc');
+                if (descEl) {
+                    const stats = getStoryStats(story);
+                    const unit = story.mode === 'illustrated' ? 'ملصقاً' : 'قطعة بازل';
+                    descEl.innerHTML = `ما شاء الله! أكملتِ قصة <span class="text-purple-700 font-black">«${story.title}»</span> ووضعتِ <span class="text-pink-600 font-black">${stats.placed} ${unit}</span> بذكاء وإبداع!`;
+                }
                 document.getElementById('storyFinishModal').classList.remove('hidden');
-                speakArabic('مَا شَاءَ اللَّهُ! أَكْمَلْتِ جَمِيعَ صَفَحَاتِ قِصَّةِ الْأَمِيرَةِ لَيْلَى بِنَجَاحٍ رَائِعٍ!');
+                speakArabic(`مَا شَاءَ اللَّهُ! أَكْمَلْتِ قِصَّةَ ${story.title} بِنَجَاحٍ رَائِعٍ!`);
             }
         }
 
@@ -2056,9 +2356,13 @@
 
         function resetCurrentPage() {
             playPopSound();
-            const pg = STORY_PAGES[state.currentPageIdx];
-            pg.pieces.forEach(pc => { delete state.placedPieces[pc.id]; });
-            delete state.completedPages[pg.page];
+            const story = getActiveStory();
+            const pages = getActivePages();
+            const pg = pages[state.currentPageIdx];
+            if (!pg) return;
+            getPageItems(pg).forEach(pc => { delete state.placedPieces[pc.id]; });
+            delete state.completedPages[`${story.id}_${pg.page}`];
+            if (story.id === 'princess_layla') delete state.completedPages[pg.page];
             state.selectedTapPieceId = null;
             saveState();
             renderCurrentPage(true);
@@ -2067,8 +2371,10 @@
         function renderPagesNavStrip() {
             const strip = document.getElementById('pagesNavStrip');
             strip.innerHTML = '';
-            STORY_PAGES.forEach((pg, idx) => {
-                const isDone = pg.pieces.every(pc => state.placedPieces[pc.id]);
+            const pages = getActivePages();
+            pages.forEach((pg, idx) => {
+                const items = getPageItems(pg);
+                const isDone = items.length > 0 && items.every(pc => state.placedPieces[pc.id]);
                 const isCurr = idx === state.currentPageIdx;
                 const btn = document.createElement('button');
                 btn.onclick = () => goToPage(idx);
@@ -2085,36 +2391,57 @@
         }
 
         function renderCurrentPage(shouldSpeakPrompt = true) {
-            const pg = STORY_PAGES[state.currentPageIdx];
-            const placedCount = pg.pieces.filter(pc => state.placedPieces[pc.id]).length;
-            const allPlaced = placedCount === pg.pieces.length;
+            const story = getActiveStory();
+            const pages = getActivePages();
+            if (!pages.length) return;
+            if (state.currentPageIdx >= pages.length) state.currentPageIdx = 0;
+
+            const pg = pages[state.currentPageIdx];
+            const isIllustrated = story.mode === 'illustrated';
+            const items = getPageItems(pg);
+            const placedCount = items.filter(pc => state.placedPieces[pc.id]).length;
+            const allPlaced = items.length > 0 && placedCount === items.length;
             const nextPiece = getNextUnplacedPiece(pg);
+            const unitLabel = isIllustrated ? 'ملصقات' : 'قطع';
 
             // تحديث العناوين وشريط الصفحات
-            document.getElementById('pageNumberBadge').textContent = `الصفحة ${getArabicPageNum(pg.page)} من ١٠`;
+            document.getElementById('pageNumberBadge').textContent = `الصفحة ${getArabicPageNum(pg.page)} من ${getArabicPageNum(pages.length)}`;
             document.getElementById('pageTitleText').textContent = pg.title;
-            document.getElementById('pagePiecesStatus').textContent = `${placedCount} / ${pg.pieces.length} قطع`;
+            document.getElementById('pagePiecesStatus').textContent = `${placedCount} / ${items.length} ${unitLabel}`;
             document.getElementById('pageKeywordDisplay').textContent = pg.keyword;
             document.getElementById('practiceWordBtnLabel').textContent = `اكتبي كلمة «${pg.keyword}»`;
+
+            const trayH = document.getElementById('trayHeading');
+            const traySub = document.getElementById('traySubheading');
+            if (trayH) trayH.textContent = isIllustrated ? '🏷️ ملصقات الصفحة بأسمائها' : '🧩 شخصيات وعناصر الصفحة';
+            if (traySub) traySub.textContent = isIllustrated
+                ? 'اسحبي كل ملصق لمكانه لتظهر نافذة التهجئة والكتابة بالقلم ✏️'
+                : 'اسحبي القطعة إلى مكانها (أو اضغطي عليها ثم مكانها)';
 
             // أزرار السابق والتالي
             const prevBtn = document.getElementById('prevPageBtn');
             prevBtn.disabled = state.currentPageIdx === 0;
             prevBtn.classList.toggle('opacity-40', state.currentPageIdx === 0);
             document.getElementById('nextPageBtnText').textContent =
-                state.currentPageIdx === STORY_PAGES.length - 1 ? 'إنهاء القصة 🏆' : 'الصفحة التالية';
+                state.currentPageIdx === pages.length - 1 ? 'إنهاء القصة 🏆' : 'الصفحة التالية';
 
             renderPagesNavStrip();
+            updateGlobalCounters();
 
-            // رسم خلفية المشهد
-            document.getElementById('sceneBackground').innerHTML = buildSceneBackdrop(pg.theme);
+            // رسم خلفية المشهد (صورة مرسومة للقصص الجديدة أو SVG للأميرة ليلى)
+            const bgEl = document.getElementById('sceneBackground');
+            if (isIllustrated && pg.image) {
+                bgEl.innerHTML = `<img src="${pg.image}" alt="${pg.title}" class="w-full h-full object-cover select-none pointer-events-none" draggable="false">`;
+            } else {
+                bgEl.innerHTML = buildSceneBackdrop(pg.theme);
+            }
             document.getElementById('sceneCompleteBadge').classList.toggle('hidden', !allPlaced);
 
-            // رسم الظلال والقطع المثبتة داخل الإطار
+            // رسم أماكن الملصقات / الظلال داخل الإطار
             const slotsLayer = document.getElementById('sceneSlotsLayer');
             slotsLayer.innerHTML = '';
 
-            pg.pieces.forEach(pc => {
+            items.forEach(pc => {
                 const isPlaced = Boolean(state.placedPieces[pc.id]);
                 const isRequested = nextPiece && nextPiece.id === pc.id;
 
@@ -2122,50 +2449,84 @@
                 slot.dataset.slotId = pc.id;
                 slot.style.left = `${pc.x}%`;
                 slot.style.top = `${pc.y}%`;
-                slot.style.width = `${pc.w}%`;
+                slot.style.width = `${pc.w || 15}%`;
                 slot.className = `puzzle-slot ${isPlaced ? 'z-10' : 'z-20 cursor-pointer'} ${!isPlaced && isRequested ? 'slot-active-pulse' : ''}`;
 
-                if (isPlaced) {
-                    slot.innerHTML = `
-                        <div class="w-full h-full drop-shadow-md ${allPlaced ? 'animate-float' : ''}">
-                            ${ART[pc.art]}
-                        </div>
-                    `;
-                } else {
-                    slot.innerHTML = `
-                        <div class="puzzle-slot-silhouette w-full h-full relative">
-                            ${ART[pc.art]}
-                            ${isRequested ? `<span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-pink-600/95 text-white text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shadow">${pc.name}</span>` : ''}
-                        </div>
-                    `;
-                    // دعم النقر لوضع القطعة المختارة باللمس
-                    slot.onclick = () => {
-                        if (state.selectedTapPieceId) {
-                            attemptPlacePiece(state.selectedTapPieceId, pc.id);
-                        } else {
+                if (isIllustrated) {
+                    if (isPlaced) {
+                        slot.classList.add('cursor-pointer');
+                        slot.innerHTML = `
+                            <div class="flex flex-col items-center gap-1 group">
+                                ${buildPhotoStickerCutout(pg.image, pc.x, pc.y, 'w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20', pc.emoji, pc.color)}
+                                <span class="sticker-placed-pill text-purple-900 font-black text-[11px] sm:text-xs md:text-sm px-2.5 py-0.5 rounded-full whitespace-nowrap" style="border-color:${pc.color || '#ec4899'}">
+                                    ${pc.name} ✏️
+                                </span>
+                            </div>
+                        `;
+                        // النقر على ملصق مثبّت يعيد فتح نافذة تهجئته وكتابته بالقلم
+                        slot.onclick = () => {
                             playPopSound();
-                            speakArabic(pc.prompt);
-                        }
-                    };
+                            openStickerWriteModal(pc, pg, null);
+                        };
+                    } else {
+                        slot.innerHTML = `
+                            <div class="flex flex-col items-center gap-1">
+                                <div class="sticker-slot-mask w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center relative" style="border-color:${isRequested ? '#ec4899' : '#8b5cf6'}">
+                                    <span class="text-2xl sm:text-3xl opacity-55">${pc.emoji || '⭐'}</span>
+                                </div>
+                                ${isRequested ? `<span class="bg-pink-600/95 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow">${pc.name}</span>` : ''}
+                            </div>
+                        `;
+                        slot.onclick = () => {
+                            if (state.selectedTapPieceId) {
+                                attemptPlacePiece(state.selectedTapPieceId, pc.id);
+                            } else {
+                                playPopSound();
+                                speakArabic(pc.prompt);
+                            }
+                        };
+                    }
+                } else {
+                    if (isPlaced) {
+                        slot.innerHTML = `
+                            <div class="w-full h-full drop-shadow-md ${allPlaced ? 'animate-float' : ''}">
+                                ${ART[pc.art]}
+                            </div>
+                        `;
+                    } else {
+                        slot.innerHTML = `
+                            <div class="puzzle-slot-silhouette w-full h-full relative">
+                                ${ART[pc.art]}
+                                ${isRequested ? `<span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-pink-600/95 text-white text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shadow">${pc.name}</span>` : ''}
+                            </div>
+                        `;
+                        slot.onclick = () => {
+                            if (state.selectedTapPieceId) {
+                                attemptPlacePiece(state.selectedTapPieceId, pc.id);
+                            } else {
+                                playPopSound();
+                                speakArabic(pc.prompt);
+                            }
+                        };
+                    }
                 }
                 slotsLayer.appendChild(slot);
             });
 
-            // رسم صينية القطع الخارجية (مخلوطة بترتيب لطيف ثابت لكل صفحة)
+            // رسم صينية الملصقات / القطع الخارجية
             const tray = document.getElementById('piecesTray');
             tray.innerHTML = '';
 
-            const unplacedPieces = pg.pieces.filter(pc => !state.placedPieces[pc.id]);
+            const unplacedPieces = items.filter(pc => !state.placedPieces[pc.id]);
             if (unplacedPieces.length === 0) {
                 tray.innerHTML = `
                     <div class="col-span-full bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 text-center flex flex-col items-center gap-2 animate-pop">
-                        <span class="text-4xl">🌟🎉🦋</span>
-                        <p class="font-title text-xl text-emerald-700">أحسنتِ! وضعتِ كل الشخصيات في مكانها!</p>
-                        <p class="text-sm font-bold text-slate-600">استمعي للقصة الآن ثم انتقلي للصفحة التالية.</p>
+                        <span class="text-4xl">🌟🎉✨</span>
+                        <p class="font-title text-xl text-emerald-700">أحسنتِ! وضعتِ كل ${unitLabel} الصفحة في مكانها!</p>
+                        <p class="text-sm font-bold text-slate-600">${isIllustrated ? 'اضغطي على أي ملصق داخل الصورة لإعادة كتابة اسمه بالقلم، أو استمعي للقصة!' : 'استمعي للقصة الآن ثم انتقلي للصفحة التالية.'}</p>
                     </div>
                 `;
             } else {
-                // عرض القطع بترتيب متنوع قليلاً ليكون البحث ممتعاً
                 const displayOrder = [...unplacedPieces].sort((a, b) => a.id.localeCompare(b.id));
                 displayOrder.forEach(pc => {
                     const isRequested = nextPiece && nextPiece.id === pc.id;
@@ -2173,19 +2534,21 @@
 
                     const card = document.createElement('div');
                     card.dataset.pieceId = pc.id;
-                    card.className = `jigsaw-tray-piece bg-white border-4 border-purple-200 rounded-2xl p-2.5 flex flex-col items-center justify-center gap-1 shadow-sm ${
+                    card.className = `jigsaw-tray-piece bg-white border-4 border-purple-200 rounded-2xl p-2.5 flex flex-col items-center justify-center gap-1.5 shadow-sm ${
                         isRequested ? 'requested' : ''
                     } ${isTapSel ? 'selected-tap' : ''}`;
 
+                    const artMarkup = isIllustrated
+                        ? buildPhotoStickerCutout(pg.image, pc.x, pc.y, 'w-20 h-20 sm:w-24 sm:h-24', pc.emoji, pc.color)
+                        : `<div class="w-20 h-20 sm:w-24 sm:h-24 pointer-events-none flex items-center justify-center">${ART[pc.art]}</div>`;
+
                     card.innerHTML = `
-                        ${isRequested ? '<span class="absolute -top-2.5 -right-2 bg-pink-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow">ضعي هذه 👇</span>' : ''}
-                        <div class="w-20 h-20 sm:w-24 sm:h-24 pointer-events-none flex items-center justify-center">
-                            ${ART[pc.art]}
-                        </div>
-                        <span class="text-xs sm:text-sm font-extrabold text-purple-900 text-center leading-tight pointer-events-none">${pc.name}</span>
+                        ${isRequested ? '<span class="absolute -top-2.5 -right-2 bg-pink-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow z-10">ضعي هذا 👇</span>' : ''}
+                        <div class="pointer-events-none flex items-center justify-center">${artMarkup}</div>
+                        <span class="text-sm sm:text-base font-black text-purple-900 text-center leading-tight pointer-events-none">${pc.name}</span>
                     `;
 
-                    attachPieceDragHandlers(card, pc);
+                    attachPieceDragHandlers(card, pc, pg, isIllustrated);
                     tray.appendChild(card);
                 });
             }
@@ -2206,9 +2569,9 @@
             } else {
                 promptIconEl.textContent = '🗣️';
                 promptTextEl.textContent = nextPiece.prompt;
-                readerHeading.textContent = 'أكملي وضع الشخصيات في الإطار لتُقرأ القصة!';
+                readerHeading.textContent = `أكملي وضع ${unitLabel} الصفحة لتُقرأ القصة!`;
                 readerControls.classList.add('hidden');
-                storyTextBox.innerHTML = '<span class="text-slate-400 text-base sm:text-xl font-bold">ضعي جميع الشخصيات والأشجار داخل الإطار لتتفتّح قصة هذه الصفحة وتُقرأ لكِ! 🌸</span>';
+                storyTextBox.innerHTML = `<span class="text-slate-400 text-base sm:text-xl font-bold">ضعي جميع ${unitLabel} داخل الصورة لتتفتّح قصة هذه الصفحة وتُقرأ لكِ! 🌸</span>`;
             }
 
             if (shouldSpeakPrompt) {
@@ -2223,7 +2586,9 @@
         }
 
         function repeatCurrentPrompt() {
-            const pg = STORY_PAGES[state.currentPageIdx];
+            const pages = getActivePages();
+            const pg = pages[state.currentPageIdx];
+            if (!pg) return;
             const nextPiece = getNextUnplacedPiece(pg);
             if (nextPiece) {
                 speakArabic(nextPiece.prompt);
@@ -2242,7 +2607,9 @@
 
         // قراءة القصة مع تظليل تفاعلي دقيق للكلمات (Karaoke Highlight)
         async function readCurrentPageStory() {
-            const pg = STORY_PAGES[state.currentPageIdx];
+            const pages = getActivePages();
+            const pg = pages[state.currentPageIdx];
+            if (!pg) return;
             renderHighlightedStoryText(pg.storyText);
 
             stopAllSpeech();
@@ -2283,7 +2650,6 @@
             const words = pg.storyText.split(/\s+/);
             const wordEls = document.querySelectorAll('#storyTextContainer .story-word');
 
-            // تقدير توقيت تظليل الكلمات عند استخدام صوت الجهاز الاحتياطي
             const approxTotalMs = Math.max(4500, words.length * (460 / rate));
             const stepMs = approxTotalMs / Math.max(1, words.length);
             let currentIdx = 0;
@@ -2316,7 +2682,7 @@
            ===================================================================== */
         let activeDrag = null;
 
-        function attachPieceDragHandlers(cardEl, pieceObj) {
+        function attachPieceDragHandlers(cardEl, pieceObj, pg, isIllustrated = false) {
             cardEl.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
                 initAudio();
@@ -2326,17 +2692,13 @@
                 let moved = false;
 
                 const ghost = document.getElementById('dragGhost');
-                ghost.innerHTML = `<div class="w-28 h-28 sm:w-32 sm:h-32">${ART[pieceObj.art]}</div>`;
+                ghost.innerHTML = isIllustrated
+                    ? `<div class="flex flex-col items-center gap-1">${buildPhotoStickerCutout(pg.image, pieceObj.x, pieceObj.y, 'w-24 h-24 sm:w-28 sm:h-28', pieceObj.emoji, pieceObj.color)}<span class="sticker-placed-pill text-purple-900 font-black text-xs px-2.5 py-0.5 rounded-full">${pieceObj.name}</span></div>`
+                    : `<div class="w-28 h-28 sm:w-32 sm:h-32">${ART[pieceObj.art]}</div>`;
                 ghost.style.left = `${startX}px`;
                 ghost.style.top = `${startY}px`;
 
-                activeDrag = {
-                    piece: pieceObj,
-                    cardEl,
-                    startX,
-                    startY,
-                    pointerId: e.pointerId
-                };
+                activeDrag = { piece: pieceObj, cardEl, startX, startY, pointerId: e.pointerId };
 
                 const onMove = (ev) => {
                     if (!activeDrag) return;
@@ -2364,7 +2726,6 @@
                     activeDrag = null;
 
                     if (!moved) {
-                        // وضع النقر المباشر (اضغطي القطعة ثم مكانها)
                         playPopSound();
                         state.selectedTapPieceId = pieceObj.id;
                         speakArabic(pieceObj.name);
@@ -2372,7 +2733,6 @@
                         return;
                     }
 
-                    // التحقق من الإفلات قرب مكانها الصحيح داخل الإطار
                     const frame = document.getElementById('storyFrame');
                     const rect = frame.getBoundingClientRect();
                     if (
@@ -2383,14 +2743,13 @@
                         const relY = ((ev.clientY - rect.top) / rect.height) * 100;
                         const d = Math.hypot(relX - pieceObj.x, relY - pieceObj.y);
 
-                        // مسافة التقاط مغناطيسية سخية ومريحة لعمر 5 سنوات
-                        if (d <= 19) {
+                        if (d <= 20) {
                             placePieceSuccess(pieceObj);
                         } else {
                             playWrongSound();
                             cardEl.classList.add('animate-wiggle');
                             setTimeout(() => cardEl.classList.remove('animate-wiggle'), 380);
-                            showToast(`اقتربتِ! ضعي «${pieceObj.name}» فوق ظلّها المضيء ✨`);
+                            showToast(`اقتربتِ! ضعي «${pieceObj.name}» في مكانها المضيء ✨`);
                             speakArabic(pieceObj.prompt);
                         }
                     }
@@ -2408,11 +2767,11 @@
             const rect = frame.getBoundingClientRect();
             const relX = ((clientX - rect.left) / rect.width) * 100;
             const relY = ((clientY - rect.top) / rect.height) * 100;
-            const pg = STORY_PAGES[state.currentPageIdx];
-            const target = pg.pieces.find(p => p.id === pieceId);
+            const pg = getActivePages()[state.currentPageIdx];
+            const target = getPageItems(pg).find(p => p.id === pieceId);
             if (!target) return;
 
-            if (Math.hypot(relX - target.x, relY - target.y) <= 19) {
+            if (Math.hypot(relX - target.x, relY - target.y) <= 20) {
                 const slotEl = document.querySelector(`[data-slot-id="${pieceId}"]`);
                 if (slotEl) slotEl.classList.add('hover-near');
             }
@@ -2423,15 +2782,15 @@
         }
 
         function attemptPlacePiece(selectedId, slotId) {
-            const pg = STORY_PAGES[state.currentPageIdx];
-            const pieceObj = pg.pieces.find(p => p.id === selectedId);
+            const pg = getActivePages()[state.currentPageIdx];
+            const pieceObj = getPageItems(pg).find(p => p.id === selectedId);
             if (!pieceObj) return;
 
             if (selectedId === slotId) {
                 placePieceSuccess(pieceObj);
             } else {
                 playWrongSound();
-                showToast(`حاولي مرة أخرى! ابحثي عن ظل «${pieceObj.name}» ✨`);
+                showToast(`حاولي مرة أخرى! ابحثي عن مكان «${pieceObj.name}» ✨`);
                 speakArabic(pieceObj.prompt);
             }
         }
@@ -2440,27 +2799,47 @@
             state.placedPieces[pieceObj.id] = true;
             state.selectedTapPieceId = null;
 
-            const pg = STORY_PAGES[state.currentPageIdx];
-            const allDone = pg.pieces.every(pc => state.placedPieces[pc.id]);
+            const story = getActiveStory();
+            const pg = getActivePages()[state.currentPageIdx];
+            const items = getPageItems(pg);
+            const allDone = items.every(pc => state.placedPieces[pc.id]);
 
             if (allDone) {
-                state.completedPages[pg.page] = true;
+                state.completedPages[`${story.id}_${pg.page}`] = true;
+                if (story.id === 'princess_layla') state.completedPages[pg.page] = true;
             }
             saveState();
             playSnapSound();
             renderCurrentPage(false);
 
-            // حركة تثبيت سريعة للقطعة التي وُضعت للتو
             const placedSlot = document.querySelector(`[data-slot-id="${pieceObj.id}"]`);
             if (placedSlot) placedSlot.classList.add('animate-snap');
 
-            if (allDone) {
-                playFanfare();
-                launchConfetti();
-                showToast(`🎉 أحسنتِ! استمعي الآن لقصة الصفحة ${getArabicPageNum(pg.page)}!`);
+            const runPostPlacementFlow = () => {
+                if (allDone) {
+                    playFanfare();
+                    launchConfetti();
+                    showToast(`🎉 أحسنتِ! استمعي الآن لقصة الصفحة ${getArabicPageNum(pg.page)}!`);
+                    setTimeout(() => readCurrentPageStory(), 550);
+                } else {
+                    const nextPiece = getNextUnplacedPiece(pg);
+                    if (nextPiece) {
+                        speakArabic(nextPiece.prompt);
+                    }
+                }
+            };
+
+            // إذا كان الملصق يحمل كلمة للتهجئة والكتابة (في القصص المصورة) والكتابة التلقائية مفعّلة -> تفتح النافذة فوراً!
+            if (state.autoWritePopup && pieceObj.word && Array.isArray(pieceObj.letters) && pieceObj.letters.length) {
+                showToast(`🌟 ممتازة! هيا نتهجّى ونكتب كلمة «${pieceObj.word}» بالقلم!`);
                 setTimeout(() => {
-                    readCurrentPageStory();
-                }, 650);
+                    openStickerWriteModal(pieceObj, pg, runPostPlacementFlow);
+                }, 420);
+                return;
+            }
+
+            if (allDone) {
+                runPostPlacementFlow();
             } else {
                 const nextPiece = getNextUnplacedPiece(pg);
                 showToast(`🌟 ممتازة! وضعتِ «${pieceObj.name}» في مكانها!`);
@@ -2471,34 +2850,86 @@
         }
 
         /* =====================================================================
-           9. نافذة التدرب على كلمة الصفحة (تهجئة + تسجيل صوت + كتابة بقلم الآيباد)
+           9. نافذة تهجئة وكتابة الملصق / كلمة الصفحة (نطق + تهجئة + كتابة بقلم الآيباد)
            ===================================================================== */
         let wCanvas = null, wCtx = null, wWidth = 500, wHeight = 220, wListenersReady = false;
 
+        function getCurrentPracticeData() {
+            if (activePracticeWord) return activePracticeWord;
+            const pg = getActivePages()[state.currentPageIdx] || STORY_PAGES[0];
+            return {
+                recKey: `${getActiveStory().id}_p${pg.page}`,
+                word: pg.keyword,
+                wordSpoken: pg.keywordSpoken,
+                letters: pg.keywordLetters,
+                phonetics: pg.keywordPhonetics,
+                title: `تعلّمي واكتبي كلمة «${pg.keyword}» بالقلم`,
+                previewHtml: ''
+            };
+        }
+
         function speakPageKeyword() {
-            const pg = STORY_PAGES[state.currentPageIdx];
-            speakArabic(pg.keywordSpoken);
+            const pg = getActivePages()[state.currentPageIdx];
+            if (pg) speakArabic(pg.keywordSpoken);
         }
 
-        function speakPageKeywordSlow() {
-            const pg = STORY_PAGES[state.currentPageIdx];
-            speakSequence([...pg.keywordPhonetics, pg.keywordSpoken], 250);
+        function speakModalWord() {
+            const data = getCurrentPracticeData();
+            speakArabic(data.wordSpoken);
         }
 
-        function openWordPracticeModal() {
+        function speakModalWordSlow() {
+            const data = getCurrentPracticeData();
+            speakSequence([...(data.phonetics || []), data.wordSpoken], 250);
+        }
+
+        function openStickerWriteModal(pieceObj, pg, afterClose = null) {
+            const previewHtml = pg && pg.image
+                ? buildPhotoStickerCutout(pg.image, pieceObj.x, pieceObj.y, 'w-20 h-20 sm:w-24 sm:h-24', pieceObj.emoji, pieceObj.color)
+                : '';
+            openWordPracticeModal({
+                recKey: pieceObj.id,
+                word: pieceObj.word,
+                wordSpoken: pieceObj.wordSpoken || pieceObj.word,
+                letters: pieceObj.letters,
+                phonetics: pieceObj.phonetics,
+                title: `أحسنتِ! تهجّي واكتبي كلمة «${pieceObj.word}» بالقلم`,
+                previewHtml,
+                autoSpell: true
+            }, afterClose);
+        }
+
+        function openWordPracticeModal(customTarget = null, afterClose = null) {
             playPopSound();
-            const pg = STORY_PAGES[state.currentPageIdx];
-            document.getElementById('modalWordBig').textContent = pg.keyword;
+            activePracticeWord = customTarget || null;
+            pendingAfterPracticeClose = typeof afterClose === 'function' ? afterClose : null;
+            const data = getCurrentPracticeData();
+
+            const titleEl = document.getElementById('modalPracticeTitle');
+            if (titleEl) titleEl.textContent = data.title || 'تعلّمي وتهجّي واكتبي الكلمة بالقلم!';
+
+            const prevEl = document.getElementById('modalStickerPreview');
+            if (prevEl) {
+                if (data.previewHtml) {
+                    prevEl.innerHTML = data.previewHtml;
+                    prevEl.classList.remove('hidden');
+                } else {
+                    prevEl.innerHTML = '';
+                    prevEl.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('modalWordBig').textContent = data.word;
 
             const lBox = document.getElementById('modalWordLetters');
             lBox.innerHTML = '';
-            pg.keywordLetters.forEach((ch, idx) => {
+            (data.letters || []).forEach((ch, idx) => {
                 const b = document.createElement('button');
                 b.className = 'btn-bubbly bg-white border-2 border-purple-200 text-purple-700 font-black text-2xl px-3.5 py-1.5 rounded-xl';
                 b.textContent = ch;
                 b.onclick = () => {
                     playPopSound();
-                    speakArabic(pg.keywordPhonetics[idx]);
+                    speakArabic((data.phonetics && data.phonetics[idx]) || ch);
                 };
                 lBox.appendChild(b);
             });
@@ -2512,12 +2943,25 @@
                 clearWriteCanvas();
             });
 
-            setTimeout(() => speakArabic(`اُكْتُبِي كَلِمَةَ ${pg.keywordSpoken} بِقَلَمِكِ السِّحْرِيِّ!`), 250);
+            setTimeout(() => {
+                if (data.autoSpell && data.phonetics && data.phonetics.length) {
+                    speakSequence([`أَحْسَنْتِ! ${data.wordSpoken}`, ...data.phonetics, `اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِالْقَلَمِ!`], 220);
+                } else {
+                    speakArabic(`اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِقَلَمِكِ السِّحْرِيِّ!`);
+                }
+            }, 260);
         }
 
-        function closeWordPracticeModal() {
+        function closeWordPracticeModal(runCallback = true) {
             stopWordRecording();
+            stopAllSpeech();
             document.getElementById('wordPracticeModal').classList.add('hidden');
+            const cb = pendingAfterPracticeClose;
+            pendingAfterPracticeClose = null;
+            activePracticeWord = null;
+            if (runCallback && typeof cb === 'function') {
+                setTimeout(cb, 220);
+            }
         }
 
         function initWriteCanvas() {
@@ -2576,24 +3020,24 @@
         function redrawWriteCanvas() {
             if (!wCtx) return;
             wCtx.clearRect(0, 0, wWidth, wHeight);
-            const pg = STORY_PAGES[state.currentPageIdx];
-            const fs = Math.min(wWidth * 0.28, wHeight * 0.62, 145);
+            const data = getCurrentPracticeData();
+            const wordLen = (data.word || '').replace(/[\u064B-\u0652]/g, '').length || 4;
+            const scaleFactor = wordLen > 5 ? 0.21 : 0.27;
+            const fs = Math.min(wWidth * scaleFactor, wHeight * 0.60, 140);
 
-            // الظل المنقط للكلمة
             wCtx.save();
             wCtx.font = `800 ${fs}px 'Tajawal', sans-serif`;
             wCtx.textAlign = 'center';
             wCtx.textBaseline = 'middle';
             wCtx.direction = 'rtl';
             wCtx.fillStyle = 'rgba(124, 58, 237, 0.14)';
-            wCtx.fillText(pg.keyword, wWidth / 2, wHeight * 0.54);
+            wCtx.fillText(data.word, wWidth / 2, wHeight * 0.54);
             wCtx.setLineDash([6, 6]);
             wCtx.lineWidth = 2.2;
             wCtx.strokeStyle = 'rgba(124, 58, 237, 0.42)';
-            wCtx.strokeText(pg.keyword, wWidth / 2, wHeight * 0.54);
+            wCtx.strokeText(data.word, wWidth / 2, wHeight * 0.54);
             wCtx.restore();
 
-            // خطوط الطفلة
             wCtx.lineCap = 'round';
             wCtx.lineJoin = 'round';
             for (const st of state.writeStrokes) {
@@ -2638,10 +3082,15 @@
         function celebrateWordWritten() {
             playFanfare();
             launchConfetti();
-            const pg = STORY_PAGES[state.currentPageIdx];
-            showToast(`🌟 ما شاء الله! خطّكِ في كلمة «${pg.keyword}» رائع!`);
-            speakArabic(`مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ ${pg.keywordSpoken} بِخَطٍّ جَمِيلٍ!`);
-            setTimeout(() => closeWordPracticeModal(), 900);
+            const data = getCurrentPracticeData();
+            showToast(`🌟 ما شاء الله! خطّكِ في كلمة «${data.word}» رائع!`);
+            const cb = pendingAfterPracticeClose;
+            pendingAfterPracticeClose = null;
+            speakArabic(`مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ ${data.wordSpoken} بِخَطٍّ جَمِيلٍ!`);
+            setTimeout(() => {
+                closeWordPracticeModal(false);
+                if (typeof cb === 'function') setTimeout(cb, 350);
+            }, 1100);
         }
 
         // تسجيل صوت الطفلة في نافذة الكلمة
@@ -2659,7 +3108,7 @@
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 const rec = new MediaRecorder(stream);
                 const chunks = [];
-                const pg = STORY_PAGES[state.currentPageIdx];
+                const data = getCurrentPracticeData();
 
                 rec.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
                 rec.onstop = () => {
@@ -2667,8 +3116,8 @@
                     state.activeRecorder = null;
                     if (chunks.length) {
                         const blob = new Blob(chunks, { type: rec.mimeType || 'audio/mp4' });
-                        if (state.wordRecordings[pg.page]) URL.revokeObjectURL(state.wordRecordings[pg.page]);
-                        state.wordRecordings[pg.page] = URL.createObjectURL(blob);
+                        if (state.wordRecordings[data.recKey]) URL.revokeObjectURL(state.wordRecordings[data.recKey]);
+                        state.wordRecordings[data.recKey] = URL.createObjectURL(blob);
                         playSnapSound();
                         showToast('🎙️ تم تسجيل صوتكِ! اضغطي «اسمعي صوتكِ»');
                     }
@@ -2690,8 +3139,8 @@
         }
 
         function playWordRecording() {
-            const pg = STORY_PAGES[state.currentPageIdx];
-            const url = state.wordRecordings[pg.page];
+            const data = getCurrentPracticeData();
+            const url = state.wordRecordings[data.recKey];
             if (!url) return;
             stopAllSpeech();
             const a = new Audio(url);
@@ -2699,9 +3148,9 @@
         }
 
         function updateWordRecButtons() {
-            const pg = STORY_PAGES[state.currentPageIdx];
+            const data = getCurrentPracticeData();
             const isRec = state.activeRecorder && state.activeRecorder.state === 'recording';
-            const hasRec = Boolean(state.wordRecordings[pg.page]);
+            const hasRec = Boolean(state.wordRecordings[data.recKey]);
             const recBtn = document.getElementById('recWordBtn');
             const recIcon = document.getElementById('recWordIcon');
             const recText = document.getElementById('recWordText');
@@ -3193,6 +3642,7 @@
         window.onload = function () {
             document.getElementById('welcomePrincessArt').innerHTML = ART.princess;
             updateGlobalCounters();
+            loadStoriesCatalog();
             loadVoices();
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.onvoiceschanged = loadVoices;
