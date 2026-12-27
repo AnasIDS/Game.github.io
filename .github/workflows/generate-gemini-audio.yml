@@ -1,0 +1,88 @@
+name: Generate Arabic Studio Audio (Gemini TTS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: 'Gemini TTS Arabic narrator voice'
+        required: false
+        default: 'Sulafat'
+        type: choice
+        options:
+          - Sulafat
+          - Aoede
+          - Leda
+          - Achernar
+          - Zephyr
+      model:
+        description: 'Gemini TTS model'
+        required: false
+        default: 'gemini-2.5-flash-preview-tts'
+        type: choice
+        options:
+          - gemini-2.5-flash-preview-tts
+          - gemini-2.5-pro-preview-tts
+      scope:
+        description: 'Phrases to record (all or stories only)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - stories
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: generate-arabic-audio
+  cancel-in-progress: false
+
+jobs:
+  generate-gemini-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python & ffmpeg
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Record Arabic narration with Gemini TTS
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "GEMINI_API_KEY secret is not configured in GitHub repository Settings -> Secrets -> Actions."
+            exit 1
+          fi
+          python3 scripts/generate_gemini_audio.py "${{ inputs.model || 'gemini-2.5-flash-preview-tts' }}" "${{ inputs.voice || 'Sulafat' }}" "${{ inputs.scope || 'all' }}"
+
+      - name: Commit Gemini studio audio clips
+        id: commit_audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Update Arabic Gemini TTS studio audio clips"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger GitHub Pages rebuild
+        if: steps.commit_audio.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

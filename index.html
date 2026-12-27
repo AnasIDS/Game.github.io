@@ -129,8 +129,8 @@
         }
 
         @keyframes slotBoxPulse {
-            0%, 100% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 14px rgba(245, 158, 11, 0.55); }
-            50% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 0 24px rgba(236, 72, 153, 0.78); }
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7)); }
+            50% { filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.95)); }
         }
         .slot-box-active-pulse {
             animation: slotBoxPulse 1.45s ease-in-out infinite;
@@ -202,14 +202,29 @@
             filter: drop-shadow(0 0 18px #22c55e) !important;
         }
 
-        /* ملصق الشخصية أو الغرض الكامل المقصوص بدقة من الصورة الأصلية (Whole-Object Die-Cut Sticker) */
+        /* ملصق مقصوص حول الشخصية أو الغرض بالضبط (True Contour Die-Cut Sticker - بدون مربع!) */
+        .contour-sticker-img {
+            display: block;
+            object-fit: contain;
+            pointer-events: none;
+            user-select: none;
+            filter:
+                drop-shadow(2px 0 0 #ffffff)
+                drop-shadow(-2px 0 0 #ffffff)
+                drop-shadow(0 2px 0 #ffffff)
+                drop-shadow(0 -2px 0 #ffffff)
+                drop-shadow(0 7px 14px rgba(15, 23, 42, 0.22));
+            transition: transform 0.16s ease;
+        }
+
+        /* احتياطي في حال عدم توفر صورة مقصوصة بعد */
         .whole-sticker-cutout {
             position: relative;
             overflow: hidden;
             border-radius: 16px;
             border: 3px solid #ffffff;
             background: #fffaf0;
-            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18), 0 0 0 2px rgba(236, 72, 153, 0.3);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
         }
         .whole-sticker-cutout img {
             position: absolute;
@@ -218,41 +233,46 @@
             user-select: none;
         }
 
-        /* فتحة الملصق الكامل فوق الصورة (تغطي الشخصية أو الغرض بأكمله) */
+        /* فتحة الملصق المطابقة تماماً لحدود الشخصية/الغرض فوق الصورة (بدون أي إطار مربع!) */
         .sticker-box-slot {
             position: absolute;
-            border-radius: 18px;
-            transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.2s ease;
+            cursor: pointer;
+            transition: transform 0.18s ease, filter 0.2s ease;
         }
         .sticker-box-slot.hover-near {
-            transform: scale(1.035) !important;
-            border-color: #22c55e !important;
-            box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.45), 0 0 24px rgba(34, 197, 94, 0.65) !important;
+            transform: scale(1.045) !important;
+            filter: drop-shadow(0 0 14px #22c55e) drop-shadow(0 0 6px #16a34a) !important;
         }
-        /* فتحة فارغة مطموسة تبدو وكأن الشخصية أو الغرض منزوع بالكامل من الصفحة */
-        .sticker-peeled-hole {
-            background: rgba(255, 250, 240, 0.9);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 3px dashed #ec4899;
-            box-shadow: inset 0 0 18px rgba(124, 58, 237, 0.12), 0 0 0 3px rgba(255, 255, 255, 0.72);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            cursor: pointer;
+        /* الشكل المنزوع من الصورة: ظل أبيض ناعم يطابق حدود الشخصية أو الغرض بالضبط */
+        .contour-peeled-img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            pointer-events: none;
+            user-select: none;
+            filter:
+                brightness(0) invert(1) opacity(0.93)
+                drop-shadow(2px 0 0 var(--slot-accent, #ec4899))
+                drop-shadow(-2px 0 0 var(--slot-accent, #ec4899))
+                drop-shadow(0 2px 0 var(--slot-accent, #ec4899))
+                drop-shadow(0 -2px 0 var(--slot-accent, #ec4899));
         }
-        /* بعد إعادة إلصاق الشخصية/الغرض: ينكشف المشهد الأصلي كاملاً بوضوح مع إطار ناعم وبطاقة الاسم */
-        .sticker-restored-slot {
-            background: transparent;
-            border: 2px solid rgba(255, 255, 255, 0.68);
-            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
-            cursor: pointer;
+        /* بعد إرجاع الملصق: تظهر الشخصية/الغرض بحقيقتها مع توهج خفيف حول حدودها عند اللمس */
+        .contour-restored-img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            pointer-events: none;
+            user-select: none;
+            transition: filter 0.2s ease;
         }
-        .sticker-restored-slot:hover {
-            border-color: #ffffff;
-            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.45);
+        .sticker-box-slot:hover .contour-restored-img {
+            filter:
+                drop-shadow(2px 0 0 #ffffff)
+                drop-shadow(-2px 0 0 #ffffff)
+                drop-shadow(0 2px 0 #ffffff)
+                drop-shadow(0 -2px 0 #ffffff)
+                drop-shadow(0 0 10px rgba(236, 72, 153, 0.55));
         }
         .sticker-placed-pill {
             background: rgba(255, 255, 255, 0.96);
@@ -744,15 +764,21 @@
                 </div>
             </div>
 
+            <!-- شريط حالة التحقّق من صحة الكتابة -->
+            <div id="writeFeedbackBanner" class="hidden rounded-2xl px-4 py-2.5 text-sm sm:text-base font-extrabold flex items-center justify-between gap-2 border-2 transition-all">
+                <span id="writeFeedbackText"></span>
+                <span id="writeFeedbackScore" class="shrink-0 font-black"></span>
+            </div>
+
             <!-- دفتر الكتابة -->
             <div id="writeCanvasContainer" class="relative w-full h-52 sm:h-60 notebook-bg rounded-2xl border-4 border-purple-200 overflow-hidden">
                 <canvas id="writeCanvas"></canvas>
             </div>
 
             <div class="flex flex-wrap justify-center gap-3">
-                <button onclick="celebrateWordWritten()" class="btn-bubbly btn-green text-white font-title text-lg sm:text-xl px-7 py-3 rounded-2xl flex items-center gap-2">
-                    <span>أحسنتِ! انتهيتُ من الكتابة</span>
-                    <span>🌟</span>
+                <button id="checkWriteBtn" onclick="celebrateWordWritten()" class="btn-bubbly btn-green text-white font-title text-lg sm:text-xl px-7 py-3 rounded-2xl flex items-center gap-2">
+                    <span>تحقّقي من كتابتي</span>
+                    <span>✓</span>
                 </button>
                 <button onclick="closeWordPracticeModal()" class="btn-bubbly bg-slate-100 border-2 border-slate-200 text-slate-600 font-bold text-base px-5 py-3 rounded-2xl">
                     تخطي ⏭️
@@ -2615,6 +2641,9 @@
         }
 
         function getStickerBox(pc) {
+            if (Array.isArray(pc.cutoutBox) && pc.cutoutBox.length === 4) {
+                return pc.cutoutBox;
+            }
             if (Array.isArray(pc.box) && pc.box.length === 4) {
                 return pc.box;
             }
@@ -2628,12 +2657,19 @@
             ];
         }
 
-        // قصّ الشخصية أو الغرض بأكمله من صورة الصفحة الأصلية بنفس نسبه الحقيقية بدون أي قصّ أو تشويه
+        // عرض ملصق مقصوص حول الشخصية أو الغرض بالضبط (بدون أي مربع أو خلفية!)
         function buildWholeStickerCutout(imgSrc, pc, maxW = 128, maxH = 112) {
+            if (pc.cutoutImage) {
+                return `
+                    <div class="relative flex items-center justify-center shrink-0" style="width:${maxW}px;height:${maxH}px;">
+                        <img src="${pc.cutoutImage}" alt="${pc.name || ''}" draggable="false" class="contour-sticker-img" style="max-width:${maxW}px;max-height:${maxH}px;">
+                    </div>
+                `;
+            }
+            // احتياطي تلقائي لأي صفحة جديدة قبل استخراج قصاصتها
             const [x1, y1, x2, y2] = getStickerBox(pc);
             const bw = Math.max(4, x2 - x1);
             const bh = Math.max(4, y2 - y1);
-            // نسبة العرض إلى الارتفاع الحقيقية على صورة 16:9
             const aspect = (bw * 16) / (bh * 9);
 
             let wPx = maxW;
@@ -2649,12 +2685,10 @@
             const imgH = (10000 / bh).toFixed(2);
             const imgLeft = (-(x1 / bw) * 100).toFixed(2);
             const imgTop = (-(y1 / bh) * 100).toFixed(2);
-            const accent = pc.color || '#ec4899';
 
             return `
-                <div class="whole-sticker-cutout shrink-0" style="width:${wPx}px;height:${hPx}px;box-shadow: 0 8px 18px rgba(15,23,42,0.18), 0 0 0 2.5px ${accent}66;">
+                <div class="whole-sticker-cutout shrink-0" style="width:${wPx}px;height:${hPx}px;">
                     <img src="${imgSrc}" alt="${pc.name || ''}" draggable="false" style="width:${imgW}%;height:${imgH}%;left:${imgLeft}%;top:${imgTop}%;">
-                    ${pc.emoji ? `<span class="absolute bottom-1 right-1 bg-white/95 rounded-full w-6 h-6 flex items-center justify-center text-xs shadow border border-slate-100">${pc.emoji}</span>` : ''}
                 </div>
             `;
         }
@@ -2756,9 +2790,9 @@
 
             const trayH = document.getElementById('trayHeading');
             const traySub = document.getElementById('traySubheading');
-            if (trayH) trayH.textContent = isIllustrated ? '🏷️ شخصيات وأغراض الصفحة' : '🧩 شخصيات وعناصر الصفحة';
+            if (trayH) trayH.textContent = isIllustrated ? '🏷️ ملصقات الصفحة المقصوصة' : '🧩 شخصيات وعناصر الصفحة';
             if (traySub) traySub.textContent = isIllustrated
-                ? 'اسحبي كل شخصية أو غرض كامل إلى مكانه الفارغ في الصورة ✏️'
+                ? 'اسحبي كل شخصية أو غرض إلى ظله الأبيض في الصورة ✏️'
                 : 'اسحبي القطعة إلى مكانها (أو اضغطي عليها ثم مكانها)';
 
             // أزرار السابق والتالي
@@ -2801,11 +2835,13 @@
                     slot.style.width = `${bw}%`;
                     slot.style.height = `${bh}%`;
                     slot.style.zIndex = String(isPlaced ? areaZ : areaZ + 4);
+                    slot.style.setProperty('--slot-accent', isRequested ? '#ec4899' : (pc.color || '#8b5cf6'));
 
                     if (isPlaced) {
-                        slot.className = 'sticker-box-slot sticker-restored-slot';
+                        slot.className = 'sticker-box-slot';
                         slot.innerHTML = `
-                            <span class="sticker-placed-pill absolute -bottom-2.5 left-1/2 -translate-x-1/2 text-purple-950 font-black text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full whitespace-nowrap" style="border-color:${pc.color || '#ec4899'}">
+                            ${pc.cutoutImage ? `<img src="${pc.cutoutImage}" alt="${pc.name}" draggable="false" class="contour-restored-img">` : ''}
+                            <span class="sticker-placed-pill absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/4 text-purple-950 font-black text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full whitespace-nowrap z-10" style="border-color:${pc.color || '#ec4899'}">
                                 ${pc.emoji ? `${pc.emoji} ` : ''}${pc.name} ✏️
                             </span>
                         `;
@@ -2814,12 +2850,19 @@
                             openStickerWriteModal(pc, pg, null);
                         };
                     } else {
-                        slot.className = `sticker-box-slot sticker-peeled-hole ${isRequested ? 'slot-box-active-pulse' : ''}`;
-                        slot.style.borderColor = isRequested ? '#ec4899' : (pc.color || '#8b5cf6');
-                        slot.innerHTML = `
-                            <span class="text-2xl sm:text-3xl opacity-75 drop-shadow-sm pointer-events-none">${pc.emoji || '✨'}</span>
-                            ${isRequested ? `<span class="bg-pink-600 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow pointer-events-none">${pc.name}</span>` : ''}
-                        `;
+                        slot.className = `sticker-box-slot ${isRequested ? 'slot-box-active-pulse' : ''}`;
+                        if (pc.cutoutImage) {
+                            slot.innerHTML = `
+                                <img src="${pc.cutoutImage}" alt="" draggable="false" class="contour-peeled-img">
+                                ${isRequested ? `<span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-pink-600/95 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-lg pointer-events-none z-10">${pc.name}</span>` : ''}
+                            `;
+                        } else {
+                            slot.innerHTML = `
+                                <div class="w-full h-full rounded-full bg-white/80 border-2 border-dashed border-pink-400 flex items-center justify-center">
+                                    <span class="text-2xl opacity-75">${pc.emoji || '✨'}</span>
+                                </div>
+                            `;
+                        }
                         slot.onclick = () => {
                             if (state.selectedTapPieceId) {
                                 attemptPlacePiece(state.selectedTapPieceId, pc.id);
@@ -3053,14 +3096,17 @@
         let activeDrag = null;
 
         function isPointInStickerTarget(relX, relY, target) {
-            if (Array.isArray(target.box) && target.box.length === 4) {
-                const [x1, y1, x2, y2] = target.box;
-                const pad = 7;
+            const box = (Array.isArray(target.cutoutBox) && target.cutoutBox.length === 4)
+                ? target.cutoutBox
+                : ((Array.isArray(target.box) && target.box.length === 4) ? target.box : null);
+            if (box) {
+                const [x1, y1, x2, y2] = box;
+                const pad = 6;
                 if (relX >= x1 - pad && relX <= x2 + pad && relY >= y1 - pad && relY <= y2 + pad) {
                     return true;
                 }
             }
-            return Math.hypot(relX - target.x, relY - target.y) <= 19;
+            return Math.hypot(relX - target.x, relY - target.y) <= 18;
         }
 
         function attachPieceDragHandlers(cardEl, pieceObj, pg, isIllustrated = false) {
@@ -3345,6 +3391,34 @@
             }
         }
 
+        let writeHintCanvas = null;
+
+        function hideWriteFeedback() {
+            const box = document.getElementById('writeFeedbackBanner');
+            if (box) box.classList.add('hidden');
+        }
+
+        function showWriteFeedback(kind, msg, scoreText = '') {
+            const box = document.getElementById('writeFeedbackBanner');
+            const txt = document.getElementById('writeFeedbackText');
+            const sc = document.getElementById('writeFeedbackScore');
+            if (!box || !txt || !sc) return;
+            const styles = {
+                error: 'bg-rose-50 border-rose-300 text-rose-800',
+                warn: 'bg-amber-50 border-amber-300 text-amber-900',
+                ok: 'bg-emerald-50 border-emerald-300 text-emerald-800'
+            };
+            box.className = `rounded-2xl px-4 py-2.5 text-sm sm:text-base font-extrabold flex items-center justify-between gap-2 border-2 transition-all animate-pop ${styles[kind] || styles.warn}`;
+            txt.textContent = msg;
+            sc.textContent = scoreText;
+        }
+
+        function getWriteGuideFontSize(word, w, h) {
+            const wordLen = (word || '').replace(/[\u064B-\u0652\u0670]/g, '').length || 4;
+            const scaleFactor = wordLen > 5 ? 0.21 : 0.27;
+            return Math.min(w * scaleFactor, h * 0.60, 140);
+        }
+
         function initWriteCanvas() {
             wCanvas = document.getElementById('writeCanvas');
             if (!wCanvas) return;
@@ -3355,6 +3429,8 @@
                 if (state.writePalmOnly && e.pointerType !== 'pen') return;
                 e.preventDefault();
                 wCanvas.setPointerCapture(e.pointerId);
+                writeHintCanvas = null;
+                hideWriteFeedback();
                 const r = wCanvas.getBoundingClientRect();
                 const x = e.clientX - r.left, y = e.clientY - r.top;
                 const p = (e.pointerType === 'pen' && e.pressure > 0) ? Math.max(0.25, Math.min(1, e.pressure)) : 0.55;
@@ -3402,9 +3478,7 @@
             if (!wCtx) return;
             wCtx.clearRect(0, 0, wWidth, wHeight);
             const data = getCurrentPracticeData();
-            const wordLen = (data.word || '').replace(/[\u064B-\u0652]/g, '').length || 4;
-            const scaleFactor = wordLen > 5 ? 0.21 : 0.27;
-            const fs = Math.min(wWidth * scaleFactor, wHeight * 0.60, 140);
+            const fs = getWriteGuideFontSize(data.word, wWidth, wHeight);
 
             wCtx.save();
             wCtx.font = `800 ${fs}px 'Tajawal', sans-serif`;
@@ -3419,11 +3493,26 @@
             wCtx.strokeText(data.word, wWidth / 2, wHeight * 0.54);
             wCtx.restore();
 
+            // إذا وجدت أجزاء ناقصة بعد التحقق، نضيئها بلون وردي واضح فوق الكلمة لمساعدة الطفلة
+            if (writeHintCanvas) {
+                wCtx.save();
+                wCtx.drawImage(writeHintCanvas, 0, 0, wWidth, wHeight);
+                wCtx.restore();
+            }
+
             wCtx.lineCap = 'round';
             wCtx.lineJoin = 'round';
             for (const st of state.writeStrokes) {
                 const pts = st.pts;
                 if (!pts.length) continue;
+                if (pts.length === 1) {
+                    const pt = pts[0];
+                    wCtx.beginPath();
+                    wCtx.arc(pt.nx * wWidth, pt.ny * wHeight, (9 + pt.p * 12) / 2, 0, Math.PI * 2);
+                    wCtx.fillStyle = st.rainbow ? `hsl(${pt.h}, 92%, 55%)` : st.color;
+                    wCtx.fill();
+                    continue;
+                }
                 for (let i = 1; i < pts.length; i++) {
                     const a = pts[i - 1], b = pts[i];
                     wCtx.beginPath();
@@ -3457,21 +3546,232 @@
         function clearWriteCanvas() {
             playPopSound();
             state.writeStrokes = [];
+            writeHintCanvas = null;
+            hideWriteFeedback();
             redrawWriteCanvas();
         }
 
+        // محرك التحقّق الفعلي من صحة كتابة الكلمة العربية فوق الحروف المنقّطة
+        function evaluateArabicHandwriting(word) {
+            const strokes = state.writeStrokes || [];
+            let totalPathPx = 0;
+            for (const st of strokes) {
+                const pts = st.pts || [];
+                if (pts.length === 1) totalPathPx += 6;
+                for (let i = 1; i < pts.length; i++) {
+                    const a = pts[i - 1], b = pts[i];
+                    totalPathPx += Math.hypot((b.nx - a.nx) * wWidth, (b.ny - a.ny) * wHeight);
+                }
+            }
+            if (!strokes.length || totalPathPx < 35) {
+                return { ok: false, reason: 'empty', coverage: 0, precision: 0, score: 0, hintCanvas: null };
+            }
+
+            const evalW = 360;
+            const evalH = Math.max(120, Math.round(evalW * (wHeight / Math.max(1, wWidth))));
+            const scale = evalW / Math.max(1, wWidth);
+            const fs = getWriteGuideFontSize(word, wWidth, wHeight) * scale;
+            const baseWord = (word || '').replace(/[\u064B-\u0652\u0670]/g, '') || word;
+
+            const makeC = () => {
+                const c = document.createElement('canvas');
+                c.width = evalW; c.height = evalH;
+                return c;
+            };
+
+            // 1. قناع الحروف الأساسية المطلوبة (بدون الحركات الصغيرة حتى لا يُعاقَب الطفل إن لم يرسم الفتحة)
+            const baseC = makeC();
+            const baseG = baseC.getContext('2d');
+            baseG.font = `800 ${fs}px 'Tajawal', sans-serif`;
+            baseG.textAlign = 'center';
+            baseG.textBaseline = 'middle';
+            baseG.direction = 'rtl';
+            baseG.fillStyle = '#000';
+            baseG.fillText(baseWord, evalW / 2, evalH * 0.54);
+
+            // 2. الممرّ المسموح به حول الكلمة كاملة (شاملاً التشكيل لمنع معاقبة من يرسم الحركات)
+            const corrC = makeC();
+            const corrG = corrC.getContext('2d');
+            corrG.font = `800 ${fs}px 'Tajawal', sans-serif`;
+            corrG.textAlign = 'center';
+            corrG.textBaseline = 'middle';
+            corrG.direction = 'rtl';
+            corrG.lineJoin = 'round';
+            corrG.lineCap = 'round';
+            corrG.lineWidth = Math.max(22, fs * 0.34);
+            corrG.strokeStyle = '#000';
+            corrG.fillStyle = '#000';
+            corrG.strokeText(word, evalW / 2, evalH * 0.54);
+            corrG.fillText(word, evalW / 2, evalH * 0.54);
+
+            // 3. رسم خط الطفلة (نسخة رفيعة لحساب الدقّة + نسخة بسماكة تسامح لحساب التغطية)
+            const drawStrokesOn = (g, lineWidthPx) => {
+                g.lineCap = 'round';
+                g.lineJoin = 'round';
+                g.strokeStyle = '#000';
+                g.fillStyle = '#000';
+                g.lineWidth = lineWidthPx;
+                for (const st of strokes) {
+                    const pts = st.pts || [];
+                    if (!pts.length) continue;
+                    if (pts.length === 1) {
+                        g.beginPath();
+                        g.arc(pts[0].nx * evalW, pts[0].ny * evalH, lineWidthPx / 2, 0, Math.PI * 2);
+                        g.fill();
+                        continue;
+                    }
+                    g.beginPath();
+                    g.moveTo(pts[0].nx * evalW, pts[0].ny * evalH);
+                    for (let i = 1; i < pts.length; i++) {
+                        g.lineTo(pts[i].nx * evalW, pts[i].ny * evalH);
+                    }
+                    g.stroke();
+                }
+            };
+
+            const userThinC = makeC();
+            drawStrokesOn(userThinC.getContext('2d'), Math.max(7, 11 * scale));
+
+            const userWideC = makeC();
+            drawStrokesOn(userWideC.getContext('2d'), Math.max(18, fs * 0.28));
+
+            const baseD = baseG.getImageData(0, 0, evalW, evalH).data;
+            const corrD = corrG.getImageData(0, 0, evalW, evalH).data;
+            const thinD = userThinC.getContext('2d').getImageData(0, 0, evalW, evalH).data;
+            const wideD = userWideC.getContext('2d').getImageData(0, 0, evalW, evalH).data;
+
+            // إعداد طبقة إبراز الأجزاء الناقصة باللون الوردي/المرجاني
+            const hintC = makeC();
+            const hintG = hintC.getContext('2d');
+            const hintImg = hintG.createImageData(evalW, evalH);
+            const hintD = hintImg.data;
+
+            let totalBase = 0, coveredBase = 0;
+            let totalUser = 0, onTrackUser = 0;
+            let minX = evalW, maxX = 0;
+
+            for (let y = 0; y < evalH; y++) {
+                for (let x = 0; x < evalW; x++) {
+                    const idx = (y * evalW + x) * 4 + 3;
+                    const isBase = baseD[idx] > 70;
+                    const isCorr = corrD[idx] > 40;
+                    const isThin = thinD[idx] > 60;
+                    const isWide = wideD[idx] > 60;
+
+                    if (isBase) {
+                        totalBase++;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (isWide) {
+                            coveredBase++;
+                        } else {
+                            // جزء لم يُكتب بعد -> نضيئه بلون وردي مرجاني
+                            hintD[idx - 3] = 244;
+                            hintD[idx - 2] = 63;
+                            hintD[idx - 1] = 94;
+                            hintD[idx] = 185;
+                        }
+                    }
+                    if (isThin) {
+                        totalUser++;
+                        if (isCorr) onTrackUser++;
+                    }
+                }
+            }
+            hintG.putImageData(hintImg, 0, 0);
+
+            if (totalBase < 20 || totalUser < 15) {
+                return { ok: false, reason: 'empty', coverage: 0, precision: 0, score: 0, hintCanvas: null };
+            }
+
+            // التحقق من تغطية كل أجزاء الكلمة أفقياً (يمين / وسط / يسار) لمنع الاكتفاء بكتابة حرف واحد فقط
+            const numSlices = Math.min(5, Math.max(3, baseWord.length));
+            const spanW = Math.max(1, maxX - minX + 1);
+            const sliceTotal = new Array(numSlices).fill(0);
+            const sliceCov = new Array(numSlices).fill(0);
+
+            for (let y = 0; y < evalH; y++) {
+                for (let x = minX; x <= maxX; x++) {
+                    const idx = (y * evalW + x) * 4 + 3;
+                    if (baseD[idx] > 70) {
+                        const s = Math.min(numSlices - 1, Math.floor(((x - minX) / spanW) * numSlices));
+                        sliceTotal[s]++;
+                        if (wideD[idx] > 60) sliceCov[s]++;
+                    }
+                }
+            }
+
+            let missedSlices = 0;
+            for (let s = 0; s < numSlices; s++) {
+                if (sliceTotal[s] >= 18 && (sliceCov[s] / sliceTotal[s]) < 0.34) {
+                    missedSlices++;
+                }
+            }
+
+            const coverage = coveredBase / totalBase;
+            const precision = onTrackUser / totalUser;
+            const inkRatio = totalUser / totalBase;
+            const score = Math.min(100, Math.round((coverage * 0.65 + precision * 0.35) * 100));
+
+            // رفض الشخبطة أو الكتابة العشوائية خارج الحروف
+            if (precision < 0.52 || inkRatio > 4.2) {
+                return { ok: false, reason: 'messy', coverage, precision, score, hintCanvas: hintC };
+            }
+
+            // رفض الكتابة الناقصة (تغطية أقل من 62% أو وجود حرف/جزء كامل غير مكتوب)
+            if (coverage < 0.62 || missedSlices > 0) {
+                return { ok: false, reason: 'incomplete', coverage, precision, score, hintCanvas: hintC };
+            }
+
+            return { ok: true, reason: 'ok', coverage, precision, score, hintCanvas: null };
+        }
+
         function celebrateWordWritten() {
+            const data = getCurrentPracticeData();
+            const res = evaluateArabicHandwriting(data.word);
+            const checkBtn = document.getElementById('checkWriteBtn');
+
+            if (!res.ok) {
+                playWrongSound();
+                if (checkBtn) {
+                    checkBtn.classList.add('animate-wiggle');
+                    setTimeout(() => checkBtn.classList.remove('animate-wiggle'), 380);
+                }
+
+                if (res.reason === 'empty') {
+                    writeHintCanvas = null;
+                    redrawWriteCanvas();
+                    showWriteFeedback('warn', '✏️ اكتبي الكلمة أولاً بقلمكِ فوق الحروف المنقّطة!');
+                    speakArabic('اُكْتُبِي الْكَلِمَةَ أَوَّلًا بِقَلَمِكِ فَوْقَ الْحُرُوفِ الْمُنَقَّطَةِ!');
+                } else if (res.reason === 'messy') {
+                    writeHintCanvas = res.hintCanvas;
+                    redrawWriteCanvas();
+                    showWriteFeedback('error', '🖍️ توجد خطوط خارج الحروف! اضغطي «مسح» واكتبي بهدوء فوق الخط المنقّط.', `الدقّة ${Math.round(res.precision * 100)}%`);
+                    speakArabic('حَاوِلِي الْكِتَابَةَ بِدِقَّةٍ فَوْقَ الْخَطِّ الْمُنَقَّطِ!');
+                } else {
+                    writeHintCanvas = res.hintCanvas;
+                    redrawWriteCanvas();
+                    showWriteFeedback('warn', '✨ اقتربتِ! أكملي كتابة الأجزاء المضيئة باللون الوردي من الكلمة.', `الاكتمال ${Math.round(res.coverage * 100)}%`);
+                    speakArabic('أَحْسَنْتِ، أَكْمِلِي كِتَابَةَ بَقِيَّةِ حُرُوفِ الْكَلِمَةِ!');
+                }
+                return;
+            }
+
+            // نجحت الكتابة بدقة!
+            writeHintCanvas = null;
+            redrawWriteCanvas();
+            const stars = res.score >= 82 ? '⭐⭐⭐' : '⭐⭐';
+            showWriteFeedback('ok', `🌟 رائع! كتبتِ كلمة «${data.word}» بشكل صحيح!`, `${stars} ${res.score}%`);
             playFanfare();
             launchConfetti();
-            const data = getCurrentPracticeData();
-            showToast(`🌟 ما شاء الله! خطّكِ في كلمة «${data.word}» رائع!`);
+            showToast(`🌟 ما شاء الله! خطّكِ في كلمة «${data.word}» صحيح وجميل (${res.score}%)!`);
             const cb = pendingAfterPracticeClose;
             pendingAfterPracticeClose = null;
             speakArabic(`مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ ${data.wordSpoken} بِخَطٍّ جَمِيلٍ!`);
             setTimeout(() => {
                 closeWordPracticeModal(false);
                 if (typeof cb === 'function') setTimeout(cb, 350);
-            }, 1100);
+            }, 1250);
         }
 
         // تسجيل صوت الطفلة في نافذة الكلمة

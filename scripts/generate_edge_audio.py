@@ -53,6 +53,9 @@ def collect_phrases() -> list[str]:
         "مَا شَاءَ اللَّهُ عَلَيْكِ يَا ذَكِيَّةُ!",
         "رَائِعَةٌ جِدًّا يَا نَجْمَةُ!",
         "بَارَكَ اللَّهُ فِيكِ، مُمْتَازَةٌ!",
+        "اُكْتُبِي الْكَلِمَةَ أَوَّلًا بِقَلَمِكِ فَوْقَ الْحُرُوفِ الْمُنَقَّطَةِ!",
+        "حَاوِلِي الْكِتَابَةَ بِدِقَّةٍ فَوْقَ الْخَطِّ الْمُنَقَّطِ!",
+        "أَحْسَنْتِ، أَكْمِلِي كِتَابَةَ بَقِيَّةِ حُرُوفِ الْكَلِمَةِ!",
     ]
     for p in ui_phrases:
         add(p)
@@ -147,7 +150,7 @@ async def main():
     if MANIFEST_PATH.exists():
         try:
             loaded = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-            if loaded.get("voice") == voice and isinstance(loaded.get("clips"), dict):
+            if isinstance(loaded.get("clips"), dict):
                 existing_manifest = loaded
         except Exception:
             pass
@@ -158,10 +161,16 @@ async def main():
     clips_map = existing_manifest.get("clips", {})
     to_generate = []
     for txt in phrases:
+        cur = clips_map.get(txt)
+        # Preserve any Gemini TTS studio recordings already generated for this phrase!
+        if cur and cur.get("engine") == "gemini":
+            cur_file = ROOT / cur.get("file", "")
+            if cur_file.exists() and cur_file.stat().st_size > 200:
+                continue
         h = clip_hash(txt, voice)
         rel_file = f"audio/clips/{h}.mp3"
         abs_file = ROOT / rel_file
-        if txt in clips_map and abs_file.exists() and abs_file.stat().st_size > 200:
+        if cur and cur.get("file") == rel_file and abs_file.exists() and abs_file.stat().st_size > 200:
             continue
         to_generate.append((txt, h, rel_file, abs_file))
 
@@ -171,7 +180,7 @@ async def main():
     async def run_item(item):
         txt, h, rel_file, abs_file = item
         words = await synthesize_one(sem, txt, voice, abs_file)
-        clips_map[txt] = {"file": rel_file, "words": words}
+        clips_map[txt] = {"file": rel_file, "engine": "edge", "words": words}
 
     # Process in small batches so progress is visible
     batch_size = 20
@@ -188,9 +197,11 @@ async def main():
         if mp3.name not in active_files:
             mp3.unlink(missing_ok=True)
 
+    has_gemini = any(v.get("engine") == "gemini" for v in pruned_clips.values())
     manifest_out = {
-        "voice": voice,
-        "voiceLabel": "زاريا العربية (Microsoft Neural)",
+        "engine": "gemini" if has_gemini else "edge",
+        "voice": existing_manifest.get("voice", voice) if has_gemini else voice,
+        "voiceLabel": existing_manifest.get("voiceLabel", "جيميني العربي (Gemini TTS)") if has_gemini else "زاريا العربية (Microsoft Neural)",
         "rate": DEFAULT_RATE,
         "count": len(pruned_clips),
         "clips": pruned_clips,
