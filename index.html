@@ -501,8 +501,15 @@
                         عالم القصص والألعاب العربية
                     </h2>
                     <p id="welcomeDescText" class="text-base sm:text-lg text-slate-600 font-bold leading-relaxed max-w-2xl">
-                        منصّة عربية ممتعة للأولاد والبنات! قصص مصوّرة بقيم إسلامية، ومطبخ حروف ثلاثي الأبعاد للحوار وتحضير الطعام، وأُحْجِيَة من 50 قطعة! ✨
+                        نُعَلِّمُ أَطْفَالَنَا الْعَرَبِيَّةَ الْفُصْحَى وَنَغْرِسُ فِيهِمُ الْقِيَمَ الْإِسْلَامِيَّةَ، لِيَنْشَؤُوا قُدْوَةً حَسَنَةً يَخْدِمُونَ مُجْتَمَعَهُمْ وَيَحْتَرِمُونَ الْكِبَارَ وَيَنْشُرُونَ الْخَيْرَ! ✨
                     </p>
+
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5">
+                        <span class="bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">📖 اللُّغَةُ الْعَرَبِيَّةُ</span>
+                        <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">🤝 احْتِرَامُ الْكِبَارِ</span>
+                        <span class="bg-sky-50 text-sky-900 border border-sky-200 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">✨ الْأَمْرُ بِالْمَعْرُوفِ</span>
+                        <span class="bg-rose-50 text-rose-900 border border-rose-200 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">🛡️ النَّهْيُ عَنِ الْمُنْكَرِ</span>
+                    </div>
 
                     <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
                         <button onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-title text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2">
@@ -510,7 +517,7 @@
                             <span class="text-xl">📚</span>
                         </button>
                         <a href="cooking.html" class="btn-bubbly btn-gold text-amber-950 font-title text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2 no-underline">
-                            <span>مطبخ الحروف 3D</span>
+                            <span>مطبخ الحروف</span>
                             <span class="text-xl">🍳</span>
                         </a>
                         <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-title text-lg sm:text-xl px-6 py-3.5 rounded-2xl flex items-center gap-2">
@@ -2431,6 +2438,12 @@
                     : 'w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-br from-pink-200 via-purple-100 to-amber-100 border-4 border-white shadow-xl flex items-center justify-center text-6xl sm:text-7xl animate-float';
             }
 
+            const descEl = document.getElementById('welcomeDescText');
+            if (descEl) {
+                descEl.textContent = isBoy
+                    ? 'نُعَلِّمُ أَبْطَالَنَا الْعَرَبِيَّةَ الْفُصْحَى وَالْقِيَمَ الْإِسْلَامِيَّةَ، لِيَنْشَؤُوا رِجَالًا مُسْلِمِينَ أَقْوِيَاءَ يُسَاعِدُونَ مُجْتَمَعَهُمْ وَيَحْتَرِمُونَ الْكِبَارَ وَيَأْمُرُونَ بِالْمَعْرُوفِ وَيَنْهَوْنَ عَنِ الْمُنْكَرِ! ✨'
+                    : 'نُعَلِّمُ بَنَاتِنَا الْعَرَبِيَّةَ الْفُصْحَى وَالْقِيَمَ الْإِسْلَامِيَّةَ، لِيَنْشَأْنَ نِسَاءً مُسْلِمَاتٍ قَوِيَّاتٍ يَخْدِمْنَ مُجْتَمَعَهُنَّ بِإِيجَابِيَّةٍ وَيَحْتَرِمْنَ الْكِبَارَ وَيَأْمُرْنَ بِالْمَعْرُوفِ وَيَنْهَيْنَ عَنِ الْمُنْكَرِ! ✨';
+            }
             const pickHeading = document.getElementById('welcomePickStoryHeading');
             if (pickHeading) {
                 pickHeading.innerHTML = isBoy
