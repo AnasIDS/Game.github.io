@@ -250,15 +250,24 @@ def main():
     req_voice = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_VOICE_ID
     model_id = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_MODEL
     scope = sys.argv[3] if len(sys.argv) > 3 else "stories"
+    max_chars = int(sys.argv[4]) if len(sys.argv) > 4 else 9000
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     CLIPS_DIR.mkdir(parents=True, exist_ok=True)
 
     voice_id, voice_name = pick_best_voice(api_key, req_voice)
-    print(f"Using ElevenLabs voice: {voice_name} ({voice_id}) | model: {model_id} | scope: {scope}")
+    print(f"Using ElevenLabs voice: {voice_name} ({voice_id}) | model: {model_id} | scope: {scope} | max_chars: {max_chars}")
 
     all_phrases = edge_gen.collect_phrases()
-    target_phrases = collect_story_texts_only() if scope == "stories" else all_phrases
+    story_set = set(collect_story_texts_only())
+    if scope == "stories":
+        target_phrases = list(story_set)
+    else:
+        # Priority order: 1) main story texts, 2) sticker prompts & full dialogues (longer), 3) short keywords/phonetics
+        target_phrases = sorted(
+            all_phrases,
+            key=lambda t: (0 if t in story_set else (1 if len(t) >= 24 else 2), -len(t), t),
+        )
     print(f"Targeting {len(target_phrases)} phrases (out of {len(all_phrases)} total game phrases)")
 
     existing_manifest = {}
@@ -279,15 +288,29 @@ def main():
             continue
         to_generate.append((txt, rel_file, abs_file))
 
-    print(f"Skipping {len(target_phrases) - len(to_generate)} cached clips; generating {len(to_generate)} ElevenLabs clips...")
+    print(f"Skipping {len(target_phrases) - len(to_generate)} cached clips; {len(to_generate)} pending ({sum(len(x[0]) for x in to_generate)} chars total)...")
+    used_chars = 0
+    done_now = 0
     for idx, (txt, rel_file, abs_file) in enumerate(to_generate, 1):
-        words = synthesize_one(api_key, txt, voice_id, model_id, abs_file)
+        if max_chars > 0 and used_chars + len(txt) > max_chars:
+            print(f"  Reached daily budget cap ({used_chars}/{max_chars} chars). Remaining phrases will run next batch!")
+            break
+        try:
+            words = synthesize_one(api_key, txt, voice_id, model_id, abs_file)
+        except Exception as e:
+            err_msg = str(e).lower()
+            if "quota" in err_msg or "credit" in err_msg or "402" in err_msg:
+                print(f"  Stopping gracefully on ElevenLabs quota limit after {done_now} clips ({used_chars} chars): {e}")
+                break
+            raise
         clips_map[txt] = {"file": rel_file, "engine": "elevenlabs", "words": words}
-        if idx % 10 == 0 or idx == len(to_generate):
+        used_chars += len(txt)
+        done_now += 1
+        if done_now % 10 == 0 or idx == len(to_generate):
             save_manifest(clips_map, voice_id, voice_name, model_id)
-            print(f"  Recorded {idx}/{len(to_generate)} ({abs_file.stat().st_size // 1024}KB)")
+            print(f"  Recorded {done_now}/{len(to_generate)} ({used_chars} chars used, last={abs_file.stat().st_size // 1024}KB)")
 
-    # Keep all active phrases (preserving Edge clips for phrases not in scope='stories')
+    # Keep all active phrases (preserving Edge clips for phrases not yet recorded by ElevenLabs)
     active_set = set(all_phrases)
     pruned_clips = {k: v for k, v in clips_map.items() if k in active_set}
     active_files = {pathlib.Path(v["file"]).name for v in pruned_clips.values()}
