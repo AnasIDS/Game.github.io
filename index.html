@@ -632,16 +632,16 @@
                     </div>
 
                     <!-- بطاقة كلمة الصفحة التعليمية -->
-                    <div class="mt-0.5 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-2.5 flex items-center justify-between gap-1.5">
+                    <div class="mt-0.5 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-2.5 flex flex-col items-center text-center gap-2">
                         <div>
-                            <span class="text-xs font-extrabold text-amber-800 block">🌟 كلمة هذه الصفحة:</span>
-                            <span id="pageKeywordDisplay" class="text-2xl sm:text-3xl font-black text-purple-900">قَصْر</span>
+                            <span class="text-[11px] font-extrabold text-amber-800 block">🌟 كلمة هذه الصفحة</span>
+                            <span id="pageKeywordDisplay" class="text-2xl font-black text-purple-900">قَصْر</span>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="speakPageKeyword()" class="btn-bubbly btn-teal text-white w-11 h-11 rounded-2xl flex items-center justify-center text-xl" title="اسمعي الكلمة">
+                        <div class="flex items-center justify-center gap-1.5 w-full">
+                            <button onclick="speakPageKeyword()" class="btn-bubbly btn-teal text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg" title="اسمعي الكلمة">
                                 🔊
                             </button>
-                            <button onclick="openWordPracticeModal()" class="btn-bubbly btn-purple text-white font-bold px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-1">
+                            <button onclick="openWordPracticeModal()" class="btn-bubbly btn-purple text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1 flex-1 justify-center">
                                 <span>✏️</span>
                                 <span>كتابة</span>
                             </button>
@@ -2781,7 +2781,7 @@
             const frameEl = document.getElementById('storyFrame');
             if (frameEl) {
                 frameEl.classList.toggle('illustrated-mode', isIllustrated);
-                frameEl.style.aspectRatio = (isIllustrated && currentStory && currentStory.aspectRatio) ? currentStory.aspectRatio : '';
+                frameEl.style.aspectRatio = (isIllustrated && story && story.aspectRatio) ? story.aspectRatio : '';
             }
 
             // تحديث العناوين وشريط الصفحات
