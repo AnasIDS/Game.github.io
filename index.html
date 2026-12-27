@@ -463,7 +463,7 @@
                         <span>⬅️</span>
                     </button>
                 </div>
-                <div id="welcomeStoriesPreview" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div id="welcomeStoriesPreview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- يتم ملؤها بأحدث القصص المصوّرة -->
                 </div>
             </div>
@@ -2501,7 +2501,7 @@
         function renderWelcomeStoriesPreview() {
             const wrap = document.getElementById('welcomeStoriesPreview');
             if (!wrap) return;
-            const illustrated = storiesCatalog.filter(s => s.mode === 'illustrated').slice(0, 3);
+            const illustrated = storiesCatalog.filter(s => s.mode === 'illustrated').slice(0, 4);
             if (!illustrated.length) {
                 wrap.innerHTML = '';
                 return;
@@ -2777,9 +2777,12 @@
             const nextPiece = getNextUnplacedPiece(pg);
             const unitLabel = isIllustrated ? 'ملصقات' : 'قطع';
 
-            // ضبط نسبة الإطار بدقة: 16:9 للقصص المصورة لتتطابق إحداثيات الملصق الكامل 1:1 مع الصورة
+            // ضبط نسبة الإطار بدقة لتتطابق إحداثيات الملصق الكامل 1:1 مع الصورة دون تشويه
             const frameEl = document.getElementById('storyFrame');
-            if (frameEl) frameEl.classList.toggle('illustrated-mode', isIllustrated);
+            if (frameEl) {
+                frameEl.classList.toggle('illustrated-mode', isIllustrated);
+                frameEl.style.aspectRatio = (isIllustrated && currentStory && currentStory.aspectRatio) ? currentStory.aspectRatio : '';
+            }
 
             // تحديث العناوين وشريط الصفحات
             document.getElementById('pageNumberBadge').textContent = `الصفحة ${getArabicPageNum(pg.page)} من ${getArabicPageNum(pages.length)}`;
