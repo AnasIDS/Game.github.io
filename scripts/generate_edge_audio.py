@@ -162,8 +162,8 @@ async def main():
     to_generate = []
     for txt in phrases:
         cur = clips_map.get(txt)
-        # Preserve any Gemini TTS studio recordings already generated for this phrase!
-        if cur and cur.get("engine") == "gemini":
+        # Preserve any studio recordings (ElevenLabs / Gemini TTS) already generated for this phrase!
+        if cur and cur.get("engine") in ("elevenlabs", "gemini"):
             cur_file = ROOT / cur.get("file", "")
             if cur_file.exists() and cur_file.stat().st_size > 200:
                 continue
@@ -197,11 +197,24 @@ async def main():
         if mp3.name not in active_files:
             mp3.unlink(missing_ok=True)
 
+    has_elevenlabs = any(v.get("engine") == "elevenlabs" for v in pruned_clips.values())
     has_gemini = any(v.get("engine") == "gemini" for v in pruned_clips.values())
+    if has_elevenlabs:
+        out_engine = "elevenlabs"
+        out_voice = existing_manifest.get("voice", voice)
+        out_label = existing_manifest.get("voiceLabel", "ElevenLabs ✨")
+    elif has_gemini:
+        out_engine = "gemini"
+        out_voice = existing_manifest.get("voice", voice)
+        out_label = existing_manifest.get("voiceLabel", "جيميني العربي (Gemini TTS)")
+    else:
+        out_engine = "edge"
+        out_voice = voice
+        out_label = "زاريا العربية (Microsoft Neural)"
     manifest_out = {
-        "engine": "gemini" if has_gemini else "edge",
-        "voice": existing_manifest.get("voice", voice) if has_gemini else voice,
-        "voiceLabel": existing_manifest.get("voiceLabel", "جيميني العربي (Gemini TTS)") if has_gemini else "زاريا العربية (Microsoft Neural)",
+        "engine": out_engine,
+        "voice": out_voice,
+        "voiceLabel": out_label,
         "rate": DEFAULT_RATE,
         "count": len(pruned_clips),
         "clips": pruned_clips,
