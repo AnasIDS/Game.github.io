@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>قصة الأميرة ليلى وغابة الحروف - أُحْجِيَة 50 قطعة</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
+    <title>عالم القصص والألعاب العربية — تَعَلُّمٌ وَمَرَحٌ</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%9F%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- خطوط عربية واضحة ومحببة للأطفال -->
@@ -23,6 +23,52 @@
             --accent-rose: #ec4899;
             --accent-teal: #0d9488;
             --accent-amber: #f59e0b;
+            --header-bg: rgba(255, 251, 242, 0.90);
+            --header-border: rgba(251, 191, 36, 0.45);
+        }
+
+        body[data-gender="girl"] {
+            --paper-bg: #fff5f9;
+            --ink-primary: #581c87;
+            --header-bg: rgba(255, 245, 249, 0.92);
+            --header-border: rgba(244, 114, 182, 0.35);
+            background-color: #fff5f9;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(253, 230, 138, 0.30) 0%, transparent 44%),
+                radial-gradient(circle at 88% 14%, rgba(249, 168, 212, 0.36) 0%, transparent 46%),
+                radial-gradient(circle at 50% 94%, rgba(221, 214, 254, 0.34) 0%, transparent 48%);
+        }
+
+        body[data-gender="boy"] {
+            --paper-bg: #eef7ff;
+            --ink-primary: #0f3a6b;
+            --accent-rose: #0284c7;
+            --header-bg: rgba(238, 247, 255, 0.92);
+            --header-border: rgba(56, 189, 248, 0.42);
+            background-color: #eef7ff;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(125, 211, 252, 0.34) 0%, transparent 44%),
+                radial-gradient(circle at 88% 14%, rgba(110, 231, 183, 0.32) 0%, transparent 46%),
+                radial-gradient(circle at 50% 94%, rgba(253, 230, 138, 0.28) 0%, transparent 48%);
+        }
+
+        body[data-gender="boy"] .storybook-card {
+            border-color: rgba(14, 165, 233, 0.22);
+            box-shadow: 0 10px 28px rgba(3, 105, 161, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        body[data-gender="boy"] .btn-pink {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            box-shadow: 0 5px 0 #075985, 0 8px 18px rgba(2, 132, 199, 0.30);
+        }
+
+        body[data-gender="boy"] .text-purple-900,
+        body[data-gender="boy"] .text-purple-800 {
+            color: #0c4a6e;
+        }
+
+        body[data-gender="boy"] .text-pink-600 {
+            color: #0284c7;
         }
 
         * {
@@ -42,6 +88,7 @@
             user-select: none;
             -webkit-user-select: none;
             color: var(--ink-body);
+            transition: background-color 0.35s ease;
         }
 
         button {
@@ -363,39 +410,55 @@
     <!-- طبقة السحب العائمة للملصقات والقطع -->
     <div id="dragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl"></div>
 
-    <!-- الشريط العلوي المثبّت بتصميم ناعم ومرتّب -->
-    <header class="sticky top-0 z-30 w-full bg-[#fffbf2]/88 backdrop-blur-md border-b border-amber-200/70">
+    <!-- الشريط العلوي المثبّت بتصميم مناسب للأولاد والبنات -->
+    <header class="sticky top-0 z-30 w-full backdrop-blur-md border-b transition-colors" style="background: var(--header-bg); border-color: var(--header-border);">
         <div class="w-full max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-                <button id="backHomeBtn" onclick="showScreen('welcome')" class="hidden btn-bubbly bg-white text-purple-800 font-bold px-3.5 py-2 rounded-2xl border border-purple-200 text-sm sm:text-base flex items-center gap-1.5">
+                <button id="backHomeBtn" onclick="showScreen('welcome')" class="hidden btn-bubbly bg-white text-slate-800 font-bold px-3.5 py-2 rounded-2xl border border-slate-200 text-sm sm:text-base flex items-center gap-1.5">
                     <span>🏡</span>
                     <span class="hidden sm:inline">الرئيسية</span>
                 </button>
                 <button onclick="showScreen('welcome')" class="flex items-center gap-2 bg-white/95 px-3.5 py-1.5 rounded-2xl border border-amber-200/90 shadow-sm text-right">
-                    <span id="headerStoryIcon" class="text-2xl">👑</span>
-                    <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-purple-900 leading-tight">عالم القصص والحروف</h1>
+                    <span id="headerStoryIcon" class="text-2xl">🌟</span>
+                    <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-purple-900 leading-tight">عالم القصص والألعاب</h1>
                 </button>
             </div>
 
-            <!-- عداد الملصقات وتبويبات اللعبة والصوت -->
+            <!-- مبدّل ولد / بنت + الألعاب + الصوت -->
             <div class="flex items-center gap-2 flex-wrap">
+                <!-- مبدّل الجنس: يغيّر الألوان والصوت والخطاب العربي -->
+                <div class="bg-white/90 border border-slate-200 p-1 rounded-2xl flex items-center gap-1 shadow-sm" role="group" aria-label="اختيار ولد أو بنت">
+                    <button id="genderBtnBoy" onclick="setChildGender('boy')" class="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1">
+                        <span>👦</span><span>ولد</span>
+                    </button>
+                    <button id="genderBtnGirl" onclick="setChildGender('girl')" class="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1">
+                        <span>👧</span><span>بنت</span>
+                    </button>
+                </div>
+
                 <!-- عداد القطع/الملصقات -->
-                <div class="bg-amber-50 border border-amber-300/90 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-amber-900 font-extrabold text-xs sm:text-sm shadow-sm">
+                <div class="hidden md:flex bg-amber-50 border border-amber-300/90 px-3 py-1.5 rounded-2xl items-center gap-1.5 text-amber-900 font-extrabold text-xs sm:text-sm shadow-sm">
                     <span>🧩</span>
                     <span id="totalPiecesCounter">0 / 50 قطعة</span>
                 </div>
 
-                <!-- تبويب القصص (القصص الإسلامية المصورة + الأميرة ليلى) -->
+                <!-- تبويب القصص -->
                 <button id="navStoriesTabBtn" onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
                     <span>📚</span>
                     <span>القصص</span>
                 </button>
 
-                <!-- زر تحدي بازل الـ 50 قطعة الكامل -->
+                <!-- لعبة الطبخ ثلاثية الأبعاد -->
+                <a href="cooking.html" class="btn-bubbly btn-gold text-amber-950 font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 no-underline">
+                    <span>🍳</span>
+                    <span class="hidden sm:inline">مطبخ الحروف</span>
+                    <span class="sm:hidden">المطبخ</span>
+                </a>
+
+                <!-- زر تحدي أُحْجِيَة الـ 50 قطعة -->
                 <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
                     <span>🧩</span>
-                    <span class="hidden sm:inline">أُحْجِيَة 50 قطعة</span>
-                    <span class="sm:hidden">أُحْجِيَة 50</span>
+                    <span class="hidden sm:inline">أُحْجِيَة 50</span>
                 </button>
 
                 <!-- زر إعدادات الصوت العربي -->
@@ -410,42 +473,49 @@
     <!-- المحتوى الرئيسي -->
     <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-5 flex flex-col justify-center">
 
-        <!-- ============ 1. شاشة البداية الترحيبية ============ -->
+        <!-- ============ 1. شاشة البداية الترحيبية (للأولاد والبنات) ============ -->
         <section id="welcomeScreen" class="flex flex-col items-center justify-center text-center py-2 sm:py-4 animate-pop gap-5">
-            <!-- بطاقة الترحيب العلوية المرتّبة -->
+            <!-- بطاقة الترحيب العلوية -->
             <div class="w-full storybook-card rounded-[2rem] p-5 sm:p-7 flex flex-col lg:flex-row items-center gap-6 text-center lg:text-right">
                 <div class="relative shrink-0">
-                    <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-amber-100 via-pink-100 to-emerald-100 border-4 border-white shadow-xl flex items-center justify-center p-3 animate-float" id="welcomePrincessArt">
-                        <!-- يتم ملؤها برسمة الأميرة SVG -->
+                    <div id="welcomeHeroAvatar" class="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-br from-amber-100 via-sky-100 to-emerald-100 border-4 border-white shadow-xl flex items-center justify-center text-6xl sm:text-7xl animate-float">
+                        🌟
                     </div>
-                    <span class="absolute -top-1 -right-1 text-3xl animate-bounce">👑</span>
-                    <span class="absolute bottom-1 -left-2 text-3xl">📖</span>
+                    <span class="absolute -top-1 -right-1 text-3xl animate-bounce">📚</span>
+                    <span class="absolute bottom-1 -left-2 text-3xl">🍳</span>
                 </div>
 
                 <div class="flex-1 flex flex-col items-center lg:items-start gap-3">
-                    <span class="inline-flex items-center gap-1.5 bg-amber-100/90 text-amber-900 border border-amber-300/80 font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full">
-                        <span>✨</span>
-                        <span>نطق عربي فصيح · ملصقات تفاعلية كاملة · كتابة بالقلم الذكي</span>
-                    </span>
-                    <h2 class="font-title text-3xl sm:text-4xl lg:text-5xl text-purple-900 leading-tight">
-                        عالم القصص العربية والملصقات التفاعلية
+                    <!-- اختيار ولد / بنت بوضوح (يغيّر الألوان والصوت والخطاب العربي) -->
+                    <div class="flex items-center gap-2 flex-wrap justify-center lg:justify-start">
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-600">اختيار الشخصية:</span>
+                        <button id="welcomeGenderBoy" onclick="setChildGender('boy')" class="btn-bubbly bg-white border-2 border-sky-300 text-sky-900 font-black px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5">
+                            <span>👦</span><span>أنا ولد</span>
+                        </button>
+                        <button id="welcomeGenderGirl" onclick="setChildGender('girl')" class="btn-bubbly bg-white border-2 border-pink-300 text-pink-800 font-black px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5">
+                            <span>👧</span><span>أنا بنت</span>
+                        </button>
+                    </div>
+
+                    <h2 id="welcomeTitleText" class="font-title text-3xl sm:text-4xl lg:text-5xl text-purple-900 leading-tight">
+                        عالم القصص والألعاب العربية
                     </h2>
-                    <p class="text-base sm:text-lg text-slate-600 font-bold leading-relaxed max-w-2xl">
-                        قصص مصوّرة بقيم إسلامية دافئة من حياتنا اليومية! انزعي وأعيدي <span class="text-pink-600">الشخصيات والأشياء الكاملة</span> إلى مكانها في الصورة، وتهجّي اسمها واكتبيه بقلمكِ الذكي ✨
+                    <p id="welcomeDescText" class="text-base sm:text-lg text-slate-600 font-bold leading-relaxed max-w-2xl">
+                        منصّة عربية ممتعة للأولاد والبنات! قصص مصوّرة بقيم إسلامية، ومطبخ حروف ثلاثي الأبعاد للحوار وتحضير الطعام، وأُحْجِيَة من 50 قطعة! ✨
                     </p>
 
                     <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-                        <button onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-title text-xl sm:text-2xl px-8 py-3.5 rounded-2xl flex items-center gap-2.5">
-                            <span>مكتبة القصص المصوّرة</span>
-                            <span class="text-2xl">📚</span>
+                        <button onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-title text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2">
+                            <span>مكتبة القصص</span>
+                            <span class="text-xl">📚</span>
                         </button>
-                        <button onclick="startStoryAdventure('princess_layla')" class="btn-bubbly btn-teal text-white font-title text-lg sm:text-xl px-6 py-3.5 rounded-2xl flex items-center gap-2">
-                            <span>الأميرة ليلى</span>
-                            <span>👑</span>
-                        </button>
+                        <a href="cooking.html" class="btn-bubbly btn-gold text-amber-950 font-title text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2 no-underline">
+                            <span>مطبخ الحروف 3D</span>
+                            <span class="text-xl">🍳</span>
+                        </a>
                         <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-title text-lg sm:text-xl px-6 py-3.5 rounded-2xl flex items-center gap-2">
                             <span>أُحْجِيَة 50 قطعة</span>
-                            <span>🧩</span>
+                            <span class="text-xl">🧩</span>
                         </button>
                     </div>
                 </div>
@@ -454,12 +524,12 @@
             <!-- معاينة سريعة للقصص المصوّرة مباشرة في الواجهة -->
             <div class="w-full flex flex-col gap-3">
                 <div class="flex items-center justify-between px-1">
-                    <h3 class="font-title text-xl sm:text-2xl text-purple-900 flex items-center gap-2">
+                    <h3 id="welcomePickStoryHeading" class="font-title text-xl sm:text-2xl text-purple-900 flex items-center gap-2">
                         <span>🌟</span>
-                        <span>اختاري قصتكِ المصوّرة وابدئي فوراً</span>
+                        <span>اختر قصتك المصوّرة وابدأ الآن</span>
                     </h3>
                     <button onclick="openStoriesLibrary()" class="text-sm font-extrabold text-pink-600 hover:text-pink-700 flex items-center gap-1">
-                        <span>عرض كل القصص</span>
+                        <span>عرض كل القصص (بما فيها الأميرة ليلى)</span>
                         <span>⬅️</span>
                     </button>
                 </div>
@@ -468,10 +538,31 @@
                 </div>
             </div>
 
-            <!-- شريط تقدم قصة الأميرة ليلى -->
+            <!-- بطاقة لعبة مطبخ الحروف ثلاثية الأبعاد البارزة -->
+            <a href="cooking.html" class="w-full storybook-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 no-underline group border-2 border-amber-300/70 bg-gradient-to-l from-amber-50/90 via-white to-emerald-50/80 hover:scale-[1.01] transition">
+                <div class="flex items-center gap-4 text-right">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-4xl shrink-0 shadow-sm">
+                        🍳
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-title text-xl sm:text-2xl text-amber-900">مطبخ الحروف ثلاثي الأبعاد</span>
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-0.5 rounded-full border border-emerald-200">جديد!</span>
+                        </div>
+                        <p id="cookingPromoDesc" class="text-sm sm:text-base font-bold text-slate-600">
+                            استقبل طلبات الطعام بالحوار العربي الفصيح، واجمع المكوّنات، واقطع واطبخ، وركّب اسم الطبق بالحروف!
+                        </p>
+                    </div>
+                </div>
+                <span class="btn-bubbly btn-gold text-amber-950 font-title text-base sm:text-lg px-6 py-3 rounded-2xl shrink-0">
+                    ادخل المطبخ ⬅️
+                </span>
+            </a>
+
+            <!-- شريط تقدم القراءة الإجمالي -->
             <div class="w-full max-w-xl storybook-card rounded-2xl px-4 py-3 flex flex-col gap-1.5">
                 <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
-                    <span class="text-purple-800">👑 تقدّم قصة الأميرة ليلى وغابة الحروف:</span>
+                    <span class="text-purple-800">🌟 التقدّم العام في القصص والملصقات:</span>
                     <span id="welcomeProgressText" class="text-pink-600">0 من 10 صفحات (0 / 50 قطعة)</span>
                 </div>
                 <div class="w-full h-3 bg-purple-100 rounded-full overflow-hidden border border-purple-200/80">
@@ -2155,11 +2246,13 @@
             allDeviceVoices = voices;
             availableArabicVoices = voices.filter(isArabicVoice);
 
+            const isBoy = (localStorage.getItem('child_gender') || 'girl') === 'boy';
             const score = (v) => {
                 const n = (v.name || '').toLowerCase();
                 let s = 0;
                 if (n.includes('enhanced') || n.includes('premium') || n.includes('siri') || n.includes('محسن') || n.includes('محسّن')) s += 50;
-                if (n.includes('maged') || n.includes('laila') || n.includes('mariam') || n.includes('ماجد') || n.includes('ليلى')) s += 30;
+                if (isBoy && /maged|majed|tariq|omar|naayf|ماجد|طارق|عمر/.test(n)) s += 45;
+                if (!isBoy && /laila|mariam|hoda|salma|zariyah|ليلى|مريم|هدى|سلمى/.test(n)) s += 45;
                 if ((v.lang || '').toLowerCase().includes('sa')) s += 15;
                 return s;
             };
@@ -2265,12 +2358,110 @@
             await speakNativeArabic(text, rate);
         }
 
+        function adaptArabicGender(text) {
+            if (!text || (localStorage.getItem('child_gender') || 'girl') !== 'boy') return text;
+            const pairs = [
+                ['يَا أَمِيرَةُ', 'يَا بَطَلُ'],
+                ['يا أميرة', 'يا بطل'],
+                ['يَا بَطَلَةُ', 'يَا بَطَلُ'],
+                ['يا بطلة', 'يا بطل'],
+                ['يَا جَمِيلَةُ', 'يَا ذَكِيُّ'],
+                ['يَا ذَكِيَّةُ', 'يَا ذَكِيُّ'],
+                ['يَا صَغِيرَتِي', 'يَا بَطَلِي'],
+                ['أَحْسَنْتِ', 'أَحْسَنْتَ'],
+                ['أحسنتِ', 'أحسنتَ'],
+                ['أَكْمَلْتِ', 'أَكْمَلْتَ'],
+                ['أكملتِ', 'أكملتَ'],
+                ['كَتَبْتِ', 'كَتَبْتَ'],
+                ['كتبتِ', 'كتبتَ'],
+                ['وَضَعْتِ', 'وَضَعْتَ'],
+                ['وضعتِ', 'وضعتَ'],
+                ['رَائِعَةٌ', 'رَائِعٌ'],
+                ['مُمْتَازَةٌ', 'مُمْتَازٌ'],
+                ['ضَعِي', 'ضَعْ'],
+                ['ضعي', 'ضع'],
+                ['اسْحَبِي', 'اسْحَبْ'],
+                ['اسحبي', 'اسحب'],
+                ['اُكْتُبِي', 'اُكْتُبْ'],
+                ['اكتبي', 'اكتب'],
+                ['أَكْمِلِي', 'أَكْمِلْ'],
+                ['أكملي', 'أكمل'],
+                ['تَتَبَّعِي', 'تَتَبَّعْ'],
+                ['تتبّعي', 'تتبّع'],
+                ['حَاوِلِي', 'حَاوِلْ'],
+                ['حاولي', 'حاول'],
+                ['اضْغَطِي', 'اضْغَطْ'],
+                ['اضغطي', 'اضغط'],
+                ['انْظُرِي', 'انْظُرْ'],
+                ['انظري', 'انظر'],
+                ['قَلَمِكِ', 'قَلَمِكَ'],
+                ['مَكَانِهَا', 'مَكَانِهَا'],
+                ['أَنْتِ', 'أَنْتَ'],
+                ['أنتِ', 'أنتَ'],
+            ];
+            let out = text;
+            for (const [f, m] of pairs) out = out.split(f).join(m);
+            return out;
+        }
+
+        function applyGenderTheme() {
+            const g = localStorage.getItem('child_gender') || 'girl';
+            document.body.dataset.gender = g;
+            const isBoy = g === 'boy';
+
+            const bHdr = document.getElementById('genderBtnBoy');
+            const gHdr = document.getElementById('genderBtnGirl');
+            if (bHdr && gHdr) {
+                bHdr.className = `px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 ${isBoy ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
+                gHdr.className = `px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 ${!isBoy ? 'bg-pink-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
+            }
+
+            const bW = document.getElementById('welcomeGenderBoy');
+            const gW = document.getElementById('welcomeGenderGirl');
+            if (bW && gW) {
+                bW.className = `btn-bubbly font-black px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5 border-2 ${isBoy ? 'bg-sky-500 text-white border-sky-600' : 'bg-white border-sky-200 text-sky-900'}`;
+                gW.className = `btn-bubbly font-black px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5 border-2 ${!isBoy ? 'bg-pink-500 text-white border-pink-600' : 'bg-white border-pink-200 text-pink-800'}`;
+            }
+
+            const avatar = document.getElementById('welcomeHeroAvatar');
+            if (avatar) {
+                avatar.textContent = isBoy ? '👦' : '👧';
+                avatar.className = isBoy
+                    ? 'w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-br from-sky-200 via-teal-100 to-amber-100 border-4 border-white shadow-xl flex items-center justify-center text-6xl sm:text-7xl animate-float'
+                    : 'w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-br from-pink-200 via-purple-100 to-amber-100 border-4 border-white shadow-xl flex items-center justify-center text-6xl sm:text-7xl animate-float';
+            }
+
+            const pickHeading = document.getElementById('welcomePickStoryHeading');
+            if (pickHeading) {
+                pickHeading.innerHTML = isBoy
+                    ? '<span>🌟</span><span>اختر قصتك المصوّرة وابدأ الآن</span>'
+                    : '<span>🌟</span><span>اختاري قصتكِ المصوّرة وابدئي الآن</span>';
+            }
+            const cookDesc = document.getElementById('cookingPromoDesc');
+            if (cookDesc) {
+                cookDesc.textContent = isBoy
+                    ? 'استقبل طلبات الطعام بالحوار العربي الفصيح، واجمع المكوّنات، واقطع واطبخ، وركّب اسم الطبق بالحروف!'
+                    : 'استقبلي طلبات الطعام بالحوار العربي الفصيح، واجمعي المكوّنات، واقطعي واطبخي، وركّبي اسم الطبق بالحروف!';
+            }
+            loadVoices();
+        }
+
+        function setChildGender(g) {
+            const val = g === 'boy' ? 'boy' : 'girl';
+            localStorage.setItem('child_gender', val);
+            state.selectedNativeVoiceURI = '';
+            applyGenderTheme();
+            playPopSound();
+            showToast(val === 'boy' ? '👦 تم تفعيل وضع البطل (لون أزرق وصوت رجالي)!' : '👧 تم تفعيل وضع البطلة (لون وردي وصوت نسائي)!');
+            speakArabic(val === 'boy' ? 'أَهْلًا بِكَ يَا بَطَلُ! هَيَّا نَتَعَلَّمُ وَنَلْعَبُ مَعًا!' : 'أَهْلًا بِكِ يَا بَطَلَةُ! هَيَّا نَتَعَلَّمُ وَنَلْعَبُ مَعًا!');
+        }
+
         async function speakArabic(text, customRate = null) {
             if (!text) return;
             stopAllSpeech();
             const myToken = speechToken;
             const rate = customRate || state.speechRate || 0.92;
-            await speakOneInternal(text, rate, myToken);
+            await speakOneInternal(adaptArabicGender(text), rate, myToken);
         }
 
         async function speakSequence(items, pauseMs = 240) {
@@ -2495,8 +2686,8 @@
             if (name === 'welcome') {
                 document.getElementById('welcomeScreen').classList.remove('hidden');
                 backBtn.classList.add('hidden');
-                document.getElementById('headerStoryIcon').textContent = '👑';
-                document.getElementById('headerStoryTitle').textContent = 'عالم القصص والحروف';
+                document.getElementById('headerStoryIcon').textContent = '🌟';
+                document.getElementById('headerStoryTitle').textContent = 'عالم القصص والألعاب';
                 renderWelcomeStoriesPreview();
                 updateGlobalCounters();
             } else if (name === 'stories') {
@@ -4429,7 +4620,7 @@
         });
 
         window.onload = function () {
-            document.getElementById('welcomePrincessArt').innerHTML = ART.princess;
+            applyGenderTheme();
             updateGlobalCounters();
             loadStoriesCatalog();
             loadEdgeAudioManifest();
