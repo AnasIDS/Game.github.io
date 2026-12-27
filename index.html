@@ -817,14 +817,14 @@
             <!-- صوت استوديو عربي فصيح (rany2/edge-tts · Microsoft Neural) -->
             <div class="bg-gradient-to-br from-amber-50 via-pink-50 to-purple-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="font-extrabold text-purple-900 text-sm sm:text-base">🌟 صوت استوديو عربي فصيح (Edge-TTS Neural)</span>
+                    <span id="edgeTitle" class="font-extrabold text-purple-900 text-sm sm:text-base">🌟 صوت استوديو عربي فصيح</span>
                     <span id="edgeBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">جاري التجهيز...</span>
                 </div>
-                <p class="text-xs text-slate-700 font-bold leading-relaxed">
-                    صوت بشري عربي فصيح ودافئ (زاريا العربية · Microsoft Neural) يعمل فوراً بدون انتظار تحميل نماذج ثقيلة مع تزامن دقيق لتظليل الكلمات!
+                <p id="edgeDesc" class="text-xs text-slate-700 font-bold leading-relaxed">
+                    صوت بشري عربي فصيح ودافئ يعمل فوراً بدون انتظار تحميل نماذج ثقيلة مع تزامن دقيق لتظليل الكلمات!
                 </p>
                 <button id="btnEngEdge" onclick="selectVoiceEngine('edge')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition w-full">
-                    🌟 استخدام صوت استوديو Edge-TTS الفصيح (موصى به)
+                    🌟 استخدام صوت الاستوديو الفصيح (موصى به)
                 </button>
             </div>
 
@@ -2299,9 +2299,16 @@
 
             const meta = NUTUQ_META[state.nutuqVoiceId] || NUTUQ_META.nabra;
 
+            const mEngine = (edgeManifest && edgeManifest.engine) || 'edge';
+            const mModel = (edgeManifest && edgeManifest.model) || '';
+            const mLabel = (edgeManifest && edgeManifest.voiceLabel) || state.edgeVoiceLabel || 'صوت عربي فصيح';
+            const edgeTitleEl = document.getElementById('edgeTitle');
+            const edgeDescEl = document.getElementById('edgeDesc');
+
             if (state.voiceEngine === 'edge') {
                 if (state.edgeStatus === 'ready') {
-                    icon.textContent = '🌟'; txt.textContent = 'صوت فصيح ✨';
+                    icon.textContent = '🌟';
+                    txt.textContent = mEngine === 'elevenlabs' ? 'ElevenLabs ✨' : (mEngine === 'gemini' ? 'Gemini ✨' : 'صوت فصيح ✨');
                 } else if (state.edgeStatus === 'loading') {
                     icon.textContent = '⏳'; txt.textContent = 'تجهيز الصوت...';
                 } else {
@@ -2319,7 +2326,12 @@
 
             if (edgeBadge) {
                 if (state.edgeStatus === 'ready') {
-                    edgeBadge.textContent = `جاهز (${state.edgeCount} مقطع) ✓`;
+                    if (mEngine === 'elevenlabs' && edgeManifest && edgeManifest.clips) {
+                        const elCount = Object.values(edgeManifest.clips).filter(c => c.engine === 'elevenlabs').length;
+                        edgeBadge.textContent = `ElevenLabs جاهز (${elCount} قصة / ${state.edgeCount} مقطع) ✓`;
+                    } else {
+                        edgeBadge.textContent = `جاهز (${state.edgeCount} مقطع) ✓`;
+                    }
                     edgeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
                 } else if (state.edgeStatus === 'loading') {
                     edgeBadge.textContent = 'جاري التحقق...';
@@ -2327,6 +2339,22 @@
                 } else {
                     edgeBadge.textContent = 'بانتظار بناء GitHub';
                     edgeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+                }
+            }
+
+            if (edgeTitleEl && edgeDescEl && state.edgeStatus === 'ready') {
+                if (mEngine === 'elevenlabs') {
+                    edgeTitleEl.textContent = `🌟 صوت استوديو ElevenLabs${mModel ? ' (' + mModel + ')' : ''}`;
+                    edgeDescEl.textContent = `تُقرأ جميع فقرات القصص بصوت ${mLabel} مع توقيت دقيق لتظليل الكلمات بالمللي ثانية! وتعمل عبارات الملصقات والتشجيع بصوت Edge-TTS الفصيح.`;
+                    if (edgeBtn) edgeBtn.textContent = '🌟 استخدام صوت استوديو ElevenLabs الفصيح (موصى به)';
+                } else if (mEngine === 'gemini') {
+                    edgeTitleEl.textContent = '🌟 صوت استوديو جيميني (Gemini TTS)';
+                    edgeDescEl.textContent = `تُقرأ النصوص بصوت ${mLabel} الواضح والدافئ مع تزامن تظليل الكلمات!`;
+                    if (edgeBtn) edgeBtn.textContent = '🌟 استخدام صوت استوديو Gemini الفصيح (موصى به)';
+                } else {
+                    edgeTitleEl.textContent = '🌟 صوت استوديو عربي فصيح (Edge-TTS Neural)';
+                    edgeDescEl.textContent = 'صوت بشري عربي فصيح ودافئ (زاريا العربية · Microsoft Neural) يعمل فوراً بدون انتظار تحميل نماذج ثقيلة مع تزامن دقيق لتظليل الكلمات!';
+                    if (edgeBtn) edgeBtn.textContent = '🌟 استخدام صوت استوديو Edge-TTS الفصيح (موصى به)';
                 }
             }
 
