@@ -559,12 +559,12 @@
                 </div>
             </div>
 
-            <!-- منطقة اللعب الرئيسية: مشهد القصة + صينية الملصقات الخارجية -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- منطقة اللعب الرئيسية: مشهد القصة + صينية الملصقات بجانب الصورة مباشرةً -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-start">
 
-                <!-- 1. إطار مشهد القصة (8 أعمدة على الآيباد بالعرض) -->
-                <div class="lg:col-span-8 flex flex-col gap-3.5">
-                    <div id="storyFrame" class="story-frame w-full rounded-[1.75rem] border-4 border-white bg-amber-50">
+                <!-- 1. إطار مشهد القصة (بجانب الملصقات مباشرة على الآيباد عمودياً وأفقياً) -->
+                <div class="sm:col-span-8 lg:col-span-9 flex flex-col gap-3">
+                    <div id="storyFrame" class="story-frame w-full rounded-[1.75rem] border-4 border-white bg-amber-50 mx-auto" style="max-height: 68vh;">
                         <!-- خلفية المشهد (صورة مرسومة أو SVG) -->
                         <div id="sceneBackground" class="absolute inset-0 w-full h-full pointer-events-none"></div>
 
@@ -617,22 +617,22 @@
                     </div>
                 </div>
 
-                <!-- 2. صينية الملصقات / القطع الخارجية (4 أعمدة على الآيباد بالعرض) -->
-                <div class="lg:col-span-4 storybook-card rounded-3xl p-4 flex flex-col gap-3">
-                    <div class="flex items-center justify-between border-b border-amber-200/70 pb-2.5">
+                <!-- 2. صينية الملصقات الصغيرة بجانب الصورة مباشرة (تبقى مرئية أثناء السحب) -->
+                <div class="sm:col-span-4 lg:col-span-3 sm:sticky sm:top-4 storybook-card rounded-3xl p-2.5 sm:p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-amber-200/70 pb-1.5">
                         <div>
-                            <h3 id="trayHeading" class="font-title text-lg sm:text-xl text-pink-600">🏷️ ملصقات الصفحة</h3>
-                            <p id="traySubheading" class="text-xs sm:text-sm text-slate-500 font-bold">اسحبي الملصق إلى مكانه (أو اضغطي عليه ثم مكانه)</p>
+                            <h3 id="trayHeading" class="font-title text-sm sm:text-base text-pink-600 leading-tight">🏷️ ملصقات الصفحة</h3>
+                            <p id="traySubheading" class="text-[11px] text-slate-500 font-bold leading-snug">اسحبي الملصق إلى ظله في الصورة</p>
                         </div>
                     </div>
 
-                    <!-- شبكة الملصقات الخارجية -->
-                    <div id="piecesTray" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
+                    <!-- شبكة الملصقات المدمجة والواضحة بجانب الصورة -->
+                    <div id="piecesTray" class="grid grid-cols-2 sm:grid-cols-1 xl:grid-cols-2 gap-2 sm:max-h-[62vh] sm:overflow-y-auto pl-0.5">
                         <!-- يتم توليد الملصقات هنا -->
                     </div>
 
                     <!-- بطاقة كلمة الصفحة التعليمية -->
-                    <div class="mt-1 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                    <div class="mt-0.5 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-2.5 flex items-center justify-between gap-1.5">
                         <div>
                             <span class="text-xs font-extrabold text-amber-800 block">🌟 كلمة هذه الصفحة:</span>
                             <span id="pageKeywordDisplay" class="text-2xl sm:text-3xl font-black text-purple-900">قَصْر</span>
@@ -2928,18 +2928,18 @@
 
                     const card = document.createElement('div');
                     card.dataset.pieceId = pc.id;
-                    card.className = `jigsaw-tray-piece bg-white border-2 border-purple-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2 shadow-sm min-h-[146px] ${
+                    card.className = `jigsaw-tray-piece bg-white border-2 border-purple-200 rounded-2xl p-1.5 flex flex-col items-center justify-between gap-1 shadow-sm min-h-[96px] ${
                         isRequested ? 'requested' : ''
                     } ${isTapSel ? 'selected-tap' : ''}`;
 
                     const artMarkup = isIllustrated
-                        ? buildWholeStickerCutout(pg.image, pc, 126, 108)
-                        : `<div class="w-20 h-20 sm:w-24 sm:h-24 pointer-events-none flex items-center justify-center">${ART[pc.art]}</div>`;
+                        ? buildWholeStickerCutout(pg.image, pc, 82, 72)
+                        : `<div class="w-16 h-16 pointer-events-none flex items-center justify-center">${ART[pc.art]}</div>`;
 
                     card.innerHTML = `
-                        ${isRequested ? '<span class="absolute -top-2.5 -right-2 bg-pink-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow z-10">ضعي هذا 👇</span>' : ''}
+                        ${isRequested ? '<span class="absolute -top-2 -right-1.5 bg-pink-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow z-10">ضعي هذا</span>' : ''}
                         <div class="pointer-events-none flex-1 flex items-center justify-center w-full">${artMarkup}</div>
-                        <span class="text-sm sm:text-base font-black text-purple-950 text-center leading-tight pointer-events-none">${pc.name}</span>
+                        <span class="text-xs sm:text-sm font-black text-purple-950 text-center leading-tight pointer-events-none">${pc.name}</span>
                     `;
 
                     attachPieceDragHandlers(card, pc, pg, isIllustrated);
@@ -3554,7 +3554,7 @@
             redrawWriteCanvas();
         }
 
-        // محرك التحقّق الفعلي من صحة كتابة الكلمة العربية فوق الحروف المنقّطة
+        // محرك التحقّق الدقيق من كتابة الكلمة العربية (يتحقق من كل حرف ونقطة، يمنع الخط المستقيم والشخبطة)
         function evaluateArabicHandwriting(word) {
             const strokes = state.writeStrokes || [];
             let totalPathPx = 0;
@@ -3570,8 +3570,8 @@
                 return { ok: false, reason: 'empty', coverage: 0, precision: 0, score: 0, hintCanvas: null };
             }
 
-            const evalW = 360;
-            const evalH = Math.max(120, Math.round(evalW * (wHeight / Math.max(1, wWidth))));
+            const evalW = 400;
+            const evalH = Math.max(130, Math.round(evalW * (wHeight / Math.max(1, wWidth))));
             const scale = evalW / Math.max(1, wWidth);
             const fs = getWriteGuideFontSize(word, wWidth, wHeight) * scale;
             const baseWord = (word || '').replace(/[\u064B-\u0652\u0670]/g, '') || word;
@@ -3582,101 +3582,129 @@
                 return c;
             };
 
-            // 1. قناع الحروف الأساسية المطلوبة (بدون الحركات الصغيرة حتى لا يُعاقَب الطفل إن لم يرسم الفتحة)
+            const setupFont = (g) => {
+                g.font = `800 ${fs}px 'Tajawal', sans-serif`;
+                g.textAlign = 'center';
+                g.textBaseline = 'middle';
+                g.direction = 'rtl';
+            };
+
+            // 1. قناع الحروف الأساسية والنقاط المطلوبة (بدون الحركات الصغيرة)
             const baseC = makeC();
             const baseG = baseC.getContext('2d');
-            baseG.font = `800 ${fs}px 'Tajawal', sans-serif`;
-            baseG.textAlign = 'center';
-            baseG.textBaseline = 'middle';
-            baseG.direction = 'rtl';
+            setupFont(baseG);
             baseG.fillStyle = '#000';
             baseG.fillText(baseWord, evalW / 2, evalH * 0.54);
 
-            // 2. الممرّ المسموح به حول الكلمة كاملة (شاملاً التشكيل لمنع معاقبة من يرسم الحركات)
+            // 2. الممرّ المسموح به بدقة متوازنة (أضيق بـ 2.4x من السابق لمنع نجاح الخط المستقيم أو الشخبطة)
+            const corrTol = Math.max(8, fs * 0.14);
             const corrC = makeC();
             const corrG = corrC.getContext('2d');
-            corrG.font = `800 ${fs}px 'Tajawal', sans-serif`;
-            corrG.textAlign = 'center';
-            corrG.textBaseline = 'middle';
-            corrG.direction = 'rtl';
+            setupFont(corrG);
             corrG.lineJoin = 'round';
             corrG.lineCap = 'round';
-            corrG.lineWidth = Math.max(22, fs * 0.34);
+            corrG.lineWidth = corrTol;
             corrG.strokeStyle = '#000';
             corrG.fillStyle = '#000';
             corrG.strokeText(word, evalW / 2, evalH * 0.54);
             corrG.fillText(word, evalW / 2, evalH * 0.54);
 
-            // 3. رسم خط الطفلة (نسخة رفيعة لحساب الدقّة + نسخة بسماكة تسامح لحساب التغطية)
-            const drawStrokesOn = (g, lineWidthPx) => {
+            // 3. رسم خط الطفلة (نسخة فعلية للتحقّق من الدقّة + نسخة بسماكة تسامح عادلة للتغطية)
+            const drawStrokesOn = (g, lineWidthPx, usePressure = false) => {
                 g.lineCap = 'round';
                 g.lineJoin = 'round';
                 g.strokeStyle = '#000';
                 g.fillStyle = '#000';
-                g.lineWidth = lineWidthPx;
                 for (const st of strokes) {
                     const pts = st.pts || [];
                     if (!pts.length) continue;
                     if (pts.length === 1) {
+                        const lw = usePressure ? (9 + (pts[0].p || 0.55) * 12) * scale : lineWidthPx;
                         g.beginPath();
-                        g.arc(pts[0].nx * evalW, pts[0].ny * evalH, lineWidthPx / 2, 0, Math.PI * 2);
+                        g.arc(pts[0].nx * evalW, pts[0].ny * evalH, Math.max(2.5, lw / 2), 0, Math.PI * 2);
                         g.fill();
                         continue;
                     }
-                    g.beginPath();
-                    g.moveTo(pts[0].nx * evalW, pts[0].ny * evalH);
-                    for (let i = 1; i < pts.length; i++) {
-                        g.lineTo(pts[i].nx * evalW, pts[i].ny * evalH);
+                    if (!usePressure) {
+                        g.lineWidth = lineWidthPx;
+                        g.beginPath();
+                        g.moveTo(pts[0].nx * evalW, pts[0].ny * evalH);
+                        for (let i = 1; i < pts.length; i++) {
+                            g.lineTo(pts[i].nx * evalW, pts[i].ny * evalH);
+                        }
+                        g.stroke();
+                    } else {
+                        for (let i = 1; i < pts.length; i++) {
+                            const a = pts[i - 1], b = pts[i];
+                            g.lineWidth = Math.max(3, (9 + ((a.p + b.p) / 2) * 14) * scale);
+                            g.beginPath();
+                            g.moveTo(a.nx * evalW, a.ny * evalH);
+                            g.lineTo(b.nx * evalW, b.ny * evalH);
+                            g.stroke();
+                        }
                     }
-                    g.stroke();
                 }
             };
 
             const userThinC = makeC();
-            drawStrokesOn(userThinC.getContext('2d'), Math.max(7, 11 * scale));
+            drawStrokesOn(userThinC.getContext('2d'), 0, true);
 
+            const covTol = Math.max(7, fs * 0.13);
             const userWideC = makeC();
-            drawStrokesOn(userWideC.getContext('2d'), Math.max(18, fs * 0.28));
+            drawStrokesOn(userWideC.getContext('2d'), covTol, false);
 
             const baseD = baseG.getImageData(0, 0, evalW, evalH).data;
             const corrD = corrG.getImageData(0, 0, evalW, evalH).data;
             const thinD = userThinC.getContext('2d').getImageData(0, 0, evalW, evalH).data;
             const wideD = userWideC.getContext('2d').getImageData(0, 0, evalW, evalH).data;
 
-            // إعداد طبقة إبراز الأجزاء الناقصة باللون الوردي/المرجاني
+            // إعداد طبقة إبراز الأجزاء الناقصة باللون الوردي المرجاني
             const hintC = makeC();
             const hintG = hintC.getContext('2d');
             const hintImg = hintG.createImageData(evalW, evalH);
             const hintD = hintImg.data;
 
+            const nPx = evalW * evalH;
+            const isBaseArr = new Uint8Array(nPx);
+            const isWideArr = new Uint8Array(nPx);
+
             let totalBase = 0, coveredBase = 0;
             let totalUser = 0, onTrackUser = 0;
-            let minX = evalW, maxX = 0;
+            let minX = evalW, maxX = 0, minY = evalH, maxY = 0;
+            let uMinY = evalH, uMaxY = 0;
 
             for (let y = 0; y < evalH; y++) {
                 for (let x = 0; x < evalW; x++) {
-                    const idx = (y * evalW + x) * 4 + 3;
+                    const pIdx = y * evalW + x;
+                    const idx = pIdx * 4 + 3;
                     const isBase = baseD[idx] > 70;
                     const isCorr = corrD[idx] > 40;
                     const isThin = thinD[idx] > 60;
                     const isWide = wideD[idx] > 60;
 
                     if (isBase) {
+                        isBaseArr[pIdx] = 1;
                         totalBase++;
                         if (x < minX) minX = x;
                         if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
                         if (isWide) {
+                            isWideArr[pIdx] = 1;
                             coveredBase++;
                         } else {
-                            // جزء لم يُكتب بعد -> نضيئه بلون وردي مرجاني
                             hintD[idx - 3] = 244;
                             hintD[idx - 2] = 63;
                             hintD[idx - 1] = 94;
-                            hintD[idx] = 185;
+                            hintD[idx] = 200;
                         }
+                    } else if (isWide) {
+                        isWideArr[pIdx] = 1;
                     }
                     if (isThin) {
                         totalUser++;
+                        if (y < uMinY) uMinY = y;
+                        if (y > uMaxY) uMaxY = y;
                         if (isCorr) onTrackUser++;
                     }
                 }
@@ -3687,42 +3715,83 @@
                 return { ok: false, reason: 'empty', coverage: 0, precision: 0, score: 0, hintCanvas: null };
             }
 
-            // التحقق من تغطية كل أجزاء الكلمة أفقياً (يمين / وسط / يسار) لمنع الاكتفاء بكتابة حرف واحد فقط
-            const numSlices = Math.min(5, Math.max(3, baseWord.length));
-            const spanW = Math.max(1, maxX - minX + 1);
-            const sliceTotal = new Array(numSlices).fill(0);
-            const sliceCov = new Array(numSlices).fill(0);
-
-            for (let y = 0; y < evalH; y++) {
+            // 4. فحص كل مكوّن متصل (كل حرف منفصل وكل مجموعة نقاط!) لمنع تخطي حرف أو نقطة كاملة
+            const visited = new Uint8Array(nPx);
+            let missedComponents = 0;
+            const queue = new Int32Array(nPx);
+            for (let y = minY; y <= maxY; y++) {
                 for (let x = minX; x <= maxX; x++) {
-                    const idx = (y * evalW + x) * 4 + 3;
-                    if (baseD[idx] > 70) {
-                        const s = Math.min(numSlices - 1, Math.floor(((x - minX) / spanW) * numSlices));
-                        sliceTotal[s]++;
-                        if (wideD[idx] > 60) sliceCov[s]++;
+                    const start = y * evalW + x;
+                    if (!isBaseArr[start] || visited[start]) continue;
+                    let head = 0, tail = 0;
+                    queue[tail++] = start;
+                    visited[start] = 1;
+                    let cArea = 0, cCov = 0;
+                    while (head < tail) {
+                        const cur = queue[head++];
+                        cArea++;
+                        if (isWideArr[cur]) cCov++;
+                        const cy = (cur / evalW) | 0;
+                        const cx = cur - cy * evalW;
+                        if (cx > 0) { const nb = cur - 1; if (isBaseArr[nb] && !visited[nb]) { visited[nb] = 1; queue[tail++] = nb; } }
+                        if (cx + 1 < evalW) { const nb = cur + 1; if (isBaseArr[nb] && !visited[nb]) { visited[nb] = 1; queue[tail++] = nb; } }
+                        if (cy > 0) { const nb = cur - evalW; if (isBaseArr[nb] && !visited[nb]) { visited[nb] = 1; queue[tail++] = nb; } }
+                        if (cy + 1 < evalH) { const nb = cur + evalW; if (isBaseArr[nb] && !visited[nb]) { visited[nb] = 1; queue[tail++] = nb; } }
+                    }
+                    // إذا كان الجزء كبيراً (حرف/وصلة >= 35 بكسل) أو نقطة واضحة (>= 12 بكسل) نتحقّق من تغطيته
+                    if (cArea >= 35 && (cCov / cArea) < 0.42) {
+                        missedComponents++;
+                    } else if (cArea >= 12 && cArea < 35 && (cCov / cArea) < 0.30) {
+                        missedComponents++;
                     }
                 }
             }
 
+            // 5. فحص الشرائح الأفقية (يمين / وسط / يسار) للتأكد من عدم إغفال طرف من الكلمة
+            const numSlices = Math.min(5, Math.max(3, baseWord.length));
+            const spanW = Math.max(1, maxX - minX + 1);
+            const sliceTotal = new Array(numSlices).fill(0);
+            const sliceCov = new Array(numSlices).fill(0);
+            for (let y = minY; y <= maxY; y++) {
+                for (let x = minX; x <= maxX; x++) {
+                    const pIdx = y * evalW + x;
+                    if (isBaseArr[pIdx]) {
+                        const s = Math.min(numSlices - 1, Math.floor(((x - minX) / spanW) * numSlices));
+                        sliceTotal[s]++;
+                        if (isWideArr[pIdx]) sliceCov[s]++;
+                    }
+                }
+            }
             let missedSlices = 0;
             for (let s = 0; s < numSlices; s++) {
-                if (sliceTotal[s] >= 18 && (sliceCov[s] / sliceTotal[s]) < 0.34) {
+                if (sliceTotal[s] >= 18 && (sliceCov[s] / sliceTotal[s]) < 0.45) {
                     missedSlices++;
                 }
             }
 
+            const baseSpanY = Math.max(1, maxY - minY + 1);
+            const userSpanY = Math.max(0, uMaxY - uMinY + 1);
+            const verticalRatio = userSpanY / baseSpanY;
+
             const coverage = coveredBase / totalBase;
             const precision = onTrackUser / totalUser;
             const inkRatio = totalUser / totalBase;
-            const score = Math.min(100, Math.round((coverage * 0.65 + precision * 0.35) * 100));
+            // معادلة F1 المتوازنة تمنع تعويض ضعف الدقة بزيادة الحبر أو العكس
+            const f1 = (coverage + precision) > 0 ? (2 * coverage * precision) / (coverage + precision) : 0;
+            const score = Math.min(100, Math.round(f1 * 100));
 
-            // رفض الشخبطة أو الكتابة العشوائية خارج الحروف
-            if (precision < 0.52 || inkRatio > 4.2) {
+            // رفض الخطوط المستقيمة أو المسطحة التي لا تتبع ارتفاع الحروف
+            if (verticalRatio < 0.55) {
+                return { ok: false, reason: 'flat', coverage, precision, score, hintCanvas: hintC };
+            }
+
+            // رفض الشخبطة أو الخروج الواضح عن حدود الحروف أو تلوين الكلمة بالكامل
+            if (precision < 0.72 || inkRatio > 2.6) {
                 return { ok: false, reason: 'messy', coverage, precision, score, hintCanvas: hintC };
             }
 
-            // رفض الكتابة الناقصة (تغطية أقل من 62% أو وجود حرف/جزء كامل غير مكتوب)
-            if (coverage < 0.62 || missedSlices > 0) {
+            // رفض الكتابة الناقصة (تغطية أقل من 72% أو نسيان حرف أو نقطة)
+            if (coverage < 0.72 || missedSlices > 0 || missedComponents > 0) {
                 return { ok: false, reason: 'incomplete', coverage, precision, score, hintCanvas: hintC };
             }
 
@@ -3746,15 +3815,20 @@
                     redrawWriteCanvas();
                     showWriteFeedback('warn', '✏️ اكتبي الكلمة أولاً بقلمكِ فوق الحروف المنقّطة!');
                     speakArabic('اُكْتُبِي الْكَلِمَةَ أَوَّلًا بِقَلَمِكِ فَوْقَ الْحُرُوفِ الْمُنَقَّطَةِ!');
+                } else if (res.reason === 'flat') {
+                    writeHintCanvas = res.hintCanvas;
+                    redrawWriteCanvas();
+                    showWriteFeedback('warn', '📏 ارسمي الحروف كاملةً من الأعلى إلى الأسفل فوق الخط المنقّط!', `الاكتمال ${Math.round(res.coverage * 100)}%`);
+                    speakArabic('تَتَبَّعِي الْحُرُوفَ كَامِلَةً مِنَ الْأَعْلَى إِلَى الْأَسْفَلِ!');
                 } else if (res.reason === 'messy') {
                     writeHintCanvas = res.hintCanvas;
                     redrawWriteCanvas();
-                    showWriteFeedback('error', '🖍️ توجد خطوط خارج الحروف! اضغطي «مسح» واكتبي بهدوء فوق الخط المنقّط.', `الدقّة ${Math.round(res.precision * 100)}%`);
+                    showWriteFeedback('error', '🖍️ توجد خطوط خارج الحروف! اضغطي «مسح» وتتبّعي الخط المنقّط بهدوء.', `الدقّة ${Math.round(res.precision * 100)}%`);
                     speakArabic('حَاوِلِي الْكِتَابَةَ بِدِقَّةٍ فَوْقَ الْخَطِّ الْمُنَقَّطِ!');
                 } else {
                     writeHintCanvas = res.hintCanvas;
                     redrawWriteCanvas();
-                    showWriteFeedback('warn', '✨ اقتربتِ! أكملي كتابة الأجزاء المضيئة باللون الوردي من الكلمة.', `الاكتمال ${Math.round(res.coverage * 100)}%`);
+                    showWriteFeedback('warn', '✨ اقتربتِ! أكملي الحروف والنقاط المضيئة باللون الوردي.', `الاكتمال ${Math.round(res.coverage * 100)}%`);
                     speakArabic('أَحْسَنْتِ، أَكْمِلِي كِتَابَةَ بَقِيَّةِ حُرُوفِ الْكَلِمَةِ!');
                 }
                 return;
