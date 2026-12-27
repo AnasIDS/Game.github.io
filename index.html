@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>قصة الأميرة ليلى وغابة الحروف - بازل 50 قطعة</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- خطوط عربية واضحة ومحببة للأطفال -->
@@ -600,30 +601,67 @@
         </div>
     </div>
 
-    <!-- ============ نافذة إعدادات الصوت العربي المتخصص (Nabra-TTS + iPadOS) ============ -->
+    <!-- ============ نافذة إعدادات الصوت العربي العصبي (NutuqTTS + iPadOS) ============ -->
     <div id="voiceModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-teal-300 shadow-2xl animate-pop text-right flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 border-4 border-teal-300 shadow-2xl animate-pop text-right flex flex-col gap-3.5 max-h-[92dvh] overflow-y-auto">
             <div class="flex items-center justify-between">
-                <h3 class="font-title text-2xl text-teal-700">🎙️ إعدادات الصوت العربي</h3>
+                <h3 class="font-title text-2xl text-teal-700">🎙️ إعدادات الصوت العربي الفصيح</h3>
                 <button onclick="closeVoiceModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-black text-xl">✕</button>
             </div>
 
-            <!-- محرك نبرة العربي الذكي -->
-            <div class="bg-gradient-to-br from-teal-50 to-cyan-50 border-2 border-teal-200 rounded-2xl p-4 flex flex-col gap-2">
+            <!-- محرك نُطق العربي العصبي (NutuqTTS) -->
+            <div class="bg-gradient-to-br from-teal-50 to-cyan-50 border-2 border-teal-200 rounded-2xl p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="font-extrabold text-teal-800 text-sm sm:text-base">✨ محرك نبرة العربي الذكي (Nabra-TTS)</span>
+                    <span class="font-extrabold text-teal-800 text-sm sm:text-base">✨ أصوات الذكاء الاصطناعي العربية (نُطق)</span>
                     <span id="nabraBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-teal-100 text-teal-700">جاري التجهيز...</span>
                 </div>
-                <div id="nabraProgWrap" class="w-full bg-white rounded-full h-2.5 overflow-hidden border border-teal-200">
-                    <div id="nabraProgFill" class="bg-teal-500 h-full w-0 transition-all duration-300"></div>
+                <p id="nutuqDescText" class="text-xs text-teal-900/80 font-bold leading-relaxed">
+                    يعمل الصوت العصبي بالكامل داخل المتصفح (WebGPU / WASM) ويُحفظ تلقائياً بعد التحميل الأول.
+                </p>
+                <div id="nabraProgWrap" class="hidden w-full flex flex-col gap-1">
+                    <div class="w-full bg-white rounded-full h-2.5 overflow-hidden border border-teal-200">
+                        <div id="nabraProgFill" class="bg-teal-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <span id="nutuqStageText" class="text-[11px] font-bold text-teal-700"></span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 mt-1">
-                    <button id="btnEngNabra" onclick="selectVoiceEngine('nabra')" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition">🤖 صوت نبرة الذكي</button>
-                    <button id="btnEngNative" onclick="selectVoiceEngine('native')" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition">📱 صوت الآيباد المدمج</button>
+
+                <!-- اختيار نموذج الصوت العربي -->
+                <div class="grid grid-cols-2 gap-2 mt-0.5">
+                    <button id="btnVoiceNabra" onclick="selectNutuqVoice('nabra')" class="py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col">
+                        <span>🌙 نبرة 82M (أنثى فصحى)</span>
+                        <span class="text-[11px] opacity-80 font-medium">156 MB · الأفضل للقصص</span>
+                    </button>
+                    <button id="btnVoiceNipponjo" onclick="selectNutuqVoice('nipponjo')" class="py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col">
+                        <span>⚡ نيبونجو (فصحى سريع)</span>
+                        <span class="text-[11px] opacity-80 font-medium">39 MB · 4 متحدثين</span>
+                    </button>
+                    <button id="btnVoiceKareem" onclick="selectNutuqVoice('kareem')" class="py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col">
+                        <span>🎙️ كريم (رجالي سريع)</span>
+                        <span class="text-[11px] opacity-80 font-medium">37 MB · Piper VITS</span>
+                    </button>
+                    <button id="btnVoiceBayan" onclick="selectNutuqVoice('bayan')" class="py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col">
+                        <span>🐢 بيان v1.0 (استوديو)</span>
+                        <span class="text-[11px] opacity-80 font-medium">708 MB · WebGPU</span>
+                    </button>
                 </div>
-                <button id="retryNabraBtn" onclick="loadNabraEngine(true)" class="hidden bg-teal-600 text-white font-bold text-xs py-2 px-4 rounded-xl mt-1">
-                    🔄 إعادة تحميل مكتبة نبرة
-                </button>
+
+                <!-- اختيار المتحدث لصوت nipponjo -->
+                <div id="nipponjoSpeakerRow" class="hidden bg-white/80 rounded-xl p-2 border border-teal-200 flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-teal-800">المتحدث (nipponjo):</span>
+                    <div class="flex gap-1.5">
+                        <button id="btnSpk0" onclick="selectNipponjoSpeaker(0)" class="px-2.5 py-1 rounded-lg text-xs font-bold border-2">١</button>
+                        <button id="btnSpk1" onclick="selectNipponjoSpeaker(1)" class="px-2.5 py-1 rounded-lg text-xs font-bold border-2">٢</button>
+                        <button id="btnSpk2" onclick="selectNipponjoSpeaker(2)" class="px-2.5 py-1 rounded-lg text-xs font-bold border-2">٣</button>
+                        <button id="btnSpk3" onclick="selectNipponjoSpeaker(3)" class="px-2.5 py-1 rounded-lg text-xs font-bold border-2">٤</button>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button id="btnEngNative" onclick="selectVoiceEngine('native')" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex-1">📱 استخدام صوت الجهاز المدمج فقط</button>
+                    <button id="retryNabraBtn" onclick="loadNutuqVoice(state.nutuqVoiceId, true)" class="hidden bg-teal-600 text-white font-bold text-xs py-2 px-4 rounded-xl">
+                        🔄 إعادة التحميل
+                    </button>
+                </div>
                 <p id="nabraErrText" class="hidden text-xs text-rose-700 bg-rose-50 p-2 rounded-xl border border-rose-200 font-medium"></p>
             </div>
 
@@ -637,15 +675,15 @@
                 </div>
             </div>
 
-            <!-- قائمة أصوات الآيباد كأزرار لمس مباشرة -->
+            <!-- قائمة أصوات الجهاز كأزرار لمس مباشرة -->
             <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-slate-700 text-sm">📱 أصوات الآيباد المتاحة:</span>
+                    <span class="font-extrabold text-slate-700 text-sm">📱 أصوات الجهاز الاحتياطية:</span>
                     <button onclick="refreshNativeVoices()" class="bg-white border-2 border-teal-200 text-teal-700 rounded-xl px-3 py-1 text-xs font-extrabold">
                         🔄 تحديث الأصوات
                     </button>
                 </div>
-                <div id="nativeVoicesList" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto"></div>
+                <div id="nativeVoicesList" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto"></div>
             </div>
 
             <div class="flex gap-2">
@@ -1296,12 +1334,15 @@
             activeReadingToken: 0,
 
             // إعدادات الصوت
-            voiceEngine: 'nabra',
+            voiceEngine: 'nutuq',
+            nutuqVoiceId: 'nabra',
+            nipponjoSpeaker: 0,
             speechRate: 0.92,
             selectedNativeVoiceURI: '',
             nabraStatus: 'idle',
             nabraDevice: '',
             nabraProgress: 0,
+            nutuqStageText: '',
             nabraErrorMsg: '',
 
             // حالة الكتابة والتسجيل في نافذة كلمة الصفحة
@@ -1325,7 +1366,9 @@
                 state.placedPieces = p.placedPieces || {};
                 state.completedPages = p.completedPages || {};
                 if (typeof p.currentPageIdx === 'number') state.currentPageIdx = Math.min(9, Math.max(0, p.currentPageIdx));
-                if (p.voiceEngine) state.voiceEngine = p.voiceEngine;
+                if (p.voiceEngine) state.voiceEngine = (p.voiceEngine === 'nabra') ? 'nutuq' : p.voiceEngine;
+                if (p.nutuqVoiceId && ['nabra', 'nipponjo', 'kareem', 'bayan'].includes(p.nutuqVoiceId)) state.nutuqVoiceId = p.nutuqVoiceId;
+                if (typeof p.nipponjoSpeaker === 'number') state.nipponjoSpeaker = Math.min(3, Math.max(0, p.nipponjoSpeaker));
                 if (p.speechRate) state.speechRate = p.speechRate;
                 if (p.selectedNativeVoiceURI) state.selectedNativeVoiceURI = p.selectedNativeVoiceURI;
             }
@@ -1338,6 +1381,8 @@
                     completedPages: state.completedPages,
                     currentPageIdx: state.currentPageIdx,
                     voiceEngine: state.voiceEngine,
+                    nutuqVoiceId: state.nutuqVoiceId,
+                    nipponjoSpeaker: state.nipponjoSpeaker,
                     speechRate: state.speechRate,
                     selectedNativeVoiceURI: state.selectedNativeVoiceURI
                 }));
@@ -1368,12 +1413,49 @@
         }
 
         /* =====================================================================
-           5. نظام الصوت المتكامل (مؤثرات Web Audio + Nabra-TTS + iPadOS Voices)
+           5. نظام الصوت المتكامل (مؤثرات Web Audio + محرك نُطق العصبي NutuqTTS + iPadOS)
            ===================================================================== */
+        const NUTUQ_META = {
+            nabra: {
+                label: 'نبرة 82M',
+                short: 'نبرة',
+                icon: '🌙',
+                desc: 'نموذج Nabra-82M (Kokoro-82M للعربية الفصحى بصوت أنثوي af_msa — 156 MB يُحفظ مرة واحدة). الأفضل لسرد قصص الأميرة ليلى مع تزامن دقيق للكلمات!',
+                baseSpeed: 0.9
+            },
+            nipponjo: {
+                label: 'نيبونجو',
+                short: 'نيبونجو',
+                icon: '⚡',
+                desc: 'نموذج Mixer-TTS + Vocos (39 MB فقط، 4 متحدثين). خفيف وسريع جداً على الآيباد والمتصفحات مع تشكيل فصيح وتزامن كلمات.',
+                baseSpeed: 1.0
+            },
+            kareem: {
+                label: 'كريم',
+                short: 'كريم',
+                icon: '🎙️',
+                desc: 'نموذج Piper ar_JO-kareem-medium (37 MB فقط، صوت رجالي عربي فصيح سريع). يُشكّل النص تلقائياً.',
+                baseSpeed: 1.0
+            },
+            bayan: {
+                label: 'بيان v1.0',
+                short: 'بيان',
+                icon: '🐢',
+                desc: 'نموذج Bayan Arabic TTS v1.0 (MagpieTTS بصوت «مراد» — 708 MB). دقة عالية جداً، يُنصح به لأجهزة WebGPU مثل iPad Pro M4.',
+                baseSpeed: 1.0
+            }
+        };
+
         let audioCtx = null;
-        let nabraTTS = null;
-        const nabraCache = new Map();
+        let nutuqModulePromise = null;
+        let nutuqVoice = null;
+        let nutuqLoadedId = null;
+        let nutuqLoadingId = null;
+        let nutuqAbortController = null;
+        let nutuqLoadSeq = 0;
+        const nutuqAudioCache = new Map();
         let activeNabraSource = null;
+        let activeWordRaf = null;
         let speechToken = 0;
         let arabicVoice = null;
         let availableArabicVoices = [];
@@ -1424,85 +1506,195 @@
             });
         }
 
-        // تحميل مكتبة Nabra-TTS العربية الذكية مع fallback آمن
-        async function loadNabraEngine(forceRetry = false) {
-            if (state.nabraStatus === 'loading') return;
-            if (state.nabraStatus === 'ready' && !forceRetry) return;
+        // تحميل محرك نُطق العربي العصبي (KhaledElAnsari/nutuq) مع fallback تلقائي من WebGPU إلى WASM
+        async function loadNutuqVoice(voiceId = state.nutuqVoiceId || 'nabra', forceRetry = false) {
+            if (!NUTUQ_META[voiceId]) voiceId = 'nabra';
+            if (state.nabraStatus === 'loading' && nutuqLoadingId === voiceId && !forceRetry) return;
+            if (state.nabraStatus === 'ready' && nutuqLoadedId === voiceId && nutuqVoice && !forceRetry) return;
 
+            if (nutuqAbortController) {
+                try { nutuqAbortController.abort(); } catch (e) {}
+            }
+            const abortCtrl = new AbortController();
+            nutuqAbortController = abortCtrl;
+
+            const mySeq = ++nutuqLoadSeq;
+            nutuqLoadingId = voiceId;
+            state.nutuqVoiceId = voiceId;
             state.nabraStatus = 'loading';
-            state.nabraProgress = 5;
+            state.nabraProgress = 2;
+            state.nutuqStageText = 'جارٍ تحميل محرك نُطق...';
             state.nabraErrorMsg = '';
             updateVoiceUI();
 
-            try {
-                const mod = await import('https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm');
-                const NabraTTS = mod.NabraTTS;
-                if (!NabraTTS) throw new Error('لم يتم العثور على NabraTTS');
+            if (nutuqVoice) {
+                try { nutuqVoice.dispose(); } catch (e) {}
+                nutuqVoice = null;
+                nutuqLoadedId = null;
+            }
 
-                const onProg = ({ loaded, total }) => {
-                    if (total > 0) {
-                        state.nabraProgress = Math.min(99, Math.round((loaded / total) * 100));
-                        updateVoiceUI();
+            try {
+                if (!nutuqModulePromise) {
+                    nutuqModulePromise = import('./vendor/nutuq/src/index.js');
+                }
+                const { createVoice, VOICES, defaultDevice } = await nutuqModulePromise;
+                if (mySeq !== nutuqLoadSeq) return;
+
+                const meta = VOICES[voiceId];
+                const preferredDevice = meta.device || defaultDevice();
+
+                const onProgress = (p) => {
+                    if (mySeq !== nutuqLoadSeq) return;
+                    if (p.stage === 'download') {
+                        if (p.totalBytes > 0) {
+                            state.nabraProgress = Math.min(96, Math.max(2, Math.round((p.loaded / p.totalBytes) * 100)));
+                            state.nutuqStageText = `جارٍ تنزيل ${p.file || 'النموذج'} (${state.nabraProgress}%) — يُحفظ في المتصفح تلقائياً`;
+                        } else {
+                            state.nutuqStageText = `جارٍ تنزيل ${p.file || 'ملفات الصوت'}...`;
+                        }
+                    } else if (p.stage === 'session') {
+                        state.nabraProgress = 98;
+                        state.nutuqStageText = `جارٍ تجهيز الجلسة العصبية (${p.file || ''})...`;
                     }
+                    updateVoiceUI();
                 };
 
+                let usedDevice = preferredDevice;
+                let instance = null;
                 try {
-                    nabraTTS = await NabraTTS.load({ dtype: 'fp16', device: 'auto', worker: true, cache: true, onProgress: onProg });
-                } catch (err1) {
-                    nabraTTS = await NabraTTS.load({ dtype: 'fp16', device: 'wasm', worker: false, cache: false, onProgress: onProg });
+                    const prec = (voiceId === 'bayan' && preferredDevice === 'wasm') ? 'fp16_cpu_only' : 'fp16';
+                    instance = await createVoice(voiceId, { device: preferredDevice, precision: prec, signal: abortCtrl.signal, onProgress });
+                } catch (errPrimary) {
+                    if (mySeq !== nutuqLoadSeq || abortCtrl.signal.aborted) return;
+                    if (preferredDevice !== 'wasm') {
+                        console.warn(`Nutuq ${voiceId} failed on ${preferredDevice}, retrying on wasm:`, errPrimary);
+                        usedDevice = 'wasm';
+                        const wasmPrec = (voiceId === 'bayan') ? 'fp16_cpu_only' : 'fp16';
+                        state.nutuqStageText = 'جارٍ التبديل إلى وضع WASM المتوافق...';
+                        updateVoiceUI();
+                        instance = await createVoice(voiceId, { device: 'wasm', precision: wasmPrec, signal: abortCtrl.signal, onProgress });
+                    } else {
+                        throw errPrimary;
+                    }
                 }
 
+                if (mySeq !== nutuqLoadSeq || abortCtrl.signal.aborted) {
+                    try { instance.dispose(); } catch (e) {}
+                    return;
+                }
+
+                nutuqVoice = instance;
+                nutuqLoadedId = voiceId;
+                nutuqLoadingId = null;
                 state.nabraStatus = 'ready';
                 state.nabraProgress = 100;
-                state.nabraDevice = nabraTTS.device || 'wasm';
+                state.nabraDevice = usedDevice;
+                state.nutuqStageText = '';
                 updateVoiceUI();
-                showToast('✨ تم تجهيز صوت نبرة العربي الفصيح بنجاح!');
+                showToast(`✨ تم تجهيز صوت ${NUTUQ_META[voiceId].label} الفصيح بنجاح!`);
             } catch (err) {
-                console.warn('Nabra load failed:', err);
+                if (mySeq !== nutuqLoadSeq || abortCtrl.signal.aborted) return;
+                console.warn('Nutuq load failed:', err);
+                nutuqLoadingId = null;
                 state.nabraStatus = 'error';
-                state.nabraErrorMsg = 'يعمل الآن صوت الآيباد المدمج (لتفعيل صوت نبرة الذكي، افتحي الملف عبر رابط https في Safari).';
+                state.nutuqStageText = '';
+                state.nabraErrorMsg = `تعذّر تحميل صوت ${NUTUQ_META[voiceId].label} (${err && err.message ? err.message : 'تحققي من الاتصال'}). يعمل الآن صوت الجهاز الاحتياطي.`;
                 updateVoiceUI();
             }
         }
 
-        async function generateNabraBuffer(text, speed) {
-            const key = `${text}|${speed.toFixed(2)}`;
-            if (nabraCache.has(key)) return nabraCache.get(key);
-            if (!nabraTTS) return null;
+        async function generateNutuqTake(text, customRate = null) {
+            if (!nutuqVoice || state.nabraStatus !== 'ready') return null;
+            const voiceId = nutuqLoadedId || state.nutuqVoiceId;
+            const meta = NUTUQ_META[voiceId] || NUTUQ_META.nabra;
+            const rateScale = (customRate || state.speechRate || 0.92) / 0.92;
+            const speed = Number((meta.baseSpeed * rateScale).toFixed(2));
+            const opts = {};
+            if (voiceId !== 'bayan') opts.speed = speed;
+            if (voiceId === 'nipponjo') opts.speaker = state.nipponjoSpeaker || 0;
 
-            const { audio, sampleRate } = await nabraTTS.generate(text, { speed });
+            const cacheKey = `${voiceId}|${opts.speaker ?? ''}|${opts.speed ?? ''}|${text}`;
+            if (nutuqAudioCache.has(cacheKey)) return nutuqAudioCache.get(cacheKey);
+
+            const { audio, sampleRate, words } = await nutuqVoice.synthesize(text, opts);
             initAudio();
-            if (!audioCtx) return null;
+            if (!audioCtx || !audio || !audio.length) return null;
             const buf = audioCtx.createBuffer(1, audio.length, sampleRate || 24000);
-            buf.getChannelData(0).set(audio);
-            if (nabraCache.size > 60) {
-                const firstKey = nabraCache.keys().next().value;
-                nabraCache.delete(firstKey);
+            buf.copyToChannel(audio, 0);
+
+            const take = { buffer: buf, words: words || [] };
+            if (nutuqAudioCache.size > 70) {
+                const firstKey = nutuqAudioCache.keys().next().value;
+                nutuqAudioCache.delete(firstKey);
             }
-            nabraCache.set(key, buf);
-            return buf;
+            nutuqAudioCache.set(cacheKey, take);
+            return take;
+        }
+
+        function playBufferWithWords(buf, words = null, onWordIndex = null) {
+            return new Promise((resolve) => {
+                if (!buf || !audioCtx) { resolve(); return; }
+                const startPlay = () => {
+                    try {
+                        const src = audioCtx.createBufferSource();
+                        src.buffer = buf;
+                        src.connect(audioCtx.destination);
+                        activeNabraSource = src;
+
+                        const startAt = audioCtx.currentTime + 0.02;
+                        let finished = false;
+                        const cleanup = () => {
+                            if (finished) return;
+                            finished = true;
+                            if (activeWordRaf) { cancelAnimationFrame(activeWordRaf); activeWordRaf = null; }
+                            if (activeNabraSource === src) activeNabraSource = null;
+                            resolve();
+                        };
+                        src.onended = cleanup;
+                        src.start(startAt);
+
+                        if (onWordIndex && words && words.length) {
+                            let lastIdx = -1;
+                            const tick = () => {
+                                if (finished || activeNabraSource !== src) return;
+                                const elapsed = audioCtx.currentTime - startAt;
+                                let idx = -1;
+                                for (let i = 0; i < words.length; i++) {
+                                    if (elapsed >= words[i].start && elapsed <= words[i].end + 0.04) {
+                                        idx = i;
+                                        break;
+                                    }
+                                }
+                                if (idx !== lastIdx) {
+                                    lastIdx = idx;
+                                    onWordIndex(idx);
+                                }
+                                activeWordRaf = requestAnimationFrame(tick);
+                            };
+                            activeWordRaf = requestAnimationFrame(tick);
+                        }
+                    } catch (e) { resolve(); }
+                };
+
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().then(startPlay).catch(startPlay);
+                } else {
+                    startPlay();
+                }
+            });
         }
 
         function playBuffer(buf) {
-            return new Promise((resolve) => {
-                if (!buf || !audioCtx) { resolve(); return; }
-                try {
-                    const src = audioCtx.createBufferSource();
-                    src.buffer = buf;
-                    src.connect(audioCtx.destination);
-                    activeNabraSource = src;
-                    src.onended = () => {
-                        if (activeNabraSource === src) activeNabraSource = null;
-                        resolve();
-                    };
-                    src.start(0);
-                } catch (e) { resolve(); }
-            });
+            return playBufferWithWords(buf, null, null);
         }
 
         function stopAllSpeech() {
             speechToken++;
             state.activeReadingToken++;
+            if (activeWordRaf) {
+                cancelAnimationFrame(activeWordRaf);
+                activeWordRaf = null;
+            }
             if (activeNabraSource) {
                 try { activeNabraSource.stop(); } catch (e) {}
                 activeNabraSource = null;
@@ -1553,7 +1745,7 @@
             const autoBtn = document.createElement('button');
             const isAuto = !state.selectedNativeVoiceURI;
             autoBtn.className = `w-full text-right px-3 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-center justify-between ${isAuto ? 'bg-teal-600 text-white border-teal-700' : 'bg-white text-slate-700 border-slate-200'}`;
-            autoBtn.innerHTML = `<span>✨ تلقائي (أفضل صوت عربي)</span><span>${isAuto ? '✓' : '🔊'}</span>`;
+            autoBtn.innerHTML = `<span>✨ تلقائي (أفضل صوت عربي بالجهاز)</span><span>${isAuto ? '✓' : '🔊'}</span>`;
             autoBtn.onclick = () => selectNativeVoice('');
             box.appendChild(autoBtn);
 
@@ -1583,7 +1775,7 @@
             if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
             loadVoices();
             setTimeout(loadVoices, 400);
-            showToast('تم تحديث قائمة أصوات الآيباد 🔄');
+            showToast('تم تحديث قائمة أصوات الجهاز 🔄');
         }
 
         function speakNativeArabic(text, rate = 0.9) {
@@ -1612,16 +1804,16 @@
             const myToken = speechToken;
             const rate = customRate || state.speechRate || 0.92;
 
-            if (state.voiceEngine === 'nabra' && state.nabraStatus === 'ready' && nabraTTS) {
+            if (state.voiceEngine === 'nutuq' && state.nabraStatus === 'ready' && nutuqVoice) {
                 try {
-                    const buf = await generateNabraBuffer(text, rate);
+                    const take = await generateNutuqTake(text, rate);
                     if (myToken !== speechToken) return;
-                    if (buf) {
-                        await playBuffer(buf);
+                    if (take && take.buffer) {
+                        await playBuffer(take.buffer);
                         return;
                     }
                 } catch (e) {
-                    console.warn('Nabra speak fallback:', e);
+                    console.warn('Nutuq speak fallback:', e);
                 }
             }
             if (myToken !== speechToken) return;
@@ -1634,11 +1826,11 @@
             for (const txt of items) {
                 if (myToken !== speechToken) return;
                 const rate = state.speechRate || 0.92;
-                if (state.voiceEngine === 'nabra' && state.nabraStatus === 'ready' && nabraTTS) {
+                if (state.voiceEngine === 'nutuq' && state.nabraStatus === 'ready' && nutuqVoice) {
                     try {
-                        const buf = await generateNabraBuffer(txt, rate);
+                        const take = await generateNutuqTake(txt, rate);
                         if (myToken !== speechToken) return;
-                        if (buf) await playBuffer(buf);
+                        if (take && take.buffer) await playBuffer(take.buffer);
                         else await speakNativeArabic(txt, rate);
                     } catch (e) {
                         await speakNativeArabic(txt, rate);
@@ -1655,30 +1847,43 @@
             const icon = document.getElementById('voiceStatusIcon');
             const txt = document.getElementById('voiceStatusText');
             const badge = document.getElementById('nabraBadge');
+            const descEl = document.getElementById('nutuqDescText');
             const progWrap = document.getElementById('nabraProgWrap');
             const progFill = document.getElementById('nabraProgFill');
+            const stageTxt = document.getElementById('nutuqStageText');
             const retryBtn = document.getElementById('retryNabraBtn');
             const errTxt = document.getElementById('nabraErrText');
+            const spkRow = document.getElementById('nipponjoSpeakerRow');
+
+            const meta = NUTUQ_META[state.nutuqVoiceId] || NUTUQ_META.nabra;
 
             if (state.voiceEngine === 'native') {
-                icon.textContent = '📱'; txt.textContent = 'صوت الآيباد';
+                icon.textContent = '📱'; txt.textContent = 'صوت الجهاز';
             } else if (state.nabraStatus === 'loading') {
-                icon.textContent = '⏳'; txt.textContent = `نبرة ${state.nabraProgress}%`;
+                icon.textContent = '⏳'; txt.textContent = `${meta.short} ${state.nabraProgress}%`;
             } else if (state.nabraStatus === 'ready') {
-                icon.textContent = '🎙️'; txt.textContent = 'صوت نبرة ✨';
+                icon.textContent = meta.icon; txt.textContent = `${meta.short} ✨`;
             } else {
                 icon.textContent = '🎙️'; txt.textContent = 'صوت عربي';
             }
 
+            if (descEl) descEl.textContent = meta.desc;
+
             if (badge) {
-                if (state.nabraStatus === 'loading') {
+                if (state.voiceEngine === 'native') {
+                    badge.textContent = 'صوت الجهاز مفعّل';
+                    progWrap.classList.add('hidden');
+                    retryBtn.classList.add('hidden');
+                    errTxt.classList.add('hidden');
+                } else if (state.nabraStatus === 'loading') {
                     badge.textContent = `جاري التحميل ${state.nabraProgress}%`;
                     progWrap.classList.remove('hidden');
                     progFill.style.width = `${state.nabraProgress}%`;
+                    if (stageTxt) stageTxt.textContent = state.nutuqStageText || '';
                     retryBtn.classList.add('hidden');
                     errTxt.classList.add('hidden');
                 } else if (state.nabraStatus === 'ready') {
-                    badge.textContent = `جاهز (${state.nabraDevice}) ✓`;
+                    badge.textContent = `${meta.short} جاهز (${state.nabraDevice}) ✓`;
                     progWrap.classList.add('hidden');
                     retryBtn.classList.add('hidden');
                     errTxt.classList.add('hidden');
@@ -1688,13 +1893,44 @@
                     retryBtn.classList.remove('hidden');
                     errTxt.textContent = state.nabraErrorMsg;
                     errTxt.classList.remove('hidden');
+                } else {
+                    badge.textContent = 'غير محمّل بعد';
+                    progWrap.classList.add('hidden');
+                    retryBtn.classList.remove('hidden');
+                    errTxt.classList.add('hidden');
                 }
             }
 
-            const onTeal = 'bg-teal-600 text-white border-teal-700';
-            const offBtn = 'bg-white text-slate-600 border-slate-200';
-            document.getElementById('btnEngNabra').className = `py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.voiceEngine === 'nabra' ? onTeal : offBtn}`;
-            document.getElementById('btnEngNative').className = `py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.voiceEngine === 'native' ? onTeal : offBtn}`;
+            const onTeal = 'bg-teal-600 text-white border-teal-700 shadow-sm';
+            const offBtn = 'bg-white text-slate-700 border-slate-200';
+            const voiceBtnMap = {
+                nabra: 'btnVoiceNabra',
+                nipponjo: 'btnVoiceNipponjo',
+                kareem: 'btnVoiceKareem',
+                bayan: 'btnVoiceBayan'
+            };
+            Object.entries(voiceBtnMap).forEach(([vid, elemId]) => {
+                const el = document.getElementById(elemId);
+                if (!el) return;
+                const active = state.voiceEngine === 'nutuq' && state.nutuqVoiceId === vid;
+                el.className = `py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col ${active ? onTeal : offBtn}`;
+            });
+
+            if (spkRow) {
+                const showSpk = state.voiceEngine === 'nutuq' && state.nutuqVoiceId === 'nipponjo';
+                spkRow.classList.toggle('hidden', !showSpk);
+                if (showSpk) {
+                    for (let i = 0; i < 4; i++) {
+                        const sb = document.getElementById(`btnSpk${i}`);
+                        if (sb) sb.className = `px-2.5 py-1 rounded-lg text-xs font-bold border-2 transition ${state.nipponjoSpeaker === i ? 'bg-teal-600 text-white border-teal-700' : 'bg-white text-slate-600 border-slate-200'}`;
+                    }
+                }
+            }
+
+            const nativeBtn = document.getElementById('btnEngNative');
+            if (nativeBtn) {
+                nativeBtn.className = `py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex-1 ${state.voiceEngine === 'native' ? onTeal : offBtn}`;
+            }
 
             const onPink = 'bg-pink-500 text-white border-pink-600';
             document.getElementById('rateSlow').className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate <= 0.85 ? onPink : offBtn}`;
@@ -1709,12 +1945,29 @@
             document.getElementById('voiceModal').classList.remove('hidden');
         }
         function closeVoiceModal() { document.getElementById('voiceModal').classList.add('hidden'); }
+        function selectNutuqVoice(voiceId) {
+            playPopSound();
+            state.voiceEngine = 'nutuq';
+            state.nutuqVoiceId = voiceId;
+            saveState();
+            updateVoiceUI();
+            loadNutuqVoice(voiceId, false);
+        }
+        function selectNipponjoSpeaker(idx) {
+            playPopSound();
+            state.nipponjoSpeaker = idx;
+            saveState();
+            updateVoiceUI();
+            if (state.nabraStatus === 'ready' && nutuqLoadedId === 'nipponjo') {
+                speakArabic('مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَبْدَأُ الْقِصَّةَ.');
+            }
+        }
         function selectVoiceEngine(eng) {
             playPopSound();
             state.voiceEngine = eng;
             saveState();
             updateVoiceUI();
-            if (eng === 'nabra' && state.nabraStatus !== 'ready') loadNabraEngine(true);
+            if (eng === 'nutuq' && state.nabraStatus !== 'ready') loadNutuqVoice(state.nutuqVoiceId, true);
         }
         function setSpeechRate(r) {
             playPopSound();
@@ -1987,18 +2240,51 @@
                 .join(' ');
         }
 
-        // قراءة القصة مع تظليل تفاعلي للكلمات (Karaoke Highlight)
+        // قراءة القصة مع تظليل تفاعلي دقيق للكلمات (Karaoke Highlight)
         async function readCurrentPageStory() {
             const pg = STORY_PAGES[state.currentPageIdx];
             renderHighlightedStoryText(pg.storyText);
 
             stopAllSpeech();
             const myReadToken = ++state.activeReadingToken;
+            const mySpeechToken = speechToken;
+            const rate = state.speechRate || 0.92;
+
+            // عند جاهزية محرك نُطق العصبي: نستخدم التوقيت الفعلي الدقيق لكل كلمة من النموذج
+            if (state.voiceEngine === 'nutuq' && state.nabraStatus === 'ready' && nutuqVoice) {
+                try {
+                    const take = await generateNutuqTake(pg.storyText, rate);
+                    if (myReadToken !== state.activeReadingToken || mySpeechToken !== speechToken) return;
+                    if (take && take.buffer) {
+                        const container = document.getElementById('storyTextContainer');
+                        const hasWords = Array.isArray(take.words) && take.words.length > 0;
+                        if (hasWords) {
+                            container.innerHTML = take.words
+                                .map((w, idx) => `<span class="story-word" data-word-idx="${idx}">${w.text}</span>`)
+                                .join(' ');
+                        }
+                        const wordEls = container.querySelectorAll('.story-word');
+                        await playBufferWithWords(take.buffer, hasWords ? take.words : null, (idx) => {
+                            if (myReadToken !== state.activeReadingToken) return;
+                            wordEls.forEach(el => el.classList.remove('reading-now'));
+                            if (idx >= 0 && wordEls[idx]) wordEls[idx].classList.add('reading-now');
+                        });
+                        if (myReadToken === state.activeReadingToken) {
+                            wordEls.forEach(el => el.classList.remove('reading-now'));
+                        }
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Nutuq story read fallback:', e);
+                }
+            }
+
+            if (myReadToken !== state.activeReadingToken || mySpeechToken !== speechToken) return;
             const words = pg.storyText.split(/\s+/);
             const wordEls = document.querySelectorAll('#storyTextContainer .story-word');
 
-            // تقدير توقيت تظليل الكلمات بشكل لطيف ومتزامن مع سرعة القراءة
-            const approxTotalMs = Math.max(4500, words.length * (460 / (state.speechRate || 0.92)));
+            // تقدير توقيت تظليل الكلمات عند استخدام صوت الجهاز الاحتياطي
+            const approxTotalMs = Math.max(4500, words.length * (460 / rate));
             const stepMs = approxTotalMs / Math.max(1, words.length);
             let currentIdx = 0;
 
@@ -2017,7 +2303,7 @@
                 }
             }, stepMs);
 
-            await speakArabic(pg.storyText);
+            await speakNativeArabic(pg.storyText, rate);
 
             clearInterval(highlightTimer);
             if (myReadToken === state.activeReadingToken) {
@@ -2662,8 +2948,9 @@
             }
 
             bigPieces = [];
-            const trayTop = by + bh + 16;
-            const trayHeight = Math.max(70, r.height - trayTop - 16);
+            const tabPad = Math.ceil(Math.min(bigBoardRect.pw, bigBoardRect.ph) * 0.25) + 6;
+            const trayTop = by + bh + tabPad;
+            const maxPieceY = Math.max(trayTop, r.height - bigBoardRect.ph - tabPad);
 
             for (let row = 0; row < BIG_ROWS; row++) {
                 for (let col = 0; col < BIG_COLS; col++) {
@@ -2674,8 +2961,8 @@
                         id: row * BIG_COLS + col,
                         row, col,
                         correctX, correctY,
-                        x: 16 + Math.random() * Math.max(40, r.width - bigBoardRect.pw - 32),
-                        y: trayTop + Math.random() * Math.max(10, trayHeight - bigBoardRect.ph),
+                        x: tabPad + Math.random() * Math.max(40, r.width - bigBoardRect.pw - tabPad * 2),
+                        y: trayTop + Math.random() * Math.max(0, maxPieceY - trayTop),
                         placed: false,
                         tabs: {
                             top: -hTabs[row][col],
@@ -2913,8 +3200,8 @@
             setTimeout(loadVoices, 500);
             updateVoiceUI();
 
-            if (state.voiceEngine === 'nabra') {
-                loadNabraEngine();
+            if (state.voiceEngine === 'nutuq') {
+                loadNutuqVoice(state.nutuqVoiceId);
             }
         };
     </script>
