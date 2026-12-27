@@ -16,6 +16,13 @@
         :root {
             --font-ui: 'Tajawal', sans-serif;
             --font-title: 'Marhey', 'Tajawal', cursive;
+            --paper-bg: #fffbf2;
+            --paper-card: rgba(255, 255, 255, 0.94);
+            --ink-primary: #2e1065;
+            --ink-body: #334155;
+            --accent-rose: #ec4899;
+            --accent-teal: #0d9488;
+            --accent-amber: #f59e0b;
         }
 
         * {
@@ -25,11 +32,16 @@
 
         body {
             font-family: var(--font-ui);
-            background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 50%, #f0fdf4 100%);
+            background-color: var(--paper-bg);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(253, 230, 138, 0.34) 0%, transparent 42%),
+                radial-gradient(circle at 88% 14%, rgba(249, 168, 212, 0.24) 0%, transparent 44%),
+                radial-gradient(circle at 50% 94%, rgba(167, 243, 208, 0.28) 0%, transparent 48%);
             min-height: 100dvh;
             overflow-x: hidden;
             user-select: none;
             -webkit-user-select: none;
+            color: var(--ink-body);
         }
 
         button {
@@ -40,81 +52,108 @@
             font-family: var(--font-title);
         }
 
-        /* أزرار ثلاثية الأبعاد مبهجة للأطفال */
+        /* أسطح بطاقات دافئة بأسلوب كتب الأطفال الفاخرة */
+        .storybook-card {
+            background: var(--paper-card);
+            border: 1.5px solid rgba(168, 85, 247, 0.14);
+            box-shadow: 0 10px 28px rgba(88, 28, 135, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        /* أزرار ثلاثية الأبعاد مبهجة ومريحة للأطفال */
         .btn-bubbly {
-            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
-            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14), 0 8px 18px rgba(0, 0, 0, 0.08);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), 0 6px 14px rgba(0, 0, 0, 0.07);
+        }
+        .btn-bubbly:hover {
+            filter: brightness(1.03);
         }
         .btn-bubbly:active {
             transform: translateY(3px) scale(0.97);
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
         }
 
         .btn-pink {
-            background: linear-gradient(180deg, #ff85b8 0%, #ec4899 100%);
-            box-shadow: 0 5px 0 #be185d, 0 8px 18px rgba(236, 72, 153, 0.3);
+            background: linear-gradient(180deg, #ff7eb3 0%, #e11d74 100%);
+            box-shadow: 0 4px 0 #9d174d, 0 8px 18px rgba(225, 29, 116, 0.25);
         }
         .btn-purple {
             background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
-            box-shadow: 0 5px 0 #5b21b6, 0 8px 18px rgba(124, 58, 237, 0.3);
+            box-shadow: 0 4px 0 #5b21b6, 0 8px 18px rgba(124, 58, 237, 0.24);
         }
         .btn-teal {
             background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
-            box-shadow: 0 5px 0 #115e59, 0 8px 18px rgba(13, 148, 136, 0.28);
+            box-shadow: 0 4px 0 #115e59, 0 8px 18px rgba(13, 148, 136, 0.24);
         }
         .btn-gold {
             background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-            box-shadow: 0 5px 0 #b45309, 0 8px 18px rgba(245, 158, 11, 0.3);
+            box-shadow: 0 4px 0 #b45309, 0 8px 18px rgba(245, 158, 11, 0.26);
         }
         .btn-green {
             background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-            box-shadow: 0 5px 0 #166534, 0 8px 18px rgba(22, 163, 74, 0.3);
+            box-shadow: 0 4px 0 #166534, 0 8px 18px rgba(22, 163, 74, 0.24);
         }
 
         /* حركات سحرية */
         @keyframes floatGentle {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
+            50% { transform: translateY(-6px); }
         }
         .animate-float {
-            animation: floatGentle 3.2s ease-in-out infinite;
+            animation: floatGentle 3.4s ease-in-out infinite;
         }
 
         @keyframes popSnap {
             0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0.4; }
-            65% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
+            65% { transform: translate(-50%, -50%) scale(1.14); opacity: 1; }
             100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
         }
         .animate-snap {
             animation: popSnap 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
+        @keyframes popSnapBox {
+            0% { transform: scale(0.84); opacity: 0.45; }
+            65% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-snap-box {
+            animation: popSnapBox 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
         @keyframes slotPulse {
             0%, 100% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85)); }
-            50% { transform: translate(-50%, -50%) scale(1.07); filter: drop-shadow(0 0 18px rgba(236, 72, 153, 0.95)); }
+            50% { transform: translate(-50%, -50%) scale(1.06); filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.9)); }
         }
         .slot-active-pulse {
             animation: slotPulse 1.35s ease-in-out infinite;
         }
 
+        @keyframes slotBoxPulse {
+            0%, 100% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 14px rgba(245, 158, 11, 0.55); }
+            50% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.95), 0 0 24px rgba(236, 72, 153, 0.78); }
+        }
+        .slot-box-active-pulse {
+            animation: slotBoxPulse 1.45s ease-in-out infinite;
+        }
+
         @keyframes wiggle {
             0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-7px) rotate(-3deg); }
-            75% { transform: translateX(7px) rotate(3deg); }
+            25% { transform: translateX(-7px) rotate(-2.5deg); }
+            75% { transform: translateX(7px) rotate(2.5deg); }
         }
         .animate-wiggle {
             animation: wiggle 0.35s ease-in-out;
         }
 
         @keyframes popIn {
-            0% { transform: scale(0.8); opacity: 0; }
+            0% { transform: scale(0.88); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
         .animate-pop {
-            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        /* مظهر قطعة البازل الجيكسو داخل الصينية */
+        /* مظهر الملصق / القطعة داخل الصينية */
         .jigsaw-tray-piece {
             touch-action: none;
             cursor: grab;
@@ -126,14 +165,14 @@
         }
         .jigsaw-tray-piece.requested {
             border-color: #ec4899 !important;
-            background: linear-gradient(135deg, #fff1f2 0%, #fef9c3 100%) !important;
-            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.25), 0 10px 20px rgba(236, 72, 153, 0.18);
-            transform: scale(1.03);
+            background: linear-gradient(145deg, #fff5f8 0%, #fefce8 100%) !important;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.22), 0 10px 22px rgba(236, 72, 153, 0.14);
+            transform: translateY(-2px);
         }
         .jigsaw-tray-piece.selected-tap {
             border-color: #7c3aed !important;
-            box-shadow: 0 0 0 5px rgba(124, 58, 237, 0.35);
-            transform: scale(1.05);
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.32);
+            transform: scale(1.03);
         }
 
         /* إطار المشهد القصصي */
@@ -142,10 +181,14 @@
             position: relative;
             overflow: hidden;
             touch-action: none;
-            box-shadow: 0 14px 35px rgba(88, 28, 135, 0.14), inset 0 0 0 5px rgba(255, 255, 255, 0.85);
+            box-shadow: 0 16px 38px rgba(88, 28, 135, 0.14), inset 0 0 0 4px rgba(255, 255, 255, 0.9);
+        }
+        /* القصص المصوّرة تستخدم 16/9 تماماً مثل الصورة الأصلية لضمان تطابق الملصقات بنسبة 100% */
+        .story-frame.illustrated-mode {
+            aspect-ratio: 16 / 9;
         }
 
-        /* ظل القطعة داخل اللوحة (مثل فتحة الجيكسو) */
+        /* ظل القطعة داخل اللوحة (للأميرة ليلى SVG) */
         .puzzle-slot {
             position: absolute;
             transform: translate(-50%, -50%);
@@ -155,21 +198,79 @@
             filter: brightness(0) invert(1) opacity(0.55) drop-shadow(0 0 2px rgba(91, 33, 182, 0.9));
         }
         .puzzle-slot.hover-near {
-            transform: translate(-50%, -50%) scale(1.13) !important;
+            transform: translate(-50%, -50%) scale(1.12) !important;
             filter: drop-shadow(0 0 18px #22c55e) !important;
+        }
+
+        /* ملصق الشخصية أو الغرض الكامل المقصوص بدقة من الصورة الأصلية (Whole-Object Die-Cut Sticker) */
+        .whole-sticker-cutout {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 3px solid #ffffff;
+            background: #fffaf0;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18), 0 0 0 2px rgba(236, 72, 153, 0.3);
+        }
+        .whole-sticker-cutout img {
+            position: absolute;
+            max-width: none !important;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* فتحة الملصق الكامل فوق الصورة (تغطي الشخصية أو الغرض بأكمله) */
+        .sticker-box-slot {
+            position: absolute;
+            border-radius: 18px;
+            transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.25s ease, border-color 0.2s ease;
+        }
+        .sticker-box-slot.hover-near {
+            transform: scale(1.035) !important;
+            border-color: #22c55e !important;
+            box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.45), 0 0 24px rgba(34, 197, 94, 0.65) !important;
+        }
+        /* فتحة فارغة مطموسة تبدو وكأن الشخصية أو الغرض منزوع بالكامل من الصفحة */
+        .sticker-peeled-hole {
+            background: rgba(255, 250, 240, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 3px dashed #ec4899;
+            box-shadow: inset 0 0 18px rgba(124, 58, 237, 0.12), 0 0 0 3px rgba(255, 255, 255, 0.72);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        /* بعد إعادة إلصاق الشخصية/الغرض: ينكشف المشهد الأصلي كاملاً بوضوح مع إطار ناعم وبطاقة الاسم */
+        .sticker-restored-slot {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.68);
+            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+            cursor: pointer;
+        }
+        .sticker-restored-slot:hover {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.45);
+        }
+        .sticker-placed-pill {
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
         }
 
         /* تظليل كلمات القصة أثناء القراءة */
         .story-word {
             display: inline-block;
-            padding: 0.1rem 0.28rem;
-            border-radius: 0.65rem;
-            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            padding: 0.08rem 0.26rem;
+            border-radius: 0.6rem;
+            transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
         }
         .story-word.reading-now {
             background-color: #fde047;
-            color: #7e22ce;
-            transform: scale(1.12);
+            color: #6b21a8;
+            transform: scale(1.1);
             font-weight: 900;
             box-shadow: 0 3px 10px rgba(250, 204, 21, 0.5);
         }
@@ -225,39 +326,12 @@
             animation: pulseRec 1.3s infinite;
         }
 
-        /* ملصقات الصور المقصوصة بشكل احترافي (Die-cut Photo Stickers) */
-        .sticker-cutout-frame {
-            position: relative;
-            overflow: hidden;
-            border-radius: 9999px;
-            border: 4px solid #ffffff;
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22), 0 0 0 2.5px rgba(236, 72, 153, 0.35);
-            background: #fdf2f8;
-        }
-        .sticker-cutout-frame img {
-            position: absolute;
-            max-width: none !important;
-            pointer-events: none;
-            user-select: none;
-        }
-        .sticker-slot-mask {
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            background: rgba(255, 255, 255, 0.58);
-            border: 3px dashed #ec4899;
-            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), 0 6px 18px rgba(124, 58, 237, 0.22);
-        }
-        .sticker-placed-pill {
-            background: rgba(255, 255, 255, 0.94);
-            border: 2px solid #ffffff;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
-        }
         .story-library-card {
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
         }
         .story-library-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 18px 34px rgba(124, 58, 237, 0.16);
+            box-shadow: 0 18px 34px rgba(124, 58, 237, 0.14);
         }
     </style>
 </head>
@@ -266,119 +340,140 @@
     <!-- كانفاس القصاصات الاحتفالية -->
     <canvas id="confettiCanvas"></canvas>
 
-    <!-- طبقة السحب العائمة لقطع البازل -->
+    <!-- طبقة السحب العائمة للملصقات والقطع -->
     <div id="dragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl"></div>
 
-    <!-- الشريط العلوي -->
-    <header class="w-full max-w-7xl mx-auto px-3 sm:px-5 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2 z-20">
-        <div class="flex items-center gap-2">
-            <button id="backHomeBtn" onclick="showScreen('welcome')" class="hidden btn-bubbly bg-white text-purple-700 font-bold px-3.5 py-2 rounded-2xl border-2 border-purple-200 text-sm sm:text-base flex items-center gap-1.5">
-                <span>🏡</span>
-                <span class="hidden sm:inline">الرئيسية</span>
-            </button>
-            <div class="flex items-center gap-2 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border-2 border-pink-200 shadow-sm">
-                <span id="headerStoryIcon" class="text-2xl">👑</span>
-                <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-pink-600 leading-tight">عالم القصص والحروف</h1>
-            </div>
-        </div>
-
-        <!-- عداد الملصقات وتبويبات اللعبة والصوت -->
-        <div class="flex items-center gap-2 flex-wrap">
-            <!-- عداد القطع/الملصقات -->
-            <div class="bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-amber-800 font-extrabold text-sm sm:text-base shadow-sm">
-                <span>🧩</span>
-                <span id="totalPiecesCounter">0 / 50 قطعة</span>
+    <!-- الشريط العلوي المثبّت بتصميم ناعم ومرتّب -->
+    <header class="sticky top-0 z-30 w-full bg-[#fffbf2]/88 backdrop-blur-md border-b border-amber-200/70">
+        <div class="w-full max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <button id="backHomeBtn" onclick="showScreen('welcome')" class="hidden btn-bubbly bg-white text-purple-800 font-bold px-3.5 py-2 rounded-2xl border border-purple-200 text-sm sm:text-base flex items-center gap-1.5">
+                    <span>🏡</span>
+                    <span class="hidden sm:inline">الرئيسية</span>
+                </button>
+                <button onclick="showScreen('welcome')" class="flex items-center gap-2 bg-white/95 px-3.5 py-1.5 rounded-2xl border border-amber-200/90 shadow-sm text-right">
+                    <span id="headerStoryIcon" class="text-2xl">👑</span>
+                    <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-purple-900 leading-tight">عالم القصص والحروف</h1>
+                </button>
             </div>
 
-            <!-- تبويب القصص (القصص الإسلامية المصورة + الأميرة ليلى) -->
-            <button id="navStoriesTabBtn" onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
-                <span>📚</span>
-                <span>القصص</span>
-            </button>
+            <!-- عداد الملصقات وتبويبات اللعبة والصوت -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- عداد القطع/الملصقات -->
+                <div class="bg-amber-50 border border-amber-300/90 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-amber-900 font-extrabold text-xs sm:text-sm shadow-sm">
+                    <span>🧩</span>
+                    <span id="totalPiecesCounter">0 / 50 قطعة</span>
+                </div>
 
-            <!-- زر تحدي بازل الـ 50 قطعة الكامل -->
-            <button onclick="openBigJigsawScreen()" class="btn-bubbly bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
-                <span>🧩</span>
-                <span>بازل 50 قطعة</span>
-            </button>
+                <!-- تبويب القصص (القصص الإسلامية المصورة + الأميرة ليلى) -->
+                <button id="navStoriesTabBtn" onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>📚</span>
+                    <span>القصص</span>
+                </button>
 
-            <!-- زر إعدادات الصوت العربي -->
-            <button onclick="openVoiceModal()" class="btn-bubbly bg-white border-2 border-teal-200 px-3 py-2 rounded-2xl flex items-center gap-1.5 text-teal-700 font-bold text-xs sm:text-sm">
-                <span id="voiceStatusIcon" class="text-base">🎙️</span>
-                <span id="voiceStatusText">صوت عربي</span>
-            </button>
+                <!-- زر تحدي بازل الـ 50 قطعة الكامل -->
+                <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>🧩</span>
+                    <span class="hidden sm:inline">بازل 50 قطعة</span>
+                    <span class="sm:hidden">بازل 50</span>
+                </button>
+
+                <!-- زر إعدادات الصوت العربي -->
+                <button onclick="openVoiceModal()" class="btn-bubbly bg-white border border-teal-200 px-3 py-2 rounded-2xl flex items-center gap-1.5 text-teal-800 font-bold text-xs sm:text-sm">
+                    <span id="voiceStatusIcon" class="text-base">🌟</span>
+                    <span id="voiceStatusText">صوت فصيح</span>
+                </button>
+            </div>
         </div>
     </header>
 
     <!-- المحتوى الرئيسي -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 pb-6 flex flex-col justify-center">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-5 flex flex-col justify-center">
 
         <!-- ============ 1. شاشة البداية الترحيبية ============ -->
-        <section id="welcomeScreen" class="flex flex-col items-center justify-center text-center py-4 sm:py-8 animate-pop gap-5">
-            <div class="relative">
-                <div class="w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-gradient-to-br from-pink-200 via-purple-100 to-emerald-100 border-8 border-white shadow-2xl flex items-center justify-center p-4 animate-float" id="welcomePrincessArt">
-                    <!-- يتم ملؤها برسمة الأميرة SVG -->
+        <section id="welcomeScreen" class="flex flex-col items-center justify-center text-center py-2 sm:py-4 animate-pop gap-5">
+            <!-- بطاقة الترحيب العلوية المرتّبة -->
+            <div class="w-full storybook-card rounded-[2rem] p-5 sm:p-7 flex flex-col lg:flex-row items-center gap-6 text-center lg:text-right">
+                <div class="relative shrink-0">
+                    <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-amber-100 via-pink-100 to-emerald-100 border-4 border-white shadow-xl flex items-center justify-center p-3 animate-float" id="welcomePrincessArt">
+                        <!-- يتم ملؤها برسمة الأميرة SVG -->
+                    </div>
+                    <span class="absolute -top-1 -right-1 text-3xl animate-bounce">👑</span>
+                    <span class="absolute bottom-1 -left-2 text-3xl">📖</span>
                 </div>
-                <span class="absolute -top-2 -right-2 text-4xl animate-bounce">👑</span>
-                <span class="absolute bottom-1 -left-3 text-4xl">🌳</span>
-                <span class="absolute top-6 -left-5 text-3xl animate-pulse">🦋</span>
+
+                <div class="flex-1 flex flex-col items-center lg:items-start gap-3">
+                    <span class="inline-flex items-center gap-1.5 bg-amber-100/90 text-amber-900 border border-amber-300/80 font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full">
+                        <span>✨</span>
+                        <span>نطق عربي فصيح · ملصقات تفاعلية كاملة · كتابة بقلم iPad</span>
+                    </span>
+                    <h2 class="font-title text-3xl sm:text-4xl lg:text-5xl text-purple-900 leading-tight">
+                        عالم القصص العربية والملصقات التفاعلية
+                    </h2>
+                    <p class="text-base sm:text-lg text-slate-600 font-bold leading-relaxed max-w-2xl">
+                        قصص مصوّرة بقيم إسلامية دافئة من حياتنا اليومية! انزعي وأعيدي <span class="text-pink-600">الشخصيات والأشياء الكاملة</span> إلى مكانها في الصورة، وتهجّي اسمها واكتبيه بقلم Apple Pencil ✨
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                        <button onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-title text-xl sm:text-2xl px-8 py-3.5 rounded-2xl flex items-center gap-2.5">
+                            <span>مكتبة القصص المصوّرة</span>
+                            <span class="text-2xl">📚</span>
+                        </button>
+                        <button onclick="startStoryAdventure('princess_layla')" class="btn-bubbly btn-teal text-white font-title text-lg sm:text-xl px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                            <span>الأميرة ليلى</span>
+                            <span>👑</span>
+                        </button>
+                        <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-title text-lg sm:text-xl px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                            <span>بازل 50 قطعة</span>
+                            <span>🧩</span>
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <div class="max-w-2xl">
-                <h2 class="font-title text-3xl sm:text-5xl text-purple-700 mb-3">
-                    عالم القصص العربية والملصقات التفاعلية
-                </h2>
-                <p class="text-lg sm:text-2xl text-slate-600 font-bold leading-relaxed">
-                    قصص مصوّرة بقيم إسلامية من حياتنا اليومية مع <span class="text-pink-600">ملصقات بأسمائها العربية</span>،
-                    وعند وضع كل ملصق في مكانه تُفتح نافذة <span class="text-emerald-600">التهجئة والكتابة بقلم الآيباد</span>! ✨
-                </p>
+            <!-- معاينة سريعة للقصص المصوّرة مباشرة في الواجهة -->
+            <div class="w-full flex flex-col gap-3">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="font-title text-xl sm:text-2xl text-purple-900 flex items-center gap-2">
+                        <span>🌟</span>
+                        <span>اختاري قصتكِ المصوّرة وابدئي فوراً</span>
+                    </h3>
+                    <button onclick="openStoriesLibrary()" class="text-sm font-extrabold text-pink-600 hover:text-pink-700 flex items-center gap-1">
+                        <span>عرض كل القصص</span>
+                        <span>⬅️</span>
+                    </button>
+                </div>
+                <div id="welcomeStoriesPreview" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- يتم ملؤها بأحدث القصص المصوّرة -->
+                </div>
             </div>
 
-            <!-- شريط تقدم القصة الحالية -->
-            <div class="w-full max-w-md bg-white/90 rounded-3xl p-4 border-2 border-purple-200 shadow-sm flex flex-col gap-2">
-                <div class="flex items-center justify-between text-sm font-extrabold">
-                    <span class="text-purple-700">تقدّم قصة الأميرة ليلى:</span>
+            <!-- شريط تقدم قصة الأميرة ليلى -->
+            <div class="w-full max-w-xl storybook-card rounded-2xl px-4 py-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
+                    <span class="text-purple-800">👑 تقدّم قصة الأميرة ليلى وغابة الحروف:</span>
                     <span id="welcomeProgressText" class="text-pink-600">0 من 10 صفحات (0 / 50 قطعة)</span>
                 </div>
-                <div class="w-full h-4 bg-purple-100 rounded-full overflow-hidden border border-purple-200">
+                <div class="w-full h-3 bg-purple-100 rounded-full overflow-hidden border border-purple-200/80">
                     <div id="welcomeProgressBar" class="magic-progress h-full w-0 rounded-full transition-all duration-500"></div>
                 </div>
             </div>
-
-            <div class="flex flex-wrap items-center justify-center gap-4 mt-1">
-                <button onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-title text-2xl sm:text-3xl px-9 py-4 rounded-3xl flex items-center gap-3">
-                    <span>القصص المصوّرة</span>
-                    <span class="text-3xl">📚</span>
-                </button>
-                <button onclick="startStoryAdventure('princess_layla')" class="btn-bubbly btn-teal text-white font-title text-xl sm:text-2xl px-7 py-4 rounded-3xl flex items-center gap-2">
-                    <span>قصة الأميرة ليلى</span>
-                    <span class="text-2xl">👑</span>
-                </button>
-                <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-title text-xl sm:text-2xl px-7 py-4 rounded-3xl flex items-center gap-2">
-                    <span>بازل الـ 50 قطعة</span>
-                    <span class="text-2xl">🧩</span>
-                </button>
-            </div>
-
-            <p class="text-sm text-slate-500 font-bold bg-white/80 px-5 py-2 rounded-full border border-pink-100">
-                ✏️ تدعم السحب والكتابة بقلم Apple Pencil على iPad Pro M4 مع النطق العربي الفصيح!
-            </p>
         </section>
 
         <!-- ============ 1.5 تبويب القصص (مكتبة القصص العربية المصوّرة) ============ -->
-        <section id="storiesScreen" class="hidden flex-col gap-4 py-2 animate-pop">
-            <div class="bg-white/95 backdrop-blur rounded-3xl p-5 border-4 border-pink-200 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <section id="storiesScreen" class="hidden flex-col gap-4 py-1 animate-pop">
+            <div class="storybook-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="text-3xl">📚</span>
-                        <h2 class="font-title text-2xl sm:text-3xl text-purple-800">القصص العربية المصوّرة</h2>
+                        <h2 class="font-title text-2xl sm:text-3xl text-purple-900">مكتبة القصص العربية المصوّرة</h2>
                     </div>
                     <p class="text-sm sm:text-base font-bold text-slate-600 mt-1">
-                        اختاري قصة لتعيشي أحداثها بالصور والملصقات! عند وضع كل ملصق في مكانه ستظهر لكِ نافذة التهجئة والكتابة بالقلم ✏️✨
+                        اختاري قصة لتعيشي أحداثها! اسحبي كل شخصية أو غرض كامل إلى مكانه الصحيح في الصورة لتُفتح نافذة التهجئة والكتابة بالقلم ✏️✨
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span id="storiesCountBadge" class="bg-purple-100 text-purple-800 border-2 border-purple-200 font-extrabold px-4 py-2 rounded-2xl text-sm">
+                    <span id="storiesCountBadge" class="bg-amber-50 text-amber-900 border border-amber-300 font-extrabold px-4 py-2 rounded-2xl text-sm">
                         4 قصص تفاعلية
                     </span>
                 </div>
@@ -394,30 +489,30 @@
         <section id="storyScreen" class="hidden flex-col gap-3 sm:gap-4">
 
             <!-- شريط صفحات القصة -->
-            <div class="bg-white/90 backdrop-blur rounded-3xl p-2.5 sm:p-3 border-2 border-purple-100 shadow-sm flex flex-col gap-2">
+            <div class="storybook-card rounded-3xl p-3 sm:p-3.5 flex flex-col gap-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <button onclick="openStoriesLibrary()" class="btn-bubbly bg-pink-50 border-2 border-pink-200 text-pink-700 font-extrabold px-3 py-1 rounded-xl text-xs sm:text-sm flex items-center gap-1">
+                        <button onclick="openStoriesLibrary()" class="btn-bubbly bg-pink-50 border border-pink-200 text-pink-700 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1">
                             <span>📚</span>
                             <span>القصص</span>
                         </button>
                         <span id="pageNumberBadge" class="bg-pink-500 text-white font-title text-sm sm:text-base px-3.5 py-1 rounded-full shadow-sm">
                             الصفحة ١ من ١٠
                         </span>
-                        <h2 id="pageTitleText" class="font-title text-lg sm:text-2xl text-purple-800">قصر الأميرة ليلى</h2>
+                        <h2 id="pageTitleText" class="font-title text-lg sm:text-2xl text-purple-900">قصر الأميرة ليلى</h2>
                     </div>
 
                     <!-- تعليمات الصوت وإعداد نافذة الكتابة التلقائية -->
                     <div class="flex items-center gap-2 flex-wrap">
-                        <button id="autoWriteToggleBtn" onclick="toggleAutoWritePopup()" class="btn-bubbly bg-emerald-50 border-2 border-emerald-300 text-emerald-800 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
+                        <button id="autoWriteToggleBtn" onclick="toggleAutoWritePopup()" class="btn-bubbly bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold px-3 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
                             <span>✏️</span>
                             <span>كتابة تلقائية: نعم</span>
                         </button>
-                        <button onclick="repeatCurrentPrompt()" class="btn-bubbly btn-teal text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
+                        <button onclick="repeatCurrentPrompt()" class="btn-bubbly btn-teal text-white font-bold px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
                             <span>🔊</span>
                             <span>اسمعي التعليمات</span>
                         </button>
-                        <button onclick="resetCurrentPage()" title="إعادة تركيب الصفحة" class="btn-bubbly bg-white border-2 border-amber-300 text-amber-700 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm">
+                        <button onclick="resetCurrentPage()" title="إعادة تركيب الصفحة" class="btn-bubbly bg-white border border-amber-300 text-amber-800 font-bold px-3 py-1.5 rounded-2xl text-xs sm:text-sm">
                             🔄 إعادة
                         </button>
                     </div>
@@ -430,15 +525,15 @@
             </div>
 
             <!-- شريط النداء الصوتي التفاعلي (يخبر الطفلة ماذا تضع الآن) -->
-            <div id="voicePromptBanner" class="bg-gradient-to-r from-pink-100 via-amber-50 to-purple-100 border-2 border-pink-300 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div id="voicePromptBanner" class="bg-gradient-to-l from-amber-50 via-rose-50 to-purple-50 border border-pink-200/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
                 <div class="flex items-center gap-2.5">
                     <span id="promptIcon" class="text-2xl sm:text-3xl animate-bounce">🗣️</span>
-                    <p id="promptText" class="font-extrabold text-base sm:text-xl text-purple-900">
+                    <p id="promptText" class="font-extrabold text-base sm:text-xl text-purple-950">
                         ضعي الأميرة ليلى في مكانها الصحيح!
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span id="pagePiecesStatus" class="bg-white/90 text-pink-600 font-black px-3 py-1 rounded-full text-sm border border-pink-200">
+                    <span id="pagePiecesStatus" class="bg-white text-pink-600 font-black px-3.5 py-1 rounded-full text-sm border border-pink-200 shadow-sm">
                         0 / 5 قطع
                     </span>
                 </div>
@@ -448,8 +543,8 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
                 <!-- 1. إطار مشهد القصة (8 أعمدة على الآيباد بالعرض) -->
-                <div class="lg:col-span-8 flex flex-col gap-3">
-                    <div id="storyFrame" class="story-frame w-full rounded-3xl border-4 border-white bg-sky-100">
+                <div class="lg:col-span-8 flex flex-col gap-3.5">
+                    <div id="storyFrame" class="story-frame w-full rounded-[1.75rem] border-4 border-white bg-amber-50">
                         <!-- خلفية المشهد (صورة مرسومة أو SVG) -->
                         <div id="sceneBackground" class="absolute inset-0 w-full h-full pointer-events-none"></div>
 
@@ -457,18 +552,18 @@
                         <div id="sceneSlotsLayer" class="absolute inset-0 w-full h-full"></div>
 
                         <!-- طبقة احتفال صغيرة داخل المشهد -->
-                        <div id="sceneCompleteBadge" class="hidden absolute top-3 left-3 bg-emerald-500/95 text-white font-title text-sm sm:text-base px-4 py-1.5 rounded-full shadow-lg animate-pop flex items-center gap-1.5 z-20">
+                        <div id="sceneCompleteBadge" class="hidden absolute top-3 left-3 bg-emerald-500/95 text-white font-title text-sm sm:text-base px-4 py-1.5 rounded-full shadow-lg animate-pop flex items-center gap-1.5 z-30">
                             <span>✨</span>
                             <span>اكتملت الصفحة!</span>
                         </div>
                     </div>
 
                     <!-- بطاقة القصة المقروءة (تظهر بالكامل وتقرأ تلقائياً عند إكمال الملصقات) -->
-                    <div id="storyReaderCard" class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 border-4 border-purple-200 shadow-lg flex flex-col gap-3 transition-all">
+                    <div id="storyReaderCard" class="storybook-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3 transition-all">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="text-2xl">📖</span>
-                                <h3 id="readerHeading" class="font-title text-lg sm:text-xl text-purple-700">أكملي وضع الملصقات لتُقرأ القصة!</h3>
+                                <h3 id="readerHeading" class="font-title text-lg sm:text-xl text-purple-900">أكملي وضع الملصقات لتُقرأ القصة!</h3>
                             </div>
                             <div id="readerAudioControls" class="hidden flex items-center gap-2 flex-wrap">
                                 <button onclick="readCurrentPageStory()" class="btn-bubbly btn-teal text-white font-bold px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
@@ -483,13 +578,13 @@
                         </div>
 
                         <!-- نص القصة المشكّل مع التظليل كلمة بكلمة -->
-                        <div id="storyTextContainer" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-700 leading-loose bg-purple-50/60 rounded-2xl p-4 border-2 border-purple-100 min-h-[5.5rem] flex flex-wrap items-center gap-y-1">
+                        <div id="storyTextContainer" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-700 leading-loose bg-amber-50/55 rounded-2xl p-4 border border-amber-200/70 min-h-[5.5rem] flex flex-wrap items-center gap-y-1">
                             <span class="text-slate-400 text-lg sm:text-xl font-bold">ضعي جميع الملصقات داخل الصورة لتتفتّح قصة هذه الصفحة! 🌸</span>
                         </div>
 
                         <!-- أزرار التنقل بين الصفحات -->
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                            <button id="prevPageBtn" onclick="goToPage(state.currentPageIdx - 1)" class="btn-bubbly bg-white border-2 border-purple-200 text-purple-700 font-bold px-5 py-2.5 rounded-2xl text-base flex items-center gap-2">
+                            <button id="prevPageBtn" onclick="goToPage(state.currentPageIdx - 1)" class="btn-bubbly bg-white border border-purple-200 text-purple-800 font-bold px-5 py-2.5 rounded-2xl text-base flex items-center gap-2">
                                 <span>➡️</span>
                                 <span>الصفحة السابقة</span>
                             </button>
@@ -503,8 +598,8 @@
                 </div>
 
                 <!-- 2. صينية الملصقات / القطع الخارجية (4 أعمدة على الآيباد بالعرض) -->
-                <div class="lg:col-span-4 bg-white/90 backdrop-blur rounded-3xl p-4 border-4 border-pink-200 shadow-xl flex flex-col gap-3">
-                    <div class="flex items-center justify-between border-b-2 border-pink-100 pb-2">
+                <div class="lg:col-span-4 storybook-card rounded-3xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between border-b border-amber-200/70 pb-2.5">
                         <div>
                             <h3 id="trayHeading" class="font-title text-lg sm:text-xl text-pink-600">🏷️ ملصقات الصفحة</h3>
                             <p id="traySubheading" class="text-xs sm:text-sm text-slate-500 font-bold">اسحبي الملصق إلى مكانه (أو اضغطي عليه ثم مكانه)</p>
@@ -517,10 +612,10 @@
                     </div>
 
                     <!-- بطاقة كلمة الصفحة التعليمية -->
-                    <div class="mt-1 bg-gradient-to-br from-amber-50 to-pink-50 border-2 border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                    <div class="mt-1 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
                         <div>
-                            <span class="text-xs font-extrabold text-amber-700 block">🌟 كلمة هذه الصفحة:</span>
-                            <span id="pageKeywordDisplay" class="text-2xl sm:text-3xl font-black text-purple-800">قَصْر</span>
+                            <span class="text-xs font-extrabold text-amber-800 block">🌟 كلمة هذه الصفحة:</span>
+                            <span id="pageKeywordDisplay" class="text-2xl sm:text-3xl font-black text-purple-900">قَصْر</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button onclick="speakPageKeyword()" class="btn-bubbly btn-teal text-white w-11 h-11 rounded-2xl flex items-center justify-center text-xl" title="اسمعي الكلمة">
@@ -539,22 +634,22 @@
 
         <!-- ============ 3. شاشة تحدي بازل الجيكسو الحقيقي (50 قطعة متشابكة: 10 × 5) ============ -->
         <section id="bigJigsawScreen" class="hidden flex-col gap-3">
-            <div class="bg-white/90 backdrop-blur rounded-3xl p-4 border-4 border-purple-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="storybook-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="font-title text-2xl sm:text-3xl text-purple-700">🧩 بازل غابة الأميرة ليلى الكبير (50 قطعة!)</h2>
+                    <h2 class="font-title text-2xl sm:text-3xl text-purple-900">🧩 بازل غابة الأميرة ليلى الكبير (50 قطعة!)</h2>
                     <p class="text-sm sm:text-base font-bold text-slate-500">اسحبي قطع الجيكسو بقلم Apple Pencil إلى مكانها على اللوحة لتجميع المشهد السحري الكامل!</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span id="bigJigsawCounter" class="bg-pink-100 text-pink-700 border-2 border-pink-200 font-black px-4 py-2 rounded-2xl text-base">
+                    <span id="bigJigsawCounter" class="bg-pink-50 text-pink-700 border border-pink-200 font-black px-4 py-2 rounded-2xl text-base">
                         0 / 50 قطعة
                     </span>
                     <button onclick="hintBigJigsawPiece()" class="btn-bubbly btn-gold text-amber-950 font-extrabold px-4 py-2 rounded-2xl text-sm sm:text-base">
                         💡 ساعديني بقطعة
                     </button>
-                    <button id="bigGhostToggleBtn" onclick="toggleBigJigsawGhost()" class="btn-bubbly bg-white border-2 border-purple-200 text-purple-700 font-bold px-4 py-2 rounded-2xl text-sm">
+                    <button id="bigGhostToggleBtn" onclick="toggleBigJigsawGhost()" class="btn-bubbly bg-white border border-purple-200 text-purple-800 font-bold px-4 py-2 rounded-2xl text-sm">
                         👁️ إخفاء الصورة الباهتة
                     </button>
-                    <button onclick="initBigJigsawPuzzle()" class="btn-bubbly bg-white border-2 border-rose-200 text-rose-600 font-bold px-4 py-2 rounded-2xl text-sm">
+                    <button onclick="initBigJigsawPuzzle()" class="btn-bubbly bg-white border border-rose-200 text-rose-600 font-bold px-4 py-2 rounded-2xl text-sm">
                         🔄 خلط من جديد
                     </button>
                     <button onclick="showScreen('story')" class="btn-bubbly btn-pink text-white font-bold px-4 py-2 rounded-2xl text-sm">
@@ -564,12 +659,12 @@
             </div>
 
             <!-- شريط تقدم البازل الـ 50 -->
-            <div class="w-full h-4 bg-purple-100 rounded-full overflow-hidden border-2 border-purple-200">
+            <div class="w-full h-3.5 bg-purple-100 rounded-full overflow-hidden border border-purple-200">
                 <div id="bigJigsawProgressBar" class="magic-progress h-full w-0 rounded-full transition-all duration-300"></div>
             </div>
 
             <!-- لوحة بازل الـ 50 قطعة المتشابكة -->
-            <div id="bigJigsawWrap" class="relative w-full h-[64dvh] min-h-[420px] bg-white/95 rounded-3xl border-4 border-purple-300 shadow-2xl overflow-hidden">
+            <div id="bigJigsawWrap" class="relative w-full h-[64dvh] min-h-[420px] storybook-card rounded-3xl overflow-hidden">
                 <canvas id="bigJigsawCanvas"></canvas>
 
                 <!-- احتفال إكمال الـ 50 قطعة -->
@@ -693,11 +788,25 @@
                 <button onclick="closeVoiceModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-black text-xl">✕</button>
             </div>
 
+            <!-- صوت استوديو عربي فصيح (rany2/edge-tts · Microsoft Neural) -->
+            <div class="bg-gradient-to-br from-amber-50 via-pink-50 to-purple-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-purple-900 text-sm sm:text-base">🌟 صوت استوديو عربي فصيح (Edge-TTS Neural)</span>
+                    <span id="edgeBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">جاري التجهيز...</span>
+                </div>
+                <p class="text-xs text-slate-700 font-bold leading-relaxed">
+                    صوت بشري عربي فصيح ودافئ (زاريا العربية · Microsoft Neural) يعمل فوراً بدون انتظار تحميل نماذج ثقيلة مع تزامن دقيق لتظليل الكلمات!
+                </p>
+                <button id="btnEngEdge" onclick="selectVoiceEngine('edge')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition w-full">
+                    🌟 استخدام صوت استوديو Edge-TTS الفصيح (موصى به)
+                </button>
+            </div>
+
             <!-- محرك نُطق العربي العصبي (NutuqTTS) -->
             <div class="bg-gradient-to-br from-teal-50 to-cyan-50 border-2 border-teal-200 rounded-2xl p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="font-extrabold text-teal-800 text-sm sm:text-base">✨ أصوات الذكاء الاصطناعي العربية (نُطق)</span>
-                    <span id="nabraBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-teal-100 text-teal-700">جاري التجهيز...</span>
+                    <span class="font-extrabold text-teal-800 text-sm sm:text-base">✨ أصوات بديلة داخل المتصفح (نُطق)</span>
+                    <span id="nabraBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-teal-100 text-teal-700">اختياري</span>
                 </div>
                 <p id="nutuqDescText" class="text-xs text-teal-900/80 font-bold leading-relaxed">
                     يعمل الصوت العصبي بالكامل داخل المتصفح (WebGPU / WASM) ويُحفظ تلقائياً بعد التحميل الأول.
@@ -1242,14 +1351,14 @@
                 keyword: 'قَصْر',
                 keywordSpoken: 'قَصْرْ',
                 keywordLetters: ['قَ', 'صْ', 'ر'],
-                keywordPhonetics: ['قَافْ، قَ', 'صَادْ سَاكِنَة، أَصْ', 'رَاءْ، رَ'],
-                storyText: 'فِي صَبَاحٍ جَمِيلٍ، خَرَجَتِ الْأَمِيرَةُ لَيْلَى مِنْ قَصْرِهَا الْوَرْدِيِّ، تَحْتَ الشَّمْسِ الْمُشْرِقَةِ، لِتَلْعَبَ قُرْبَ شَجَرَةِ التُّفَّاحِ وَالْعُصْفُورِ الْأَزْرَقِ.',
+                keywordPhonetics: ['قَافْ فَتْحَة، قَ', 'صَادْ سَاكِنَة، أَصْ', 'رَاءْ، رْ'],
+                storyText: 'فِي صَبَاحٍ دَافِئٍ مُشْرِقٍ، خَرَجَتِ الْأَمِيرَةُ لَيْلَى مِنْ قَصْرِهَا الْوَرْدِيِّ وَقَالَتْ بِسُرُورٍ: «بِسْمِ اللَّهِ! مَا أَجْمَلَ هَذَا الصَّبَاحَ!» فَزَقْزَقَ الْعُصْفُورُ الْأَزْرَقُ فَوْقَ شَجَرَةِ التُّفَّاحِ مُرَحِّبًا بِهَا.',
                 pieces: [
-                    { id: 'p1_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا الصَّحِيحِ!', art: 'princess', x: 48, y: 69, w: 18 },
-                    { id: 'p1_2', name: 'الْقَصْرُ الْوَرْدِيُّ', prompt: 'ضَعِي الْقَصْرَ الْوَرْدِيَّ فِي مَكَانِهِ!', art: 'castle', x: 76, y: 50, w: 24 },
-                    { id: 'p1_3', name: 'شَجَرَةُ التُّفَّاحِ', prompt: 'ضَعِي شَجَرَةَ التُّفَّاحِ فِي الْحَدِيقَةِ!', art: 'appleTree', x: 18, y: 58, w: 22 },
-                    { id: 'p1_4', name: 'الشَّمْسُ الْمُشْرِقَةُ', prompt: 'ضَعِي الشَّمْسَ الْمُشْرِقَةَ فِي السَّمَاءِ!', art: 'sun', x: 20, y: 20, w: 15 },
-                    { id: 'p1_5', name: 'الْعُصْفُورُ الْأَزْرَقُ', prompt: 'ضَعِي الْعُصْفُورَ الْأَزْرَقَ فِي السَّمَاءِ!', art: 'bird', x: 46, y: 26, w: 14 }
+                    { id: 'p1_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'أَهْلًا بِالْأَمِيرَةِ لَيْلَى! اسْحَبِيهَا إِلَى مَكَانِهَا أَمَامَ الْقَصْرِ!', art: 'princess', x: 48, y: 69, w: 18 },
+                    { id: 'p1_2', name: 'الْقَصْرُ الْوَرْدِيُّ', prompt: 'مَا أَجْمَلَ الْقَصْرَ الْوَرْدِيَّ! ضَعِيهِ فِي مَكَانِهِ عَلَى التَّلَّةِ!', art: 'castle', x: 76, y: 50, w: 24 },
+                    { id: 'p1_3', name: 'شَجَرَةُ التُّفَّاحِ', prompt: 'شَجَرَةُ التُّفَّاحِ مَمْلُوءَةٌ بِالثِّمَارِ الْحَمْرَاءِ! ضَعِيهَا فِي الْحَدِيقَةِ!', art: 'appleTree', x: 18, y: 58, w: 22 },
+                    { id: 'p1_4', name: 'الشَّمْسُ الْمُشْرِقَةُ', prompt: 'الشَّمْسُ الْمُبْتَسِمَةُ تُنِيرُ الصَّبَاحَ! ضَعِيهَا عَالِيًا فِي السَّمَاءِ!', art: 'sun', x: 20, y: 20, w: 15 },
+                    { id: 'p1_5', name: 'الْعُصْفُورُ الْأَزْرَقُ', prompt: 'زِيقْ زِيق! الْعُصْفُورُ الْأَزْرَقُ يُغَنِّي، ضَعِيهِ يُحَلِّقُ فِي السَّمَاءِ!', art: 'bird', x: 46, y: 26, w: 14 }
                 ]
             },
             {
@@ -1259,14 +1368,14 @@
                 keyword: 'وَرْد',
                 keywordSpoken: 'وَرْدْ',
                 keywordLetters: ['وَ', 'رْ', 'د'],
-                keywordPhonetics: ['وَاوْ، وَ', 'رَاءْ سَاكِنَة، أَرْ', 'دَالْ، دَ'],
-                storyText: 'مَشَتِ الْأَمِيرَةُ فِي حَدِيقَةِ الْوَرْدِ، فَرَأَتْ فَرَاشَةً ذَهَبِيَّةً وَنَحْلَةً نَشِيطَةً تَطِيرَانِ حَوْلَ شَجَرَةِ الْكَرَزِ الْعَطِرَةِ.',
+                keywordPhonetics: ['وَاوْ فَتْحَة، وَ', 'رَاءْ سَاكِنَة، أَرْ', 'دَالْ، دْ'],
+                storyText: 'تَجَوَّلَتْ لَيْلَى بَيْنَ أَزْهَارِ الْحَدِيقَةِ الْعَطِرَةِ، فَقَالَتْ بِإِعْجَابٍ: «سُبْحَانَ اللَّهِ! انْظُرُوا إِلَى الْفَرَاشَةِ الذَّهَبِيَّةِ وَالنَّحْلَةِ النَّشِيطَةِ تَتَرَاقَصَانِ حَوْلَ شَجَرَةِ الْكَرَزِ!»',
                 pieces: [
-                    { id: 'p2_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي حَدِيقَةِ الْوَرْدِ!', art: 'princess', x: 42, y: 68, w: 18 },
-                    { id: 'p2_2', name: 'شَجَرَةُ الْكَرَزِ', prompt: 'ضَعِي شَجَرَةَ الْكَرَزِ الْوَرْدِيَّةَ فِي مَكَانِهَا!', art: 'cherryTree', x: 80, y: 55, w: 23 },
-                    { id: 'p2_3', name: 'بَاقَةُ الْوَرْدِ', prompt: 'ضَعِي بَاقَةَ الْوَرْدِ الْمُلَوَّنَةِ عَلَى الْعُشْبِ!', art: 'flowers', x: 20, y: 78, w: 17 },
-                    { id: 'p2_4', name: 'الْفَرَاشَةُ الذَّهَبِيَّةُ', prompt: 'ضَعِي الْفَرَاشَةَ الذَّهَبِيَّةَ فِي مَكَانِهَا!', art: 'butterfly', x: 26, y: 32, w: 15 },
-                    { id: 'p2_5', name: 'النَّحْلَةُ النَّشِيطَةُ', prompt: 'ضَعِي النَّحْلَةَ النَّشِيطَةَ قُرْبَ الشَّجَرَةِ!', art: 'bee', x: 58, y: 30, w: 13 }
+                    { id: 'p2_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'لَيْلَى تَسْتَمْتِعُ بِرَائِحَةِ الْوَرْدِ! ضَعِي الْأَمِيرَةَ لَيْلَى فِي الْحَدِيقَةِ!', art: 'princess', x: 42, y: 68, w: 18 },
+                    { id: 'p2_2', name: 'شَجَرَةُ الْكَرَزِ', prompt: 'شَجَرَةُ الْكَرَزِ الْوَرْدِيَّةُ تُزْهِرُ بِجَمَالٍ! ضَعِيهَا فِي مَكَانِهَا!', art: 'cherryTree', x: 80, y: 55, w: 23 },
+                    { id: 'p2_3', name: 'بَاقَةُ الْوَرْدِ', prompt: 'مَا أَجْمَلَ أَلْوَانَ بَاقَةِ الْوَرْدِ! ضَعِيهَا عَلَى الْعُشْبِ الْأَخْضَرِ!', art: 'flowers', x: 20, y: 78, w: 17 },
+                    { id: 'p2_4', name: 'الْفَرَاشَةُ الذَّهَبِيَّةُ', prompt: 'الْفَرَاشَةُ الذَّهَبِيَّةُ تَرُفُّ بِجَنَاحَيْهَا! ضَعِيهَا فَوْقَ الْوَرْدِ!', art: 'butterfly', x: 26, y: 32, w: 15 },
+                    { id: 'p2_5', name: 'النَّحْلَةُ النَّشِيطَةُ', prompt: 'بِزّ بِزّ! النَّحْلَةُ تَجْمَعُ الرَّحِيقَ، ضَعِيهَا قُرْبَ شَجَرَةِ الْكَرَزِ!', art: 'bee', x: 58, y: 30, w: 13 }
                 ]
             },
             {
@@ -1276,14 +1385,14 @@
                 keyword: 'شَجَر',
                 keywordSpoken: 'شَجَرْ',
                 keywordLetters: ['شَ', 'جَ', 'ر'],
-                keywordPhonetics: ['شِينْ، شَ', 'جِيمْ، جَ', 'رَاءْ، رَ'],
-                storyText: 'دَخَلَتْ لَيْلَى الْغَابَةَ الْخَضْرَاءَ، فَقَابَلَتْ أَرْنَبًا أَبْيَضَ يَقْفِزُ بِجَانِبِ شَجَرَةِ الصَّنَوْبَرِ وَالْفُطْرِ الْأَحْمَرِ تَحْتَ الْغَيْمَةِ النَّاعِمَةِ.',
+                keywordPhonetics: ['شِينْ فَتْحَة، شَ', 'جِيمْ فَتْحَة، جَ', 'رَاءْ، رْ'],
+                storyText: 'عِنْدَ بَوَّابَةِ الْغَابَةِ الْخَضْرَاءِ، قَفَزَ أَرْنَبٌ أَبْيَضُ صَغِيرٌ نَحْوَ لَيْلَى! فَابْتَسَمَتْ وَقَالَتْ: «أَهْلًا يَا صَدِيقِي اللَّطِيفَ!» تَحْتَ ظِلِّ شَجَرَةِ الصَّنَوْبَرِ وَالْغَيْمَةِ النَّاعِمَةِ.',
                 pieces: [
-                    { id: 'p3_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي الْغَابَةِ الْخَضْرَاءِ!', art: 'princess', x: 38, y: 67, w: 18 },
-                    { id: 'p3_2', name: 'الْأَرْنَبُ الْأَبْيَضُ', prompt: 'ضَعِي الْأَرْنَبَ الْأَبْيَضَ فِي مَكَانِهِ!', art: 'rabbit', x: 64, y: 76, w: 15 },
-                    { id: 'p3_3', name: 'شَجَرَةُ الصَّنَوْبَرِ', prompt: 'ضَعِي شَجَرَةَ الصَّنَوْبَرِ الطَّوِيلَةَ!', art: 'pineTree', x: 18, y: 54, w: 22 },
-                    { id: 'p3_4', name: 'الْفُطْرُ الْأَحْمَرُ', prompt: 'ضَعِي الْفُطْرَ الْأَحْمَرَ بِجَانِبِ الْعُشْبِ!', art: 'mushroom', x: 84, y: 78, w: 14 },
-                    { id: 'p3_5', name: 'الْغَيْمَةُ النَّاعِمَةُ', prompt: 'ضَعِي الْغَيْمَةَ النَّاعِمَةَ فِي السَّمَاءِ!', art: 'cloud', x: 56, y: 20, w: 20 }
+                    { id: 'p3_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'هَيَّا نَدْخُلْ الْغَابَةَ مَعَ لَيْلَى! ضَعِي الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا!', art: 'princess', x: 38, y: 67, w: 18 },
+                    { id: 'p3_2', name: 'الْأَرْنَبُ الْأَبْيَضُ', prompt: 'هُوبْ هُوب! الْأَرْنَبُ الْأَبْيَضُ يَقْفِزُ بِمَرَحٍ، ضَعِيهِ بِجَانِبِ لَيْلَى!', art: 'rabbit', x: 64, y: 76, w: 15 },
+                    { id: 'p3_3', name: 'شَجَرَةُ الصَّنَوْبَرِ', prompt: 'شَجَرَةُ الصَّنَوْبَرِ الْعَالِيَةُ تُظَلِّلُ الْغَابَةَ! ضَعِيهَا فِي مَكَانِهَا!', art: 'pineTree', x: 18, y: 54, w: 22 },
+                    { id: 'p3_4', name: 'الْفُطْرُ الْأَحْمَرُ', prompt: 'انْظُرِي إِلَى الْفُطْرِ الْأَحْمَرِ الْمُنَقَّطِ! ضَعِيهِ عَلَى الْعُشْبِ!', art: 'mushroom', x: 84, y: 78, w: 14 },
+                    { id: 'p3_5', name: 'الْغَيْمَةُ النَّاعِمَةُ', prompt: 'الْغَيْمَةُ الْبَيْضَاءُ تَسْبَحُ بِهُدُوءٍ، ضَعِيهَا عَالِيًا فِي السَّمَاءِ!', art: 'cloud', x: 56, y: 20, w: 20 }
                 ]
             },
             {
@@ -1293,14 +1402,14 @@
                 keyword: 'نَهْر',
                 keywordSpoken: 'نَهْرْ',
                 keywordLetters: ['نَ', 'هْ', 'ر'],
-                keywordPhonetics: ['نُونْ، نَ', 'هَاءْ سَاكِنَة، أَهْ', 'رَاءْ، رَ'],
-                storyText: 'وَعِنْدَ النَّهْرِ الصَّافِي، اِبْتَسَمَتِ الْأَمِيرَةُ لِغَزَالٍ لَطِيفٍ يَشْرَبُ الْمَاءَ، بَيْنَمَا تَسْبَحُ الْبَطَّةُ الصَّفْرَاءُ وَالسَّمَكَةُ الْمُلَوَّنَةُ قُرْبَ شَجَرَةِ الصَّفْصَافِ.',
+                keywordPhonetics: ['نُونْ فَتْحَة، نَ', 'هَاءْ سَاكِنَة، أَهْ', 'رَاءْ، رْ'],
+                storyText: 'سَمِعَتْ لَيْلَى خَرِيرَ النَّهْرِ الصَّافِي، فَرَأَتْ غَزَالًا رَشِيقًا يَشْرَبُ الْمَاءَ، بَيْنَمَا تَسْبَحُ الْبَطَّةُ الصَّفْرَاءُ وَالسَّمَكَةُ الْمُلَوَّنَةُ بِسَعَادَةٍ قُرْبَ شَجَرَةِ الصَّفْصَافِ.',
                 pieces: [
-                    { id: 'p4_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى قُرْبَ النَّهْرِ!', art: 'princess', x: 30, y: 58, w: 17 },
-                    { id: 'p4_2', name: 'الْغَزَالُ اللَّطِيفُ', prompt: 'ضَعِي الْغَزَالُ اللَّطِيفَ فِي مَكَانِهِ!', art: 'deer', x: 58, y: 58, w: 18 },
-                    { id: 'p4_3', name: 'شَجَرَةُ الصَّفْصَافِ', prompt: 'ضَعِي شَجَرَةَ الصَّفْصَافِ الْجَمِيلَةَ!', art: 'willowTree', x: 84, y: 48, w: 22 },
-                    { id: 'p4_4', name: 'الْبَطَّةُ الصَّفْرَاءُ', prompt: 'ضَعِي الْبَطَّةَ الصَّفْرَاءَ فَوْقَ مَاءِ النَّهْرِ!', art: 'duck', x: 24, y: 83, w: 15 },
-                    { id: 'p4_5', name: 'السَّمَكَةُ الْمُلَوَّنَةُ', prompt: 'ضَعِي السَّمَكَةَ الْمُلَوَّنَةَ دَاخِلَ النَّهْرِ!', art: 'fish', x: 64, y: 86, w: 14 }
+                    { id: 'p4_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'لَيْلَى تُشَاهِدُ النَّهْرَ الصَّافِيَ بِإِعْجَابٍ! ضَعِيهَا عَلَى الضَّفَّةِ!', art: 'princess', x: 30, y: 58, w: 17 },
+                    { id: 'p4_2', name: 'الْغَزَالُ اللَّطِيفُ', prompt: 'الْغَزَالُ اللَّطِيفُ يَشْرَبُ الْمَاءَ الْعَذْبَ! ضَعِيهِ قُرْبَ النَّهْرِ!', art: 'deer', x: 58, y: 58, w: 18 },
+                    { id: 'p4_3', name: 'شَجَرَةُ الصَّفْصَافِ', prompt: 'أَغْصَانُ شَجَرَةِ الصَّفْصَافِ تَتَمَايَلُ بِلُطْفٍ! ضَعِيهَا هُنَاكَ!', art: 'willowTree', x: 84, y: 48, w: 22 },
+                    { id: 'p4_4', name: 'الْبَطَّةُ الصَّفْرَاءُ', prompt: 'وَاكْ وَاك! الْبَطَّةُ الصَّفْرَاءُ تُحِبُّ السِّبَاحَةَ، ضَعِيهَا فَوْقَ النَّهْرِ!', art: 'duck', x: 24, y: 83, w: 15 },
+                    { id: 'p4_5', name: 'السَّمَكَةُ الْمُلَوَّنَةُ', prompt: 'بْلُوبْ بْلُوب! السَّمَكَةُ الْمُلَوَّنَةُ تَقْفِزُ فِي الْمَاءِ، ضَعِيهَا دَاخِلَ النَّهْرِ!', art: 'fish', x: 64, y: 86, w: 14 }
                 ]
             },
             {
@@ -1310,14 +1419,14 @@
                 keyword: 'جِسْر',
                 keywordSpoken: 'جِسْرْ',
                 keywordLetters: ['جِ', 'سْ', 'ر'],
-                keywordPhonetics: ['جِيمْ، جِ', 'سِينْ سَاكِنَة، أَسْ', 'رَاءْ، رَ'],
-                storyText: 'عَبَرَتِ الْأَمِيرَةُ الْجِسْرَ الْخَشَبِيَّ بِهُدُوءٍ، وَسَاعَدَتِ السُّلَحْفَاةَ الْحَكِيمَةَ قُرْبَ زَهْرَةِ اللُّوتُسِ وَشَجَرَةِ الْبَلُّوطِ الْكَبِيرَةِ.',
+                keywordPhonetics: ['جِيمْ كَسْرَة، جِ', 'سِينْ سَاكِنَة، أَسْ', 'رَاءْ، رْ'],
+                storyText: 'عَبَرَتِ الْأَمِيرَةُ الْجِسْرَ الْخَشَبِيَّ بِتَأَنٍّ، وَرَأَتْ سُلَحْفَاةً حَكِيمَةً تَسِيرُ بِهُدُوءٍ، فَسَاعَدَتْهَا بِلُطْفٍ قُرْبَ زَهْرَةِ اللُّوتُسِ وَشَجَرَةِ الْبَلُّوطِ الْكَبِيرَةِ.',
                 pieces: [
-                    { id: 'p5_1', name: 'الْجِسْرُ الْخَشَبِيُّ', prompt: 'ضَعِي الْجِسْرَ الْخَشَبِيَّ فَوْقَ النَّهْرِ أَوَّلًا!', art: 'bridge', x: 50, y: 74, w: 28 },
-                    { id: 'p5_2', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فَوْقَ الْجِسْرِ!', art: 'princess', x: 48, y: 50, w: 17 },
-                    { id: 'p5_3', name: 'السُّلَحْفَاةُ الْحَكِيمَةُ', prompt: 'ضَعِي السُّلَحْفَاةَ الْحَكِيمَةَ عَلَى الضَّفَّةِ!', art: 'turtle', x: 22, y: 66, w: 16 },
-                    { id: 'p5_4', name: 'شَجَرَةُ الْبَلُّوطِ', prompt: 'ضَعِي شَجَرَةَ الْبَلُّوطِ الْكَبِيرَةَ!', art: 'oakTree', x: 82, y: 50, w: 23 },
-                    { id: 'p5_5', name: 'زَهْرَةُ اللُّوتُسِ', prompt: 'ضَعِي زَهْرَةَ اللُّوتُسِ فَوْقَ الْمَاءِ!', art: 'lotus', x: 76, y: 86, w: 15 }
+                    { id: 'p5_1', name: 'الْجِسْرُ الْخَشَبِيُّ', prompt: 'كَيْفَ تَعْبُرُ لَيْلَى النَّهْرَ؟ ضَعِي الْجِسْرَ الْخَشَبِيَّ أَوَّلًا!', art: 'bridge', x: 50, y: 74, w: 28 },
+                    { id: 'p5_2', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'بَرَافُو! الْآنَ ضَعِي الْأَمِيرَةَ لَيْلَى تَعْبُرُ فَوْقَ الْجِسْرِ!', art: 'princess', x: 48, y: 50, w: 17 },
+                    { id: 'p5_3', name: 'السُّلَحْفَاةُ الْحَكِيمَةُ', prompt: 'السُّلَحْفَاةُ الْحَكِيمَةُ تَبْتَسِمُ لِلَيْلَى! ضَعِيهَا عَلَى الضَّفَّةِ!', art: 'turtle', x: 22, y: 66, w: 16 },
+                    { id: 'p5_4', name: 'شَجَرَةُ الْبَلُّوطِ', prompt: 'شَجَرَةُ الْبَلُّوطِ الضَّخْمَةُ تُزَيِّنُ الْمَكَانَ! ضَعِيهَا هُنَاكَ!', art: 'oakTree', x: 82, y: 50, w: 23 },
+                    { id: 'p5_5', name: 'زَهْرَةُ اللُّوتُسِ', prompt: 'زَهْرَةُ اللُّوتُسِ الْوَرْدِيَّةُ تَطْفُو بِنُعُومَةٍ! ضَعِيهَا فَوْقَ الْمَاءِ!', art: 'lotus', x: 76, y: 86, w: 15 }
                 ]
             },
             {
@@ -1327,14 +1436,14 @@
                 keyword: 'طَيْر',
                 keywordSpoken: 'طَيْرْ',
                 keywordLetters: ['طَ', 'يْ', 'ر'],
-                keywordPhonetics: ['طَاءْ، طَ', 'يَاءْ سَاكِنَة، أَيْ', 'رَاءْ، رَ'],
-                storyText: 'فَوْقَ التَّلَّةِ، ضَحِكَتْ لَيْلَى مَعَ السِّنْجَابِ الْمَرِحِ وَالْبُومَةِ الذَّكِيَّةِ، وَقَطَفُوا مِنْ شَجَرَةِ التُّفَّاحِ وَمَلَؤُوا سَلَّةَ التُّوتِ اللَّذِيذِ.',
+                keywordPhonetics: ['طَاءْ فَتْحَة، طَ', 'يَاءْ سَاكِنَة، أَيْ', 'رَاءْ، رْ'],
+                storyText: 'عَلَى قِمَّةِ التَّلَّةِ الْخَضْرَاءِ، ضَحِكَتْ لَيْلَى مَعَ السِّنْجَابِ الْمَرِحِ وَالْبُومَةِ الذَّكِيَّةِ، وَتَعَاوَنَ الْأَصْدِقَاءُ فِي قَطْفِ الثِّمَارِ وَمَلْءِ سَلَّةِ التُّوتِ اللَّذِيذِ!',
                 pieces: [
-                    { id: 'p6_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فَوْقَ التَّلَّةِ!', art: 'princess', x: 48, y: 66, w: 18 },
-                    { id: 'p6_2', name: 'السِّنْجَابُ الْمَرِحُ', prompt: 'ضَعِي السِّنْجَابَ الْمَرِحَ بِجَانِبِ لَيْلَى!', art: 'squirrel', x: 26, y: 74, w: 15 },
-                    { id: 'p6_3', name: 'الْبُومَةُ الذَّكِيَّةُ', prompt: 'ضَعِي الْبُومَةَ الذَّكِيَّةَ فَوْقَ الشَّجَرَةِ!', art: 'owl', x: 78, y: 34, w: 15 },
-                    { id: 'p6_4', name: 'شَجَرَةُ التُّفَّاحِ', prompt: 'ضَعِي شَجَرَةَ التُّفَّاحِ فِي مَكَانِهَا!', art: 'appleTree', x: 80, y: 64, w: 22 },
-                    { id: 'p6_5', name: 'سَلَّةُ التُّوتِ', prompt: 'ضَعِي سَلَّةَ التُّوتِ اللَّذِيذِ عَلَى الْعُشْبِ!', art: 'berryBasket', x: 64, y: 82, w: 14 }
+                    { id: 'p6_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'وَصَلَتْ لَيْلَى إِلَى التَّلَّةِ! ضَعِي الْأَمِيرَةَ لَيْلَى فِي الْوَسَطِ!', art: 'princess', x: 48, y: 66, w: 18 },
+                    { id: 'p6_2', name: 'السِّنْجَابُ الْمَرِحُ', prompt: 'السِّنْجَابُ الْمَرِحُ يَحْمِلُ بُنْدُقَةً! ضَعِيهِ بِجَانِبِ لَيْلَى!', art: 'squirrel', x: 26, y: 74, w: 15 },
+                    { id: 'p6_3', name: 'الْبُومَةُ الذَّكِيَّةُ', prompt: 'الْبُومَةُ الذَّكِيَّةُ تُلْقِي التَّحِيَّةَ مِنْ فَوْقِ الشَّجَرَةِ! ضَعِيهَا هُنَاكَ!', art: 'owl', x: 78, y: 34, w: 15 },
+                    { id: 'p6_4', name: 'شَجَرَةُ التُّفَّاحِ', prompt: 'شَجَرَةُ التُّفَّاحِ الْكَرِيمَةُ فَوْقَ التَّلَّةِ! ضَعِيهَا فِي مَكَانِهَا!', art: 'appleTree', x: 80, y: 64, w: 22 },
+                    { id: 'p6_5', name: 'سَلَّةُ التُّوتِ', prompt: 'يَا سَلَام! سَلَّةُ التُّوتِ مَمْلُوءَةٌ بِالْخَيْرَاتِ، ضَعِيهَا عَلَى الْعُشْبِ!', art: 'berryBasket', x: 64, y: 82, w: 14 }
                 ]
             },
             {
@@ -1344,14 +1453,14 @@
                 keyword: 'قَوْس',
                 keywordSpoken: 'قَوْسْ',
                 keywordLetters: ['قَ', 'وْ', 'س'],
-                keywordPhonetics: ['قَافْ، قَ', 'وَاوْ سَاكِنَة، أَوْ', 'سِينْ، سَ'],
-                storyText: 'هَطَلَتْ قَطَرَاتُ مَطَرٍ خَفِيفَةٌ، فَفَتَحَتْ لَيْلَى مِظَلَّتَهَا الْوَرْدِيَّةَ، وَظَهَرَ قَوْسُ قُزَحَ فَوْقَ شَجَرَةِ النَّخِيلِ وَالضِّفْدَعِ الْأَخْضَرِ.',
+                keywordPhonetics: ['قَافْ فَتْحَة، قَ', 'وَاوْ سَاكِنَة، أَوْ', 'سِينْ، سْ'],
+                storyText: 'تَسَاقَطَتْ قَطَرَاتُ مَطَرٍ رَقِيقَةٌ، فَقَالَتْ لَيْلَى: «اللَّهُمَّ صَيِّبًا نَافِعًا!» وَفَتَحَتْ مِظَلَّتَهَا الْوَرْدِيَّةَ، فَأَشْرَقَ قَوْسُ قُزَحَ الزَّاهِي فَوْقَ شَجَرَةِ النَّخِيلِ وَالضِّفْدَعِ السَّعِيدِ.',
                 pieces: [
-                    { id: 'p7_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا!', art: 'princess', x: 40, y: 70, w: 18 },
-                    { id: 'p7_2', name: 'قَوْسُ قُزَحَ', prompt: 'ضَعِي قَوْسَ قُزَحَ الْمُلَوَّنَ فِي السَّمَاءِ!', art: 'rainbow', x: 52, y: 26, w: 30 },
-                    { id: 'p7_3', name: 'الْمِظَلَّةُ الْوَرْدِيَّةُ', prompt: 'ضَعِي الْمِظَلَّةَ الْوَرْدِيَّةَ فَوْقَ الْأَمِيرَةِ!', art: 'umbrella', x: 24, y: 54, w: 16 },
-                    { id: 'p7_4', name: 'الضِّفْدَعُ الْأَخْضَرُ', prompt: 'ضَعِي الضِّفْدَعَ الْأَخْضَرَ عَلَى الْعُشْبِ!', art: 'frog', x: 64, y: 80, w: 14 },
-                    { id: 'p7_5', name: 'شَجَرَةُ النَّخِيلِ', prompt: 'ضَعِي شَجَرَةَ النَّخِيلِ الْعَالِيَةَ!', art: 'palmTree', x: 82, y: 56, w: 22 }
+                    { id: 'p7_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'قَطَرَاتُ الْمَطَرِ اللَّطِيفَةُ تَنْزِلُ! ضَعِي الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا!', art: 'princess', x: 40, y: 70, w: 18 },
+                    { id: 'p7_2', name: 'قَوْسُ قُزَحَ', prompt: 'مَا أَجْمَلَ أَلْوَانَ قَوْسِ قُزَحَ! ضَعِيهِ يُزَيِّنُ السَّمَاءَ!', art: 'rainbow', x: 52, y: 26, w: 30 },
+                    { id: 'p7_3', name: 'الْمِظَلَّةُ الْوَرْدِيَّةُ', prompt: 'لِنَحْمِيَ لَيْلَى مِنَ الْمَطَرِ! ضَعِي الْمِظَلَّةَ الْوَرْدِيَّةَ بِجَانِبِهَا!', art: 'umbrella', x: 24, y: 54, w: 16 },
+                    { id: 'p7_4', name: 'الضِّفْدَعُ الْأَخْضَرُ', prompt: 'الضِّفْدَعُ الْأَخْضَرُ فَرِحٌ بِالْمَطَرِ! ضَعِيهِ يَقْفِزُ عَلَى الْعُشْبِ!', art: 'frog', x: 64, y: 80, w: 14 },
+                    { id: 'p7_5', name: 'شَجَرَةُ النَّخِيلِ', prompt: 'شَجَرَةُ النَّخِيلِ الشَّامِخَةُ تَرْتَوِي بِالْمَطَرِ! ضَعِيهَا فِي مَكَانِهَا!', art: 'palmTree', x: 82, y: 56, w: 22 }
                 ]
             },
             {
@@ -1361,14 +1470,14 @@
                 keyword: 'كُوخ',
                 keywordSpoken: 'كُوخْ',
                 keywordLetters: ['كُ', 'و', 'خ'],
-                keywordPhonetics: ['كَافْ، كُ', 'وَاوْ مَدّ، أُو', 'خَاءْ، خَ'],
-                storyText: 'وَصَلَتِ الْأَمِيرَةُ إِلَى الْكُوخِ الْخَشَبِيِّ بَيْنَ أَشْجَارِ اللَّيْمُونِ، فَرَحَّبَتْ بِهَا الْقِطَّةُ الْبَيْضَاءُ وَأَهْدَتْهَا كِتَابًا مُضِيئًا مَلِيئًا بِالْحُرُوفِ.',
+                keywordPhonetics: ['كَافْ ضَمَّة، كُ', 'وَاوْ مَدّ، أُو', 'خَاءْ، خْ'],
+                storyText: 'وَصَلَتْ لَيْلَى إِلَى كُوخِ الْحُرُوفِ الدَّافِئِ بَيْنَ أَشْجَارِ اللَّيْمُونِ، فَرَحَّبَتْ بِهَا الْقِطَّةُ الْبَيْضَاءُ وَأَهْدَتْهَا كِتَابًا مُضِيئًا مَلِيئًا بِالْكَلِمَاتِ وَالْقِصَصِ الْمُمْتِعَةِ!',
                 pieces: [
-                    { id: 'p8_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى أَمَامَ الْكُوخِ!', art: 'princess', x: 38, y: 69, w: 18 },
-                    { id: 'p8_2', name: 'الْكُوخُ الْخَشَبِيُّ', prompt: 'ضَعِي الْكُوخَ الْخَشَبِيَّ الدَّافِئَ!', art: 'cottage', x: 74, y: 54, w: 25 },
-                    { id: 'p8_3', name: 'الْقِطَّةُ الْبَيْضَاءُ', prompt: 'ضَعِي الْقِطَّةَ الْبَيْضَاءَ اللَّطِيفَةَ!', art: 'cat', x: 58, y: 80, w: 14 },
-                    { id: 'p8_4', name: 'الْكِتَابُ الْمُضِيءُ', prompt: 'ضَعِي الْكِتَابَ الْمُضِيءَ السِّحْرِيَّ!', art: 'magicBook', x: 46, y: 34, w: 16 },
-                    { id: 'p8_5', name: 'شَجَرَةُ اللَّيْمُونِ', prompt: 'ضَعِي شَجَرَةَ اللَّيْمُونِ الصَّفْرَاءِ!', art: 'lemonTree', x: 16, y: 58, w: 22 }
+                    { id: 'p8_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'أَخِيرًا وَصَلَتْ لَيْلَى إِلَى كُوخِ الْحُرُوفِ! ضَعِيهَا أَمَامَ الْكُوخِ!', art: 'princess', x: 38, y: 69, w: 18 },
+                    { id: 'p8_2', name: 'الْكُوخُ الْخَشَبِيُّ', prompt: 'هَذَا هُوَ الْكُوخُ الْخَشَبِيُّ الدَّافِئُ! ضَعِيهِ فِي مَكَانِهِ!', art: 'cottage', x: 74, y: 54, w: 25 },
+                    { id: 'p8_3', name: 'الْقِطَّةُ الْبَيْضَاءُ', prompt: 'مِيَاوْ! الْقِطَّةُ الْبَيْضَاءُ تُرَحِّبُ بِضَيْفَتِهَا، ضَعِيهَا أَمَامَ الْبَابِ!', art: 'cat', x: 58, y: 80, w: 14 },
+                    { id: 'p8_4', name: 'الْكِتَابُ الْمُضِيءُ', prompt: 'مَا أَرْوَعَ الْكِتَابَ الْمُضِيءَ! ضَعِيهِ يَتَلَأْلَأُ فِي مَكَانِهِ!', art: 'magicBook', x: 46, y: 34, w: 16 },
+                    { id: 'p8_5', name: 'شَجَرَةُ اللَّيْمُونِ', prompt: 'رَائِحَةُ شَجَرَةِ اللَّيْمُونِ مُنْعِشَةٌ! ضَعِيهَا بِجَانِبِ الْكُوخِ!', art: 'lemonTree', x: 16, y: 58, w: 22 }
                 ]
             },
             {
@@ -1378,14 +1487,14 @@
                 keyword: 'قَمَر',
                 keywordSpoken: 'قَمَرْ',
                 keywordLetters: ['قَ', 'مَ', 'ر'],
-                keywordPhonetics: ['قَافْ، قَ', 'مِيمْ، مَ', 'رَاءْ، رَ'],
-                storyText: 'حَلَّ الْمَسَاءُ الْهَادِئُ وَأَضَاءَ الْقَمَرُ الْمُبْتَسِمُ السَّمَاءَ، فَحَمَلَتْ لَيْلَى فَانُوسًا ذَهَبِيًّا بَيْنَ شَجَرَةِ الْيَاسَمِينِ وَالْيَرَاعَاتِ الْمُضِيئَةِ.',
+                keywordPhonetics: ['قَافْ فَتْحَة، قَ', 'مِيمْ فَتْحَة، مَ', 'رَاءْ، رْ'],
+                storyText: 'حَلَّ الْمَسَاءُ الْهَادِئُ وَأَضَاءَ الْقَمَرُ الْمُبْتَسِمُ سَمَاءَ الْغَابَةِ، فَحَمَلَتْ لَيْلَى فَانُوسَهَا الذَّهَبِيَّ وَشَكَرَتِ اللَّهَ عَلَى يَوْمٍ جَمِيلٍ بَيْنَ شَجَرَةِ الْيَاسَمِينِ وَالْيَرَاعَاتِ الْمُضِيئَةِ.',
                 pieces: [
-                    { id: 'p9_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى تَحْتَ ضَوْءِ الْقَمَرِ!', art: 'princess', x: 46, y: 69, w: 18 },
-                    { id: 'p9_2', name: 'الْقَمَرُ الْمُبْتَسِمُ', prompt: 'ضَعِي الْقَمَرَ الْمُبْتَسِمَ فِي السَّمَاءِ!', art: 'moon', x: 22, y: 22, w: 16 },
-                    { id: 'p9_3', name: 'الْفَانُوسُ الذَّهَبِيُّ', prompt: 'ضَعِي الْفَانُوسَ الذَّهَبِيَّ الْمُضِيءَ!', art: 'lantern', x: 28, y: 74, w: 13 },
-                    { id: 'p9_4', name: 'شَجَرَةُ الْيَاسَمِينِ', prompt: 'ضَعِي شَجَرَةَ الْيَاسَمِينِ الْعَطِرَةَ!', art: 'jasmineTree', x: 80, y: 56, w: 23 },
-                    { id: 'p9_5', name: 'الْيَرَاعَةُ الْمُضِيئَةُ', prompt: 'ضَعِي الْيَرَاعَةَ الْمُضِيئَةَ فِي السَّمَاءِ!', art: 'firefly', x: 60, y: 32, w: 14 }
+                    { id: 'p9_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'لَيْلَى تَتَأَمَّلُ النُّجُومَ بِسُرُورٍ! ضَعِيهَا تَحْتَ ضَوْءِ الْقَمَرِ!', art: 'princess', x: 46, y: 69, w: 18 },
+                    { id: 'p9_2', name: 'الْقَمَرُ الْمُبْتَسِمُ', prompt: 'الْقَمَرُ الْمُبْتَسِمُ يُنِيرُ اللَّيْلَ الْهَادِئَ! ضَعِيهِ فِي السَّمَاءِ!', art: 'moon', x: 22, y: 22, w: 16 },
+                    { id: 'p9_3', name: 'الْفَانُوسُ الذَّهَبِيُّ', prompt: 'الْفَانُوسُ الذَّهَبِيُّ يُنِيرُ الطَّرِيقَ! ضَعِيهِ بِجَانِبِ لَيْلَى!', art: 'lantern', x: 28, y: 74, w: 13 },
+                    { id: 'p9_4', name: 'شَجَرَةُ الْيَاسَمِينِ', prompt: 'عِطْرُ شَجَرَةِ الْيَاسَمِينِ يَمْلَأُ الْمَسَاءَ! ضَعِيهَا فِي مَكَانِهَا!', art: 'jasmineTree', x: 80, y: 56, w: 23 },
+                    { id: 'p9_5', name: 'الْيَرَاعَةُ الْمُضِيئَةُ', prompt: 'انْظُرِي إِلَى الْيَرَاعَةِ الْمُضِيئَةِ كَالنَّجْمَةِ! ضَعِيهَا فِي الْهَوَاءِ!', art: 'firefly', x: 60, y: 32, w: 14 }
                 ]
             },
             {
@@ -1395,14 +1504,14 @@
                 keyword: 'فَرَح',
                 keywordSpoken: 'فَرَحْ',
                 keywordLetters: ['فَ', 'رَ', 'ح'],
-                keywordPhonetics: ['فَاءْ، فَ', 'رَاءْ، رَ', 'حَاءْ، حَ'],
-                storyText: 'وَفِي النِّهَايَةِ، اِجْتَمَعَ كُلُّ الْأَصْدِقَاءِ تَحْتَ شَجَرَةِ الْأُمْنِيَاتِ مَعَ الْأَمِيرِ الصَّغِيرِ وَالْبَالُونَاتِ الْمُلَوَّنَةِ وَكَعْكَةِ الْفَرَحِ، وَقَرَأَتْ لَيْلَى قِصَّتَهَا بِسَعَادَةٍ!',
+                keywordPhonetics: ['فَاءْ فَتْحَة، فَ', 'رَاءْ فَتْحَة، رَ', 'حَاءْ، حْ'],
+                storyText: 'وَفِي خِتَامِ الْمُغَامَرَةِ، اجْتَمَعَ الْأَصْدِقَاءُ تَحْتَ شَجَرَةِ الْأُمْنِيَاتِ مَعَ الْأَمِيرِ الصَّغِيرِ وَالْبَالُونَاتِ الْمُلَوَّنَةِ وَكَعْكَةِ الْفَرَحِ، فَقَرَأَتْ لَيْلَى قِصَّتَهَا بِسَعَادَةٍ وَقَالَ الْجَمِيعُ: «الْحَمْدُ لِلَّهِ!»',
                 pieces: [
-                    { id: 'p10_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي حَفْلَةِ الْفَرَحِ!', art: 'princess', x: 36, y: 69, w: 18 },
-                    { id: 'p10_2', name: 'الْأَمِيرُ الصَّغِيرُ', prompt: 'ضَعِي الْأَمِيرَ الصَّغِيرَ بِجَانِبِ الْأَمِيرَةِ!', art: 'prince', x: 60, y: 69, w: 17 },
-                    { id: 'p10_3', name: 'كَعْكَةُ الْفَرَحِ', prompt: 'ضَعِي كَعْكَةَ الْفَرَحِ اللَّذِيذَةَ!', art: 'cake', x: 48, y: 82, w: 15 },
-                    { id: 'p10_4', name: 'الْبَالُونَاتُ الْمُلَوَّنَةُ', prompt: 'ضَعِي الْبَالُونَاتِ الْمُلَوَّنَةَ فِي الْهَوَاءِ!', art: 'balloons', x: 20, y: 40, w: 17 },
-                    { id: 'p10_5', name: 'شَجَرَةُ الْأُمْنِيَاتِ', prompt: 'ضَعِي شَجَرَةَ الْأُمْنِيَاتِ السِّحْرِيَّةَ!', art: 'wishTree', x: 82, y: 54, w: 24 }
+                    { id: 'p10_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'حَانَ وَقْتُ الِاحْتِفَالِ! ضَعِي الْأَمِيرَةَ لَيْلَى فِي حَفْلَةِ الْفَرَحِ!', art: 'princess', x: 36, y: 69, w: 18 },
+                    { id: 'p10_2', name: 'الْأَمِيرُ الصَّغِيرُ', prompt: 'أَهْلًا بِالْأَمِيرِ الصَّغِيرِ! ضَعِيهِ بِجَانِبِ الْأَمِيرَةِ لَيْلَى!', art: 'prince', x: 60, y: 69, w: 17 },
+                    { id: 'p10_3', name: 'كَعْكَةُ الْفَرَحِ', prompt: 'يَا سَلَام! كَعْكَةُ الْفَرَحِ اللَّذِيذَةُ جَاهِزَةٌ، ضَعِيهَا فِي الْوَسَطِ!', art: 'cake', x: 48, y: 82, w: 15 },
+                    { id: 'p10_4', name: 'الْبَالُونَاتُ الْمُلَوَّنَةُ', prompt: 'الْبَالُونَاتُ الْمُلَوَّنَةُ تُزَيِّنُ الْحَفْلَةَ! ضَعِيهَا عَالِيًا فِي الْهَوَاءِ!', art: 'balloons', x: 20, y: 40, w: 17 },
+                    { id: 'p10_5', name: 'شَجَرَةُ الْأُمْنِيَاتِ', prompt: 'آخِرُ قِطْعَةٍ! ضَعِي شَجَرَةَ الْأُمْنِيَاتِ السِّحْرِيَّةَ لِتَكْتَمِلَ الْقِصَّةُ!', art: 'wishTree', x: 82, y: 54, w: 24 }
                 ]
             }
         ];
@@ -1427,6 +1536,19 @@
         let activePracticeWord = null;
         let pendingAfterPracticeClose = null;
 
+        const PRAISE_PHRASES = [
+            'أَحْسَنْتِ يَا بَطَلَةُ!',
+            'مَا شَاءَ اللَّهُ عَلَيْكِ يَا ذَكِيَّةُ!',
+            'رَائِعَةٌ جِدًّا يَا نَجْمَةُ!',
+            'بَارَكَ اللَّهُ فِيكِ، مُمْتَازَةٌ!'
+        ];
+        let praiseCounter = 0;
+        function nextPraisePhrase() {
+            const phrase = PRAISE_PHRASES[praiseCounter % PRAISE_PHRASES.length];
+            praiseCounter++;
+            return phrase;
+        }
+
         const state = {
             activeStoryId: 'princess_layla',
             storyPageMap: {}, // { storyId: pageIdx }
@@ -1437,8 +1559,11 @@
             activeReadingToken: 0,
             autoWritePopup: true,
 
-            // إعدادات الصوت
-            voiceEngine: 'nutuq',
+            // إعدادات الصوت (الافتراضي: Edge-TTS Neural عبر GitHub Actions)
+            voiceEngine: 'edge',
+            edgeStatus: 'loading', // loading | ready | missing
+            edgeCount: 0,
+            edgeVoiceLabel: 'زاريا العربية (Microsoft Neural)',
             nutuqVoiceId: 'nabra',
             nipponjoSpeaker: 0,
             speechRate: 0.92,
@@ -1462,7 +1587,7 @@
             activeAudioEl: null
         };
 
-        // تحميل التقدم المحفوظ
+        // تحميل التقدم المحفوظ (مع ترقية الصوت الافتراضي إلى Edge-TTS في النسخة 2)
         try {
             const saved = localStorage.getItem('princess_story_puzzle_v1');
             if (saved) {
@@ -1473,7 +1598,11 @@
                 if (typeof p.activeStoryId === 'string') state.activeStoryId = p.activeStoryId;
                 if (typeof p.currentPageIdx === 'number') state.currentPageIdx = Math.max(0, p.currentPageIdx);
                 if (typeof p.autoWritePopup === 'boolean') state.autoWritePopup = p.autoWritePopup;
-                if (p.voiceEngine) state.voiceEngine = (p.voiceEngine === 'nabra') ? 'nutuq' : p.voiceEngine;
+                if (p.voiceVersion >= 2 && p.voiceEngine && ['edge', 'nutuq', 'native'].includes(p.voiceEngine)) {
+                    state.voiceEngine = p.voiceEngine;
+                } else {
+                    state.voiceEngine = 'edge';
+                }
                 if (p.nutuqVoiceId && ['nabra', 'nipponjo', 'kareem', 'bayan'].includes(p.nutuqVoiceId)) state.nutuqVoiceId = p.nutuqVoiceId;
                 if (typeof p.nipponjoSpeaker === 'number') state.nipponjoSpeaker = Math.min(3, Math.max(0, p.nipponjoSpeaker));
                 if (p.speechRate) state.speechRate = p.speechRate;
@@ -1531,6 +1660,7 @@
                     state.activeStoryId = storiesCatalog[0].id;
                 }
                 updateGlobalCounters();
+                renderWelcomeStoriesPreview();
                 if (!document.getElementById('storiesScreen').classList.contains('hidden')) {
                     renderStoriesLibrary();
                 }
@@ -1543,6 +1673,7 @@
             state.storyPageMap[state.activeStoryId] = state.currentPageIdx;
             try {
                 localStorage.setItem('princess_story_puzzle_v1', JSON.stringify({
+                    voiceVersion: 2,
                     activeStoryId: state.activeStoryId,
                     storyPageMap: state.storyPageMap,
                     placedPieces: state.placedPieces,
@@ -1585,46 +1716,48 @@
                     ? '<span>✏️</span><span>كتابة تلقائية: نعم</span>'
                     : '<span>✏️</span><span>كتابة تلقائية: لا</span>';
                 awBtn.className = state.autoWritePopup
-                    ? 'btn-bubbly bg-emerald-50 border-2 border-emerald-300 text-emerald-800 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1'
-                    : 'btn-bubbly bg-slate-100 border-2 border-slate-300 text-slate-600 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1';
+                    ? 'btn-bubbly bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold px-3 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1'
+                    : 'btn-bubbly bg-slate-100 border border-slate-300 text-slate-600 font-bold px-3 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1';
             }
         }
 
         /* =====================================================================
-           5. نظام الصوت المتكامل (مؤثرات Web Audio + محرك نُطق العصبي NutuqTTS + iPadOS)
+           5. نظام الصوت المتكامل (Edge-TTS Neural الاستوديو + نُطق العصبي + iPadOS)
            ===================================================================== */
         const NUTUQ_META = {
             nabra: {
                 label: 'نبرة 82M',
                 short: 'نبرة',
                 icon: '🌙',
-                desc: 'نموذج Nabra-82M (Kokoro-82M للعربية الفصحى بصوت أنثوي af_msa — 156 MB يُحفظ مرة واحدة). الأفضل لسرد قصص الأميرة ليلى مع تزامن دقيق للكلمات!',
+                desc: 'نموذج Nabra-82M (Kokoro-82M للعربية الفصحى بصوت أنثوي af_msa — 156 MB يُحفظ مرة واحدة).',
                 baseSpeed: 0.9
             },
             nipponjo: {
                 label: 'نيبونجو',
                 short: 'نيبونجو',
                 icon: '⚡',
-                desc: 'نموذج Mixer-TTS + Vocos (39 MB فقط، 4 متحدثين). خفيف وسريع جداً على الآيباد والمتصفحات مع تشكيل فصيح وتزامن كلمات.',
+                desc: 'نموذج Mixer-TTS + Vocos (39 MB فقط، 4 متحدثين). خفيف وسريع داخل المتصفح.',
                 baseSpeed: 1.0
             },
             kareem: {
                 label: 'كريم',
                 short: 'كريم',
                 icon: '🎙️',
-                desc: 'نموذج Piper ar_JO-kareem-medium (37 MB فقط، صوت رجالي عربي فصيح سريع). يُشكّل النص تلقائياً.',
+                desc: 'نموذج Piper ar_JO-kareem-medium (37 MB فقط، صوت رجالي عربي فصيح سريع).',
                 baseSpeed: 1.0
             },
             bayan: {
                 label: 'بيان v1.0',
                 short: 'بيان',
                 icon: '🐢',
-                desc: 'نموذج Bayan Arabic TTS v1.0 (MagpieTTS بصوت «مراد» — 708 MB). دقة عالية جداً، يُنصح به لأجهزة WebGPU مثل iPad Pro M4.',
+                desc: 'نموذج Bayan Arabic TTS v1.0 (MagpieTTS بصوت «مراد» — 708 MB). لأجهزة WebGPU مثل iPad Pro M4.',
                 baseSpeed: 1.0
             }
         };
 
         let audioCtx = null;
+        let edgeManifest = null;
+        let activeEdgeAudio = null;
         let nutuqModulePromise = null;
         let nutuqVoice = null;
         let nutuqLoadedId = null;
@@ -1638,6 +1771,93 @@
         let arabicVoice = null;
         let availableArabicVoices = [];
         let allDeviceVoices = [];
+
+        function normSpeechKey(s) {
+            return String(s || '').trim().replace(/\s+/g, ' ');
+        }
+
+        // تحميل فهرس مقاطع Edge-TTS Neural المُولّدة تلقائياً عبر GitHub Actions
+        async function loadEdgeAudioManifest() {
+            state.edgeStatus = 'loading';
+            updateVoiceUI();
+            try {
+                const res = await fetch('./audio/manifest.json', { cache: 'no-cache' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data && data.clips && Object.keys(data.clips).length > 0) {
+                    edgeManifest = data;
+                    state.edgeStatus = 'ready';
+                    state.edgeCount = Object.keys(data.clips).length;
+                    if (data.voiceLabel) state.edgeVoiceLabel = data.voiceLabel;
+                } else {
+                    state.edgeStatus = 'missing';
+                }
+            } catch (e) {
+                console.warn('Edge-TTS manifest not yet available:', e);
+                state.edgeStatus = 'missing';
+            }
+            updateVoiceUI();
+        }
+
+        function lookupEdgeClip(text) {
+            if (!edgeManifest || !edgeManifest.clips) return null;
+            const key = normSpeechKey(text);
+            return edgeManifest.clips[key] || null;
+        }
+
+        function playEdgeClip(entry, rate = 0.92, onWordIndex = null) {
+            return new Promise((resolve) => {
+                if (!entry || !entry.file) { resolve(false); return; }
+                const audio = new Audio(`./${entry.file}`);
+                audio.preload = 'auto';
+                try {
+                    audio.preservesPitch = true;
+                    audio.webkitPreservesPitch = true;
+                } catch (e) {}
+                const scale = Math.max(0.75, Math.min(1.25, (rate || 0.92) / 0.92));
+                audio.playbackRate = Number(scale.toFixed(2));
+                activeEdgeAudio = audio;
+
+                let finished = false;
+                const finish = (ok) => {
+                    if (finished) return;
+                    finished = true;
+                    if (activeWordRaf) { cancelAnimationFrame(activeWordRaf); activeWordRaf = null; }
+                    if (activeEdgeAudio === audio) activeEdgeAudio = null;
+                    resolve(ok);
+                };
+
+                audio.onended = () => finish(true);
+                audio.onerror = () => finish(false);
+
+                const words = Array.isArray(entry.words) ? entry.words : [];
+                if (onWordIndex && words.length) {
+                    let lastIdx = -1;
+                    const tick = () => {
+                        if (finished || activeEdgeAudio !== audio) return;
+                        const t = audio.currentTime;
+                        let idx = -1;
+                        for (let i = 0; i < words.length; i++) {
+                            if (t >= words[i].start - 0.03 && t <= words[i].end + 0.06) {
+                                idx = i;
+                                break;
+                            }
+                        }
+                        if (idx !== lastIdx) {
+                            lastIdx = idx;
+                            onWordIndex(idx);
+                        }
+                        activeWordRaf = requestAnimationFrame(tick);
+                    };
+                    activeWordRaf = requestAnimationFrame(tick);
+                }
+
+                const playPromise = audio.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch(() => finish(false));
+                }
+            });
+        }
 
         function initAudio() {
             if (!audioCtx) {
@@ -1684,7 +1904,7 @@
             });
         }
 
-        // تحميل محرك نُطق العربي العصبي (KhaledElAnsari/nutuq) مع fallback تلقائي من WebGPU إلى WASM
+        // تحميل محرك نُطق العربي العصبي (KhaledElAnsari/nutuq) كخيار بديل داخل المتصفح
         async function loadNutuqVoice(voiceId = state.nutuqVoiceId || 'nabra', forceRetry = false) {
             if (!NUTUQ_META[voiceId]) voiceId = 'nabra';
             if (state.nabraStatus === 'loading' && nutuqLoadingId === voiceId && !forceRetry) return;
@@ -1776,7 +1996,7 @@
                 nutuqLoadingId = null;
                 state.nabraStatus = 'error';
                 state.nutuqStageText = '';
-                state.nabraErrorMsg = `تعذّر تحميل صوت ${NUTUQ_META[voiceId].label} (${err && err.message ? err.message : 'تحققي من الاتصال'}). يعمل الآن صوت الجهاز الاحتياطي.`;
+                state.nabraErrorMsg = `تعذّر تحميل صوت ${NUTUQ_META[voiceId].label} (${err && err.message ? err.message : 'تحققي من الاتصال'}).`;
                 updateVoiceUI();
             }
         }
@@ -1872,6 +2092,15 @@
             if (activeWordRaf) {
                 cancelAnimationFrame(activeWordRaf);
                 activeWordRaf = null;
+            }
+            if (activeEdgeAudio) {
+                try {
+                    activeEdgeAudio.onended = null;
+                    activeEdgeAudio.onerror = null;
+                    activeEdgeAudio.pause();
+                    activeEdgeAudio.currentTime = 0;
+                } catch (e) {}
+                activeEdgeAudio = null;
             }
             if (activeNabraSource) {
                 try { activeNabraSource.stop(); } catch (e) {}
@@ -1976,12 +2205,20 @@
             });
         }
 
-        async function speakArabic(text, customRate = null) {
-            if (!text) return;
-            stopAllSpeech();
-            const myToken = speechToken;
-            const rate = customRate || state.speechRate || 0.92;
+        async function speakOneInternal(text, rate, myToken) {
+            if (myToken !== speechToken) return;
 
+            // 1. الأولوية الأولى: صوت استوديو Edge-TTS الفصيح (rany2/edge-tts)
+            if (state.voiceEngine === 'edge' && state.edgeStatus === 'ready') {
+                const clip = lookupEdgeClip(text);
+                if (clip) {
+                    const ok = await playEdgeClip(clip, rate, null);
+                    if (myToken !== speechToken) return;
+                    if (ok) return;
+                }
+            }
+
+            // 2. الأولوية الثانية: محرك نُطق العصبي (إذا اختاره المستخدم وكان جاهزاً)
             if (state.voiceEngine === 'nutuq' && state.nabraStatus === 'ready' && nutuqVoice) {
                 try {
                     const take = await generateNutuqTake(text, rate);
@@ -1994,28 +2231,27 @@
                     console.warn('Nutuq speak fallback:', e);
                 }
             }
+
             if (myToken !== speechToken) return;
             await speakNativeArabic(text, rate);
         }
 
-        async function speakSequence(items, pauseMs = 260) {
+        async function speakArabic(text, customRate = null) {
+            if (!text) return;
             stopAllSpeech();
             const myToken = speechToken;
+            const rate = customRate || state.speechRate || 0.92;
+            await speakOneInternal(text, rate, myToken);
+        }
+
+        async function speakSequence(items, pauseMs = 240) {
+            stopAllSpeech();
+            const myToken = speechToken;
+            const rate = state.speechRate || 0.92;
             for (const txt of items) {
                 if (myToken !== speechToken) return;
-                const rate = state.speechRate || 0.92;
-                if (state.voiceEngine === 'nutuq' && state.nabraStatus === 'ready' && nutuqVoice) {
-                    try {
-                        const take = await generateNutuqTake(txt, rate);
-                        if (myToken !== speechToken) return;
-                        if (take && take.buffer) await playBuffer(take.buffer);
-                        else await speakNativeArabic(txt, rate);
-                    } catch (e) {
-                        await speakNativeArabic(txt, rate);
-                    }
-                } else {
-                    await speakNativeArabic(txt, rate);
-                }
+                if (!txt) continue;
+                await speakOneInternal(txt, rate, myToken);
                 if (myToken !== speechToken) return;
                 await new Promise(r => setTimeout(r, pauseMs));
             }
@@ -2024,6 +2260,8 @@
         function updateVoiceUI() {
             const icon = document.getElementById('voiceStatusIcon');
             const txt = document.getElementById('voiceStatusText');
+            const edgeBadge = document.getElementById('edgeBadge');
+            const edgeBtn = document.getElementById('btnEngEdge');
             const badge = document.getElementById('nabraBadge');
             const descEl = document.getElementById('nutuqDescText');
             const progWrap = document.getElementById('nabraProgWrap');
@@ -2035,7 +2273,15 @@
 
             const meta = NUTUQ_META[state.nutuqVoiceId] || NUTUQ_META.nabra;
 
-            if (state.voiceEngine === 'native') {
+            if (state.voiceEngine === 'edge') {
+                if (state.edgeStatus === 'ready') {
+                    icon.textContent = '🌟'; txt.textContent = 'صوت فصيح ✨';
+                } else if (state.edgeStatus === 'loading') {
+                    icon.textContent = '⏳'; txt.textContent = 'تجهيز الصوت...';
+                } else {
+                    icon.textContent = '🎙️'; txt.textContent = 'صوت عربي';
+                }
+            } else if (state.voiceEngine === 'native') {
                 icon.textContent = '📱'; txt.textContent = 'صوت الجهاز';
             } else if (state.nabraStatus === 'loading') {
                 icon.textContent = '⏳'; txt.textContent = `${meta.short} ${state.nabraProgress}%`;
@@ -2045,11 +2291,32 @@
                 icon.textContent = '🎙️'; txt.textContent = 'صوت عربي';
             }
 
+            if (edgeBadge) {
+                if (state.edgeStatus === 'ready') {
+                    edgeBadge.textContent = `جاهز (${state.edgeCount} مقطع) ✓`;
+                    edgeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+                } else if (state.edgeStatus === 'loading') {
+                    edgeBadge.textContent = 'جاري التحقق...';
+                    edgeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+                } else {
+                    edgeBadge.textContent = 'بانتظار بناء GitHub';
+                    edgeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+                }
+            }
+
+            const onEdge = 'bg-gradient-to-r from-amber-500 to-pink-500 text-white border-pink-600 shadow-sm';
+            const onTeal = 'bg-teal-600 text-white border-teal-700 shadow-sm';
+            const offBtn = 'bg-white text-slate-700 border-slate-200';
+
+            if (edgeBtn) {
+                edgeBtn.className = `py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition w-full ${state.voiceEngine === 'edge' ? onEdge : offBtn}`;
+            }
+
             if (descEl) descEl.textContent = meta.desc;
 
             if (badge) {
-                if (state.voiceEngine === 'native') {
-                    badge.textContent = 'صوت الجهاز مفعّل';
+                if (state.voiceEngine !== 'nutuq') {
+                    badge.textContent = state.nabraStatus === 'ready' ? 'محمّل (بديل)' : 'اختياري';
                     progWrap.classList.add('hidden');
                     retryBtn.classList.add('hidden');
                     errTxt.classList.add('hidden');
@@ -2079,8 +2346,6 @@
                 }
             }
 
-            const onTeal = 'bg-teal-600 text-white border-teal-700 shadow-sm';
-            const offBtn = 'bg-white text-slate-700 border-slate-200';
             const voiceBtnMap = {
                 nabra: 'btnVoiceNabra',
                 nipponjo: 'btnVoiceNipponjo',
@@ -2145,7 +2410,12 @@
             state.voiceEngine = eng;
             saveState();
             updateVoiceUI();
-            if (eng === 'nutuq' && state.nabraStatus !== 'ready') loadNutuqVoice(state.nutuqVoiceId, true);
+            if (eng === 'edge') {
+                if (state.edgeStatus !== 'ready') loadEdgeAudioManifest();
+                speakArabic('مَرْحَبًا يَا أَمِيرَةُ! أَنَا صَوْتُ الْقِصَّةِ.');
+            } else if (eng === 'nutuq' && state.nabraStatus !== 'ready') {
+                loadNutuqVoice(state.nutuqVoiceId, true);
+            }
         }
         function setSpeechRate(r) {
             playPopSound();
@@ -2170,6 +2440,7 @@
                 backBtn.classList.add('hidden');
                 document.getElementById('headerStoryIcon').textContent = '👑';
                 document.getElementById('headerStoryTitle').textContent = 'عالم القصص والحروف';
+                renderWelcomeStoriesPreview();
                 updateGlobalCounters();
             } else if (name === 'stories') {
                 document.getElementById('storiesScreen').classList.remove('hidden');
@@ -2201,6 +2472,43 @@
             showScreen('stories');
         }
 
+        function renderWelcomeStoriesPreview() {
+            const wrap = document.getElementById('welcomeStoriesPreview');
+            if (!wrap) return;
+            const illustrated = storiesCatalog.filter(s => s.mode === 'illustrated').slice(0, 3);
+            if (!illustrated.length) {
+                wrap.innerHTML = '';
+                return;
+            }
+            const badgeStyles = {
+                sky: 'bg-sky-100 text-sky-900 border-sky-200',
+                pink: 'bg-pink-100 text-pink-900 border-pink-200',
+                emerald: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+                purple: 'bg-purple-100 text-purple-900 border-purple-200'
+            };
+            wrap.innerHTML = illustrated.map(story => {
+                const stats = getStoryStats(story);
+                const badgeCls = badgeStyles[story.valueColor] || badgeStyles.purple;
+                return `
+                    <button onclick="startStoryAdventure('${story.id}')" class="story-library-card storybook-card rounded-3xl overflow-hidden text-right flex flex-col group">
+                        <div class="relative aspect-[16/9] w-full overflow-hidden bg-amber-50">
+                            <img src="${story.coverImage}" alt="${story.title}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+                            <span class="absolute top-2.5 right-2.5 ${badgeCls} border font-extrabold text-xs px-2.5 py-0.5 rounded-full shadow-sm">
+                                ${story.valueBadge || '📖 قصة'}
+                            </span>
+                            <span class="absolute bottom-2 left-2 bg-slate-900/75 text-white font-bold text-[11px] px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+                                ${stats.pageCount} صفحات · ${stats.total} ملصق
+                            </span>
+                        </div>
+                        <div class="p-3.5 flex flex-col gap-1">
+                            <h4 class="font-title text-lg text-purple-900 leading-snug">${story.title}</h4>
+                            <p class="text-xs font-bold text-slate-500 line-clamp-2">${story.description || story.subtitle || ''}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
         function renderStoriesLibrary() {
             const grid = document.getElementById('storiesLibraryGrid');
             if (!grid) return;
@@ -2221,16 +2529,16 @@
                 const isPartial = story.totalPlannedPages && stats.pageCount < story.totalPlannedPages;
 
                 const card = document.createElement('div');
-                card.className = 'story-library-card bg-white/95 rounded-3xl border-4 border-purple-200 shadow-lg overflow-hidden flex flex-col';
+                card.className = 'story-library-card storybook-card rounded-3xl overflow-hidden flex flex-col';
 
                 const coverHtml = story.coverImage
                     ? `<img src="${story.coverImage}" alt="${story.title}" class="w-full h-full object-cover">`
-                    : `<div class="w-full h-full bg-gradient-to-br from-pink-100 via-purple-100 to-emerald-100 flex items-center justify-center p-4"><div class="w-36 h-36">${ART.princess}</div></div>`;
+                    : `<div class="w-full h-full bg-gradient-to-br from-amber-100 via-pink-100 to-emerald-100 flex items-center justify-center p-4"><div class="w-36 h-36">${ART.princess}</div></div>`;
 
                 card.innerHTML = `
-                    <div class="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+                    <div class="relative aspect-[16/9] w-full overflow-hidden bg-amber-50">
                         ${coverHtml}
-                        <span class="absolute top-3 right-3 ${badgeCls} border-2 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full shadow-sm">
+                        <span class="absolute top-3 right-3 ${badgeCls} border font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full shadow-sm">
                             ${story.valueBadge || '📖 قصة'}
                         </span>
                         <span class="absolute bottom-3 left-3 bg-slate-900/75 text-white font-bold text-xs px-3 py-1 rounded-full backdrop-blur-sm">
@@ -2239,15 +2547,15 @@
                     </div>
                     <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                            <h3 class="font-title text-xl sm:text-2xl text-purple-800 mb-1">${story.title}</h3>
+                            <h3 class="font-title text-xl sm:text-2xl text-purple-900 mb-1">${story.title}</h3>
                             <p class="text-sm font-bold text-slate-600 leading-relaxed">${story.description || story.subtitle || ''}</p>
                         </div>
                         <div class="flex flex-col gap-2">
                             <div class="flex items-center justify-between text-xs font-extrabold">
-                                <span class="text-purple-700">التقدّم: ${stats.pagesDone} / ${stats.pageCount} صفحات</span>
+                                <span class="text-purple-800">التقدّم: ${stats.pagesDone} / ${stats.pageCount} صفحات</span>
                                 <span class="text-pink-600">${stats.placed} / ${stats.total} ${unit}</span>
                             </div>
-                            <div class="w-full h-3 bg-purple-100 rounded-full overflow-hidden border border-purple-200">
+                            <div class="w-full h-3 bg-purple-100 rounded-full overflow-hidden border border-purple-200/80">
                                 <div class="magic-progress h-full rounded-full transition-all duration-500" style="width:${pct}%"></div>
                             </div>
                             <button onclick="startStoryAdventure('${story.id}')" class="btn-bubbly btn-pink text-white font-title text-lg sm:text-xl py-3 px-5 rounded-2xl mt-1 flex items-center justify-center gap-2">
@@ -2294,7 +2602,7 @@
         }
 
         /* =====================================================================
-           7. محرك القصة التفاعلية (قصص مصوّرة بالملصقات المقصوصة + الأميرة ليلى)
+           7. محرك القصة التفاعلية (ملصقات الشخصيات والأغراض الكاملة + الأميرة ليلى)
            ===================================================================== */
         function getArabicPageNum(n) {
             const nums = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠'];
@@ -2306,16 +2614,47 @@
             return items.find(pc => !state.placedPieces[pc.id]) || null;
         }
 
-        // توليد ملصق صورة دائري مقصوص بدقة من نفس صفحة القصة (Die-cut Photo Sticker)
-        function buildPhotoStickerCutout(imgSrc, x, y, sizeClass = 'w-20 h-20 sm:w-24 sm:h-24', emoji = '', accentColor = '#ec4899') {
-            const zoomX = 420;
-            const zoomY = 236.25; // يحافظ على نسبة 16:9 داخل إطار مربع 1:1
-            const leftPct = Math.max(100 - zoomX, Math.min(0, 50 - (zoomX / 100) * x));
-            const topPct = Math.max(100 - zoomY, Math.min(0, 50 - (zoomY / 100) * y));
+        function getStickerBox(pc) {
+            if (Array.isArray(pc.box) && pc.box.length === 4) {
+                return pc.box;
+            }
+            const halfW = (pc.w || 16) * 0.7;
+            const halfH = (pc.w || 16) * 0.9;
+            return [
+                Math.max(0, pc.x - halfW),
+                Math.max(0, pc.y - halfH),
+                Math.min(100, pc.x + halfW),
+                Math.min(100, pc.y + halfH)
+            ];
+        }
+
+        // قصّ الشخصية أو الغرض بأكمله من صورة الصفحة الأصلية بنفس نسبه الحقيقية بدون أي قصّ أو تشويه
+        function buildWholeStickerCutout(imgSrc, pc, maxW = 128, maxH = 112) {
+            const [x1, y1, x2, y2] = getStickerBox(pc);
+            const bw = Math.max(4, x2 - x1);
+            const bh = Math.max(4, y2 - y1);
+            // نسبة العرض إلى الارتفاع الحقيقية على صورة 16:9
+            const aspect = (bw * 16) / (bh * 9);
+
+            let wPx = maxW;
+            let hPx = wPx / aspect;
+            if (hPx > maxH) {
+                hPx = maxH;
+                wPx = hPx * aspect;
+            }
+            wPx = Math.max(46, Math.round(wPx));
+            hPx = Math.max(46, Math.round(hPx));
+
+            const imgW = (10000 / bw).toFixed(2);
+            const imgH = (10000 / bh).toFixed(2);
+            const imgLeft = (-(x1 / bw) * 100).toFixed(2);
+            const imgTop = (-(y1 / bh) * 100).toFixed(2);
+            const accent = pc.color || '#ec4899';
+
             return `
-                <div class="sticker-cutout-frame ${sizeClass}" style="box-shadow: 0 6px 16px rgba(15,23,42,0.22), 0 0 0 3px ${accentColor}55;">
-                    <img src="${imgSrc}" alt="" draggable="false" style="width:${zoomX}%;height:${zoomY}%;left:${leftPct}%;top:${topPct}%;">
-                    ${emoji ? `<span class="absolute bottom-0.5 right-0.5 bg-white/95 rounded-full w-6 h-6 flex items-center justify-center text-sm shadow">${emoji}</span>` : ''}
+                <div class="whole-sticker-cutout shrink-0" style="width:${wPx}px;height:${hPx}px;box-shadow: 0 8px 18px rgba(15,23,42,0.18), 0 0 0 2.5px ${accent}66;">
+                    <img src="${imgSrc}" alt="${pc.name || ''}" draggable="false" style="width:${imgW}%;height:${imgH}%;left:${imgLeft}%;top:${imgTop}%;">
+                    ${pc.emoji ? `<span class="absolute bottom-1 right-1 bg-white/95 rounded-full w-6 h-6 flex items-center justify-center text-xs shadow border border-slate-100">${pc.emoji}</span>` : ''}
                 </div>
             `;
         }
@@ -2404,6 +2743,10 @@
             const nextPiece = getNextUnplacedPiece(pg);
             const unitLabel = isIllustrated ? 'ملصقات' : 'قطع';
 
+            // ضبط نسبة الإطار بدقة: 16:9 للقصص المصورة لتتطابق إحداثيات الملصق الكامل 1:1 مع الصورة
+            const frameEl = document.getElementById('storyFrame');
+            if (frameEl) frameEl.classList.toggle('illustrated-mode', isIllustrated);
+
             // تحديث العناوين وشريط الصفحات
             document.getElementById('pageNumberBadge').textContent = `الصفحة ${getArabicPageNum(pg.page)} من ${getArabicPageNum(pages.length)}`;
             document.getElementById('pageTitleText').textContent = pg.title;
@@ -2413,9 +2756,9 @@
 
             const trayH = document.getElementById('trayHeading');
             const traySub = document.getElementById('traySubheading');
-            if (trayH) trayH.textContent = isIllustrated ? '🏷️ ملصقات الصفحة بأسمائها' : '🧩 شخصيات وعناصر الصفحة';
+            if (trayH) trayH.textContent = isIllustrated ? '🏷️ شخصيات وأغراض الصفحة' : '🧩 شخصيات وعناصر الصفحة';
             if (traySub) traySub.textContent = isIllustrated
-                ? 'اسحبي كل ملصق لمكانه لتظهر نافذة التهجئة والكتابة بالقلم ✏️'
+                ? 'اسحبي كل شخصية أو غرض كامل إلى مكانه الفارغ في الصورة ✏️'
                 : 'اسحبي القطعة إلى مكانها (أو اضغطي عليها ثم مكانها)';
 
             // أزرار السابق والتالي
@@ -2431,7 +2774,7 @@
             // رسم خلفية المشهد (صورة مرسومة للقصص الجديدة أو SVG للأميرة ليلى)
             const bgEl = document.getElementById('sceneBackground');
             if (isIllustrated && pg.image) {
-                bgEl.innerHTML = `<img src="${pg.image}" alt="${pg.title}" class="w-full h-full object-cover select-none pointer-events-none" draggable="false">`;
+                bgEl.innerHTML = `<img src="${pg.image}" alt="${pg.title}" class="w-full h-full object-fill select-none pointer-events-none" draggable="false">`;
             } else {
                 bgEl.innerHTML = buildSceneBackdrop(pg.theme);
             }
@@ -2444,38 +2787,38 @@
             items.forEach(pc => {
                 const isPlaced = Boolean(state.placedPieces[pc.id]);
                 const isRequested = nextPiece && nextPiece.id === pc.id;
-
                 const slot = document.createElement('div');
                 slot.dataset.slotId = pc.id;
-                slot.style.left = `${pc.x}%`;
-                slot.style.top = `${pc.y}%`;
-                slot.style.width = `${pc.w || 15}%`;
-                slot.className = `puzzle-slot ${isPlaced ? 'z-10' : 'z-20 cursor-pointer'} ${!isPlaced && isRequested ? 'slot-active-pulse' : ''}`;
 
                 if (isIllustrated) {
+                    const [x1, y1, x2, y2] = getStickerBox(pc);
+                    const bw = x2 - x1;
+                    const bh = y2 - y1;
+                    // الأشياء الأصغر تحصل على z-index أعلى حتى تبقى قابلة للنقر والإفلات فوق الشخصيات الأكبر
+                    const areaZ = Math.max(6, Math.min(26, 28 - Math.round((bw * bh) / 140)));
+                    slot.style.left = `${x1}%`;
+                    slot.style.top = `${y1}%`;
+                    slot.style.width = `${bw}%`;
+                    slot.style.height = `${bh}%`;
+                    slot.style.zIndex = String(isPlaced ? areaZ : areaZ + 4);
+
                     if (isPlaced) {
-                        slot.classList.add('cursor-pointer');
+                        slot.className = 'sticker-box-slot sticker-restored-slot';
                         slot.innerHTML = `
-                            <div class="flex flex-col items-center gap-1 group">
-                                ${buildPhotoStickerCutout(pg.image, pc.x, pc.y, 'w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20', pc.emoji, pc.color)}
-                                <span class="sticker-placed-pill text-purple-900 font-black text-[11px] sm:text-xs md:text-sm px-2.5 py-0.5 rounded-full whitespace-nowrap" style="border-color:${pc.color || '#ec4899'}">
-                                    ${pc.name} ✏️
-                                </span>
-                            </div>
+                            <span class="sticker-placed-pill absolute -bottom-2.5 left-1/2 -translate-x-1/2 text-purple-950 font-black text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full whitespace-nowrap" style="border-color:${pc.color || '#ec4899'}">
+                                ${pc.emoji ? `${pc.emoji} ` : ''}${pc.name} ✏️
+                            </span>
                         `;
-                        // النقر على ملصق مثبّت يعيد فتح نافذة تهجئته وكتابته بالقلم
                         slot.onclick = () => {
                             playPopSound();
                             openStickerWriteModal(pc, pg, null);
                         };
                     } else {
+                        slot.className = `sticker-box-slot sticker-peeled-hole ${isRequested ? 'slot-box-active-pulse' : ''}`;
+                        slot.style.borderColor = isRequested ? '#ec4899' : (pc.color || '#8b5cf6');
                         slot.innerHTML = `
-                            <div class="flex flex-col items-center gap-1">
-                                <div class="sticker-slot-mask w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center relative" style="border-color:${isRequested ? '#ec4899' : '#8b5cf6'}">
-                                    <span class="text-2xl sm:text-3xl opacity-55">${pc.emoji || '⭐'}</span>
-                                </div>
-                                ${isRequested ? `<span class="bg-pink-600/95 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow">${pc.name}</span>` : ''}
-                            </div>
+                            <span class="text-2xl sm:text-3xl opacity-75 drop-shadow-sm pointer-events-none">${pc.emoji || '✨'}</span>
+                            ${isRequested ? `<span class="bg-pink-600 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow pointer-events-none">${pc.name}</span>` : ''}
                         `;
                         slot.onclick = () => {
                             if (state.selectedTapPieceId) {
@@ -2487,6 +2830,11 @@
                         };
                     }
                 } else {
+                    slot.style.left = `${pc.x}%`;
+                    slot.style.top = `${pc.y}%`;
+                    slot.style.width = `${pc.w || 15}%`;
+                    slot.className = `puzzle-slot ${isPlaced ? 'z-10' : 'z-20 cursor-pointer'} ${!isPlaced && isRequested ? 'slot-active-pulse' : ''}`;
+
                     if (isPlaced) {
                         slot.innerHTML = `
                             <div class="w-full h-full drop-shadow-md ${allPlaced ? 'animate-float' : ''}">
@@ -2520,10 +2868,10 @@
             const unplacedPieces = items.filter(pc => !state.placedPieces[pc.id]);
             if (unplacedPieces.length === 0) {
                 tray.innerHTML = `
-                    <div class="col-span-full bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 text-center flex flex-col items-center gap-2 animate-pop">
+                    <div class="col-span-full bg-emerald-50 border border-emerald-300 rounded-2xl p-5 text-center flex flex-col items-center gap-2 animate-pop">
                         <span class="text-4xl">🌟🎉✨</span>
-                        <p class="font-title text-xl text-emerald-700">أحسنتِ! وضعتِ كل ${unitLabel} الصفحة في مكانها!</p>
-                        <p class="text-sm font-bold text-slate-600">${isIllustrated ? 'اضغطي على أي ملصق داخل الصورة لإعادة كتابة اسمه بالقلم، أو استمعي للقصة!' : 'استمعي للقصة الآن ثم انتقلي للصفحة التالية.'}</p>
+                        <p class="font-title text-xl text-emerald-700">أحسنتِ! أعدتِ كل ${unitLabel} الصفحة إلى مكانها!</p>
+                        <p class="text-sm font-bold text-slate-600">${isIllustrated ? 'اضغطي على أي شخصية أو غرض داخل الصورة لإعادة كتابة اسمه بالقلم، أو استمعي للقصة!' : 'استمعي للقصة الآن ثم انتقلي للصفحة التالية.'}</p>
                     </div>
                 `;
             } else {
@@ -2534,18 +2882,18 @@
 
                     const card = document.createElement('div');
                     card.dataset.pieceId = pc.id;
-                    card.className = `jigsaw-tray-piece bg-white border-4 border-purple-200 rounded-2xl p-2.5 flex flex-col items-center justify-center gap-1.5 shadow-sm ${
+                    card.className = `jigsaw-tray-piece bg-white border-2 border-purple-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2 shadow-sm min-h-[146px] ${
                         isRequested ? 'requested' : ''
                     } ${isTapSel ? 'selected-tap' : ''}`;
 
                     const artMarkup = isIllustrated
-                        ? buildPhotoStickerCutout(pg.image, pc.x, pc.y, 'w-20 h-20 sm:w-24 sm:h-24', pc.emoji, pc.color)
+                        ? buildWholeStickerCutout(pg.image, pc, 126, 108)
                         : `<div class="w-20 h-20 sm:w-24 sm:h-24 pointer-events-none flex items-center justify-center">${ART[pc.art]}</div>`;
 
                     card.innerHTML = `
-                        ${isRequested ? '<span class="absolute -top-2.5 -right-2 bg-pink-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow z-10">ضعي هذا 👇</span>' : ''}
-                        <div class="pointer-events-none flex items-center justify-center">${artMarkup}</div>
-                        <span class="text-sm sm:text-base font-black text-purple-900 text-center leading-tight pointer-events-none">${pc.name}</span>
+                        ${isRequested ? '<span class="absolute -top-2.5 -right-2 bg-pink-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow z-10">ضعي هذا 👇</span>' : ''}
+                        <div class="pointer-events-none flex-1 flex items-center justify-center w-full">${artMarkup}</div>
+                        <span class="text-sm sm:text-base font-black text-purple-950 text-center leading-tight pointer-events-none">${pc.name}</span>
                     `;
 
                     attachPieceDragHandlers(card, pc, pg, isIllustrated);
@@ -2605,7 +2953,7 @@
                 .join(' ');
         }
 
-        // قراءة القصة مع تظليل تفاعلي دقيق للكلمات (Karaoke Highlight)
+        // قراءة القصة مع تظليل تفاعلي دقيق للكلمات (Edge-TTS WordBoundary -> Nutuq -> iPadOS)
         async function readCurrentPageStory() {
             const pages = getActivePages();
             const pg = pages[state.currentPageIdx];
@@ -2617,7 +2965,29 @@
             const mySpeechToken = speechToken;
             const rate = state.speechRate || 0.92;
 
-            // عند جاهزية محرك نُطق العصبي: نستخدم التوقيت الفعلي الدقيق لكل كلمة من النموذج
+            // 1. صوت استوديو Edge-TTS الفصيح مع تزامن WordBoundary الدقيق
+            if (state.voiceEngine === 'edge' && state.edgeStatus === 'ready') {
+                const clip = lookupEdgeClip(pg.storyText);
+                if (clip) {
+                    const container = document.getElementById('storyTextContainer');
+                    const wordEls = container.querySelectorAll('.story-word');
+                    const rawWords = Array.isArray(clip.words) ? clip.words : [];
+                    const ok = await playEdgeClip(clip, rate, (wIdx) => {
+                        if (myReadToken !== state.activeReadingToken) return;
+                        wordEls.forEach(el => el.classList.remove('reading-now'));
+                        if (wIdx >= 0 && rawWords.length > 0 && wordEls.length > 0) {
+                            const mapped = Math.min(wordEls.length - 1, Math.round((wIdx / Math.max(1, rawWords.length - 1)) * (wordEls.length - 1)));
+                            if (wordEls[mapped]) wordEls[mapped].classList.add('reading-now');
+                        }
+                    });
+                    if (myReadToken === state.activeReadingToken) {
+                        wordEls.forEach(el => el.classList.remove('reading-now'));
+                    }
+                    if (ok || myReadToken !== state.activeReadingToken) return;
+                }
+            }
+
+            // 2. عند جاهزية محرك نُطق العصبي
             if (state.voiceEngine === 'nutuq' && state.nabraStatus === 'ready' && nutuqVoice) {
                 try {
                     const take = await generateNutuqTake(pg.storyText, rate);
@@ -2682,6 +3052,17 @@
            ===================================================================== */
         let activeDrag = null;
 
+        function isPointInStickerTarget(relX, relY, target) {
+            if (Array.isArray(target.box) && target.box.length === 4) {
+                const [x1, y1, x2, y2] = target.box;
+                const pad = 7;
+                if (relX >= x1 - pad && relX <= x2 + pad && relY >= y1 - pad && relY <= y2 + pad) {
+                    return true;
+                }
+            }
+            return Math.hypot(relX - target.x, relY - target.y) <= 19;
+        }
+
         function attachPieceDragHandlers(cardEl, pieceObj, pg, isIllustrated = false) {
             cardEl.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
@@ -2693,7 +3074,7 @@
 
                 const ghost = document.getElementById('dragGhost');
                 ghost.innerHTML = isIllustrated
-                    ? `<div class="flex flex-col items-center gap-1">${buildPhotoStickerCutout(pg.image, pieceObj.x, pieceObj.y, 'w-24 h-24 sm:w-28 sm:h-28', pieceObj.emoji, pieceObj.color)}<span class="sticker-placed-pill text-purple-900 font-black text-xs px-2.5 py-0.5 rounded-full">${pieceObj.name}</span></div>`
+                    ? `<div class="flex flex-col items-center gap-1">${buildWholeStickerCutout(pg.image, pieceObj, 152, 152)}<span class="sticker-placed-pill text-purple-950 font-black text-xs px-2.5 py-0.5 rounded-full">${pieceObj.name}</span></div>`
                     : `<div class="w-28 h-28 sm:w-32 sm:h-32">${ART[pieceObj.art]}</div>`;
                 ghost.style.left = `${startX}px`;
                 ghost.style.top = `${startY}px`;
@@ -2741,15 +3122,14 @@
                     ) {
                         const relX = ((ev.clientX - rect.left) / rect.width) * 100;
                         const relY = ((ev.clientY - rect.top) / rect.height) * 100;
-                        const d = Math.hypot(relX - pieceObj.x, relY - pieceObj.y);
 
-                        if (d <= 20) {
+                        if (isPointInStickerTarget(relX, relY, pieceObj)) {
                             placePieceSuccess(pieceObj);
                         } else {
                             playWrongSound();
                             cardEl.classList.add('animate-wiggle');
                             setTimeout(() => cardEl.classList.remove('animate-wiggle'), 380);
-                            showToast(`اقتربتِ! ضعي «${pieceObj.name}» في مكانها المضيء ✨`);
+                            showToast(`اقتربتِ! ضعي «${pieceObj.name}» في مكانها الفارغ المضيء ✨`);
                             speakArabic(pieceObj.prompt);
                         }
                     }
@@ -2771,14 +3151,14 @@
             const target = getPageItems(pg).find(p => p.id === pieceId);
             if (!target) return;
 
-            if (Math.hypot(relX - target.x, relY - target.y) <= 20) {
+            if (isPointInStickerTarget(relX, relY, target)) {
                 const slotEl = document.querySelector(`[data-slot-id="${pieceId}"]`);
                 if (slotEl) slotEl.classList.add('hover-near');
             }
         }
 
         function clearSlotHoverHighlights() {
-            document.querySelectorAll('.puzzle-slot.hover-near').forEach(el => el.classList.remove('hover-near'));
+            document.querySelectorAll('.puzzle-slot.hover-near, .sticker-box-slot.hover-near').forEach(el => el.classList.remove('hover-near'));
         }
 
         function attemptPlacePiece(selectedId, slotId) {
@@ -2800,6 +3180,7 @@
             state.selectedTapPieceId = null;
 
             const story = getActiveStory();
+            const isIllustrated = story.mode === 'illustrated';
             const pg = getActivePages()[state.currentPageIdx];
             const items = getPageItems(pg);
             const allDone = items.every(pc => state.placedPieces[pc.id]);
@@ -2813,7 +3194,7 @@
             renderCurrentPage(false);
 
             const placedSlot = document.querySelector(`[data-slot-id="${pieceObj.id}"]`);
-            if (placedSlot) placedSlot.classList.add('animate-snap');
+            if (placedSlot) placedSlot.classList.add(isIllustrated ? 'animate-snap-box' : 'animate-snap');
 
             const runPostPlacementFlow = () => {
                 if (allDone) {
@@ -2844,7 +3225,7 @@
                 const nextPiece = getNextUnplacedPiece(pg);
                 showToast(`🌟 ممتازة! وضعتِ «${pieceObj.name}» في مكانها!`);
                 if (nextPiece) {
-                    speakSequence([`أَحْسَنْتِ! ${pieceObj.name}`, nextPiece.prompt], 280);
+                    speakSequence([nextPraisePhrase(), pieceObj.name, nextPiece.prompt], 240);
                 }
             }
         }
@@ -2885,7 +3266,7 @@
 
         function openStickerWriteModal(pieceObj, pg, afterClose = null) {
             const previewHtml = pg && pg.image
-                ? buildPhotoStickerCutout(pg.image, pieceObj.x, pieceObj.y, 'w-20 h-20 sm:w-24 sm:h-24', pieceObj.emoji, pieceObj.color)
+                ? buildWholeStickerCutout(pg.image, pieceObj, 112, 112)
                 : '';
             openWordPracticeModal({
                 recKey: pieceObj.id,
@@ -2945,7 +3326,7 @@
 
             setTimeout(() => {
                 if (data.autoSpell && data.phonetics && data.phonetics.length) {
-                    speakSequence([`أَحْسَنْتِ! ${data.wordSpoken}`, ...data.phonetics, `اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِالْقَلَمِ!`], 220);
+                    speakSequence([nextPraisePhrase(), data.wordSpoken, ...data.phonetics, `اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِالْقَلَمِ!`], 210);
                 } else {
                     speakArabic(`اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِقَلَمِكِ السِّحْرِيِّ!`);
                 }
@@ -3643,6 +4024,7 @@
             document.getElementById('welcomePrincessArt').innerHTML = ART.princess;
             updateGlobalCounters();
             loadStoriesCatalog();
+            loadEdgeAudioManifest();
             loadVoices();
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.onvoiceschanged = loadVoices;

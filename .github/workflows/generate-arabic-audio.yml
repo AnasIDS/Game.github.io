@@ -1,0 +1,75 @@
+name: Generate Arabic Neural Audio (edge-tts)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'data/stories/**'
+      - 'scripts/generate_edge_audio.py'
+      - '.github/workflows/generate-arabic-audio.yml'
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: 'Microsoft Edge Neural Arabic voice'
+        required: false
+        default: 'ar-SA-ZariyahNeural'
+        type: choice
+        options:
+          - ar-SA-ZariyahNeural
+          - ar-AE-FatimaNeural
+          - ar-QA-AmalNeural
+          - ar-EG-SalmaNeural
+          - ar-SA-HamedNeural
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: generate-arabic-audio
+  cancel-in-progress: false
+
+jobs:
+  generate-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install rany2/edge-tts
+        run: pip install --upgrade edge-tts
+
+      - name: Generate fluent Arabic MP3 clips & word timings
+        run: |
+          VOICE="${{ inputs.voice || 'ar-SA-ZariyahNeural' }}"
+          python3 scripts/generate_edge_audio.py "$VOICE"
+
+      - name: Commit generated audio clips
+        id: commit_audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new audio clips to commit."
+          else
+            git commit -m "Update Arabic Edge-TTS neural audio clips"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger GitHub Pages rebuild
+        if: steps.commit_audio.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

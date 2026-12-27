@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""
+Generate studio-quality Arabic neural audio clips (MP3 + exact WordBoundary timings)
+for all stories, stickers, prompts, and spelling cues using rany2/edge-tts.
+
+Voice: ar-SA-ZariyahNeural (warm, fluent Modern Standard Arabic female storyteller voice).
+Uses SHA-1 content hashes so re-runs only synthesize new/changed phrases.
+"""
+
+import asyncio
+import hashlib
+import json
+import pathlib
+import re
+import sys
+import edge_tts
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+AUDIO_DIR = ROOT / "audio"
+CLIPS_DIR = AUDIO_DIR / "clips"
+MANIFEST_PATH = AUDIO_DIR / "manifest.json"
+
+DEFAULT_VOICE = "ar-SA-ZariyahNeural"
+DEFAULT_RATE = "-8%"
+CONCURRENCY = 5
+
+
+def norm_text(s: str) -> str:
+    return re.sub(r"\s+", " ", (s or "").strip())
+
+
+def clip_hash(text: str, voice: str = DEFAULT_VOICE) -> str:
+    return hashlib.sha1(f"{voice}|{norm_text(text)}".encode("utf-8")).hexdigest()[:12]
+
+
+def collect_phrases() -> list[str]:
+    phrases: set[str] = set()
+
+    def add(txt: str):
+        t = norm_text(txt)
+        if t:
+            phrases.add(t)
+
+    # 1. Fixed UI & system prompts from index.html
+    ui_phrases = [
+        "مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَضَعُ الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا الصَّحِيحِ.",
+        "مَرْحَبًا يَا أَمِيرَةُ! أَنَا صَوْتُ الْقِصَّةِ.",
+        "مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَبْدَأُ الْقِصَّةَ.",
+        "هَيَّا نُرَكِّبْ بَازِلَ الْخَمْسِينَ قِطْعَةً الْكَبِيرَ مَعًا!",
+        "مَا شَاءَ اللَّهُ! أَكْمَلْتِ بَازِلَ الْخَمْسِينَ قِطْعَةً بِكَامِلِهِ! أَنْتِ رَائِعَةٌ!",
+        "مَا شَاءَ اللَّهُ! أَكْمَلْتِ قِصَّةَ الْأَمِيرَةُ لَيْلَى وَغَابَةُ الْحُرُوفِ بِنَجَاحٍ رَائِعٍ!",
+        "أَحْسَنْتِ يَا بَطَلَةُ!",
+        "مَا شَاءَ اللَّهُ عَلَيْكِ يَا ذَكِيَّةُ!",
+        "رَائِعَةٌ جِدًّا يَا نَجْمَةُ!",
+        "بَارَكَ اللَّهُ فِيكِ، مُمْتَازَةٌ!",
+    ]
+    for p in ui_phrases:
+        add(p)
+
+    # 2. Extract Princess Layla story texts, prompts, names, keywords, phonetics from index.html
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    m = re.search(r"const STORY_PAGES = \[(.*?)\n        \];", html, re.S)
+    if m:
+        block = m.group(1)
+        for field in ("storyText", "prompt", "name", "keywordSpoken"):
+            for val in re.findall(rf"{field}:\s*'([^']+)'", block):
+                add(val)
+                if field == "keywordSpoken":
+                    add(f"اُكْتُبِي كَلِمَةَ {val} بِقَلَمِكِ السِّحْرِيِّ!")
+                    add(f"مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ {val} بِخَطٍّ جَمِيلٍ!")
+        for arr_str in re.findall(r"keywordPhonetics:\s*\[([^\]]+)\]", block):
+            for val in re.findall(r"'([^']+)'", arr_str):
+                add(val)
+
+    # 3. Extract all illustrated stories from data/stories/*.json
+    stories_dir = ROOT / "data" / "stories"
+    if stories_dir.exists():
+        for jf in sorted(stories_dir.glob("*.json")):
+            if jf.name == "index.json":
+                continue
+            data = json.loads(jf.read_text(encoding="utf-8"))
+            title = data.get("title", "")
+            if title:
+                add(f"مَا شَاءَ اللَّهُ! أَكْمَلْتِ قِصَّةَ {title} بِنَجَاحٍ رَائِعٍ!")
+            for pg in data.get("pages", []):
+                add(pg.get("storyText", ""))
+                kw_spoken = pg.get("keywordSpoken") or pg.get("keyword", "")
+                if kw_spoken:
+                    add(kw_spoken)
+                    add(f"اُكْتُبِي كَلِمَةَ {kw_spoken} بِقَلَمِكِ السِّحْرِيِّ!")
+                    add(f"مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ {kw_spoken} بِخَطٍّ جَمِيلٍ!")
+                for ph in pg.get("keywordPhonetics", []):
+                    add(ph)
+                for st in pg.get("stickers", []):
+                    name = st.get("name", "")
+                    prompt = st.get("prompt", "")
+                    w_spoken = st.get("wordSpoken") or st.get("word", "")
+                    add(name)
+                    add(prompt)
+                    if w_spoken:
+                        add(w_spoken)
+                        add(f"اُكْتُبِي كَلِمَةَ {w_spoken} بِالْقَلَمِ!")
+                        add(f"اُكْتُبِي كَلِمَةَ {w_spoken} بِقَلَمِكِ السِّحْرِيِّ!")
+                        add(f"مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ {w_spoken} بِخَطٍّ جَمِيلٍ!")
+                    for ph in st.get("phonetics", []):
+                        add(ph)
+
+    return sorted(phrases)
+
+
+async def synthesize_one(sem: asyncio.Semaphore, text: str, voice: str, out_path: pathlib.Path):
+    async with sem:
+        for attempt in range(1, 4):
+            try:
+                communicate = edge_tts.Communicate(
+                    text, voice=voice, rate=DEFAULT_RATE, boundary="WordBoundary"
+                )
+                audio_chunks = bytearray()
+                words = []
+                async for chunk in communicate.stream():
+                    ctype = chunk.get("type")
+                    if ctype == "audio":
+                        audio_chunks.extend(chunk["data"])
+                    elif ctype == "WordBoundary":
+                        start = round(chunk["offset"] / 10_000_000, 3)
+                        dur = round(chunk["duration"] / 10_000_000, 3)
+                        words.append({
+                            "text": chunk.get("text", ""),
+                            "start": start,
+                            "end": round(start + dur, 3),
+                        })
+                if not audio_chunks:
+                    raise RuntimeError("Empty audio received")
+                out_path.write_bytes(audio_chunks)
+                return words
+            except Exception as exc:
+                if attempt == 3:
+                    raise
+                await asyncio.sleep(1.2 * attempt)
+
+
+async def main():
+    CLIPS_DIR.mkdir(parents=True, exist_ok=True)
+    voice = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_VOICE
+
+    existing_manifest = {"voice": voice, "rate": DEFAULT_RATE, "clips": {}}
+    if MANIFEST_PATH.exists():
+        try:
+            loaded = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+            if loaded.get("voice") == voice and isinstance(loaded.get("clips"), dict):
+                existing_manifest = loaded
+        except Exception:
+            pass
+
+    phrases = collect_phrases()
+    print(f"Found {len(phrases)} unique Arabic phrases for voice {voice}")
+
+    clips_map = existing_manifest.get("clips", {})
+    to_generate = []
+    for txt in phrases:
+        h = clip_hash(txt, voice)
+        rel_file = f"audio/clips/{h}.mp3"
+        abs_file = ROOT / rel_file
+        if txt in clips_map and abs_file.exists() and abs_file.stat().st_size > 200:
+            continue
+        to_generate.append((txt, h, rel_file, abs_file))
+
+    print(f"Skipping {len(phrases) - len(to_generate)} cached clips; generating {len(to_generate)} new clips...")
+    sem = asyncio.Semaphore(CONCURRENCY)
+
+    async def run_item(item):
+        txt, h, rel_file, abs_file = item
+        words = await synthesize_one(sem, txt, voice, abs_file)
+        clips_map[txt] = {"file": rel_file, "words": words}
+
+    # Process in small batches so progress is visible
+    batch_size = 20
+    for i in range(0, len(to_generate), batch_size):
+        batch = to_generate[i : i + batch_size]
+        await asyncio.gather(*(run_item(it) for it in batch))
+        print(f"Generated {min(i + batch_size, len(to_generate))}/{len(to_generate)}")
+
+    # Prune stale keys not in phrases (keep files clean)
+    active_set = set(phrases)
+    pruned_clips = {k: v for k, v in clips_map.items() if k in active_set}
+    active_files = {pathlib.Path(v["file"]).name for v in pruned_clips.values()}
+    for mp3 in CLIPS_DIR.glob("*.mp3"):
+        if mp3.name not in active_files:
+            mp3.unlink(missing_ok=True)
+
+    manifest_out = {
+        "voice": voice,
+        "voiceLabel": "زاريا العربية (Microsoft Neural)",
+        "rate": DEFAULT_RATE,
+        "count": len(pruned_clips),
+        "clips": pruned_clips,
+    }
+    MANIFEST_PATH.write_text(
+        json.dumps(manifest_out, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    total_kb = sum(p.stat().st_size for p in CLIPS_DIR.glob("*.mp3")) / 1024
+    print(f"Done! {len(pruned_clips)} clips saved ({total_kb:.1f} KB total) -> {MANIFEST_PATH}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
