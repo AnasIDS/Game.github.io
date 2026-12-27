@@ -4,18 +4,18 @@ on:
   workflow_dispatch:
     inputs:
       voice_id:
-        description: 'ElevenLabs Voice ID (leave as auto to pick the best female Arabic/multilingual voice)'
+        description: 'ElevenLabs Voice ID (default from user snippet: JBFqnCBsd6RMkjVDRZzb; or auto)'
         required: false
-        default: 'auto'
+        default: 'JBFqnCBsd6RMkjVDRZzb'
         type: string
       model_id:
         description: 'ElevenLabs model'
         required: false
-        default: 'eleven_multilingual_v2'
+        default: 'eleven_v3'
         type: choice
         options:
-          - eleven_multilingual_v2
           - eleven_v3
+          - eleven_multilingual_v2
           - eleven_flash_v2_5
       scope:
         description: 'Phrases to record (stories saves quota; all records every phrase)'
@@ -56,7 +56,7 @@ jobs:
             echo "ELEVENLABS_API_KEY secret is not configured in GitHub repository Settings -> Secrets -> Actions."
             exit 1
           fi
-          python3 scripts/generate_elevenlabs_audio.py "${{ inputs.voice_id || 'auto' }}" "${{ inputs.model_id || 'eleven_multilingual_v2' }}" "${{ inputs.scope || 'stories' }}"
+          python3 scripts/generate_elevenlabs_audio.py "${{ inputs.voice_id || 'JBFqnCBsd6RMkjVDRZzb' }}" "${{ inputs.model_id || 'eleven_v3' }}" "${{ inputs.scope || 'stories' }}"
 
       - name: Commit ElevenLabs studio audio clips
         id: commit_audio

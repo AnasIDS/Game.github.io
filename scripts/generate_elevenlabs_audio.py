@@ -39,7 +39,8 @@ MANIFEST_PATH = AUDIO_DIR / "manifest.json"
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import generate_edge_audio as edge_gen  # noqa: E402
 
-DEFAULT_MODEL = "eleven_multilingual_v2"
+DEFAULT_MODEL = "eleven_v3"
+DEFAULT_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"
 DEFAULT_OUTPUT_FORMAT = "mp3_44100_64"
 API_BASE = "https://api.elevenlabs.io/v1"
 
@@ -60,6 +61,18 @@ def api_json(url: str, api_key: str, method: str = "GET", body: dict | None = No
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def api_bytes(url: str, api_key: str, body: dict, timeout: int = 90) -> bytes:
+    data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    headers = {
+        "xi-api-key": api_key,
+        "Accept": "audio/mpeg",
+        "Content-Type": "application/json",
+    }
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
 
 
 def pick_best_voice(api_key: str, requested: str) -> tuple[str, str]:
@@ -144,7 +157,8 @@ def alignment_to_words(alignment: dict | None, text: str) -> list[dict]:
 
 
 def synthesize_one(api_key: str, text: str, voice_id: str, model_id: str, out_mp3: pathlib.Path, retries: int = 4) -> list[dict]:
-    url = f"{API_BASE}/text-to-speech/{voice_id}/with-timestamps?output_format={DEFAULT_OUTPUT_FORMAT}"
+    ts_url = f"{API_BASE}/text-to-speech/{voice_id}/with-timestamps?output_format={DEFAULT_OUTPUT_FORMAT}"
+    plain_url = f"{API_BASE}/text-to-speech/{voice_id}?output_format={DEFAULT_OUTPUT_FORMAT}"
     payload = {
         "text": text,
         "model_id": model_id,
@@ -158,7 +172,7 @@ def synthesize_one(api_key: str, text: str, voice_id: str, model_id: str, out_mp
     }
     for attempt in range(retries):
         try:
-            resp = api_json(url, api_key, method="POST", body=payload, timeout=90)
+            resp = api_json(ts_url, api_key, method="POST", body=payload, timeout=90)
             audio_b64 = resp.get("audio_base64")
             if not audio_b64:
                 raise RuntimeError("Missing audio_base64 in ElevenLabs response")
@@ -171,6 +185,15 @@ def synthesize_one(api_key: str, text: str, voice_id: str, model_id: str, out_mp
                 err_body = e.read().decode("utf-8", errors="ignore")[:300]
             except Exception:
                 pass
+            # Fallback to plain MP3 endpoint if with-timestamps isn't available for this model
+            if e.code in (400, 404, 422):
+                try:
+                    simple_payload = {"text": text, "model_id": model_id}
+                    mp3_bytes = api_bytes(plain_url, api_key, simple_payload, timeout=90)
+                    out_mp3.write_bytes(mp3_bytes)
+                    return []
+                except Exception as e2:
+                    raise RuntimeError(f"ElevenLabs HTTP {e.code} ({err_body}); fallback failed: {e2}") from e2
             if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
                 wait = 3 * (attempt + 1)
                 print(f"    Retry {attempt + 1} after HTTP {e.code} ({wait}s)...")
@@ -224,7 +247,7 @@ def main():
         print("ERROR: ELEVENLABS_API_KEY is not set.")
         sys.exit(1)
 
-    req_voice = sys.argv[1] if len(sys.argv) > 1 else "auto"
+    req_voice = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_VOICE_ID
     model_id = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_MODEL
     scope = sys.argv[3] if len(sys.argv) > 3 else "stories"
 
