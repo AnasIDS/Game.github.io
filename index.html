@@ -1,0 +1,2922 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>قصة الأميرة ليلى وغابة الحروف - بازل 50 قطعة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خطوط عربية واضحة ومحببة للأطفال -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Marhey:wght@600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-ui: 'Tajawal', sans-serif;
+            --font-title: 'Marhey', 'Tajawal', cursive;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 50%, #f0fdf4 100%);
+            min-height: 100dvh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        button {
+            touch-action: manipulation;
+        }
+
+        .font-title {
+            font-family: var(--font-title);
+        }
+
+        /* أزرار ثلاثية الأبعاد مبهجة للأطفال */
+        .btn-bubbly {
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14), 0 8px 18px rgba(0, 0, 0, 0.08);
+        }
+        .btn-bubbly:active {
+            transform: translateY(3px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+        }
+
+        .btn-pink {
+            background: linear-gradient(180deg, #ff85b8 0%, #ec4899 100%);
+            box-shadow: 0 5px 0 #be185d, 0 8px 18px rgba(236, 72, 153, 0.3);
+        }
+        .btn-purple {
+            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+            box-shadow: 0 5px 0 #5b21b6, 0 8px 18px rgba(124, 58, 237, 0.3);
+        }
+        .btn-teal {
+            background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+            box-shadow: 0 5px 0 #115e59, 0 8px 18px rgba(13, 148, 136, 0.28);
+        }
+        .btn-gold {
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            box-shadow: 0 5px 0 #b45309, 0 8px 18px rgba(245, 158, 11, 0.3);
+        }
+        .btn-green {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            box-shadow: 0 5px 0 #166534, 0 8px 18px rgba(22, 163, 74, 0.3);
+        }
+
+        /* حركات سحرية */
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: floatGentle 3.2s ease-in-out infinite;
+        }
+
+        @keyframes popSnap {
+            0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0.4; }
+            65% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        .animate-snap {
+            animation: popSnap 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes slotPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85)); }
+            50% { transform: translate(-50%, -50%) scale(1.07); filter: drop-shadow(0 0 18px rgba(236, 72, 153, 0.95)); }
+        }
+        .slot-active-pulse {
+            animation: slotPulse 1.35s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px) rotate(-3deg); }
+            75% { transform: translateX(7px) rotate(3deg); }
+        }
+        .animate-wiggle {
+            animation: wiggle 0.35s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* مظهر قطعة البازل الجيكسو داخل الصينية */
+        .jigsaw-tray-piece {
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+            position: relative;
+        }
+        .jigsaw-tray-piece:active {
+            cursor: grabbing;
+        }
+        .jigsaw-tray-piece.requested {
+            border-color: #ec4899 !important;
+            background: linear-gradient(135deg, #fff1f2 0%, #fef9c3 100%) !important;
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.25), 0 10px 20px rgba(236, 72, 153, 0.18);
+            transform: scale(1.03);
+        }
+        .jigsaw-tray-piece.selected-tap {
+            border-color: #7c3aed !important;
+            box-shadow: 0 0 0 5px rgba(124, 58, 237, 0.35);
+            transform: scale(1.05);
+        }
+
+        /* إطار المشهد القصصي */
+        .story-frame {
+            aspect-ratio: 16 / 10;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+            box-shadow: 0 14px 35px rgba(88, 28, 135, 0.14), inset 0 0 0 5px rgba(255, 255, 255, 0.85);
+        }
+
+        /* ظل القطعة داخل اللوحة (مثل فتحة الجيكسو) */
+        .puzzle-slot {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: filter 0.2s ease, transform 0.2s ease;
+        }
+        .puzzle-slot-silhouette svg {
+            filter: brightness(0) invert(1) opacity(0.55) drop-shadow(0 0 2px rgba(91, 33, 182, 0.9));
+        }
+        .puzzle-slot.hover-near {
+            transform: translate(-50%, -50%) scale(1.13) !important;
+            filter: drop-shadow(0 0 18px #22c55e) !important;
+        }
+
+        /* تظليل كلمات القصة أثناء القراءة */
+        .story-word {
+            display: inline-block;
+            padding: 0.1rem 0.28rem;
+            border-radius: 0.65rem;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+        .story-word.reading-now {
+            background-color: #fde047;
+            color: #7e22ce;
+            transform: scale(1.12);
+            font-weight: 900;
+            box-shadow: 0 3px 10px rgba(250, 204, 21, 0.5);
+        }
+
+        /* دفتر الكتابة المسطر بقلم الآيباد */
+        .notebook-bg {
+            background-color: #fffef9;
+            background-image:
+                linear-gradient(to bottom, transparent 24%, rgba(147, 197, 253, 0.35) 24.5%, transparent 25%),
+                linear-gradient(to bottom, transparent 49.5%, rgba(244, 114, 182, 0.45) 50%, transparent 50.5%),
+                linear-gradient(to bottom, transparent 74%, rgba(147, 197, 253, 0.45) 74.5%, transparent 75%);
+        }
+        #writeCanvas, #bigJigsawCanvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .magic-progress {
+            background: linear-gradient(90deg, #ec4899, #f59e0b, #14b8a6, #8b5cf6);
+            background-size: 200% 100%;
+            animation: shimmer 2.8s linear infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 120;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .color-swatch {
+            transition: transform 0.18s ease;
+        }
+        .color-swatch.active {
+            transform: scale(1.22);
+            box-shadow: 0 0 0 3px white, 0 0 0 6px #7c3aed;
+        }
+
+        @keyframes pulseRec {
+            0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.65); }
+            70% { box-shadow: 0 0 0 14px rgba(236, 72, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+        }
+        .recording-pulse {
+            animation: pulseRec 1.3s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col">
+
+    <!-- كانفاس القصاصات الاحتفالية -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- طبقة السحب العائمة لقطع البازل -->
+    <div id="dragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl"></div>
+
+    <!-- الشريط العلوي -->
+    <header class="w-full max-w-7xl mx-auto px-3 sm:px-5 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-2">
+            <button id="backHomeBtn" onclick="showScreen('welcome')" class="hidden btn-bubbly bg-white text-purple-700 font-bold px-3.5 py-2 rounded-2xl border-2 border-purple-200 text-sm sm:text-base flex items-center gap-1.5">
+                <span>🏡</span>
+                <span class="hidden sm:inline">الرئيسية</span>
+            </button>
+            <div class="flex items-center gap-2 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border-2 border-pink-200 shadow-sm">
+                <span class="text-2xl">👑</span>
+                <h1 class="font-title text-base sm:text-xl text-pink-600 leading-tight">قصة الأميرة ليلى</h1>
+            </div>
+        </div>
+
+        <!-- عداد قطع البازل الـ 50 وأزرار الأوضاع والصوت -->
+        <div class="flex items-center gap-2 flex-wrap">
+            <!-- عداد الـ 50 قطعة في القصة -->
+            <div class="bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-amber-800 font-extrabold text-sm sm:text-base shadow-sm">
+                <span>🧩</span>
+                <span id="totalPiecesCounter">0 / 50 قطعة</span>
+            </div>
+
+            <!-- زر تحدي بازل الـ 50 قطعة الكامل -->
+            <button onclick="openBigJigsawScreen()" class="btn-bubbly bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
+                <span>🧩</span>
+                <span>بازل 50 قطعة</span>
+            </button>
+
+            <!-- زر إعدادات الصوت العربي -->
+            <button onclick="openVoiceModal()" class="btn-bubbly bg-white border-2 border-teal-200 px-3 py-2 rounded-2xl flex items-center gap-1.5 text-teal-700 font-bold text-xs sm:text-sm">
+                <span id="voiceStatusIcon" class="text-base">🎙️</span>
+                <span id="voiceStatusText">صوت عربي</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 pb-6 flex flex-col justify-center">
+
+        <!-- ============ 1. شاشة البداية الترحيبية ============ -->
+        <section id="welcomeScreen" class="flex flex-col items-center justify-center text-center py-4 sm:py-8 animate-pop gap-5">
+            <div class="relative">
+                <div class="w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-gradient-to-br from-pink-200 via-purple-100 to-emerald-100 border-8 border-white shadow-2xl flex items-center justify-center p-4 animate-float" id="welcomePrincessArt">
+                    <!-- يتم ملؤها برسمة الأميرة SVG -->
+                </div>
+                <span class="absolute -top-2 -right-2 text-4xl animate-bounce">👑</span>
+                <span class="absolute bottom-1 -left-3 text-4xl">🌳</span>
+                <span class="absolute top-6 -left-5 text-3xl animate-pulse">🦋</span>
+            </div>
+
+            <div class="max-w-2xl">
+                <h2 class="font-title text-3xl sm:text-5xl text-purple-700 mb-3">
+                    الأميرة ليلى وغابة الحروف السحرية
+                </h2>
+                <p class="text-lg sm:text-2xl text-slate-600 font-bold leading-relaxed">
+                    قصة مصوّرة من <span class="text-pink-600">10 صفحات</span> و<span class="text-emerald-600">50 قطعة بازل</span> من الشخصيات والأشجار والطبيعة!
+                    استمعي للصوت وضعي كل شخصية في مكانها لتُقرأ لكِ القصة! ✨
+                </p>
+            </div>
+
+            <!-- شريط تقدم القصة -->
+            <div class="w-full max-w-md bg-white/90 rounded-3xl p-4 border-2 border-purple-200 shadow-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between text-sm font-extrabold">
+                    <span class="text-purple-700">تقدّم القصة:</span>
+                    <span id="welcomeProgressText" class="text-pink-600">0 من 10 صفحات (0 / 50 قطعة)</span>
+                </div>
+                <div class="w-full h-4 bg-purple-100 rounded-full overflow-hidden border border-purple-200">
+                    <div id="welcomeProgressBar" class="magic-progress h-full w-0 rounded-full transition-all duration-500"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4 mt-1">
+                <button onclick="startStoryAdventure()" class="btn-bubbly btn-pink text-white font-title text-2xl sm:text-3xl px-10 py-4 rounded-3xl flex items-center gap-3">
+                    <span>ابدئي القصة</span>
+                    <span class="text-3xl">📖</span>
+                </button>
+                <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-title text-xl sm:text-2xl px-8 py-4 rounded-3xl flex items-center gap-2">
+                    <span>تحدي بازل الـ 50 قطعة</span>
+                    <span class="text-2xl">🧩</span>
+                </button>
+            </div>
+
+            <p class="text-sm text-slate-500 font-bold bg-white/80 px-5 py-2 rounded-full border border-pink-100">
+                ✏️ تدعم السحب والكتابة بقلم Apple Pencil على iPad Pro M4 مع النطق العربي الكامل!
+            </p>
+        </section>
+
+        <!-- ============ 2. شاشة القصة التفاعلية (10 صفحات × 5 قطع = 50 قطعة) ============ -->
+        <section id="storyScreen" class="hidden flex-col gap-3 sm:gap-4">
+
+            <!-- شريط صفحات القصة العشر (1 إلى 10) -->
+            <div class="bg-white/90 backdrop-blur rounded-3xl p-2.5 sm:p-3 border-2 border-purple-100 shadow-sm flex flex-col gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="pageNumberBadge" class="bg-pink-500 text-white font-title text-sm sm:text-base px-3.5 py-1 rounded-full shadow-sm">
+                            الصفحة ١ من ١٠
+                        </span>
+                        <h2 id="pageTitleText" class="font-title text-lg sm:text-2xl text-purple-800">قصر الأميرة ليلى</h2>
+                    </div>
+
+                    <!-- تعليمات الصوت الحالية -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="repeatCurrentPrompt()" class="btn-bubbly btn-teal text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
+                            <span>🔊</span>
+                            <span>اسمعي التعليمات</span>
+                        </button>
+                        <button onclick="resetCurrentPage()" title="إعادة تركيب الصفحة" class="btn-bubbly bg-white border-2 border-amber-300 text-amber-700 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm">
+                            🔄 إعادة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- أزرار القفز السريع بين الصفحات الـ 10 -->
+                <div id="pagesNavStrip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <!-- يتم ملؤها بـ 10 أزرار -->
+                </div>
+            </div>
+
+            <!-- شريط النداء الصوتي التفاعلي (يخبر الطفلة ماذا تضع الآن) -->
+            <div id="voicePromptBanner" class="bg-gradient-to-r from-pink-100 via-amber-50 to-purple-100 border-2 border-pink-300 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <span id="promptIcon" class="text-2xl sm:text-3xl animate-bounce">🗣️</span>
+                    <p id="promptText" class="font-extrabold text-base sm:text-xl text-purple-900">
+                        ضعي الأميرة ليلى في مكانها الصحيح!
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="pagePiecesStatus" class="bg-white/90 text-pink-600 font-black px-3 py-1 rounded-full text-sm border border-pink-200">
+                        0 / 5 قطع
+                    </span>
+                </div>
+            </div>
+
+            <!-- منطقة اللعب الرئيسية: مشهد القصة + صينية القطع الخارجية -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+                <!-- 1. إطار مشهد القصة (8 أعمدة على الآيباد بالعرض) -->
+                <div class="lg:col-span-8 flex flex-col gap-3">
+                    <div id="storyFrame" class="story-frame w-full rounded-3xl border-4 border-white bg-sky-100">
+                        <!-- خلفية الطبيعة والأشجار SVG -->
+                        <div id="sceneBackground" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+
+                        <!-- أماكن قطع البازل (الظلال والقطع المثبتة) -->
+                        <div id="sceneSlotsLayer" class="absolute inset-0 w-full h-full"></div>
+
+                        <!-- طبقة احتفال صغيرة داخل المشهد -->
+                        <div id="sceneCompleteBadge" class="hidden absolute top-3 left-3 bg-emerald-500/95 text-white font-title text-sm sm:text-base px-4 py-1.5 rounded-full shadow-lg animate-pop flex items-center gap-1.5 z-20">
+                            <span>✨</span>
+                            <span>اكتملت اللوحة!</span>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة القصة المقروءة (تظهر بالكامل وتقرأ تلقائياً عند إكمال القطع الـ 5) -->
+                    <div id="storyReaderCard" class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 border-4 border-purple-200 shadow-lg flex flex-col gap-3 transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">📖</span>
+                                <h3 id="readerHeading" class="font-title text-lg sm:text-xl text-purple-700">أكملي وضع الشخصيات لتقرأ القصة!</h3>
+                            </div>
+                            <div id="readerAudioControls" class="hidden flex items-center gap-2 flex-wrap">
+                                <button onclick="readCurrentPageStory()" class="btn-bubbly btn-teal text-white font-bold px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
+                                    <span>🔊</span>
+                                    <span>اقرئي القصة مرة أخرى</span>
+                                </button>
+                                <button onclick="openWordPracticeModal()" class="btn-bubbly btn-gold text-amber-950 font-extrabold px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
+                                    <span>✏️</span>
+                                    <span id="practiceWordBtnLabel">اكتبي كلمة الصفحة</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- نص القصة المشكّل مع التظليل كلمة بكلمة -->
+                        <div id="storyTextContainer" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-700 leading-loose bg-purple-50/60 rounded-2xl p-4 border-2 border-purple-100 min-h-[5.5rem] flex flex-wrap items-center gap-y-1">
+                            <span class="text-slate-400 text-lg sm:text-xl font-bold">ضعي جميع الشخصيات والأشجار داخل الإطار لتتفتّح قصة هذه الصفحة! 🌸</span>
+                        </div>
+
+                        <!-- أزرار التنقل بين الصفحات -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <button id="prevPageBtn" onclick="goToPage(state.currentPageIdx - 1)" class="btn-bubbly bg-white border-2 border-purple-200 text-purple-700 font-bold px-5 py-2.5 rounded-2xl text-base flex items-center gap-2">
+                                <span>➡️</span>
+                                <span>الصفحة السابقة</span>
+                            </button>
+
+                            <button id="nextPageBtn" onclick="goNextPageOrCelebrate()" class="btn-bubbly btn-pink text-white font-title px-7 py-3 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
+                                <span id="nextPageBtnText">الصفحة التالية</span>
+                                <span>⬅️</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. صينية قطع البازل الخارجية (4 أعمدة على الآيباد بالعرض) -->
+                <div class="lg:col-span-4 bg-white/90 backdrop-blur rounded-3xl p-4 border-4 border-pink-200 shadow-xl flex flex-col gap-3">
+                    <div class="flex items-center justify-between border-b-2 border-pink-100 pb-2">
+                        <div>
+                            <h3 class="font-title text-lg sm:text-xl text-pink-600">🧩 شخصيات وعناصر الصفحة</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 font-bold">اسحبي القطعة إلى مكانها (أو اضغطي عليها ثم مكانها)</p>
+                        </div>
+                    </div>
+
+                    <!-- شبكة القطع الخارجية -->
+                    <div id="piecesTray" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
+                        <!-- يتم توليد 5 قطع بازل هنا -->
+                    </div>
+
+                    <!-- بطاقة كلمة الصفحة التعليمية -->
+                    <div class="mt-1 bg-gradient-to-br from-amber-50 to-pink-50 border-2 border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-amber-700 block">🌟 كلمة هذه الصفحة:</span>
+                            <span id="pageKeywordDisplay" class="text-2xl sm:text-3xl font-black text-purple-800">قَصْر</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="speakPageKeyword()" class="btn-bubbly btn-teal text-white w-11 h-11 rounded-2xl flex items-center justify-center text-xl" title="اسمعي الكلمة">
+                                🔊
+                            </button>
+                            <button onclick="openWordPracticeModal()" class="btn-bubbly btn-purple text-white font-bold px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-1">
+                                <span>✏️</span>
+                                <span>كتابة</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ============ 3. شاشة تحدي بازل الجيكسو الحقيقي (50 قطعة متشابكة: 10 × 5) ============ -->
+        <section id="bigJigsawScreen" class="hidden flex-col gap-3">
+            <div class="bg-white/90 backdrop-blur rounded-3xl p-4 border-4 border-purple-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-title text-2xl sm:text-3xl text-purple-700">🧩 بازل غابة الأميرة ليلى الكبير (50 قطعة!)</h2>
+                    <p class="text-sm sm:text-base font-bold text-slate-500">اسحبي قطع الجيكسو بقلم Apple Pencil إلى مكانها على اللوحة لتجميع المشهد السحري الكامل!</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="bigJigsawCounter" class="bg-pink-100 text-pink-700 border-2 border-pink-200 font-black px-4 py-2 rounded-2xl text-base">
+                        0 / 50 قطعة
+                    </span>
+                    <button onclick="hintBigJigsawPiece()" class="btn-bubbly btn-gold text-amber-950 font-extrabold px-4 py-2 rounded-2xl text-sm sm:text-base">
+                        💡 ساعديني بقطعة
+                    </button>
+                    <button id="bigGhostToggleBtn" onclick="toggleBigJigsawGhost()" class="btn-bubbly bg-white border-2 border-purple-200 text-purple-700 font-bold px-4 py-2 rounded-2xl text-sm">
+                        👁️ إخفاء الصورة الباهتة
+                    </button>
+                    <button onclick="initBigJigsawPuzzle()" class="btn-bubbly bg-white border-2 border-rose-200 text-rose-600 font-bold px-4 py-2 rounded-2xl text-sm">
+                        🔄 خلط من جديد
+                    </button>
+                    <button onclick="showScreen('story')" class="btn-bubbly btn-pink text-white font-bold px-4 py-2 rounded-2xl text-sm">
+                        📖 العودة للقصة
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط تقدم البازل الـ 50 -->
+            <div class="w-full h-4 bg-purple-100 rounded-full overflow-hidden border-2 border-purple-200">
+                <div id="bigJigsawProgressBar" class="magic-progress h-full w-0 rounded-full transition-all duration-300"></div>
+            </div>
+
+            <!-- لوحة بازل الـ 50 قطعة المتشابكة -->
+            <div id="bigJigsawWrap" class="relative w-full h-[64dvh] min-h-[420px] bg-white/95 rounded-3xl border-4 border-purple-300 shadow-2xl overflow-hidden">
+                <canvas id="bigJigsawCanvas"></canvas>
+
+                <!-- احتفال إكمال الـ 50 قطعة -->
+                <div id="bigJigsawWinOverlay" class="hidden absolute inset-0 bg-white/92 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 gap-4 animate-pop z-20">
+                    <div class="text-6xl">🏆👑🧩🎉</div>
+                    <h3 class="font-title text-3xl sm:text-4xl text-purple-700">مذهلة! أكملتِ بازل الـ 50 قطعة بالكامل!</h3>
+                    <p class="text-lg sm:text-xl font-bold text-slate-600">يا لكِ من بطلة ذكية ومبدعة في تركيب الصور!</p>
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        <button onclick="initBigJigsawPuzzle()" class="btn-bubbly btn-pink text-white font-title text-xl px-7 py-3 rounded-2xl">
+                            🔄 العبها مرة أخرى
+                        </button>
+                        <button onclick="showScreen('story')" class="btn-bubbly btn-purple text-white font-title text-xl px-7 py-3 rounded-2xl">
+                            📖 العودة للقصة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============ نافذة التدرب على كلمة الصفحة (تهجئة + نطق + كتابة بقلم الآيباد) ============ -->
+    <div id="wordPracticeModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 border-4 border-purple-300 shadow-2xl animate-pop flex flex-col gap-4 max-h-[94dvh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">✏️</span>
+                    <h3 class="font-title text-xl sm:text-2xl text-purple-700">تعلّمي واكتبي كلمة الصفحة</h3>
+                </div>
+                <button onclick="closeWordPracticeModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-black text-xl">✕</button>
+            </div>
+
+            <!-- الكلمة وحروفها للتهجئة والنطق -->
+            <div class="bg-gradient-to-r from-pink-50 via-purple-50 to-sky-50 border-2 border-purple-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex flex-col items-center sm:items-start gap-2">
+                    <div id="modalWordBig" class="text-5xl font-black text-purple-800">قَصْر</div>
+                    <div id="modalWordLetters" class="flex items-center gap-2 flex-wrap"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button onclick="speakPageKeyword()" class="btn-bubbly btn-teal text-white font-bold px-4 py-2.5 rounded-2xl text-sm flex items-center gap-1.5">
+                        <span>🔊</span>
+                        <span>اسمعيها</span>
+                    </button>
+                    <button onclick="speakPageKeywordSlow()" class="btn-bubbly btn-purple text-white font-bold px-4 py-2.5 rounded-2xl text-sm flex items-center gap-1.5">
+                        <span>🐢</span>
+                        <span>تهجئة</span>
+                    </button>
+                    <button id="recWordBtn" onclick="toggleWordRecording()" class="btn-bubbly btn-pink text-white font-bold px-4 py-2.5 rounded-2xl text-sm flex items-center gap-1.5">
+                        <span id="recWordIcon">⏺️</span>
+                        <span id="recWordText">سجّلي صوتكِ</span>
+                    </button>
+                    <button id="playWordRecBtn" onclick="playWordRecording()" class="hidden btn-bubbly btn-gold text-amber-950 font-bold px-4 py-2.5 rounded-2xl text-sm">
+                        ▶️ اسمعي صوتكِ
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط أدوات قلم الآيباد -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-purple-50/70 p-2.5 rounded-2xl border border-purple-100">
+                <div class="flex items-center gap-2">
+                    <button onclick="setWritePen('#ec4899', false, this)" class="color-swatch active w-8 h-8 rounded-full border-2 border-white shadow" style="background:#ec4899"></button>
+                    <button onclick="setWritePen('#7c3aed', false, this)" class="color-swatch w-8 h-8 rounded-full border-2 border-white shadow" style="background:#7c3aed"></button>
+                    <button onclick="setWritePen('#0284c7', false, this)" class="color-swatch w-8 h-8 rounded-full border-2 border-white shadow" style="background:#0284c7"></button>
+                    <button onclick="setWritePen('#16a34a', false, this)" class="color-swatch w-8 h-8 rounded-full border-2 border-white shadow" style="background:#16a34a"></button>
+                    <button onclick="setWritePen('#ec4899', true, this)" class="color-swatch w-8 h-8 rounded-full border-2 border-white shadow text-sm flex items-center justify-center" style="background:conic-gradient(#ec4899,#facc15,#2dd4bf,#8b5cf6,#ec4899)" title="قوس قزح">🌈</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="writePalmBtn" onclick="toggleWritePalm()" class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-slate-200 bg-white text-slate-600">
+                        ✋ القلم + الإصبع
+                    </button>
+                    <button onclick="clearWriteCanvas()" class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-rose-200 bg-white text-rose-600">
+                        🧽 مسح
+                    </button>
+                </div>
+            </div>
+
+            <!-- دفتر الكتابة -->
+            <div id="writeCanvasContainer" class="relative w-full h-52 sm:h-60 notebook-bg rounded-2xl border-4 border-purple-200 overflow-hidden">
+                <canvas id="writeCanvas"></canvas>
+            </div>
+
+            <div class="flex justify-center gap-3">
+                <button onclick="celebrateWordWritten()" class="btn-bubbly btn-green text-white font-title text-xl px-8 py-3 rounded-2xl flex items-center gap-2">
+                    <span>أحسنتِ! انتهيتُ من الكتابة</span>
+                    <span>🌟</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ نافذة الاحتفال بإنهاء القصة كاملة (10 صفحات) ============ -->
+    <div id="storyFinishModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-amber-300 shadow-2xl animate-pop text-center flex flex-col gap-4">
+            <div class="text-6xl">👑🏆🦋🎉</div>
+            <h3 class="font-title text-3xl text-purple-700">أنتِ بطلة القصة يا أميرة!</h3>
+            <p class="text-lg font-bold text-slate-600 leading-relaxed">
+                ما شاء الله! أكملتِ جميع صفحات القصة العشر وركّبتِ <span class="text-pink-600 font-black">50 قطعة بازل</span> من الشخصيات والطبيعة الساحرة!
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                <button onclick="closeStoryFinishModal(); openBigJigsawScreen();" class="btn-bubbly btn-purple text-white font-title text-lg px-6 py-3 rounded-2xl">
+                    🧩 جرّبي بازل الـ 50 قطعة الكبير!
+                </button>
+                <button onclick="closeStoryFinishModal(); goToPage(0);" class="btn-bubbly btn-pink text-white font-title text-lg px-6 py-3 rounded-2xl">
+                    📖 ابدئي القصة من جديد
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ نافذة إعدادات الصوت العربي المتخصص (Nabra-TTS + iPadOS) ============ -->
+    <div id="voiceModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-teal-300 shadow-2xl animate-pop text-right flex flex-col gap-4 max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-title text-2xl text-teal-700">🎙️ إعدادات الصوت العربي</h3>
+                <button onclick="closeVoiceModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-black text-xl">✕</button>
+            </div>
+
+            <!-- محرك نبرة العربي الذكي -->
+            <div class="bg-gradient-to-br from-teal-50 to-cyan-50 border-2 border-teal-200 rounded-2xl p-4 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-teal-800 text-sm sm:text-base">✨ محرك نبرة العربي الذكي (Nabra-TTS)</span>
+                    <span id="nabraBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-teal-100 text-teal-700">جاري التجهيز...</span>
+                </div>
+                <div id="nabraProgWrap" class="w-full bg-white rounded-full h-2.5 overflow-hidden border border-teal-200">
+                    <div id="nabraProgFill" class="bg-teal-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-1">
+                    <button id="btnEngNabra" onclick="selectVoiceEngine('nabra')" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition">🤖 صوت نبرة الذكي</button>
+                    <button id="btnEngNative" onclick="selectVoiceEngine('native')" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition">📱 صوت الآيباد المدمج</button>
+                </div>
+                <button id="retryNabraBtn" onclick="loadNabraEngine(true)" class="hidden bg-teal-600 text-white font-bold text-xs py-2 px-4 rounded-xl mt-1">
+                    🔄 إعادة تحميل مكتبة نبرة
+                </button>
+                <p id="nabraErrText" class="hidden text-xs text-rose-700 bg-rose-50 p-2 rounded-xl border border-rose-200 font-medium"></p>
+            </div>
+
+            <!-- سرعة القراءة -->
+            <div class="bg-pink-50 border-2 border-pink-100 rounded-2xl p-3.5 flex flex-col gap-2">
+                <span class="font-extrabold text-pink-800 text-sm">سرعة قراءة القصة:</span>
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="rateSlow" onclick="setSpeechRate(0.82)" class="py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition">🐢 بطيئة</button>
+                    <button id="rateMed" onclick="setSpeechRate(0.92)" class="py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition">👧 متوسطة</button>
+                    <button id="rateFast" onclick="setSpeechRate(1.03)" class="py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition">⚡ عادية</button>
+                </div>
+            </div>
+
+            <!-- قائمة أصوات الآيباد كأزرار لمس مباشرة -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-slate-700 text-sm">📱 أصوات الآيباد المتاحة:</span>
+                    <button onclick="refreshNativeVoices()" class="bg-white border-2 border-teal-200 text-teal-700 rounded-xl px-3 py-1 text-xs font-extrabold">
+                        🔄 تحديث الأصوات
+                    </button>
+                </div>
+                <div id="nativeVoicesList" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto"></div>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="speakArabic('مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَضَعُ الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا الصَّحِيحِ.')" class="btn-bubbly btn-teal text-white font-bold py-2.5 px-4 rounded-2xl flex-1">
+                    🔊 تجربة الصوت
+                </button>
+                <button onclick="closeVoiceModal()" class="btn-bubbly btn-pink text-white font-title py-2.5 px-6 rounded-2xl">
+                    تم ✨
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة سريعة (Toast) -->
+    <div id="toastMsg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-purple-800 text-white font-bold px-6 py-3 rounded-2xl shadow-2xl z-50 text-base sm:text-lg text-center max-w-[92vw]"></div>
+
+    <script>
+        /* =====================================================================
+           1. مكتبة الرسومات المتجهة (SVG) للشخصيات والأشجار والطبيعة الساحرة
+           ===================================================================== */
+        const ART = {
+            princess: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <!-- شعر منسدل -->
+                <path d="M40 52 C28 75, 30 112, 42 122 L98 122 C110 112, 112 75, 100 52 Z" fill="#5c2d16"/>
+                <!-- فستان أميري -->
+                <path d="M52 84 L88 84 L112 148 Q70 158 28 148 Z" fill="#ec4899" stroke="#be185d" stroke-width="2.5"/>
+                <path d="M54 86 L86 86 L96 146 Q70 153 44 146 Z" fill="#f472b6"/>
+                <path d="M56 84 Q70 96 84 84" fill="#fde047"/>
+                <!-- ذراعان -->
+                <path d="M52 88 Q34 100 38 112" stroke="#fed7aa" stroke-width="9" stroke-linecap="round" fill="none"/>
+                <path d="M88 88 Q106 100 102 112" stroke="#fed7aa" stroke-width="9" stroke-linecap="round" fill="none"/>
+                <!-- الرأس والوجه -->
+                <circle cx="70" cy="56" r="26" fill="#fed7aa"/>
+                <!-- غرة الشعر -->
+                <path d="M44 52 Q58 32 70 42 Q82 32 96 52 Q86 28 70 28 Q54 28 44 52 Z" fill="#6b341a"/>
+                <!-- تاج ذهبي -->
+                <polygon points="50,33 56,14 64,26 70,10 76,26 84,14 90,33" fill="#facc15" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="70" cy="24" r="3.5" fill="#ec4899"/>
+                <!-- عيون وابتسامة -->
+                <circle cx="60" cy="56" r="3.8" fill="#1e293b"/><circle cx="80" cy="56" r="3.8" fill="#1e293b"/>
+                <circle cx="61.5" cy="54.5" r="1.4" fill="#fff"/><circle cx="81.5" cy="54.5" r="1.4" fill="#fff"/>
+                <circle cx="52" cy="63" r="4" fill="#fb7185" opacity="0.55"/><circle cx="88" cy="63" r="4" fill="#fb7185" opacity="0.55"/>
+                <path d="M62 66 Q70 73 78 66" stroke="#be185d" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            </svg>`,
+
+            prince: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <rect x="46" y="84" width="48" height="44" rx="14" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
+                <rect x="52" y="124" width="14" height="24" rx="6" fill="#1e3a8a"/>
+                <rect x="74" y="124" width="14" height="24" rx="6" fill="#1e3a8a"/>
+                <path d="M46 92 Q32 104 36 116" stroke="#60a5fa" stroke-width="10" stroke-linecap="round" fill="none"/>
+                <path d="M94 92 Q108 104 104 116" stroke="#60a5fa" stroke-width="10" stroke-linecap="round" fill="none"/>
+                <rect x="46" y="106" width="48" height="7" fill="#facc15"/>
+                <circle cx="70" cy="56" r="25" fill="#fed7aa"/>
+                <path d="M45 50 Q56 26 70 30 Q86 26 95 50 Q82 38 70 40 Q58 38 45 50 Z" fill="#451a03"/>
+                <polygon points="53,33 59,16 70,25 81,16 87,33" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                <circle cx="60" cy="56" r="3.6" fill="#1e293b"/><circle cx="80" cy="56" r="3.6" fill="#1e293b"/>
+                <path d="M62 66 Q70 72 78 66" stroke="#9a3412" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            </svg>`,
+
+            castle: `<svg viewBox="0 0 160 150" class="w-full h-full">
+                <rect x="26" y="54" width="28" height="84" rx="4" fill="#fbcfe8" stroke="#ec4899" stroke-width="2.5"/>
+                <rect x="106" y="54" width="28" height="84" rx="4" fill="#fbcfe8" stroke="#ec4899" stroke-width="2.5"/>
+                <rect x="48" y="68" width="64" height="70" rx="4" fill="#fdf2f8" stroke="#f472b6" stroke-width="2.5"/>
+                <rect x="66" y="38" width="28" height="36" fill="#f9a8d4" stroke="#ec4899" stroke-width="2"/>
+                <polygon points="22,56 40,22 58,56" fill="#a855f7"/>
+                <polygon points="102,56 120,22 138,56" fill="#a855f7"/>
+                <polygon points="62,40 80,10 98,40" fill="#ec4899"/>
+                <path d="M80 10 L80 2 L92 6 L80 10" fill="#facc15"/>
+                <path d="M66 138 V106 A14 14 0 0 1 94 106 V138 Z" fill="#7e22ce"/>
+                <circle cx="40" cy="80" r="6" fill="#38bdf8"/><circle cx="120" cy="80" r="6" fill="#38bdf8"/>
+                <circle cx="80" cy="55" r="5" fill="#fde047"/>
+            </svg>`,
+
+            appleTree: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <rect x="58" y="90" width="24" height="60" rx="8" fill="#92400e"/>
+                <circle cx="70" cy="58" r="38" fill="#22c55e"/>
+                <circle cx="42" cy="74" r="28" fill="#16a34a"/>
+                <circle cx="98" cy="74" r="28" fill="#16a34a"/>
+                <circle cx="70" cy="44" r="26" fill="#4ade80"/>
+                <circle cx="48" cy="64" r="7" fill="#ef4444"/><circle cx="86" cy="56" r="7" fill="#ef4444"/>
+                <circle cx="70" cy="78" r="7" fill="#ef4444"/><circle cx="96" cy="78" r="6.5" fill="#ef4444"/>
+                <circle cx="52" cy="44" r="6" fill="#ef4444"/>
+            </svg>`,
+
+            cherryTree: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <path d="M60 150 Q64 110 56 88 L82 88 Q76 112 82 150 Z" fill="#78350f"/>
+                <circle cx="70" cy="56" r="38" fill="#f9a8d4"/>
+                <circle cx="40" cy="72" r="28" fill="#f472b6"/>
+                <circle cx="100" cy="72" r="28" fill="#f472b6"/>
+                <circle cx="70" cy="40" r="24" fill="#fbcfe8"/>
+                <circle cx="52" cy="56" r="4" fill="#fff"/><circle cx="86" cy="62" r="4" fill="#fff"/>
+                <circle cx="70" cy="72" r="4" fill="#fde047"/><circle cx="96" cy="48" r="3.5" fill="#fff"/>
+            </svg>`,
+
+            pineTree: `<svg viewBox="0 0 130 160" class="w-full h-full">
+                <rect x="55" y="114" width="20" height="36" rx="5" fill="#78350f"/>
+                <polygon points="65,14 28,68 102,68" fill="#15803d"/>
+                <polygon points="65,44 22,98 108,98" fill="#16a34a"/>
+                <polygon points="65,74 16,126 114,126" fill="#22c55e"/>
+            </svg>`,
+
+            willowTree: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <rect x="60" y="88" width="20" height="62" rx="7" fill="#92400e"/>
+                <ellipse cx="70" cy="56" rx="46" ry="34" fill="#4ade80"/>
+                <path d="M36 60 Q32 96 36 122" stroke="#16a34a" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M52 62 Q48 100 50 128" stroke="#22c55e" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M88 62 Q92 100 90 128" stroke="#22c55e" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M104 60 Q108 96 104 122" stroke="#16a34a" stroke-width="5" stroke-linecap="round" fill="none"/>
+            </svg>`,
+
+            oakTree: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <rect x="54" y="86" width="32" height="64" rx="10" fill="#78350f"/>
+                <circle cx="70" cy="58" r="42" fill="#15803d"/>
+                <circle cx="38" cy="70" r="28" fill="#16a34a"/>
+                <circle cx="102" cy="70" r="28" fill="#16a34a"/>
+                <circle cx="70" cy="40" r="28" fill="#22c55e"/>
+                <ellipse cx="70" cy="112" rx="6" ry="8" fill="#451a03"/>
+            </svg>`,
+
+            palmTree: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <path d="M72 150 Q58 108 68 62" stroke="#b45309" stroke-width="16" stroke-linecap="round" fill="none"/>
+                <path d="M68 62 Q30 42 18 68" stroke="#16a34a" stroke-width="12" stroke-linecap="round" fill="none"/>
+                <path d="M68 62 Q108 42 122 68" stroke="#16a34a" stroke-width="12" stroke-linecap="round" fill="none"/>
+                <path d="M68 62 Q42 26 24 34" stroke="#22c55e" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <path d="M68 62 Q96 26 116 34" stroke="#22c55e" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <path d="M68 62 Q70 22 72 18" stroke="#4ade80" stroke-width="10" stroke-linecap="round" fill="none"/>
+                <circle cx="62" cy="68" r="6" fill="#78350f"/><circle cx="74" cy="69" r="6" fill="#78350f"/>
+            </svg>`,
+
+            lemonTree: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <rect x="58" y="92" width="24" height="58" rx="8" fill="#92400e"/>
+                <circle cx="70" cy="60" r="38" fill="#22c55e"/>
+                <circle cx="44" cy="72" r="25" fill="#16a34a"/><circle cx="96" cy="72" r="25" fill="#16a34a"/>
+                <ellipse cx="52" cy="56" rx="7" ry="5" fill="#fde047"/><ellipse cx="86" cy="52" rx="7" ry="5" fill="#fde047"/>
+                <ellipse cx="70" cy="76" rx="7" ry="5" fill="#fde047"/><ellipse cx="94" cy="76" rx="6" ry="4.5" fill="#fde047"/>
+            </svg>`,
+
+            jasmineTree: `<svg viewBox="0 0 140 160" class="w-full h-full">
+                <rect x="58" y="90" width="24" height="60" rx="8" fill="#78350f"/>
+                <circle cx="70" cy="58" r="38" fill="#0f766e"/>
+                <circle cx="42" cy="72" r="26" fill="#115e59"/><circle cx="98" cy="72" r="26" fill="#115e59"/>
+                <circle cx="54" cy="50" r="6" fill="#fff"/><circle cx="84" cy="54" r="6" fill="#fff"/>
+                <circle cx="68" cy="72" r="6" fill="#fef08a"/><circle cx="96" cy="72" r="5.5" fill="#fff"/>
+                <circle cx="44" cy="74" r="5.5" fill="#fef08a"/>
+            </svg>`,
+
+            wishTree: `<svg viewBox="0 0 150 160" class="w-full h-full">
+                <rect x="62" y="92" width="26" height="58" rx="10" fill="#92400e"/>
+                <circle cx="75" cy="56" r="42" fill="#a855f7"/>
+                <circle cx="44" cy="72" r="28" fill="#ec4899"/><circle cx="106" cy="72" r="28" fill="#38bdf8"/>
+                <circle cx="75" cy="40" r="26" fill="#c084fc"/>
+                <polygon points="75,26 78,34 87,34 80,39 82,48 75,43 68,48 70,39 63,34 72,34" fill="#fde047"/>
+                <circle cx="48" cy="72" r="5" fill="#fde047"/><circle cx="102" cy="72" r="5" fill="#fde047"/>
+            </svg>`,
+
+            sun: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                <g stroke="#f59e0b" stroke-width="6" stroke-linecap="round">
+                    <line x1="60" y1="8" x2="60" y2="22"/><line x1="60" y1="98" x2="60" y2="112"/>
+                    <line x1="8" y1="60" x2="22" y2="60"/><line x1="98" y1="60" x2="112" y2="60"/>
+                    <line x1="22" y1="22" x2="32" y2="32"/><line x1="88" y1="88" x2="98" y2="98"/>
+                    <line x1="98" y1="22" x2="88" y2="32"/><line x1="32" y1="88" x2="22" y2="98"/>
+                </g>
+                <circle cx="60" cy="60" r="30" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>
+                <circle cx="50" cy="56" r="3.5" fill="#78350f"/><circle cx="70" cy="56" r="3.5" fill="#78350f"/>
+                <path d="M51 67 Q60 75 69 67" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>`,
+
+            bird: `<svg viewBox="0 0 120 110" class="w-full h-full">
+                <ellipse cx="62" cy="62" rx="30" ry="22" fill="#38bdf8"/>
+                <circle cx="42" cy="48" r="18" fill="#0ea5e9"/>
+                <polygon points="24,48 12,53 24,57" fill="#f59e0b"/>
+                <path d="M56 54 Q74 36 86 58 Q70 68 56 54 Z" fill="#0284c7"/>
+                <polygon points="88,58 106,46 102,68" fill="#0284c7"/>
+                <circle cx="37" cy="45" r="3.5" fill="#0f172a"/><circle cx="38" cy="44" r="1.2" fill="#fff"/>
+            </svg>`,
+
+            butterfly: `<svg viewBox="0 0 130 110" class="w-full h-full">
+                <path d="M65 55 C35 12, 8 28, 22 62 C30 78, 52 72, 65 62 Z" fill="#facc15" stroke="#f59e0b" stroke-width="3"/>
+                <path d="M65 55 C95 12, 122 28, 108 62 C100 78, 78 72, 65 62 Z" fill="#facc15" stroke="#f59e0b" stroke-width="3"/>
+                <path d="M65 64 C40 68, 24 94, 44 102 C56 106, 64 88, 65 72 Z" fill="#fb7185"/>
+                <path d="M65 64 C90 68, 106 94, 86 102 C74 106, 66 88, 65 72 Z" fill="#fb7185"/>
+                <rect x="60" y="38" width="10" height="48" rx="5" fill="#581c87"/>
+                <circle cx="38" cy="48" r="6" fill="#fff" opacity="0.8"/><circle cx="92" cy="48" r="6" fill="#fff" opacity="0.8"/>
+            </svg>`,
+
+            flowers: `<svg viewBox="0 0 130 120" class="w-full h-full">
+                <path d="M44 66 V108 M65 54 V108 M88 68 V108" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+                <g transform="translate(44,54)"><circle cx="0" cy="-12" r="10" fill="#f472b6"/><circle cx="11" cy="-3" r="10" fill="#f472b6"/><circle cx="7" cy="10" r="10" fill="#f472b6"/><circle cx="-7" cy="10" r="10" fill="#f472b6"/><circle cx="-11" cy="-3" r="10" fill="#f472b6"/><circle cx="0" cy="0" r="8" fill="#fde047"/></g>
+                <g transform="translate(88,58)"><circle cx="0" cy="-11" r="9" fill="#a855f7"/><circle cx="10" cy="-3" r="9" fill="#a855f7"/><circle cx="6" cy="9" r="9" fill="#a855f7"/><circle cx="-6" cy="9" r="9" fill="#a855f7"/><circle cx="-10" cy="-3" r="9" fill="#a855f7"/><circle cx="0" cy="0" r="7" fill="#fde047"/></g>
+                <g transform="translate(65,38)"><circle cx="0" cy="-12" r="10" fill="#fb7185"/><circle cx="11" cy="-3" r="10" fill="#fb7185"/><circle cx="7" cy="10" r="10" fill="#fb7185"/><circle cx="-7" cy="10" r="10" fill="#fb7185"/><circle cx="-11" cy="-3" r="10" fill="#fb7185"/><circle cx="0" cy="0" r="8" fill="#fef08a"/></g>
+            </svg>`,
+
+            bee: `<svg viewBox="0 0 120 110" class="w-full h-full">
+                <ellipse cx="52" cy="36" rx="16" ry="20" transform="rotate(-20 52 36)" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+                <ellipse cx="74" cy="36" rx="16" ry="20" transform="rotate(20 74 36)" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+                <ellipse cx="62" cy="64" rx="30" ry="22" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>
+                <rect x="48" y="43" width="8" height="42" fill="#1e293b"/>
+                <rect x="66" y="43" width="8" height="42" fill="#1e293b"/>
+                <circle cx="40" cy="60" r="3.5" fill="#1e293b"/>
+                <path d="M35 68 Q40 73 46 69" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </svg>`,
+
+            rabbit: `<svg viewBox="0 0 120 140" class="w-full h-full">
+                <ellipse cx="46" cy="32" rx="10" ry="26" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <ellipse cx="46" cy="34" rx="5" ry="18" fill="#fbcfe8"/>
+                <ellipse cx="74" cy="32" rx="10" ry="26" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <ellipse cx="74" cy="34" rx="5" ry="18" fill="#fbcfe8"/>
+                <ellipse cx="60" cy="102" rx="28" ry="26" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <circle cx="60" cy="66" r="24" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <circle cx="51" cy="63" r="3.5" fill="#1e293b"/><circle cx="69" cy="63" r="3.5" fill="#1e293b"/>
+                <polygon points="56,70 64,70 60,75" fill="#f472b6"/>
+                <circle cx="88" cy="108" r="9" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+            </svg>`,
+
+            mushroom: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                <rect x="46" y="64" width="28" height="44" rx="10" fill="#fef3c7" stroke="#fcd34d" stroke-width="2"/>
+                <path d="M18 68 C18 24, 102 24, 102 68 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+                <circle cx="42" cy="48" r="8" fill="#fff"/><circle cx="72" cy="42" r="9" fill="#fff"/>
+                <circle cx="86" cy="58" r="6" fill="#fff"/><circle cx="32" cy="60" r="5" fill="#fff"/>
+            </svg>`,
+
+            cloud: `<svg viewBox="0 0 150 100" class="w-full h-full">
+                <path d="M36 78 H114 A22 22 0 0 0 116 36 A28 28 0 0 0 64 26 A24 24 0 0 0 24 44 A18 18 0 0 0 36 78 Z" fill="#ffffff" stroke="#bae6fd" stroke-width="3"/>
+                <circle cx="62" cy="54" r="3" fill="#0369a1"/><circle cx="86" cy="54" r="3" fill="#0369a1"/>
+                <path d="M68 62 Q74 68 80 62" stroke="#0369a1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </svg>`,
+
+            deer: `<svg viewBox="0 0 140 150" class="w-full h-full">
+                <rect x="44" y="96" width="10" height="42" rx="4" fill="#b45309"/>
+                <rect x="82" y="96" width="10" height="42" rx="4" fill="#b45309"/>
+                <ellipse cx="68" cy="86" rx="34" ry="22" fill="#d97706"/>
+                <circle cx="58" cy="80" r="4" fill="#fef3c7"/><circle cx="72" cy="78" r="4" fill="#fef3c7"/><circle cx="82" cy="86" r="4" fill="#fef3c7"/>
+                <rect x="34" y="48" width="16" height="36" rx="8" fill="#d97706"/>
+                <circle cx="40" cy="44" r="18" fill="#f59e0b"/>
+                <path d="M34 28 L26 12 M34 20 L38 14 M46 28 L54 12 M46 20 L42 14" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="33" cy="42" r="3.2" fill="#1e293b"/>
+                <circle cx="24" cy="48" r="3.5" fill="#451a03"/>
+            </svg>`,
+
+            fish: `<svg viewBox="0 0 130 100" class="w-full h-full">
+                <polygon points="88,50 116,28 116,72" fill="#fb7185"/>
+                <ellipse cx="58" cy="50" rx="36" ry="24" fill="#38bdf8"/>
+                <path d="M56 26 Q66 12 76 30" fill="#facc15"/>
+                <path d="M56 28 Q48 50 56 72" stroke="#fde047" stroke-width="6" fill="none"/>
+                <circle cx="36" cy="45" r="5.5" fill="#fff"/><circle cx="35" cy="45" r="3" fill="#0f172a"/>
+            </svg>`,
+
+            duck: `<svg viewBox="0 0 130 110" class="w-full h-full">
+                <ellipse cx="66" cy="72" rx="34" ry="22" fill="#fde047" stroke="#eab308" stroke-width="2.5"/>
+                <circle cx="44" cy="44" r="20" fill="#fde047" stroke="#eab308" stroke-width="2.5"/>
+                <ellipse cx="22" cy="48" rx="11" ry="6" fill="#f97316"/>
+                <circle cx="38" cy="40" r="3.5" fill="#1e293b"/>
+                <path d="M58 66 Q76 62 84 76 Q66 84 58 66 Z" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+            </svg>`,
+
+            bridge: `<svg viewBox="0 0 170 110" class="w-full h-full">
+                <path d="M12 88 Q85 28 158 88" stroke="#92400e" stroke-width="18" fill="none" stroke-linecap="round"/>
+                <path d="M18 68 Q85 12 152 68" stroke="#d97706" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <line x1="38" y1="54" x2="38" y2="74" stroke="#78350f" stroke-width="6"/>
+                <line x1="85" y1="36" x2="85" y2="58" stroke="#78350f" stroke-width="6"/>
+                <line x1="132" y1="54" x2="132" y2="74" stroke="#78350f" stroke-width="6"/>
+            </svg>`,
+
+            turtle: `<svg viewBox="0 0 140 100" class="w-full h-full">
+                <ellipse cx="42" cy="76" rx="10" ry="8" fill="#4ade80"/><ellipse cx="88" cy="76" rx="10" ry="8" fill="#4ade80"/>
+                <circle cx="106" cy="56" r="15" fill="#4ade80" stroke="#16a34a" stroke-width="2"/>
+                <circle cx="111" cy="52" r="3" fill="#1e293b"/>
+                <path d="M24 72 C24 28, 96 28, 96 72 Z" fill="#15803d" stroke="#14532d" stroke-width="3"/>
+                <circle cx="60" cy="48" r="11" fill="#22c55e"/><circle cx="42" cy="58" r="8" fill="#22c55e"/><circle cx="78" cy="58" r="8" fill="#22c55e"/>
+            </svg>`,
+
+            lotus: `<svg viewBox="0 0 130 100" class="w-full h-full">
+                <ellipse cx="65" cy="74" rx="48" ry="14" fill="#22c55e"/>
+                <path d="M65 24 C50 44, 50 64, 65 72 C80 64, 80 44, 65 24 Z" fill="#f472b6"/>
+                <path d="M40 36 C34 54, 46 68, 65 72 C56 54, 52 44, 40 36 Z" fill="#f9a8d4"/>
+                <path d="M90 36 C96 54, 84 68, 65 72 C74 54, 78 44, 90 36 Z" fill="#f9a8d4"/>
+                <circle cx="65" cy="64" r="6" fill="#fde047"/>
+            </svg>`,
+
+            squirrel: `<svg viewBox="0 0 130 130" class="w-full h-full">
+                <path d="M84 96 C122 92, 122 36, 92 34 C76 34, 78 58, 90 62" fill="#ea580c" stroke="#c2410c" stroke-width="3"/>
+                <ellipse cx="62" cy="88" rx="24" ry="26" fill="#f97316"/>
+                <ellipse cx="56" cy="92" rx="13" ry="16" fill="#fed7aa"/>
+                <circle cx="54" cy="52" r="20" fill="#f97316"/>
+                <ellipse cx="44" cy="34" rx="5" ry="9" fill="#ea580c"/><ellipse cx="62" cy="34" rx="5" ry="9" fill="#ea580c"/>
+                <circle cx="46" cy="50" r="3.5" fill="#1e293b"/>
+                <circle cx="38" cy="78" r="7" fill="#78350f"/>
+            </svg>`,
+
+            owl: `<svg viewBox="0 0 120 130" class="w-full h-full">
+                <ellipse cx="60" cy="72" rx="34" ry="42" fill="#8b5cf6" stroke="#6d28d9" stroke-width="2.5"/>
+                <ellipse cx="60" cy="82" rx="22" ry="26" fill="#ede9fe"/>
+                <circle cx="46" cy="52" r="13" fill="#fff"/><circle cx="74" cy="52" r="13" fill="#fff"/>
+                <circle cx="46" cy="52" r="6" fill="#1e293b"/><circle cx="74" cy="52" r="6" fill="#1e293b"/>
+                <polygon points="55,60 65,60 60,70" fill="#f59e0b"/>
+                <polygon points="34,34 44,24 48,38" fill="#7c3aed"/><polygon points="86,34 76,24 72,38" fill="#7c3aed"/>
+            </svg>`,
+
+            berryBasket: `<svg viewBox="0 0 120 110" class="w-full h-full">
+                <path d="M32 54 A28 28 0 0 1 88 54" stroke="#b45309" stroke-width="6" fill="none"/>
+                <circle cx="46" cy="52" r="9" fill="#db2777"/><circle cx="60" cy="48" r="10" fill="#9333ea"/><circle cx="74" cy="52" r="9" fill="#ef4444"/>
+                <path d="M24 54 H96 L86 96 H34 Z" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+                <line x1="28" y1="70" x2="92" y2="70" stroke="#92400e" stroke-width="2.5"/>
+                <line x1="32" y1="84" x2="88" y2="84" stroke="#92400e" stroke-width="2.5"/>
+            </svg>`,
+
+            rainbow: `<svg viewBox="0 0 180 110" class="w-full h-full">
+                <path d="M20 92 A70 70 0 0 1 160 92" stroke="#ef4444" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M30 92 A60 60 0 0 1 150 92" stroke="#f97316" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M40 92 A50 50 0 0 1 140 92" stroke="#facc15" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M50 92 A40 40 0 0 1 130 92" stroke="#22c55e" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M60 92 A30 30 0 0 1 120 92" stroke="#3b82f6" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M70 92 A20 20 0 0 1 110 92" stroke="#a855f7" stroke-width="10" fill="none" stroke-linecap="round"/>
+            </svg>`,
+
+            umbrella: `<svg viewBox="0 0 120 130" class="w-full h-full">
+                <path d="M60 54 V108 A10 10 0 0 1 40 108" stroke="#7c3aed" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <path d="M14 58 C14 18, 106 18, 106 58 Q90 48 75 58 Q60 48 45 58 Q30 48 14 58 Z" fill="#ec4899" stroke="#be185d" stroke-width="2.5"/>
+                <circle cx="60" cy="22" r="5" fill="#fde047"/>
+            </svg>`,
+
+            frog: `<svg viewBox="0 0 120 110" class="w-full h-full">
+                <ellipse cx="60" cy="68" rx="34" ry="26" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+                <ellipse cx="60" cy="76" rx="22" ry="15" fill="#bbf7d0"/>
+                <circle cx="40" cy="40" r="13" fill="#22c55e"/><circle cx="80" cy="40" r="13" fill="#22c55e"/>
+                <circle cx="40" cy="40" r="8" fill="#fff"/><circle cx="80" cy="40" r="8" fill="#fff"/>
+                <circle cx="40" cy="40" r="4" fill="#1e293b"/><circle cx="80" cy="40" r="4" fill="#1e293b"/>
+                <path d="M46 66 Q60 76 74 66" stroke="#14532d" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>`,
+
+            cottage: `<svg viewBox="0 0 150 140" class="w-full h-full">
+                <rect x="30" y="62" width="90" height="66" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                <polygon points="16,66 75,18 134,66" fill="#f97316" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="60" y="84" width="28" height="44" rx="6" fill="#92400e"/>
+                <circle cx="82" cy="106" r="3" fill="#fde047"/>
+                <rect x="38" y="76" width="16" height="16" rx="3" fill="#38bdf8"/>
+                <rect x="96" y="76" width="16" height="16" rx="3" fill="#38bdf8"/>
+            </svg>`,
+
+            magicBook: `<svg viewBox="0 0 130 110" class="w-full h-full">
+                <path d="M16 32 Q42 22 65 36 Q88 22 114 32 V86 Q88 76 65 90 Q42 76 16 86 Z" fill="#fef9c3" stroke="#a855f7" stroke-width="4"/>
+                <line x1="65" y1="36" x2="65" y2="90" stroke="#a855f7" stroke-width="3"/>
+                <polygon points="65,8 68,16 76,16 70,21 72,29 65,24 58,29 60,21 54,16 62,16" fill="#facc15"/>
+                <line x1="28" y1="50" x2="54" y2="50" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/>
+                <line x1="28" y1="62" x2="54" y2="62" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round"/>
+                <line x1="76" y1="50" x2="102" y2="50" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round"/>
+                <line x1="76" y1="62" x2="102" y2="62" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+            </svg>`,
+
+            cat: `<svg viewBox="0 0 120 130" class="w-full h-full">
+                <path d="M84 98 Q110 88 102 64" stroke="#e2e8f0" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <ellipse cx="60" cy="92" rx="26" ry="24" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <polygon points="38,48 34,20 54,36" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <polygon points="82,48 86,20 66,36" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <circle cx="60" cy="54" r="24" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+                <circle cx="51" cy="52" r="3.5" fill="#1e293b"/><circle cx="69" cy="52" r="3.5" fill="#1e293b"/>
+                <polygon points="56,59 64,59 60,64" fill="#f472b6"/>
+            </svg>`,
+
+            moon: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                <path d="M76 18 A42 42 0 1 0 98 86 A32 32 0 1 1 76 18 Z" fill="#fde047" stroke="#f59e0b" stroke-width="2.5"/>
+                <circle cx="52" cy="58" r="3.5" fill="#78350f"/>
+                <path d="M46 68 Q52 74 58 68" stroke="#78350f" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            </svg>`,
+
+            lantern: `<svg viewBox="0 0 110 140" class="w-full h-full">
+                <path d="M42 26 A13 13 0 0 1 68 26" stroke="#b45309" stroke-width="4" fill="none"/>
+                <rect x="34" y="28" width="42" height="10" rx="4" fill="#d97706"/>
+                <rect x="30" y="38" width="50" height="66" rx="12" fill="#fef08a" stroke="#d97706" stroke-width="4"/>
+                <circle cx="55" cy="70" r="14" fill="#facc15"/>
+                <rect x="34" y="104" width="42" height="10" rx="4" fill="#d97706"/>
+            </svg>`,
+
+            firefly: `<svg viewBox="0 0 110 100" class="w-full h-full">
+                <circle cx="68" cy="60" r="24" fill="#fef08a" opacity="0.65"/>
+                <ellipse cx="48" cy="36" rx="12" ry="18" transform="rotate(-25 48 36)" fill="#e0f2fe"/>
+                <ellipse cx="66" cy="36" rx="12" ry="18" transform="rotate(25 66 36)" fill="#e0f2fe"/>
+                <ellipse cx="56" cy="58" rx="22" ry="14" fill="#475569"/>
+                <circle cx="70" cy="58" r="10" fill="#fde047"/>
+                <circle cx="40" cy="55" r="2.8" fill="#fff"/>
+            </svg>`,
+
+            cake: `<svg viewBox="0 0 130 130" class="w-full h-full">
+                <rect x="26" y="72" width="78" height="40" rx="8" fill="#f9a8d4" stroke="#ec4899" stroke-width="2.5"/>
+                <rect x="38" y="46" width="54" height="30" rx="6" fill="#fef08a" stroke="#f59e0b" stroke-width="2.5"/>
+                <rect x="61" y="24" width="8" height="22" rx="2" fill="#38bdf8"/>
+                <path d="M65 10 Q72 20 65 25 Q58 20 65 10 Z" fill="#f97316"/>
+                <circle cx="44" cy="92" r="5" fill="#ef4444"/><circle cx="65" cy="92" r="5" fill="#a855f7"/><circle cx="86" cy="92" r="5" fill="#10b981"/>
+            </svg>`,
+
+            balloons: `<svg viewBox="0 0 130 150" class="w-full h-full">
+                <path d="M40 76 Q46 112 64 136 M66 64 V136 M90 78 Q84 112 64 136" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+                <ellipse cx="40" cy="50" rx="20" ry="26" fill="#ec4899"/>
+                <ellipse cx="90" cy="52" rx="20" ry="26" fill="#38bdf8"/>
+                <ellipse cx="66" cy="38" rx="22" ry="28" fill="#facc15"/>
+            </svg>`
+        };
+
+        /* =====================================================================
+           2. خلفيات الطبيعة الغنية للـ 10 صفحات (جبال، غابات، أنهار، أزهار، سماء)
+           ===================================================================== */
+        function buildSceneBackdrop(theme) {
+            const skyGradients = {
+                morning: ['#bae6fd', '#fef9c3'],
+                garden: ['#cffafe', '#fce7f3'],
+                forest: ['#bbf7d0', '#e0f2fe'],
+                river: ['#bae6fd', '#dcfce7'],
+                bridge: ['#e0f2fe', '#fef3c7'],
+                hill: ['#dbeafe', '#fde68a'],
+                rain: ['#cbd5e1', '#e0f2fe'],
+                cottage: ['#fed7aa', '#fef9c3'],
+                night: ['#1e1b4b', '#4c1d95'],
+                party: ['#fbcfe8', '#e0e7ff']
+            };
+            const [s1, s2] = skyGradients[theme] || skyGradients.morning;
+            const isNight = theme === 'night';
+            const hasRiver = theme === 'river' || theme === 'bridge';
+
+            return `<svg viewBox="0 0 800 500" preserveAspectRatio="none" class="w-full h-full">
+                <defs>
+                    <linearGradient id="sky_${theme}" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="${s1}"/>
+                        <stop offset="100%" stop-color="${s2}"/>
+                    </linearGradient>
+                    <linearGradient id="grass_${theme}" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="${isNight ? '#065f46' : '#86efac'}"/>
+                        <stop offset="100%" stop-color="${isNight ? '#064e3b' : '#22c55e'}"/>
+                    </linearGradient>
+                </defs>
+                <!-- السماء -->
+                <rect width="800" height="500" fill="url(#sky_${theme})"/>
+                ${isNight ? `
+                    <circle cx="90" cy="60" r="3" fill="#fef08a"/><circle cx="210" cy="95" r="2.5" fill="#fff"/>
+                    <circle cx="340" cy="48" r="3.5" fill="#fef08a"/><circle cx="510" cy="80" r="2.5" fill="#fff"/>
+                    <circle cx="670" cy="52" r="3" fill="#fef08a"/><circle cx="740" cy="110" r="2" fill="#fff"/>
+                ` : `
+                    <ellipse cx="140" cy="82" rx="52" ry="20" fill="#fff" opacity="0.65"/>
+                    <ellipse cx="640" cy="72" rx="64" ry="22" fill="#fff" opacity="0.6"/>
+                `}
+                <!-- تلال وجبال بعيدة -->
+                <path d="M0 320 Q160 210 340 300 Q540 200 800 295 V500 H0 Z" fill="${isNight ? '#115e59' : '#a7f3d0'}" opacity="0.85"/>
+                <!-- أشجار صغيرة بعيدة في الخلفية لزيادة ثراء الطبيعة -->
+                <g opacity="${isNight ? '0.45' : '0.55'}">
+                    <circle cx="110" cy="272" r="26" fill="#15803d"/><circle cx="142" cy="278" r="20" fill="#16a34a"/>
+                    <circle cx="420" cy="264" r="28" fill="#15803d"/><circle cx="454" cy="274" r="22" fill="#16a34a"/>
+                    <circle cx="690" cy="268" r="30" fill="#15803d"/><circle cx="728" cy="276" r="22" fill="#16a34a"/>
+                </g>
+                <!-- الأرض الخضراء الأمامية -->
+                <path d="M0 325 Q220 290 440 325 Q630 355 800 315 V500 H0 Z" fill="url(#grass_${theme})"/>
+                <!-- ممر ترابي لطيف -->
+                <path d="M360 500 Q395 405 430 328 Q450 405 510 500 Z" fill="${isNight ? '#78350f' : '#fef3c7'}" opacity="0.65"/>
+                ${hasRiver ? `
+                    <path d="M0 405 Q220 355 430 415 Q630 465 800 390 V475 Q610 515 400 465 Q200 420 0 465 Z" fill="#38bdf8" opacity="0.9"/>
+                    <path d="M60 428 Q160 412 240 425 M480 442 Q580 452 680 428" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.7"/>
+                ` : ''}
+                <!-- شجيرات وأزهار صغيرة في المقدمة -->
+                <circle cx="42" cy="482" r="34" fill="${isNight ? '#047857' : '#16a34a'}" opacity="0.75"/>
+                <circle cx="758" cy="482" r="38" fill="${isNight ? '#047857' : '#16a34a'}" opacity="0.75"/>
+                <circle cx="195" cy="466" r="6" fill="#f472b6"/><circle cx="208" cy="472" r="5" fill="#fde047"/>
+                <circle cx="608" cy="462" r="6" fill="#fb7185"/><circle cx="622" cy="470" r="5" fill="#fff"/>
+            </svg>`;
+        }
+
+        /* =====================================================================
+           3. بيانات القصة الكاملة: 10 صفحات × 5 قطع = 50 قطعة بازل!
+           ===================================================================== */
+        const STORY_PAGES = [
+            {
+                page: 1,
+                title: 'قَصْرُ الْأَمِيرَةِ لَيْلَى',
+                theme: 'morning',
+                keyword: 'قَصْر',
+                keywordSpoken: 'قَصْرْ',
+                keywordLetters: ['قَ', 'صْ', 'ر'],
+                keywordPhonetics: ['قَافْ، قَ', 'صَادْ سَاكِنَة، أَصْ', 'رَاءْ، رَ'],
+                storyText: 'فِي صَبَاحٍ جَمِيلٍ، خَرَجَتِ الْأَمِيرَةُ لَيْلَى مِنْ قَصْرِهَا الْوَرْدِيِّ، تَحْتَ الشَّمْسِ الْمُشْرِقَةِ، لِتَلْعَبَ قُرْبَ شَجَرَةِ التُّفَّاحِ وَالْعُصْفُورِ الْأَزْرَقِ.',
+                pieces: [
+                    { id: 'p1_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا الصَّحِيحِ!', art: 'princess', x: 48, y: 69, w: 18 },
+                    { id: 'p1_2', name: 'الْقَصْرُ الْوَرْدِيُّ', prompt: 'ضَعِي الْقَصْرَ الْوَرْدِيَّ فِي مَكَانِهِ!', art: 'castle', x: 76, y: 50, w: 24 },
+                    { id: 'p1_3', name: 'شَجَرَةُ التُّفَّاحِ', prompt: 'ضَعِي شَجَرَةَ التُّفَّاحِ فِي الْحَدِيقَةِ!', art: 'appleTree', x: 18, y: 58, w: 22 },
+                    { id: 'p1_4', name: 'الشَّمْسُ الْمُشْرِقَةُ', prompt: 'ضَعِي الشَّمْسَ الْمُشْرِقَةَ فِي السَّمَاءِ!', art: 'sun', x: 20, y: 20, w: 15 },
+                    { id: 'p1_5', name: 'الْعُصْفُورُ الْأَزْرَقُ', prompt: 'ضَعِي الْعُصْفُورَ الْأَزْرَقَ فِي السَّمَاءِ!', art: 'bird', x: 46, y: 26, w: 14 }
+                ]
+            },
+            {
+                page: 2,
+                title: 'حَدِيقَةُ الْوَرْدِ وَالْفَرَاشَاتِ',
+                theme: 'garden',
+                keyword: 'وَرْد',
+                keywordSpoken: 'وَرْدْ',
+                keywordLetters: ['وَ', 'رْ', 'د'],
+                keywordPhonetics: ['وَاوْ، وَ', 'رَاءْ سَاكِنَة، أَرْ', 'دَالْ، دَ'],
+                storyText: 'مَشَتِ الْأَمِيرَةُ فِي حَدِيقَةِ الْوَرْدِ، فَرَأَتْ فَرَاشَةً ذَهَبِيَّةً وَنَحْلَةً نَشِيطَةً تَطِيرَانِ حَوْلَ شَجَرَةِ الْكَرَزِ الْعَطِرَةِ.',
+                pieces: [
+                    { id: 'p2_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي حَدِيقَةِ الْوَرْدِ!', art: 'princess', x: 42, y: 68, w: 18 },
+                    { id: 'p2_2', name: 'شَجَرَةُ الْكَرَزِ', prompt: 'ضَعِي شَجَرَةَ الْكَرَزِ الْوَرْدِيَّةَ فِي مَكَانِهَا!', art: 'cherryTree', x: 80, y: 55, w: 23 },
+                    { id: 'p2_3', name: 'بَاقَةُ الْوَرْدِ', prompt: 'ضَعِي بَاقَةَ الْوَرْدِ الْمُلَوَّنَةِ عَلَى الْعُشْبِ!', art: 'flowers', x: 20, y: 78, w: 17 },
+                    { id: 'p2_4', name: 'الْفَرَاشَةُ الذَّهَبِيَّةُ', prompt: 'ضَعِي الْفَرَاشَةَ الذَّهَبِيَّةَ فِي مَكَانِهَا!', art: 'butterfly', x: 26, y: 32, w: 15 },
+                    { id: 'p2_5', name: 'النَّحْلَةُ النَّشِيطَةُ', prompt: 'ضَعِي النَّحْلَةَ النَّشِيطَةَ قُرْبَ الشَّجَرَةِ!', art: 'bee', x: 58, y: 30, w: 13 }
+                ]
+            },
+            {
+                page: 3,
+                title: 'بَوَّابَةُ الْغَابَةِ الْخَضْرَاءِ',
+                theme: 'forest',
+                keyword: 'شَجَر',
+                keywordSpoken: 'شَجَرْ',
+                keywordLetters: ['شَ', 'جَ', 'ر'],
+                keywordPhonetics: ['شِينْ، شَ', 'جِيمْ، جَ', 'رَاءْ، رَ'],
+                storyText: 'دَخَلَتْ لَيْلَى الْغَابَةَ الْخَضْرَاءَ، فَقَابَلَتْ أَرْنَبًا أَبْيَضَ يَقْفِزُ بِجَانِبِ شَجَرَةِ الصَّنَوْبَرِ وَالْفُطْرِ الْأَحْمَرِ تَحْتَ الْغَيْمَةِ النَّاعِمَةِ.',
+                pieces: [
+                    { id: 'p3_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي الْغَابَةِ الْخَضْرَاءِ!', art: 'princess', x: 38, y: 67, w: 18 },
+                    { id: 'p3_2', name: 'الْأَرْنَبُ الْأَبْيَضُ', prompt: 'ضَعِي الْأَرْنَبَ الْأَبْيَضَ فِي مَكَانِهِ!', art: 'rabbit', x: 64, y: 76, w: 15 },
+                    { id: 'p3_3', name: 'شَجَرَةُ الصَّنَوْبَرِ', prompt: 'ضَعِي شَجَرَةَ الصَّنَوْبَرِ الطَّوِيلَةَ!', art: 'pineTree', x: 18, y: 54, w: 22 },
+                    { id: 'p3_4', name: 'الْفُطْرُ الْأَحْمَرُ', prompt: 'ضَعِي الْفُطْرَ الْأَحْمَرَ بِجَانِبِ الْعُشْبِ!', art: 'mushroom', x: 84, y: 78, w: 14 },
+                    { id: 'p3_5', name: 'الْغَيْمَةُ النَّاعِمَةُ', prompt: 'ضَعِي الْغَيْمَةَ النَّاعِمَةَ فِي السَّمَاءِ!', art: 'cloud', x: 56, y: 20, w: 20 }
+                ]
+            },
+            {
+                page: 4,
+                title: 'الْغَزَالُ عِنْدَ النَّهْرِ الصَّافِي',
+                theme: 'river',
+                keyword: 'نَهْر',
+                keywordSpoken: 'نَهْرْ',
+                keywordLetters: ['نَ', 'هْ', 'ر'],
+                keywordPhonetics: ['نُونْ، نَ', 'هَاءْ سَاكِنَة، أَهْ', 'رَاءْ، رَ'],
+                storyText: 'وَعِنْدَ النَّهْرِ الصَّافِي، اِبْتَسَمَتِ الْأَمِيرَةُ لِغَزَالٍ لَطِيفٍ يَشْرَبُ الْمَاءَ، بَيْنَمَا تَسْبَحُ الْبَطَّةُ الصَّفْرَاءُ وَالسَّمَكَةُ الْمُلَوَّنَةُ قُرْبَ شَجَرَةِ الصَّفْصَافِ.',
+                pieces: [
+                    { id: 'p4_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى قُرْبَ النَّهْرِ!', art: 'princess', x: 30, y: 58, w: 17 },
+                    { id: 'p4_2', name: 'الْغَزَالُ اللَّطِيفُ', prompt: 'ضَعِي الْغَزَالُ اللَّطِيفَ فِي مَكَانِهِ!', art: 'deer', x: 58, y: 58, w: 18 },
+                    { id: 'p4_3', name: 'شَجَرَةُ الصَّفْصَافِ', prompt: 'ضَعِي شَجَرَةَ الصَّفْصَافِ الْجَمِيلَةَ!', art: 'willowTree', x: 84, y: 48, w: 22 },
+                    { id: 'p4_4', name: 'الْبَطَّةُ الصَّفْرَاءُ', prompt: 'ضَعِي الْبَطَّةَ الصَّفْرَاءَ فَوْقَ مَاءِ النَّهْرِ!', art: 'duck', x: 24, y: 83, w: 15 },
+                    { id: 'p4_5', name: 'السَّمَكَةُ الْمُلَوَّنَةُ', prompt: 'ضَعِي السَّمَكَةَ الْمُلَوَّنَةَ دَاخِلَ النَّهْرِ!', art: 'fish', x: 64, y: 86, w: 14 }
+                ]
+            },
+            {
+                page: 5,
+                title: 'الْجِسْرُ الْخَشَبِيُّ وَالسُّلَحْفَاةُ',
+                theme: 'bridge',
+                keyword: 'جِسْر',
+                keywordSpoken: 'جِسْرْ',
+                keywordLetters: ['جِ', 'سْ', 'ر'],
+                keywordPhonetics: ['جِيمْ، جِ', 'سِينْ سَاكِنَة، أَسْ', 'رَاءْ، رَ'],
+                storyText: 'عَبَرَتِ الْأَمِيرَةُ الْجِسْرَ الْخَشَبِيَّ بِهُدُوءٍ، وَسَاعَدَتِ السُّلَحْفَاةَ الْحَكِيمَةَ قُرْبَ زَهْرَةِ اللُّوتُسِ وَشَجَرَةِ الْبَلُّوطِ الْكَبِيرَةِ.',
+                pieces: [
+                    { id: 'p5_1', name: 'الْجِسْرُ الْخَشَبِيُّ', prompt: 'ضَعِي الْجِسْرَ الْخَشَبِيَّ فَوْقَ النَّهْرِ أَوَّلًا!', art: 'bridge', x: 50, y: 74, w: 28 },
+                    { id: 'p5_2', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فَوْقَ الْجِسْرِ!', art: 'princess', x: 48, y: 50, w: 17 },
+                    { id: 'p5_3', name: 'السُّلَحْفَاةُ الْحَكِيمَةُ', prompt: 'ضَعِي السُّلَحْفَاةَ الْحَكِيمَةَ عَلَى الضَّفَّةِ!', art: 'turtle', x: 22, y: 66, w: 16 },
+                    { id: 'p5_4', name: 'شَجَرَةُ الْبَلُّوطِ', prompt: 'ضَعِي شَجَرَةَ الْبَلُّوطِ الْكَبِيرَةَ!', art: 'oakTree', x: 82, y: 50, w: 23 },
+                    { id: 'p5_5', name: 'زَهْرَةُ اللُّوتُسِ', prompt: 'ضَعِي زَهْرَةَ اللُّوتُسِ فَوْقَ الْمَاءِ!', art: 'lotus', x: 76, y: 86, w: 15 }
+                ]
+            },
+            {
+                page: 6,
+                title: 'تَلَّةُ السِّنْجَابِ وَالْبُومَةِ',
+                theme: 'hill',
+                keyword: 'طَيْر',
+                keywordSpoken: 'طَيْرْ',
+                keywordLetters: ['طَ', 'يْ', 'ر'],
+                keywordPhonetics: ['طَاءْ، طَ', 'يَاءْ سَاكِنَة، أَيْ', 'رَاءْ، رَ'],
+                storyText: 'فَوْقَ التَّلَّةِ، ضَحِكَتْ لَيْلَى مَعَ السِّنْجَابِ الْمَرِحِ وَالْبُومَةِ الذَّكِيَّةِ، وَقَطَفُوا مِنْ شَجَرَةِ التُّفَّاحِ وَمَلَؤُوا سَلَّةَ التُّوتِ اللَّذِيذِ.',
+                pieces: [
+                    { id: 'p6_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فَوْقَ التَّلَّةِ!', art: 'princess', x: 48, y: 66, w: 18 },
+                    { id: 'p6_2', name: 'السِّنْجَابُ الْمَرِحُ', prompt: 'ضَعِي السِّنْجَابَ الْمَرِحَ بِجَانِبِ لَيْلَى!', art: 'squirrel', x: 26, y: 74, w: 15 },
+                    { id: 'p6_3', name: 'الْبُومَةُ الذَّكِيَّةُ', prompt: 'ضَعِي الْبُومَةَ الذَّكِيَّةَ فَوْقَ الشَّجَرَةِ!', art: 'owl', x: 78, y: 34, w: 15 },
+                    { id: 'p6_4', name: 'شَجَرَةُ التُّفَّاحِ', prompt: 'ضَعِي شَجَرَةَ التُّفَّاحِ فِي مَكَانِهَا!', art: 'appleTree', x: 80, y: 64, w: 22 },
+                    { id: 'p6_5', name: 'سَلَّةُ التُّوتِ', prompt: 'ضَعِي سَلَّةَ التُّوتِ اللَّذِيذِ عَلَى الْعُشْبِ!', art: 'berryBasket', x: 64, y: 82, w: 14 }
+                ]
+            },
+            {
+                page: 7,
+                title: 'قَوْسُ قُزَحَ بَعْدَ الْمَطَرِ',
+                theme: 'rain',
+                keyword: 'قَوْس',
+                keywordSpoken: 'قَوْسْ',
+                keywordLetters: ['قَ', 'وْ', 'س'],
+                keywordPhonetics: ['قَافْ، قَ', 'وَاوْ سَاكِنَة، أَوْ', 'سِينْ، سَ'],
+                storyText: 'هَطَلَتْ قَطَرَاتُ مَطَرٍ خَفِيفَةٌ، فَفَتَحَتْ لَيْلَى مِظَلَّتَهَا الْوَرْدِيَّةَ، وَظَهَرَ قَوْسُ قُزَحَ فَوْقَ شَجَرَةِ النَّخِيلِ وَالضِّفْدَعِ الْأَخْضَرِ.',
+                pieces: [
+                    { id: 'p7_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا!', art: 'princess', x: 40, y: 70, w: 18 },
+                    { id: 'p7_2', name: 'قَوْسُ قُزَحَ', prompt: 'ضَعِي قَوْسَ قُزَحَ الْمُلَوَّنَ فِي السَّمَاءِ!', art: 'rainbow', x: 52, y: 26, w: 30 },
+                    { id: 'p7_3', name: 'الْمِظَلَّةُ الْوَرْدِيَّةُ', prompt: 'ضَعِي الْمِظَلَّةَ الْوَرْدِيَّةَ فَوْقَ الْأَمِيرَةِ!', art: 'umbrella', x: 24, y: 54, w: 16 },
+                    { id: 'p7_4', name: 'الضِّفْدَعُ الْأَخْضَرُ', prompt: 'ضَعِي الضِّفْدَعَ الْأَخْضَرَ عَلَى الْعُشْبِ!', art: 'frog', x: 64, y: 80, w: 14 },
+                    { id: 'p7_5', name: 'شَجَرَةُ النَّخِيلِ', prompt: 'ضَعِي شَجَرَةَ النَّخِيلِ الْعَالِيَةَ!', art: 'palmTree', x: 82, y: 56, w: 22 }
+                ]
+            },
+            {
+                page: 8,
+                title: 'كُوخُ الْحُرُوفِ السِّحْرِيُّ',
+                theme: 'cottage',
+                keyword: 'كُوخ',
+                keywordSpoken: 'كُوخْ',
+                keywordLetters: ['كُ', 'و', 'خ'],
+                keywordPhonetics: ['كَافْ، كُ', 'وَاوْ مَدّ، أُو', 'خَاءْ، خَ'],
+                storyText: 'وَصَلَتِ الْأَمِيرَةُ إِلَى الْكُوخِ الْخَشَبِيِّ بَيْنَ أَشْجَارِ اللَّيْمُونِ، فَرَحَّبَتْ بِهَا الْقِطَّةُ الْبَيْضَاءُ وَأَهْدَتْهَا كِتَابًا مُضِيئًا مَلِيئًا بِالْحُرُوفِ.',
+                pieces: [
+                    { id: 'p8_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى أَمَامَ الْكُوخِ!', art: 'princess', x: 38, y: 69, w: 18 },
+                    { id: 'p8_2', name: 'الْكُوخُ الْخَشَبِيُّ', prompt: 'ضَعِي الْكُوخَ الْخَشَبِيَّ الدَّافِئَ!', art: 'cottage', x: 74, y: 54, w: 25 },
+                    { id: 'p8_3', name: 'الْقِطَّةُ الْبَيْضَاءُ', prompt: 'ضَعِي الْقِطَّةَ الْبَيْضَاءَ اللَّطِيفَةَ!', art: 'cat', x: 58, y: 80, w: 14 },
+                    { id: 'p8_4', name: 'الْكِتَابُ الْمُضِيءُ', prompt: 'ضَعِي الْكِتَابَ الْمُضِيءَ السِّحْرِيَّ!', art: 'magicBook', x: 46, y: 34, w: 16 },
+                    { id: 'p8_5', name: 'شَجَرَةُ اللَّيْمُونِ', prompt: 'ضَعِي شَجَرَةَ اللَّيْمُونِ الصَّفْرَاءِ!', art: 'lemonTree', x: 16, y: 58, w: 22 }
+                ]
+            },
+            {
+                page: 9,
+                title: 'سَمَاءُ الْقَمَرِ وَالنُّجُومِ',
+                theme: 'night',
+                keyword: 'قَمَر',
+                keywordSpoken: 'قَمَرْ',
+                keywordLetters: ['قَ', 'مَ', 'ر'],
+                keywordPhonetics: ['قَافْ، قَ', 'مِيمْ، مَ', 'رَاءْ، رَ'],
+                storyText: 'حَلَّ الْمَسَاءُ الْهَادِئُ وَأَضَاءَ الْقَمَرُ الْمُبْتَسِمُ السَّمَاءَ، فَحَمَلَتْ لَيْلَى فَانُوسًا ذَهَبِيًّا بَيْنَ شَجَرَةِ الْيَاسَمِينِ وَالْيَرَاعَاتِ الْمُضِيئَةِ.',
+                pieces: [
+                    { id: 'p9_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى تَحْتَ ضَوْءِ الْقَمَرِ!', art: 'princess', x: 46, y: 69, w: 18 },
+                    { id: 'p9_2', name: 'الْقَمَرُ الْمُبْتَسِمُ', prompt: 'ضَعِي الْقَمَرَ الْمُبْتَسِمَ فِي السَّمَاءِ!', art: 'moon', x: 22, y: 22, w: 16 },
+                    { id: 'p9_3', name: 'الْفَانُوسُ الذَّهَبِيُّ', prompt: 'ضَعِي الْفَانُوسَ الذَّهَبِيَّ الْمُضِيءَ!', art: 'lantern', x: 28, y: 74, w: 13 },
+                    { id: 'p9_4', name: 'شَجَرَةُ الْيَاسَمِينِ', prompt: 'ضَعِي شَجَرَةَ الْيَاسَمِينِ الْعَطِرَةَ!', art: 'jasmineTree', x: 80, y: 56, w: 23 },
+                    { id: 'p9_5', name: 'الْيَرَاعَةُ الْمُضِيئَةُ', prompt: 'ضَعِي الْيَرَاعَةَ الْمُضِيئَةَ فِي السَّمَاءِ!', art: 'firefly', x: 60, y: 32, w: 14 }
+                ]
+            },
+            {
+                page: 10,
+                title: 'حَفْلَةُ الْأَصْدِقَاءِ الْكُبْرَى',
+                theme: 'party',
+                keyword: 'فَرَح',
+                keywordSpoken: 'فَرَحْ',
+                keywordLetters: ['فَ', 'رَ', 'ح'],
+                keywordPhonetics: ['فَاءْ، فَ', 'رَاءْ، رَ', 'حَاءْ، حَ'],
+                storyText: 'وَفِي النِّهَايَةِ، اِجْتَمَعَ كُلُّ الْأَصْدِقَاءِ تَحْتَ شَجَرَةِ الْأُمْنِيَاتِ مَعَ الْأَمِيرِ الصَّغِيرِ وَالْبَالُونَاتِ الْمُلَوَّنَةِ وَكَعْكَةِ الْفَرَحِ، وَقَرَأَتْ لَيْلَى قِصَّتَهَا بِسَعَادَةٍ!',
+                pieces: [
+                    { id: 'p10_1', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'ضَعِي الْأَمِيرَةَ لَيْلَى فِي حَفْلَةِ الْفَرَحِ!', art: 'princess', x: 36, y: 69, w: 18 },
+                    { id: 'p10_2', name: 'الْأَمِيرُ الصَّغِيرُ', prompt: 'ضَعِي الْأَمِيرَ الصَّغِيرَ بِجَانِبِ الْأَمِيرَةِ!', art: 'prince', x: 60, y: 69, w: 17 },
+                    { id: 'p10_3', name: 'كَعْكَةُ الْفَرَحِ', prompt: 'ضَعِي كَعْكَةَ الْفَرَحِ اللَّذِيذَةَ!', art: 'cake', x: 48, y: 82, w: 15 },
+                    { id: 'p10_4', name: 'الْبَالُونَاتُ الْمُلَوَّنَةُ', prompt: 'ضَعِي الْبَالُونَاتِ الْمُلَوَّنَةَ فِي الْهَوَاءِ!', art: 'balloons', x: 20, y: 40, w: 17 },
+                    { id: 'p10_5', name: 'شَجَرَةُ الْأُمْنِيَاتِ', prompt: 'ضَعِي شَجَرَةَ الْأُمْنِيَاتِ السِّحْرِيَّةَ!', art: 'wishTree', x: 82, y: 54, w: 24 }
+                ]
+            }
+        ];
+
+        /* =====================================================================
+           4. حالة التطبيق والتخزين المحلي
+           ===================================================================== */
+        const state = {
+            currentPageIdx: 0,
+            placedPieces: {}, // { pieceId: true }
+            completedPages: {}, // { pageNum: true }
+            selectedTapPieceId: null,
+            activeReadingToken: 0,
+
+            // إعدادات الصوت
+            voiceEngine: 'nabra',
+            speechRate: 0.92,
+            selectedNativeVoiceURI: '',
+            nabraStatus: 'idle',
+            nabraDevice: '',
+            nabraProgress: 0,
+            nabraErrorMsg: '',
+
+            // حالة الكتابة والتسجيل في نافذة كلمة الصفحة
+            writeColor: '#ec4899',
+            writeRainbow: false,
+            writeHue: 330,
+            writePalmOnly: false,
+            writeStrokes: [],
+            isWriting: false,
+            currentWriteStroke: null,
+            wordRecordings: {},
+            activeRecorder: null,
+            activeAudioEl: null
+        };
+
+        // تحميل التقدم المحفوظ
+        try {
+            const saved = localStorage.getItem('princess_story_puzzle_v1');
+            if (saved) {
+                const p = JSON.parse(saved);
+                state.placedPieces = p.placedPieces || {};
+                state.completedPages = p.completedPages || {};
+                if (typeof p.currentPageIdx === 'number') state.currentPageIdx = Math.min(9, Math.max(0, p.currentPageIdx));
+                if (p.voiceEngine) state.voiceEngine = p.voiceEngine;
+                if (p.speechRate) state.speechRate = p.speechRate;
+                if (p.selectedNativeVoiceURI) state.selectedNativeVoiceURI = p.selectedNativeVoiceURI;
+            }
+        } catch (e) {}
+
+        function saveState() {
+            try {
+                localStorage.setItem('princess_story_puzzle_v1', JSON.stringify({
+                    placedPieces: state.placedPieces,
+                    completedPages: state.completedPages,
+                    currentPageIdx: state.currentPageIdx,
+                    voiceEngine: state.voiceEngine,
+                    speechRate: state.speechRate,
+                    selectedNativeVoiceURI: state.selectedNativeVoiceURI
+                }));
+            } catch (e) {}
+            updateGlobalCounters();
+        }
+
+        function getTotalPlacedCount() {
+            let count = 0;
+            STORY_PAGES.forEach(pg => {
+                pg.pieces.forEach(pc => {
+                    if (state.placedPieces[pc.id]) count++;
+                });
+            });
+            return count;
+        }
+
+        function updateGlobalCounters() {
+            const totalPieces = getTotalPlacedCount();
+            const pagesDone = Object.keys(state.completedPages).length;
+            const counterEl = document.getElementById('totalPiecesCounter');
+            if (counterEl) counterEl.textContent = `${totalPieces} / 50 قطعة`;
+
+            const wText = document.getElementById('welcomeProgressText');
+            const wBar = document.getElementById('welcomeProgressBar');
+            if (wText) wText.textContent = `${pagesDone} من 10 صفحات (${totalPieces} / 50 قطعة)`;
+            if (wBar) wBar.style.width = `${Math.round((totalPieces / 50) * 100)}%`;
+        }
+
+        /* =====================================================================
+           5. نظام الصوت المتكامل (مؤثرات Web Audio + Nabra-TTS + iPadOS Voices)
+           ===================================================================== */
+        let audioCtx = null;
+        let nabraTTS = null;
+        const nabraCache = new Map();
+        let activeNabraSource = null;
+        let speechToken = 0;
+        let arabicVoice = null;
+        let availableArabicVoices = [];
+        let allDeviceVoices = [];
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playTone(freq, duration = 0.14, type = 'sine', vol = 0.14, delay = 0) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {}
+        }
+
+        function playPopSound() { playTone(520, 0.1, 'sine', 0.12); }
+        function playWrongSound() {
+            playTone(230, 0.14, 'triangle', 0.14, 0);
+            playTone(185, 0.18, 'triangle', 0.14, 0.11);
+        }
+        function playSnapSound() {
+            playTone(523.25, 0.12, 'sine', 0.14, 0);
+            playTone(659.25, 0.14, 'sine', 0.14, 0.07);
+            playTone(783.99, 0.2, 'sine', 0.16, 0.14);
+        }
+        function playFanfare() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                playTone(f, 0.24, 'triangle', 0.15, i * 0.1);
+            });
+        }
+
+        // تحميل مكتبة Nabra-TTS العربية الذكية مع fallback آمن
+        async function loadNabraEngine(forceRetry = false) {
+            if (state.nabraStatus === 'loading') return;
+            if (state.nabraStatus === 'ready' && !forceRetry) return;
+
+            state.nabraStatus = 'loading';
+            state.nabraProgress = 5;
+            state.nabraErrorMsg = '';
+            updateVoiceUI();
+
+            try {
+                const mod = await import('https://cdn.jsdelivr.net/npm/nabra-tts@0/+esm');
+                const NabraTTS = mod.NabraTTS;
+                if (!NabraTTS) throw new Error('لم يتم العثور على NabraTTS');
+
+                const onProg = ({ loaded, total }) => {
+                    if (total > 0) {
+                        state.nabraProgress = Math.min(99, Math.round((loaded / total) * 100));
+                        updateVoiceUI();
+                    }
+                };
+
+                try {
+                    nabraTTS = await NabraTTS.load({ dtype: 'fp16', device: 'auto', worker: true, cache: true, onProgress: onProg });
+                } catch (err1) {
+                    nabraTTS = await NabraTTS.load({ dtype: 'fp16', device: 'wasm', worker: false, cache: false, onProgress: onProg });
+                }
+
+                state.nabraStatus = 'ready';
+                state.nabraProgress = 100;
+                state.nabraDevice = nabraTTS.device || 'wasm';
+                updateVoiceUI();
+                showToast('✨ تم تجهيز صوت نبرة العربي الفصيح بنجاح!');
+            } catch (err) {
+                console.warn('Nabra load failed:', err);
+                state.nabraStatus = 'error';
+                state.nabraErrorMsg = 'يعمل الآن صوت الآيباد المدمج (لتفعيل صوت نبرة الذكي، افتحي الملف عبر رابط https في Safari).';
+                updateVoiceUI();
+            }
+        }
+
+        async function generateNabraBuffer(text, speed) {
+            const key = `${text}|${speed.toFixed(2)}`;
+            if (nabraCache.has(key)) return nabraCache.get(key);
+            if (!nabraTTS) return null;
+
+            const { audio, sampleRate } = await nabraTTS.generate(text, { speed });
+            initAudio();
+            if (!audioCtx) return null;
+            const buf = audioCtx.createBuffer(1, audio.length, sampleRate || 24000);
+            buf.getChannelData(0).set(audio);
+            if (nabraCache.size > 60) {
+                const firstKey = nabraCache.keys().next().value;
+                nabraCache.delete(firstKey);
+            }
+            nabraCache.set(key, buf);
+            return buf;
+        }
+
+        function playBuffer(buf) {
+            return new Promise((resolve) => {
+                if (!buf || !audioCtx) { resolve(); return; }
+                try {
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = buf;
+                    src.connect(audioCtx.destination);
+                    activeNabraSource = src;
+                    src.onended = () => {
+                        if (activeNabraSource === src) activeNabraSource = null;
+                        resolve();
+                    };
+                    src.start(0);
+                } catch (e) { resolve(); }
+            });
+        }
+
+        function stopAllSpeech() {
+            speechToken++;
+            state.activeReadingToken++;
+            if (activeNabraSource) {
+                try { activeNabraSource.stop(); } catch (e) {}
+                activeNabraSource = null;
+            }
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            document.querySelectorAll('.story-word.reading-now').forEach(el => el.classList.remove('reading-now'));
+        }
+
+        function isArabicVoice(v) {
+            if (!v) return false;
+            const lang = (v.lang || '').toLowerCase().replace('_', '-');
+            const name = (v.name || '').toLowerCase();
+            if (lang === 'ar' || lang.startsWith('ar-')) return true;
+            return /arabic|العربية|maged|majed|laila|mariam|tariq|hoda|salma|ماجد|ليلى|مريم|طارق/.test(name);
+        }
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices() || [];
+            allDeviceVoices = voices;
+            availableArabicVoices = voices.filter(isArabicVoice);
+
+            const score = (v) => {
+                const n = (v.name || '').toLowerCase();
+                let s = 0;
+                if (n.includes('enhanced') || n.includes('premium') || n.includes('siri') || n.includes('محسن') || n.includes('محسّن')) s += 50;
+                if (n.includes('maged') || n.includes('laila') || n.includes('mariam') || n.includes('ماجد') || n.includes('ليلى')) s += 30;
+                if ((v.lang || '').toLowerCase().includes('sa')) s += 15;
+                return s;
+            };
+            availableArabicVoices.sort((a, b) => score(b) - score(a));
+
+            if (state.selectedNativeVoiceURI) {
+                arabicVoice = voices.find(v => v.voiceURI === state.selectedNativeVoiceURI) || availableArabicVoices[0] || null;
+            } else {
+                arabicVoice = availableArabicVoices[0] || null;
+            }
+            renderNativeVoicesList();
+        }
+
+        function renderNativeVoicesList() {
+            const box = document.getElementById('nativeVoicesList');
+            if (!box) return;
+            box.innerHTML = '';
+
+            const autoBtn = document.createElement('button');
+            const isAuto = !state.selectedNativeVoiceURI;
+            autoBtn.className = `w-full text-right px-3 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-center justify-between ${isAuto ? 'bg-teal-600 text-white border-teal-700' : 'bg-white text-slate-700 border-slate-200'}`;
+            autoBtn.innerHTML = `<span>✨ تلقائي (أفضل صوت عربي)</span><span>${isAuto ? '✓' : '🔊'}</span>`;
+            autoBtn.onclick = () => selectNativeVoice('');
+            box.appendChild(autoBtn);
+
+            const list = availableArabicVoices.length ? availableArabicVoices : allDeviceVoices.slice(0, 10);
+            list.forEach(v => {
+                const sel = state.selectedNativeVoiceURI === v.voiceURI;
+                const btn = document.createElement('button');
+                btn.className = `w-full text-right px-3 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-center justify-between ${sel ? 'bg-teal-600 text-white border-teal-700' : 'bg-white text-slate-700 border-slate-200'}`;
+                btn.innerHTML = `<span class="truncate">${v.name} (${v.lang})</span><span>${sel ? '✓' : '🔊'}</span>`;
+                btn.onclick = () => selectNativeVoice(v.voiceURI);
+                box.appendChild(btn);
+            });
+        }
+
+        function selectNativeVoice(uri) {
+            playPopSound();
+            state.selectedNativeVoiceURI = uri;
+            state.voiceEngine = 'native';
+            loadVoices();
+            saveState();
+            updateVoiceUI();
+            speakNativeArabic('مَرْحَبًا يَا أَمِيرَةُ! أَنَا صَوْتُ الْقِصَّةِ.', state.speechRate);
+        }
+
+        function refreshNativeVoices() {
+            playPopSound();
+            if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+            loadVoices();
+            setTimeout(loadVoices, 400);
+            showToast('تم تحديث قائمة أصوات الآيباد 🔄');
+        }
+
+        function speakNativeArabic(text, rate = 0.9) {
+            return new Promise((resolve) => {
+                if (!('speechSynthesis' in window)) { resolve(); return; }
+                try {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = arabicVoice ? arabicVoice.lang : 'ar-SA';
+                    if (arabicVoice) u.voice = arabicVoice;
+                    u.rate = Math.max(0.7, Math.min(1.15, rate));
+                    u.pitch = 1.05;
+                    let done = false;
+                    const fin = () => { if (!done) { done = true; resolve(); } };
+                    u.onend = fin;
+                    u.onerror = fin;
+                    setTimeout(fin, Math.max(2000, text.length * 130));
+                    window.speechSynthesis.speak(u);
+                } catch (e) { resolve(); }
+            });
+        }
+
+        async function speakArabic(text, customRate = null) {
+            if (!text) return;
+            stopAllSpeech();
+            const myToken = speechToken;
+            const rate = customRate || state.speechRate || 0.92;
+
+            if (state.voiceEngine === 'nabra' && state.nabraStatus === 'ready' && nabraTTS) {
+                try {
+                    const buf = await generateNabraBuffer(text, rate);
+                    if (myToken !== speechToken) return;
+                    if (buf) {
+                        await playBuffer(buf);
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Nabra speak fallback:', e);
+                }
+            }
+            if (myToken !== speechToken) return;
+            await speakNativeArabic(text, rate);
+        }
+
+        async function speakSequence(items, pauseMs = 260) {
+            stopAllSpeech();
+            const myToken = speechToken;
+            for (const txt of items) {
+                if (myToken !== speechToken) return;
+                const rate = state.speechRate || 0.92;
+                if (state.voiceEngine === 'nabra' && state.nabraStatus === 'ready' && nabraTTS) {
+                    try {
+                        const buf = await generateNabraBuffer(txt, rate);
+                        if (myToken !== speechToken) return;
+                        if (buf) await playBuffer(buf);
+                        else await speakNativeArabic(txt, rate);
+                    } catch (e) {
+                        await speakNativeArabic(txt, rate);
+                    }
+                } else {
+                    await speakNativeArabic(txt, rate);
+                }
+                if (myToken !== speechToken) return;
+                await new Promise(r => setTimeout(r, pauseMs));
+            }
+        }
+
+        function updateVoiceUI() {
+            const icon = document.getElementById('voiceStatusIcon');
+            const txt = document.getElementById('voiceStatusText');
+            const badge = document.getElementById('nabraBadge');
+            const progWrap = document.getElementById('nabraProgWrap');
+            const progFill = document.getElementById('nabraProgFill');
+            const retryBtn = document.getElementById('retryNabraBtn');
+            const errTxt = document.getElementById('nabraErrText');
+
+            if (state.voiceEngine === 'native') {
+                icon.textContent = '📱'; txt.textContent = 'صوت الآيباد';
+            } else if (state.nabraStatus === 'loading') {
+                icon.textContent = '⏳'; txt.textContent = `نبرة ${state.nabraProgress}%`;
+            } else if (state.nabraStatus === 'ready') {
+                icon.textContent = '🎙️'; txt.textContent = 'صوت نبرة ✨';
+            } else {
+                icon.textContent = '🎙️'; txt.textContent = 'صوت عربي';
+            }
+
+            if (badge) {
+                if (state.nabraStatus === 'loading') {
+                    badge.textContent = `جاري التحميل ${state.nabraProgress}%`;
+                    progWrap.classList.remove('hidden');
+                    progFill.style.width = `${state.nabraProgress}%`;
+                    retryBtn.classList.add('hidden');
+                    errTxt.classList.add('hidden');
+                } else if (state.nabraStatus === 'ready') {
+                    badge.textContent = `جاهز (${state.nabraDevice}) ✓`;
+                    progWrap.classList.add('hidden');
+                    retryBtn.classList.add('hidden');
+                    errTxt.classList.add('hidden');
+                } else if (state.nabraStatus === 'error') {
+                    badge.textContent = 'صوت احتياطي';
+                    progWrap.classList.add('hidden');
+                    retryBtn.classList.remove('hidden');
+                    errTxt.textContent = state.nabraErrorMsg;
+                    errTxt.classList.remove('hidden');
+                }
+            }
+
+            const onTeal = 'bg-teal-600 text-white border-teal-700';
+            const offBtn = 'bg-white text-slate-600 border-slate-200';
+            document.getElementById('btnEngNabra').className = `py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.voiceEngine === 'nabra' ? onTeal : offBtn}`;
+            document.getElementById('btnEngNative').className = `py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.voiceEngine === 'native' ? onTeal : offBtn}`;
+
+            const onPink = 'bg-pink-500 text-white border-pink-600';
+            document.getElementById('rateSlow').className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate <= 0.85 ? onPink : offBtn}`;
+            document.getElementById('rateMed').className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate > 0.85 && state.speechRate < 1.0 ? onPink : offBtn}`;
+            document.getElementById('rateFast').className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate >= 1.0 ? onPink : offBtn}`;
+        }
+
+        function openVoiceModal() {
+            playPopSound();
+            loadVoices();
+            updateVoiceUI();
+            document.getElementById('voiceModal').classList.remove('hidden');
+        }
+        function closeVoiceModal() { document.getElementById('voiceModal').classList.add('hidden'); }
+        function selectVoiceEngine(eng) {
+            playPopSound();
+            state.voiceEngine = eng;
+            saveState();
+            updateVoiceUI();
+            if (eng === 'nabra' && state.nabraStatus !== 'ready') loadNabraEngine(true);
+        }
+        function setSpeechRate(r) {
+            playPopSound();
+            state.speechRate = r;
+            saveState();
+            updateVoiceUI();
+        }
+
+        /* =====================================================================
+           6. التنقل بين الشاشات
+           ===================================================================== */
+        function showScreen(name) {
+            stopAllSpeech();
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('storyScreen').classList.add('hidden');
+            document.getElementById('bigJigsawScreen').classList.add('hidden');
+            const backBtn = document.getElementById('backHomeBtn');
+
+            if (name === 'welcome') {
+                document.getElementById('welcomeScreen').classList.remove('hidden');
+                backBtn.classList.add('hidden');
+                updateGlobalCounters();
+            } else if (name === 'story') {
+                document.getElementById('storyScreen').classList.remove('hidden');
+                document.getElementById('storyScreen').classList.add('flex');
+                backBtn.classList.remove('hidden');
+                renderCurrentPage(false);
+            } else if (name === 'bigJigsaw') {
+                document.getElementById('bigJigsawScreen').classList.remove('hidden');
+                document.getElementById('bigJigsawScreen').classList.add('flex');
+                backBtn.classList.remove('hidden');
+                requestAnimationFrame(() => initBigJigsawPuzzle());
+            }
+        }
+
+        function startStoryAdventure() {
+            initAudio();
+            playPopSound();
+            showScreen('story');
+            renderCurrentPage(true);
+        }
+
+        function openBigJigsawScreen() {
+            initAudio();
+            playPopSound();
+            showScreen('bigJigsaw');
+            speakArabic('هَيَّا نُرَكِّبْ بَازِلَ الْخَمْسِينَ قِطْعَةً الْكَبِيرَ مَعًا!');
+        }
+
+        /* =====================================================================
+           7. محرك القصة التفاعلية (10 صفحات × 5 قطع = 50 قطعة مع توجيه صوتي)
+           ===================================================================== */
+        function getArabicPageNum(n) {
+            const nums = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠'];
+            return nums[n - 1] || String(n);
+        }
+
+        function getNextUnplacedPiece(pageObj) {
+            return pageObj.pieces.find(pc => !state.placedPieces[pc.id]) || null;
+        }
+
+        function goToPage(idx) {
+            if (idx < 0 || idx >= STORY_PAGES.length) return;
+            playPopSound();
+            state.currentPageIdx = idx;
+            state.selectedTapPieceId = null;
+            saveState();
+            renderCurrentPage(true);
+        }
+
+        function goNextPageOrCelebrate() {
+            playPopSound();
+            if (state.currentPageIdx < STORY_PAGES.length - 1) {
+                goToPage(state.currentPageIdx + 1);
+            } else {
+                playFanfare();
+                launchConfetti();
+                document.getElementById('storyFinishModal').classList.remove('hidden');
+                speakArabic('مَا شَاءَ اللَّهُ! أَكْمَلْتِ جَمِيعَ صَفَحَاتِ قِصَّةِ الْأَمِيرَةِ لَيْلَى بِنَجَاحٍ رَائِعٍ!');
+            }
+        }
+
+        function closeStoryFinishModal() {
+            document.getElementById('storyFinishModal').classList.add('hidden');
+        }
+
+        function resetCurrentPage() {
+            playPopSound();
+            const pg = STORY_PAGES[state.currentPageIdx];
+            pg.pieces.forEach(pc => { delete state.placedPieces[pc.id]; });
+            delete state.completedPages[pg.page];
+            state.selectedTapPieceId = null;
+            saveState();
+            renderCurrentPage(true);
+        }
+
+        function renderPagesNavStrip() {
+            const strip = document.getElementById('pagesNavStrip');
+            strip.innerHTML = '';
+            STORY_PAGES.forEach((pg, idx) => {
+                const isDone = pg.pieces.every(pc => state.placedPieces[pc.id]);
+                const isCurr = idx === state.currentPageIdx;
+                const btn = document.createElement('button');
+                btn.onclick = () => goToPage(idx);
+                btn.className = `shrink-0 px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center gap-1 ${
+                    isCurr
+                        ? 'bg-purple-600 text-white border-purple-700 shadow'
+                        : isDone
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                            : 'bg-white text-slate-600 border-slate-200'
+                }`;
+                btn.innerHTML = `<span>${getArabicPageNum(pg.page)}</span>${isDone ? '<span>✓</span>' : ''}`;
+                strip.appendChild(btn);
+            });
+        }
+
+        function renderCurrentPage(shouldSpeakPrompt = true) {
+            const pg = STORY_PAGES[state.currentPageIdx];
+            const placedCount = pg.pieces.filter(pc => state.placedPieces[pc.id]).length;
+            const allPlaced = placedCount === pg.pieces.length;
+            const nextPiece = getNextUnplacedPiece(pg);
+
+            // تحديث العناوين وشريط الصفحات
+            document.getElementById('pageNumberBadge').textContent = `الصفحة ${getArabicPageNum(pg.page)} من ١٠`;
+            document.getElementById('pageTitleText').textContent = pg.title;
+            document.getElementById('pagePiecesStatus').textContent = `${placedCount} / ${pg.pieces.length} قطع`;
+            document.getElementById('pageKeywordDisplay').textContent = pg.keyword;
+            document.getElementById('practiceWordBtnLabel').textContent = `اكتبي كلمة «${pg.keyword}»`;
+
+            // أزرار السابق والتالي
+            const prevBtn = document.getElementById('prevPageBtn');
+            prevBtn.disabled = state.currentPageIdx === 0;
+            prevBtn.classList.toggle('opacity-40', state.currentPageIdx === 0);
+            document.getElementById('nextPageBtnText').textContent =
+                state.currentPageIdx === STORY_PAGES.length - 1 ? 'إنهاء القصة 🏆' : 'الصفحة التالية';
+
+            renderPagesNavStrip();
+
+            // رسم خلفية المشهد
+            document.getElementById('sceneBackground').innerHTML = buildSceneBackdrop(pg.theme);
+            document.getElementById('sceneCompleteBadge').classList.toggle('hidden', !allPlaced);
+
+            // رسم الظلال والقطع المثبتة داخل الإطار
+            const slotsLayer = document.getElementById('sceneSlotsLayer');
+            slotsLayer.innerHTML = '';
+
+            pg.pieces.forEach(pc => {
+                const isPlaced = Boolean(state.placedPieces[pc.id]);
+                const isRequested = nextPiece && nextPiece.id === pc.id;
+
+                const slot = document.createElement('div');
+                slot.dataset.slotId = pc.id;
+                slot.style.left = `${pc.x}%`;
+                slot.style.top = `${pc.y}%`;
+                slot.style.width = `${pc.w}%`;
+                slot.className = `puzzle-slot ${isPlaced ? 'z-10' : 'z-20 cursor-pointer'} ${!isPlaced && isRequested ? 'slot-active-pulse' : ''}`;
+
+                if (isPlaced) {
+                    slot.innerHTML = `
+                        <div class="w-full h-full drop-shadow-md ${allPlaced ? 'animate-float' : ''}">
+                            ${ART[pc.art]}
+                        </div>
+                    `;
+                } else {
+                    slot.innerHTML = `
+                        <div class="puzzle-slot-silhouette w-full h-full relative">
+                            ${ART[pc.art]}
+                            ${isRequested ? `<span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-pink-600/95 text-white text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shadow">${pc.name}</span>` : ''}
+                        </div>
+                    `;
+                    // دعم النقر لوضع القطعة المختارة باللمس
+                    slot.onclick = () => {
+                        if (state.selectedTapPieceId) {
+                            attemptPlacePiece(state.selectedTapPieceId, pc.id);
+                        } else {
+                            playPopSound();
+                            speakArabic(pc.prompt);
+                        }
+                    };
+                }
+                slotsLayer.appendChild(slot);
+            });
+
+            // رسم صينية القطع الخارجية (مخلوطة بترتيب لطيف ثابت لكل صفحة)
+            const tray = document.getElementById('piecesTray');
+            tray.innerHTML = '';
+
+            const unplacedPieces = pg.pieces.filter(pc => !state.placedPieces[pc.id]);
+            if (unplacedPieces.length === 0) {
+                tray.innerHTML = `
+                    <div class="col-span-full bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 text-center flex flex-col items-center gap-2 animate-pop">
+                        <span class="text-4xl">🌟🎉🦋</span>
+                        <p class="font-title text-xl text-emerald-700">أحسنتِ! وضعتِ كل الشخصيات في مكانها!</p>
+                        <p class="text-sm font-bold text-slate-600">استمعي للقصة الآن ثم انتقلي للصفحة التالية.</p>
+                    </div>
+                `;
+            } else {
+                // عرض القطع بترتيب متنوع قليلاً ليكون البحث ممتعاً
+                const displayOrder = [...unplacedPieces].sort((a, b) => a.id.localeCompare(b.id));
+                displayOrder.forEach(pc => {
+                    const isRequested = nextPiece && nextPiece.id === pc.id;
+                    const isTapSel = state.selectedTapPieceId === pc.id;
+
+                    const card = document.createElement('div');
+                    card.dataset.pieceId = pc.id;
+                    card.className = `jigsaw-tray-piece bg-white border-4 border-purple-200 rounded-2xl p-2.5 flex flex-col items-center justify-center gap-1 shadow-sm ${
+                        isRequested ? 'requested' : ''
+                    } ${isTapSel ? 'selected-tap' : ''}`;
+
+                    card.innerHTML = `
+                        ${isRequested ? '<span class="absolute -top-2.5 -right-2 bg-pink-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow">ضعي هذه 👇</span>' : ''}
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 pointer-events-none flex items-center justify-center">
+                            ${ART[pc.art]}
+                        </div>
+                        <span class="text-xs sm:text-sm font-extrabold text-purple-900 text-center leading-tight pointer-events-none">${pc.name}</span>
+                    `;
+
+                    attachPieceDragHandlers(card, pc);
+                    tray.appendChild(card);
+                });
+            }
+
+            // تحديث شريط النداء الصوتي وصندوق قراءة القصة
+            const promptTextEl = document.getElementById('promptText');
+            const promptIconEl = document.getElementById('promptIcon');
+            const readerHeading = document.getElementById('readerHeading');
+            const readerControls = document.getElementById('readerAudioControls');
+            const storyTextBox = document.getElementById('storyTextContainer');
+
+            if (allPlaced) {
+                promptIconEl.textContent = '🎉';
+                promptTextEl.textContent = `ممتازة! اكتملت الصفحة ${getArabicPageNum(pg.page)} — استمعي الآن للقصة!`;
+                readerHeading.textContent = `قصة الصفحة ${getArabicPageNum(pg.page)}: ${pg.title}`;
+                readerControls.classList.remove('hidden');
+                renderHighlightedStoryText(pg.storyText);
+            } else {
+                promptIconEl.textContent = '🗣️';
+                promptTextEl.textContent = nextPiece.prompt;
+                readerHeading.textContent = 'أكملي وضع الشخصيات في الإطار لتُقرأ القصة!';
+                readerControls.classList.add('hidden');
+                storyTextBox.innerHTML = '<span class="text-slate-400 text-base sm:text-xl font-bold">ضعي جميع الشخصيات والأشجار داخل الإطار لتتفتّح قصة هذه الصفحة وتُقرأ لكِ! 🌸</span>';
+            }
+
+            if (shouldSpeakPrompt) {
+                setTimeout(() => {
+                    if (allPlaced) {
+                        readCurrentPageStory();
+                    } else if (nextPiece) {
+                        speakArabic(nextPiece.prompt);
+                    }
+                }, 260);
+            }
+        }
+
+        function repeatCurrentPrompt() {
+            const pg = STORY_PAGES[state.currentPageIdx];
+            const nextPiece = getNextUnplacedPiece(pg);
+            if (nextPiece) {
+                speakArabic(nextPiece.prompt);
+            } else {
+                readCurrentPageStory();
+            }
+        }
+
+        function renderHighlightedStoryText(text) {
+            const container = document.getElementById('storyTextContainer');
+            const words = text.split(/\s+/);
+            container.innerHTML = words
+                .map((w, idx) => `<span class="story-word" data-word-idx="${idx}">${w}</span>`)
+                .join(' ');
+        }
+
+        // قراءة القصة مع تظليل تفاعلي للكلمات (Karaoke Highlight)
+        async function readCurrentPageStory() {
+            const pg = STORY_PAGES[state.currentPageIdx];
+            renderHighlightedStoryText(pg.storyText);
+
+            stopAllSpeech();
+            const myReadToken = ++state.activeReadingToken;
+            const words = pg.storyText.split(/\s+/);
+            const wordEls = document.querySelectorAll('#storyTextContainer .story-word');
+
+            // تقدير توقيت تظليل الكلمات بشكل لطيف ومتزامن مع سرعة القراءة
+            const approxTotalMs = Math.max(4500, words.length * (460 / (state.speechRate || 0.92)));
+            const stepMs = approxTotalMs / Math.max(1, words.length);
+            let currentIdx = 0;
+
+            const highlightTimer = setInterval(() => {
+                if (myReadToken !== state.activeReadingToken) {
+                    clearInterval(highlightTimer);
+                    return;
+                }
+                wordEls.forEach(el => el.classList.remove('reading-now'));
+                if (wordEls[currentIdx]) {
+                    wordEls[currentIdx].classList.add('reading-now');
+                }
+                currentIdx++;
+                if (currentIdx >= wordEls.length) {
+                    clearInterval(highlightTimer);
+                }
+            }, stepMs);
+
+            await speakArabic(pg.storyText);
+
+            clearInterval(highlightTimer);
+            if (myReadToken === state.activeReadingToken) {
+                wordEls.forEach(el => el.classList.remove('reading-now'));
+            }
+        }
+
+        /* =====================================================================
+           8. نظام السحب والإفلات السلس لقلم Apple Pencil واللمس
+           ===================================================================== */
+        let activeDrag = null;
+
+        function attachPieceDragHandlers(cardEl, pieceObj) {
+            cardEl.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                initAudio();
+
+                const startX = e.clientX;
+                const startY = e.clientY;
+                let moved = false;
+
+                const ghost = document.getElementById('dragGhost');
+                ghost.innerHTML = `<div class="w-28 h-28 sm:w-32 sm:h-32">${ART[pieceObj.art]}</div>`;
+                ghost.style.left = `${startX}px`;
+                ghost.style.top = `${startY}px`;
+
+                activeDrag = {
+                    piece: pieceObj,
+                    cardEl,
+                    startX,
+                    startY,
+                    pointerId: e.pointerId
+                };
+
+                const onMove = (ev) => {
+                    if (!activeDrag) return;
+                    const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+                    if (!moved && dist > 6) {
+                        moved = true;
+                        ghost.classList.remove('hidden');
+                        cardEl.classList.add('opacity-35', 'scale-95');
+                    }
+                    if (moved) {
+                        ev.preventDefault();
+                        ghost.style.left = `${ev.clientX}px`;
+                        ghost.style.top = `${ev.clientY}px`;
+                        highlightNearestSlot(ev.clientX, ev.clientY, pieceObj.id);
+                    }
+                };
+
+                const onUp = (ev) => {
+                    window.removeEventListener('pointermove', onMove);
+                    window.removeEventListener('pointerup', onUp);
+                    window.removeEventListener('pointercancel', onUp);
+                    clearSlotHoverHighlights();
+                    ghost.classList.add('hidden');
+                    cardEl.classList.remove('opacity-35', 'scale-95');
+                    activeDrag = null;
+
+                    if (!moved) {
+                        // وضع النقر المباشر (اضغطي القطعة ثم مكانها)
+                        playPopSound();
+                        state.selectedTapPieceId = pieceObj.id;
+                        speakArabic(pieceObj.name);
+                        renderCurrentPage(false);
+                        return;
+                    }
+
+                    // التحقق من الإفلات قرب مكانها الصحيح داخل الإطار
+                    const frame = document.getElementById('storyFrame');
+                    const rect = frame.getBoundingClientRect();
+                    if (
+                        ev.clientX >= rect.left - 30 && ev.clientX <= rect.right + 30 &&
+                        ev.clientY >= rect.top - 30 && ev.clientY <= rect.bottom + 30
+                    ) {
+                        const relX = ((ev.clientX - rect.left) / rect.width) * 100;
+                        const relY = ((ev.clientY - rect.top) / rect.height) * 100;
+                        const d = Math.hypot(relX - pieceObj.x, relY - pieceObj.y);
+
+                        // مسافة التقاط مغناطيسية سخية ومريحة لعمر 5 سنوات
+                        if (d <= 19) {
+                            placePieceSuccess(pieceObj);
+                        } else {
+                            playWrongSound();
+                            cardEl.classList.add('animate-wiggle');
+                            setTimeout(() => cardEl.classList.remove('animate-wiggle'), 380);
+                            showToast(`اقتربتِ! ضعي «${pieceObj.name}» فوق ظلّها المضيء ✨`);
+                            speakArabic(pieceObj.prompt);
+                        }
+                    }
+                };
+
+                window.addEventListener('pointermove', onMove, { passive: false });
+                window.addEventListener('pointerup', onUp);
+                window.addEventListener('pointercancel', onUp);
+            });
+        }
+
+        function highlightNearestSlot(clientX, clientY, pieceId) {
+            clearSlotHoverHighlights();
+            const frame = document.getElementById('storyFrame');
+            const rect = frame.getBoundingClientRect();
+            const relX = ((clientX - rect.left) / rect.width) * 100;
+            const relY = ((clientY - rect.top) / rect.height) * 100;
+            const pg = STORY_PAGES[state.currentPageIdx];
+            const target = pg.pieces.find(p => p.id === pieceId);
+            if (!target) return;
+
+            if (Math.hypot(relX - target.x, relY - target.y) <= 19) {
+                const slotEl = document.querySelector(`[data-slot-id="${pieceId}"]`);
+                if (slotEl) slotEl.classList.add('hover-near');
+            }
+        }
+
+        function clearSlotHoverHighlights() {
+            document.querySelectorAll('.puzzle-slot.hover-near').forEach(el => el.classList.remove('hover-near'));
+        }
+
+        function attemptPlacePiece(selectedId, slotId) {
+            const pg = STORY_PAGES[state.currentPageIdx];
+            const pieceObj = pg.pieces.find(p => p.id === selectedId);
+            if (!pieceObj) return;
+
+            if (selectedId === slotId) {
+                placePieceSuccess(pieceObj);
+            } else {
+                playWrongSound();
+                showToast(`حاولي مرة أخرى! ابحثي عن ظل «${pieceObj.name}» ✨`);
+                speakArabic(pieceObj.prompt);
+            }
+        }
+
+        function placePieceSuccess(pieceObj) {
+            state.placedPieces[pieceObj.id] = true;
+            state.selectedTapPieceId = null;
+
+            const pg = STORY_PAGES[state.currentPageIdx];
+            const allDone = pg.pieces.every(pc => state.placedPieces[pc.id]);
+
+            if (allDone) {
+                state.completedPages[pg.page] = true;
+            }
+            saveState();
+            playSnapSound();
+            renderCurrentPage(false);
+
+            // حركة تثبيت سريعة للقطعة التي وُضعت للتو
+            const placedSlot = document.querySelector(`[data-slot-id="${pieceObj.id}"]`);
+            if (placedSlot) placedSlot.classList.add('animate-snap');
+
+            if (allDone) {
+                playFanfare();
+                launchConfetti();
+                showToast(`🎉 أحسنتِ! استمعي الآن لقصة الصفحة ${getArabicPageNum(pg.page)}!`);
+                setTimeout(() => {
+                    readCurrentPageStory();
+                }, 650);
+            } else {
+                const nextPiece = getNextUnplacedPiece(pg);
+                showToast(`🌟 ممتازة! وضعتِ «${pieceObj.name}» في مكانها!`);
+                if (nextPiece) {
+                    speakSequence([`أَحْسَنْتِ! ${pieceObj.name}`, nextPiece.prompt], 280);
+                }
+            }
+        }
+
+        /* =====================================================================
+           9. نافذة التدرب على كلمة الصفحة (تهجئة + تسجيل صوت + كتابة بقلم الآيباد)
+           ===================================================================== */
+        let wCanvas = null, wCtx = null, wWidth = 500, wHeight = 220, wListenersReady = false;
+
+        function speakPageKeyword() {
+            const pg = STORY_PAGES[state.currentPageIdx];
+            speakArabic(pg.keywordSpoken);
+        }
+
+        function speakPageKeywordSlow() {
+            const pg = STORY_PAGES[state.currentPageIdx];
+            speakSequence([...pg.keywordPhonetics, pg.keywordSpoken], 250);
+        }
+
+        function openWordPracticeModal() {
+            playPopSound();
+            const pg = STORY_PAGES[state.currentPageIdx];
+            document.getElementById('modalWordBig').textContent = pg.keyword;
+
+            const lBox = document.getElementById('modalWordLetters');
+            lBox.innerHTML = '';
+            pg.keywordLetters.forEach((ch, idx) => {
+                const b = document.createElement('button');
+                b.className = 'btn-bubbly bg-white border-2 border-purple-200 text-purple-700 font-black text-2xl px-3.5 py-1.5 rounded-xl';
+                b.textContent = ch;
+                b.onclick = () => {
+                    playPopSound();
+                    speakArabic(pg.keywordPhonetics[idx]);
+                };
+                lBox.appendChild(b);
+            });
+
+            updateWordRecButtons();
+            document.getElementById('wordPracticeModal').classList.remove('hidden');
+
+            requestAnimationFrame(() => {
+                initWriteCanvas();
+                resizeWriteCanvas();
+                clearWriteCanvas();
+            });
+
+            setTimeout(() => speakArabic(`اُكْتُبِي كَلِمَةَ ${pg.keywordSpoken} بِقَلَمِكِ السِّحْرِيِّ!`), 250);
+        }
+
+        function closeWordPracticeModal() {
+            stopWordRecording();
+            document.getElementById('wordPracticeModal').classList.add('hidden');
+        }
+
+        function initWriteCanvas() {
+            wCanvas = document.getElementById('writeCanvas');
+            if (!wCanvas) return;
+            wCtx = wCanvas.getContext('2d');
+            if (wListenersReady) return;
+
+            wCanvas.addEventListener('pointerdown', (e) => {
+                if (state.writePalmOnly && e.pointerType !== 'pen') return;
+                e.preventDefault();
+                wCanvas.setPointerCapture(e.pointerId);
+                const r = wCanvas.getBoundingClientRect();
+                const x = e.clientX - r.left, y = e.clientY - r.top;
+                const p = (e.pointerType === 'pen' && e.pressure > 0) ? Math.max(0.25, Math.min(1, e.pressure)) : 0.55;
+                state.isWriting = true;
+                state.currentWriteStroke = { color: state.writeColor, rainbow: state.writeRainbow, pts: [{ nx: x / wWidth, ny: y / wHeight, p, h: state.writeHue }] };
+                state.writeStrokes.push(state.currentWriteStroke);
+                redrawWriteCanvas();
+            }, { passive: false });
+
+            wCanvas.addEventListener('pointermove', (e) => {
+                if (!state.isWriting || !state.currentWriteStroke) return;
+                if (state.writePalmOnly && e.pointerType !== 'pen') return;
+                e.preventDefault();
+                const r = wCanvas.getBoundingClientRect();
+                const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+                for (const ev of evs) {
+                    const x = ev.clientX - r.left, y = ev.clientY - r.top;
+                    const p = (ev.pointerType === 'pen' && ev.pressure > 0) ? Math.max(0.25, Math.min(1, ev.pressure)) : 0.55;
+                    if (state.currentWriteStroke.rainbow) state.writeHue = (state.writeHue + 4) % 360;
+                    state.currentWriteStroke.pts.push({ nx: x / wWidth, ny: y / wHeight, p, h: state.writeHue });
+                }
+                redrawWriteCanvas();
+            }, { passive: false });
+
+            const endW = () => { state.isWriting = false; state.currentWriteStroke = null; };
+            wCanvas.addEventListener('pointerup', endW);
+            wCanvas.addEventListener('pointercancel', endW);
+            wListenersReady = true;
+        }
+
+        function resizeWriteCanvas() {
+            const wrap = document.getElementById('writeCanvasContainer');
+            if (!wrap || !wCanvas || !wCtx) return;
+            const r = wrap.getBoundingClientRect();
+            if (r.width < 10) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            wWidth = r.width; wHeight = r.height;
+            wCanvas.width = Math.round(wWidth * dpr);
+            wCanvas.height = Math.round(wHeight * dpr);
+            wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            redrawWriteCanvas();
+        }
+
+        function redrawWriteCanvas() {
+            if (!wCtx) return;
+            wCtx.clearRect(0, 0, wWidth, wHeight);
+            const pg = STORY_PAGES[state.currentPageIdx];
+            const fs = Math.min(wWidth * 0.28, wHeight * 0.62, 145);
+
+            // الظل المنقط للكلمة
+            wCtx.save();
+            wCtx.font = `800 ${fs}px 'Tajawal', sans-serif`;
+            wCtx.textAlign = 'center';
+            wCtx.textBaseline = 'middle';
+            wCtx.direction = 'rtl';
+            wCtx.fillStyle = 'rgba(124, 58, 237, 0.14)';
+            wCtx.fillText(pg.keyword, wWidth / 2, wHeight * 0.54);
+            wCtx.setLineDash([6, 6]);
+            wCtx.lineWidth = 2.2;
+            wCtx.strokeStyle = 'rgba(124, 58, 237, 0.42)';
+            wCtx.strokeText(pg.keyword, wWidth / 2, wHeight * 0.54);
+            wCtx.restore();
+
+            // خطوط الطفلة
+            wCtx.lineCap = 'round';
+            wCtx.lineJoin = 'round';
+            for (const st of state.writeStrokes) {
+                const pts = st.pts;
+                if (!pts.length) continue;
+                for (let i = 1; i < pts.length; i++) {
+                    const a = pts[i - 1], b = pts[i];
+                    wCtx.beginPath();
+                    wCtx.moveTo(a.nx * wWidth, a.ny * wHeight);
+                    wCtx.lineTo(b.nx * wWidth, b.ny * wHeight);
+                    wCtx.lineWidth = 9 + ((a.p + b.p) / 2) * 14;
+                    wCtx.strokeStyle = st.rainbow ? `hsl(${b.h}, 92%, 55%)` : st.color;
+                    wCtx.stroke();
+                }
+            }
+        }
+
+        function setWritePen(color, isRainbow, btn) {
+            playPopSound();
+            state.writeColor = color;
+            state.writeRainbow = isRainbow;
+            document.querySelectorAll('#wordPracticeModal .color-swatch').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function toggleWritePalm() {
+            playPopSound();
+            state.writePalmOnly = !state.writePalmOnly;
+            const btn = document.getElementById('writePalmBtn');
+            btn.textContent = state.writePalmOnly ? '✏️ قلم الآيباد فقط' : '✋ القلم + الإصبع';
+            btn.className = state.writePalmOnly
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-indigo-700 bg-indigo-600 text-white'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-slate-200 bg-white text-slate-600';
+        }
+
+        function clearWriteCanvas() {
+            playPopSound();
+            state.writeStrokes = [];
+            redrawWriteCanvas();
+        }
+
+        function celebrateWordWritten() {
+            playFanfare();
+            launchConfetti();
+            const pg = STORY_PAGES[state.currentPageIdx];
+            showToast(`🌟 ما شاء الله! خطّكِ في كلمة «${pg.keyword}» رائع!`);
+            speakArabic(`مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ ${pg.keywordSpoken} بِخَطٍّ جَمِيلٍ!`);
+            setTimeout(() => closeWordPracticeModal(), 900);
+        }
+
+        // تسجيل صوت الطفلة في نافذة الكلمة
+        async function toggleWordRecording() {
+            if (state.activeRecorder && state.activeRecorder.state === 'recording') {
+                stopWordRecording();
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                showToast('التسجيل الصوتي متاح عند فتح اللعبة في Safari 🎙️');
+                return;
+            }
+            try {
+                stopAllSpeech();
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const rec = new MediaRecorder(stream);
+                const chunks = [];
+                const pg = STORY_PAGES[state.currentPageIdx];
+
+                rec.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+                rec.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    state.activeRecorder = null;
+                    if (chunks.length) {
+                        const blob = new Blob(chunks, { type: rec.mimeType || 'audio/mp4' });
+                        if (state.wordRecordings[pg.page]) URL.revokeObjectURL(state.wordRecordings[pg.page]);
+                        state.wordRecordings[pg.page] = URL.createObjectURL(blob);
+                        playSnapSound();
+                        showToast('🎙️ تم تسجيل صوتكِ! اضغطي «اسمعي صوتكِ»');
+                    }
+                    updateWordRecButtons();
+                };
+                state.activeRecorder = rec;
+                rec.start();
+                updateWordRecButtons();
+                setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 5000);
+            } catch (e) {
+                showToast('يرجى السماح بالميكروفون لتسجيل النطق 🎙️');
+            }
+        }
+
+        function stopWordRecording() {
+            if (state.activeRecorder && state.activeRecorder.state === 'recording') {
+                try { state.activeRecorder.stop(); } catch (e) {}
+            }
+        }
+
+        function playWordRecording() {
+            const pg = STORY_PAGES[state.currentPageIdx];
+            const url = state.wordRecordings[pg.page];
+            if (!url) return;
+            stopAllSpeech();
+            const a = new Audio(url);
+            a.play().catch(() => {});
+        }
+
+        function updateWordRecButtons() {
+            const pg = STORY_PAGES[state.currentPageIdx];
+            const isRec = state.activeRecorder && state.activeRecorder.state === 'recording';
+            const hasRec = Boolean(state.wordRecordings[pg.page]);
+            const recBtn = document.getElementById('recWordBtn');
+            const recIcon = document.getElementById('recWordIcon');
+            const recText = document.getElementById('recWordText');
+            const playBtn = document.getElementById('playWordRecBtn');
+            if (!recBtn) return;
+
+            recBtn.classList.toggle('recording-pulse', isRec);
+            recIcon.textContent = isRec ? '⏹️' : '⏺️';
+            recText.textContent = isRec ? 'إيقاف' : 'سجّلي صوتكِ';
+            playBtn.classList.toggle('hidden', !hasRec || isRec);
+        }
+
+        /* =====================================================================
+           10. محرك تحدي بازل الجيكسو الحقيقي المكوّن من 50 قطعة متشابكة (10 × 5)
+           ===================================================================== */
+        const BIG_COLS = 10;
+        const BIG_ROWS = 5;
+        let bigCanvas = null, bigCtx = null;
+        let bigSourceCanvas = null; // الصورة السحرية المرسومة برمجياً للغابة والأميرة والطبيعة
+        let bigPieces = [];
+        let bigBoardRect = { x: 0, y: 0, w: 0, h: 0, pw: 0, ph: 0 };
+        let bigShowGhost = true;
+        let bigDraggingPiece = null;
+        let bigDragOffset = { x: 0, y: 0 };
+        let bigListenersReady = false;
+
+        // رسم لوحة فنية مبهجة وغنية جداً للأميرة والطبيعة والحيوانات والأشجار على كانفاس داخلي
+        function createBigArtworkCanvas(w, h) {
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const g = c.getContext('2d');
+
+            // 1. سماء زرقاء وردية دافئة
+            const sky = g.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, '#7dd3fc');
+            sky.addColorStop(0.55, '#fef9c3');
+            sky.addColorStop(1, '#dcfce7');
+            g.fillStyle = sky;
+            g.fillRect(0, 0, w, h);
+
+            // 2. قوس قزح كبير
+            const rbColors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
+            rbColors.forEach((col, i) => {
+                g.beginPath();
+                g.arc(w * 0.5, h * 0.78, w * 0.36 - i * 11, Math.PI, 0);
+                g.strokeStyle = col;
+                g.lineWidth = 11;
+                g.stroke();
+            });
+
+            // 3. شمس مبتسمة
+            g.fillStyle = '#fde047';
+            g.beginPath(); g.arc(w * 0.13, h * 0.19, w * 0.065, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#f59e0b'; g.lineWidth = 4; g.stroke();
+
+            // غيوم ناعمة
+            const drawCloud = (cx, cy, s) => {
+                g.fillStyle = 'rgba(255,255,255,0.9)';
+                g.beginPath();
+                g.arc(cx, cy, s, 0, Math.PI * 2);
+                g.arc(cx + s * 0.9, cy - s * 0.2, s * 1.15, 0, Math.PI * 2);
+                g.arc(cx + s * 1.9, cy, s * 0.9, 0, Math.PI * 2);
+                g.fill();
+            };
+            drawCloud(w * 0.34, h * 0.17, 20);
+            drawCloud(w * 0.72, h * 0.15, 24);
+
+            // 4. تلال خضراء
+            g.fillStyle = '#86efac';
+            g.beginPath();
+            g.moveTo(0, h * 0.62);
+            g.quadraticCurveTo(w * 0.25, h * 0.44, w * 0.52, h * 0.60);
+            g.quadraticCurveTo(w * 0.78, h * 0.45, w, h * 0.58);
+            g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+
+            // أرض أمامية
+            g.fillStyle = '#4ade80';
+            g.beginPath();
+            g.moveTo(0, h * 0.70);
+            g.quadraticCurveTo(w * 0.5, h * 0.62, w, h * 0.72);
+            g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+
+            // 5. نهر أزرق لامع
+            g.fillStyle = '#38bdf8';
+            g.beginPath();
+            g.moveTo(0, h * 0.85);
+            g.quadraticCurveTo(w * 0.32, h * 0.76, w * 0.62, h * 0.87);
+            g.quadraticCurveTo(w * 0.82, h * 0.94, w, h * 0.83);
+            g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+
+            // 6. قصر وردي رائع على اليمين
+            const cx = w * 0.76, cy = h * 0.42;
+            g.fillStyle = '#fbcfe8';
+            g.fillRect(cx - 56, cy, 112, 108);
+            g.fillStyle = '#f472b6';
+            g.fillRect(cx - 78, cy - 18, 32, 126);
+            g.fillRect(cx + 46, cy - 18, 32, 126);
+            g.fillStyle = '#9333ea';
+            const tri = (x1, y1, x2, y2, x3, y3) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.closePath(); g.fill(); };
+            tri(cx - 84, cy - 18, cx - 62, cy - 66, cx - 40, cy - 18);
+            tri(cx + 40, cy - 18, cx + 62, cy - 66, cx + 84, cy - 18);
+            g.fillStyle = '#ec4899';
+            tri(cx - 32, cy, cx, cy - 58, cx + 32, cy);
+            g.fillStyle = '#6b21a8';
+            g.beginPath(); g.arc(cx, cy + 108, 22, Math.PI, 0); g.fill();
+
+            // 7. أشجار طبيعة كثيرة ومتنوعة (تفاح، كرز، صنوبر)
+            const drawFruitTree = (tx, ty, crownCol, fruitCol) => {
+                g.fillStyle = '#92400e'; g.fillRect(tx - 11, ty, 22, 62);
+                g.fillStyle = crownCol;
+                g.beginPath(); g.arc(tx, ty - 18, 38, 0, Math.PI * 2); g.arc(tx - 24, ty, 26, 0, Math.PI * 2); g.arc(tx + 24, ty, 26, 0, Math.PI * 2); g.fill();
+                g.fillStyle = fruitCol;
+                [[-14, -18], [14, -22], [0, -2], [-20, 4], [20, 2]].forEach(([dx, dy]) => {
+                    g.beginPath(); g.arc(tx + dx, ty + dy, 6, 0, Math.PI * 2); g.fill();
+                });
+            };
+            drawFruitTree(w * 0.11, h * 0.56, '#16a34a', '#ef4444');
+            drawFruitTree(w * 0.26, h * 0.53, '#f472b6', '#ffffff');
+            drawFruitTree(w * 0.91, h * 0.58, '#22c55e', '#fde047');
+
+            // 8. الأميرة ليلى في المنتصف
+            const px = w * 0.48, py = h * 0.56;
+            g.fillStyle = '#5c2d16'; g.beginPath(); g.arc(px, py - 12, 30, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#ec4899';
+            g.beginPath(); g.moveTo(px - 18, py + 12); g.lineTo(px + 18, py + 12); g.lineTo(px + 42, py + 94); g.lineTo(px - 42, py + 94); g.closePath(); g.fill();
+            g.fillStyle = '#fed7aa'; g.beginPath(); g.arc(px, py - 10, 22, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#facc15'; tri(px - 16, py - 28, px, py - 50, px + 16, py - 28);
+            g.fillStyle = '#1e293b'; g.beginPath(); g.arc(px - 7, py - 12, 3, 0, Math.PI * 2); g.arc(px + 7, py - 12, 3, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#be185d'; g.lineWidth = 2.5; g.beginPath(); g.arc(px, py - 5, 7, 0.2, Math.PI - 0.2); g.stroke();
+
+            // 9. أرنب + غزال + فراشات + أزهار ملونة
+            // أرنب أبيض
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.ellipse(w * 0.36, h * 0.75, 18, 20, 0, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(w * 0.36, h * 0.69, 14, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.ellipse(w * 0.34, h * 0.63, 5, 13, 0, 0, Math.PI * 2); g.ellipse(w * 0.38, h * 0.63, 5, 13, 0, 0, Math.PI * 2); g.fill();
+
+            // فراشات ملونة
+            [[0.36, 0.38, '#facc15'], [0.60, 0.34, '#ec4899'], [0.22, 0.32, '#a855f7']].forEach(([fx, fy, fc]) => {
+                g.fillStyle = fc;
+                g.beginPath(); g.arc(w * fx - 10, h * fy, 11, 0, Math.PI * 2); g.arc(w * fx + 10, h * fy, 11, 0, Math.PI * 2); g.fill();
+                g.fillStyle = '#4c1d95'; g.fillRect(w * fx - 2, h * fy - 10, 4, 22);
+            });
+
+            // أزهار في المقدمة
+            for (let i = 0; i < 12; i++) {
+                const fx = w * (0.06 + i * 0.082);
+                const fy = h * (0.78 + (i % 2) * 0.04);
+                g.fillStyle = ['#ec4899', '#facc15', '#a855f7', '#fb7185'][i % 4];
+                g.beginPath(); g.arc(fx, fy, 8, 0, Math.PI * 2); g.fill();
+                g.fillStyle = '#fff'; g.beginPath(); g.arc(fx, fy, 3.5, 0, Math.PI * 2); g.fill();
+            }
+
+            return c;
+        }
+
+        // رسم مسار قطعة جيكسو حقيقية ذات نتوءات متشابكة
+        function traceJigsawPath(ctx, x, y, w, h, tabs) {
+            const tabSize = Math.min(w, h) * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+
+            // الحافة العلوية
+            if (tabs.top === 0) {
+                ctx.lineTo(x + w, y);
+            } else {
+                const dir = tabs.top;
+                ctx.lineTo(x + w * 0.35, y);
+                ctx.bezierCurveTo(x + w * 0.35, y - dir * tabSize, x + w * 0.65, y - dir * tabSize, x + w * 0.65, y);
+                ctx.lineTo(x + w, y);
+            }
+
+            // الحافة اليمنى
+            if (tabs.right === 0) {
+                ctx.lineTo(x + w, y + h);
+            } else {
+                const dir = tabs.right;
+                ctx.lineTo(x + w, y + h * 0.35);
+                ctx.bezierCurveTo(x + w + dir * tabSize, y + h * 0.35, x + w + dir * tabSize, y + h * 0.65, x + w, y + h * 0.65);
+                ctx.lineTo(x + w, y + h);
+            }
+
+            // الحافة السفلية
+            if (tabs.bottom === 0) {
+                ctx.lineTo(x, y + h);
+            } else {
+                const dir = tabs.bottom;
+                ctx.lineTo(x + w * 0.65, y + h);
+                ctx.bezierCurveTo(x + w * 0.65, y + h + dir * tabSize, x + w * 0.35, y + h + dir * tabSize, x + w * 0.35, y + h);
+                ctx.lineTo(x, y + h);
+            }
+
+            // الحافة اليسرى
+            if (tabs.left === 0) {
+                ctx.lineTo(x, y);
+            } else {
+                const dir = tabs.left;
+                ctx.lineTo(x, y + h * 0.65);
+                ctx.bezierCurveTo(x - dir * tabSize, y + h * 0.65, x - dir * tabSize, y + h * 0.35, x, y + h * 0.35);
+                ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+        }
+
+        function initBigJigsawPuzzle() {
+            const wrap = document.getElementById('bigJigsawWrap');
+            bigCanvas = document.getElementById('bigJigsawCanvas');
+            if (!wrap || !bigCanvas) return;
+            const r = wrap.getBoundingClientRect();
+            if (r.width < 40) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            bigCanvas.width = Math.round(r.width * dpr);
+            bigCanvas.height = Math.round(r.height * dpr);
+            bigCtx = bigCanvas.getContext('2d');
+            bigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            document.getElementById('bigJigsawWinOverlay').classList.add('hidden');
+
+            // حساب إطار اللوحة بالمنتصف الأعلى وترك شريط للقطع حوله وأسفله
+            const bw = Math.min(r.width * 0.86, (r.height * 0.66) * 2);
+            const bh = bw / 2;
+            const bx = (r.width - bw) / 2;
+            const by = Math.max(14, (r.height * 0.68 - bh) / 2);
+
+            bigBoardRect = { x: bx, y: by, w: bw, h: bh, pw: bw / BIG_COLS, ph: bh / BIG_ROWS };
+            bigSourceCanvas = createBigArtworkCanvas(Math.round(bw), Math.round(bh));
+
+            // توليد 50 قطعة متشابكة (10 أعمدة × 5 صفوف)
+            const hTabs = [];
+            const vTabs = [];
+            for (let row = 0; row <= BIG_ROWS; row++) {
+                hTabs[row] = [];
+                for (let col = 0; col < BIG_COLS; col++) {
+                    hTabs[row][col] = (row === 0 || row === BIG_ROWS) ? 0 : (Math.random() > 0.5 ? 1 : -1);
+                }
+            }
+            for (let row = 0; row < BIG_ROWS; row++) {
+                vTabs[row] = [];
+                for (let col = 0; col <= BIG_COLS; col++) {
+                    vTabs[row][col] = (col === 0 || col === BIG_COLS) ? 0 : (Math.random() > 0.5 ? 1 : -1);
+                }
+            }
+
+            bigPieces = [];
+            const trayTop = by + bh + 16;
+            const trayHeight = Math.max(70, r.height - trayTop - 16);
+
+            for (let row = 0; row < BIG_ROWS; row++) {
+                for (let col = 0; col < BIG_COLS; col++) {
+                    const correctX = bx + col * bigBoardRect.pw;
+                    const correctY = by + row * bigBoardRect.ph;
+
+                    bigPieces.push({
+                        id: row * BIG_COLS + col,
+                        row, col,
+                        correctX, correctY,
+                        x: 16 + Math.random() * Math.max(40, r.width - bigBoardRect.pw - 32),
+                        y: trayTop + Math.random() * Math.max(10, trayHeight - bigBoardRect.ph),
+                        placed: false,
+                        tabs: {
+                            top: -hTabs[row][col],
+                            bottom: hTabs[row + 1][col],
+                            left: -vTabs[row][col],
+                            right: vTabs[row][col + 1]
+                        }
+                    });
+                }
+            }
+
+            if (!bigListenersReady) {
+                setupBigJigsawPointerEvents();
+                bigListenersReady = true;
+            }
+
+            updateBigJigsawCounter();
+            drawBigJigsaw();
+        }
+
+        function setupBigJigsawPointerEvents() {
+            bigCanvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                initAudio();
+                const r = bigCanvas.getBoundingClientRect();
+                const mx = e.clientX - r.left, my = e.clientY - r.top;
+
+                // البحث من أعلى قطعة غير مثبتة
+                for (let i = bigPieces.length - 1; i >= 0; i--) {
+                    const p = bigPieces[i];
+                    if (p.placed) continue;
+                    if (mx >= p.x - 8 && mx <= p.x + bigBoardRect.pw + 8 && my >= p.y - 8 && my <= p.y + bigBoardRect.ph + 8) {
+                        bigDraggingPiece = p;
+                        bigDragOffset = { x: mx - p.x, y: my - p.y };
+                        // إحضار القطعة للمقدمة
+                        bigPieces.splice(i, 1);
+                        bigPieces.push(p);
+                        bigCanvas.setPointerCapture(e.pointerId);
+                        playPopSound();
+                        drawBigJigsaw();
+                        return;
+                    }
+                }
+            }, { passive: false });
+
+            bigCanvas.addEventListener('pointermove', (e) => {
+                if (!bigDraggingPiece) return;
+                e.preventDefault();
+                const r = bigCanvas.getBoundingClientRect();
+                bigDraggingPiece.x = (e.clientX - r.left) - bigDragOffset.x;
+                bigDraggingPiece.y = (e.clientY - r.top) - bigDragOffset.y;
+                drawBigJigsaw();
+            }, { passive: false });
+
+            const dropBig = () => {
+                if (!bigDraggingPiece) return;
+                const p = bigDraggingPiece;
+                bigDraggingPiece = null;
+
+                const dist = Math.hypot(p.x - p.correctX, p.y - p.correctY);
+                if (dist <= Math.max(26, bigBoardRect.pw * 0.42)) {
+                    p.x = p.correctX;
+                    p.y = p.correctY;
+                    p.placed = true;
+                    // إرسال المثبتة للخلف حتى لا تغطي القطع الحرة
+                    const idx = bigPieces.indexOf(p);
+                    if (idx !== -1) { bigPieces.splice(idx, 1); bigPieces.unshift(p); }
+                    playSnapSound();
+                    updateBigJigsawCounter();
+                }
+                drawBigJigsaw();
+            };
+
+            bigCanvas.addEventListener('pointerup', dropBig);
+            bigCanvas.addEventListener('pointercancel', dropBig);
+        }
+
+        function drawBigJigsaw() {
+            if (!bigCtx || !bigCanvas) return;
+            const r = bigCanvas.getBoundingClientRect();
+            bigCtx.clearRect(0, 0, r.width, r.height);
+
+            // 1. إطار اللوحة والصورة الإرشادية الباهتة
+            bigCtx.save();
+            bigCtx.fillStyle = '#faf5ff';
+            bigCtx.fillRect(bigBoardRect.x, bigBoardRect.y, bigBoardRect.w, bigBoardRect.h);
+
+            if (bigShowGhost && bigSourceCanvas) {
+                bigCtx.globalAlpha = 0.25;
+                bigCtx.drawImage(bigSourceCanvas, bigBoardRect.x, bigBoardRect.y, bigBoardRect.w, bigBoardRect.h);
+                bigCtx.globalAlpha = 1;
+            }
+
+            // خطوط الشبكة الخفيفة لـ 50 خانة
+            bigCtx.strokeStyle = 'rgba(139, 92, 246, 0.22)';
+            bigCtx.lineWidth = 1;
+            for (let c = 0; c <= BIG_COLS; c++) {
+                const lx = bigBoardRect.x + c * bigBoardRect.pw;
+                bigCtx.beginPath(); bigCtx.moveTo(lx, bigBoardRect.y); bigCtx.lineTo(lx, bigBoardRect.y + bigBoardRect.h); bigCtx.stroke();
+            }
+            for (let rw = 0; rw <= BIG_ROWS; rw++) {
+                const ly = bigBoardRect.y + rw * bigBoardRect.ph;
+                bigCtx.beginPath(); bigCtx.moveTo(bigBoardRect.x, ly); bigCtx.lineTo(bigBoardRect.x + bigBoardRect.w, ly); bigCtx.stroke();
+            }
+
+            bigCtx.strokeStyle = '#a855f7';
+            bigCtx.lineWidth = 3;
+            bigCtx.strokeRect(bigBoardRect.x, bigBoardRect.y, bigBoardRect.w, bigBoardRect.h);
+            bigCtx.restore();
+
+            // 2. رسم القطع الـ 50
+            for (const p of bigPieces) {
+                bigCtx.save();
+                traceJigsawPath(bigCtx, p.x, p.y, bigBoardRect.pw, bigBoardRect.ph, p.tabs);
+                bigCtx.save();
+                bigCtx.clip();
+                const offsetX = p.x - p.col * bigBoardRect.pw;
+                const offsetY = p.y - p.row * bigBoardRect.ph;
+                if (bigSourceCanvas) {
+                    bigCtx.drawImage(bigSourceCanvas, offsetX, offsetY, bigBoardRect.w, bigBoardRect.h);
+                }
+                bigCtx.restore();
+
+                bigCtx.lineWidth = p === bigDraggingPiece ? 3 : (p.placed ? 0.9 : 1.8);
+                bigCtx.strokeStyle = p === bigDraggingPiece ? '#ec4899' : (p.placed ? 'rgba(255,255,255,0.45)' : '#581c87');
+                bigCtx.stroke();
+                bigCtx.restore();
+            }
+        }
+
+        function updateBigJigsawCounter() {
+            const done = bigPieces.filter(p => p.placed).length;
+            const total = BIG_COLS * BIG_ROWS;
+            document.getElementById('bigJigsawCounter').textContent = `${done} / ${total} قطعة`;
+            document.getElementById('bigJigsawProgressBar').style.width = `${Math.round((done / total) * 100)}%`;
+
+            if (done === total && total > 0) {
+                playFanfare();
+                launchConfetti();
+                document.getElementById('bigJigsawWinOverlay').classList.remove('hidden');
+                speakArabic('مَا شَاءَ اللَّهُ! أَكْمَلْتِ بَازِلَ الْخَمْسِينَ قِطْعَةً بِكَامِلِهِ! أَنْتِ رَائِعَةٌ!');
+            }
+        }
+
+        function hintBigJigsawPiece() {
+            const free = bigPieces.find(p => !p.placed);
+            if (!free) return;
+            free.x = free.correctX;
+            free.y = free.correctY;
+            free.placed = true;
+            const idx = bigPieces.indexOf(free);
+            if (idx !== -1) { bigPieces.splice(idx, 1); bigPieces.unshift(free); }
+            playSnapSound();
+            updateBigJigsawCounter();
+            drawBigJigsaw();
+            showToast('💡 وضعتُ لكِ قطعة في مكانها الصحيح!');
+        }
+
+        function toggleBigJigsawGhost() {
+            playPopSound();
+            bigShowGhost = !bigShowGhost;
+            document.getElementById('bigGhostToggleBtn').textContent = bigShowGhost ? '👁️ إخفاء الصورة الباهتة' : '👁️ إظهار الصورة الباهتة';
+            drawBigJigsaw();
+        }
+
+        /* =====================================================================
+           11. القصاصات الاحتفالية والرسائل السريعة والتهيئة الأولية
+           ===================================================================== */
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toastMsg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+
+        let confettiParticles = [];
+        let confettiAnim = null;
+        function launchConfetti() {
+            const c = document.getElementById('confettiCanvas');
+            const g = c.getContext('2d');
+            c.width = window.innerWidth;
+            c.height = window.innerHeight;
+            const colors = ['#ec4899', '#facc15', '#2dd4bf', '#8b5cf6', '#4ade80', '#f97316'];
+            confettiParticles = Array.from({ length: 85 }, () => ({
+                x: Math.random() * c.width,
+                y: -20 - Math.random() * 100,
+                s: 7 + Math.random() * 8,
+                c: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 6,
+                vy: 3 + Math.random() * 5,
+                r: Math.random() * 6.28,
+                vr: (Math.random() - 0.5) * 0.25
+            }));
+
+            if (confettiAnim) cancelAnimationFrame(confettiAnim);
+            function tick() {
+                g.clearRect(0, 0, c.width, c.height);
+                let alive = 0;
+                for (const p of confettiParticles) {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += p.vr;
+                    if (p.y < c.height + 25) {
+                        alive++;
+                        g.save();
+                        g.translate(p.x, p.y);
+                        g.rotate(p.r);
+                        g.fillStyle = p.c;
+                        g.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+                        g.restore();
+                    }
+                }
+                if (alive > 0) confettiAnim = requestAnimationFrame(tick);
+                else g.clearRect(0, 0, c.width, c.height);
+            }
+            tick();
+        }
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('wordPracticeModal').classList.contains('hidden')) {
+                resizeWriteCanvas();
+            }
+            if (!document.getElementById('bigJigsawScreen').classList.contains('hidden')) {
+                initBigJigsawPuzzle();
+            }
+        });
+
+        window.onload = function () {
+            document.getElementById('welcomePrincessArt').innerHTML = ART.princess;
+            updateGlobalCounters();
+            loadVoices();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+            setTimeout(loadVoices, 500);
+            updateVoiceUI();
+
+            if (state.voiceEngine === 'nabra') {
+                loadNabraEngine();
+            }
+        };
+    </script>
+</body>
+</html>
