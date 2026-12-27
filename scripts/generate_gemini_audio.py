@@ -38,7 +38,7 @@ VOICE_LABELS = {
 
 
 def gemini_hash(text: str, model: str, voice: str) -> str:
-    return hashlib.sha1(f"gemini|{model}|{voice}|{norm_text(text)}".encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha1(f"gemini|v2_teacher|{model}|{voice}|{norm_text(text)}".encode("utf-8")).hexdigest()[:12]
 
 
 def estimate_word_timings(text: str, duration_sec: float) -> list[dict]:
@@ -63,15 +63,19 @@ def estimate_word_timings(text: str, duration_sec: float) -> list[dict]:
 def synthesize_gemini_pcm(api_key: str, text: str, model: str, voice: str) -> tuple[bytes, int]:
     """Call Gemini Developer API :generateContent with responseModalities=['AUDIO']."""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    # Natural Arabic direction prompt so Gemini reads with warm storybook emotion & exact Tashkeel
+    # Enthusiastic, warm, age-appropriate adult Arabic teacher direction for Gemini TTS
     is_short = len(norm_text(text)) <= 32
     style_hint = (
-        "اقرئي الكلمة أو العبارة العربية التالية فقط بوضوح وتشكيل سليم وبنبرة معلمة أطفال دافئة ولطيفة دون أي كلمة إضافية:"
+        "Read ONLY the exact Arabic word or short phrase below aloud in Modern Standard Arabic with accurate Tashkeel. "
+        "Use the warm, clear, age-appropriate voice of an enthusiastic adult female elementary teacher encouraging a young child—lively, articulate, and joyful, never robotic and never baby talk. "
+        "Do not add any extra words before or after:\n"
         if is_short
-        else "اقرئي نص قصة الأطفال العربي التالي فقط كما هو بالضبط بتشكيله السليم، بصوت راوية قصص دافئ ومحبب ومعبّر مع وقفات طبيعية، دون إضافة أي كلمة من عندك:"
+        else "Read ONLY the exact Arabic children's story text below aloud in Modern Standard Arabic with accurate Tashkeel. "
+        "Use the expressive, warm, age-appropriate voice of an enthusiastic adult female teacher reading an exciting illustrated storybook to young children—bright, engaging, affectionate, with natural pauses and lively intonation, never monotone and never baby talk. "
+        "Do not add any extra words before or after:\n"
     )
     payload = {
-        "contents": [{"parts": [{"text": f"{style_hint}\n{text}"}]}],
+        "contents": [{"parts": [{"text": f"{style_hint}{text}"}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {
