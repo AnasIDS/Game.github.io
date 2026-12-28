@@ -223,8 +223,16 @@ def main() -> int:
                 total_missing_chars += chars
                 issues.append(f"[{gender} | T{t_idx}] {reason} — {txt[:80]}")
 
-    base_el = sum(1 for v in base_clips.values() if isinstance(v, dict) and v.get("engine") == "elevenlabs")
-    base_other = len(base_clips) - base_el
+    all_allowed_voices = allowed_voices["boy"] | allowed_voices["girl"]
+    base_issues: list[str] = []
+    for txt, entry in base_clips.items():
+        if not isinstance(entry, dict) or entry.get("engine") != "elevenlabs":
+            base_issues.append(f"[base] engine={entry.get('engine') if isinstance(entry, dict) else None!r} — {txt[:80]}")
+        elif entry.get("voice") not in all_allowed_voices:
+            base_issues.append(f"[base] legacy/unknown voice={entry.get('voice')!r} — {txt[:80]}")
+
+    base_el = len(base_clips) - len(base_issues)
+    base_other = len(base_issues)
 
     pct = (100.0 * total_ok / total_expected) if total_expected else 0.0
     lines = [
@@ -233,7 +241,7 @@ def main() -> int:
         f"- **Overall coverage:** `{total_ok}/{total_expected}` ({pct:.1f}%)",
         f"- **Missing/invalid entries:** `{len(issues)}` (`{total_missing_chars}` chars incl. audio tags)",
         f"- **Uncollected direct `speakArabic(...)` literals:** `{len(uncollected_literals)}`",
-        f"- **Base `clips` map:** `{base_el}` ElevenLabs / `{base_other}` non-ElevenLabs (total `{len(base_clips)}`)",
+        f"- **Base `clips` map:** `{base_el}` verified multi-voice ElevenLabs / `{base_other}` legacy/non-ElevenLabs (total `{len(base_clips)}`)",
         "",
         "| Tier | Boy Covered | Girl Covered | Remaining Chars |",
         "| --- | ---: | ---: | ---: |",
@@ -250,6 +258,12 @@ def main() -> int:
         lines.append("#### Uncollected Direct `speakArabic(...)` Literals")
         for fname, line_no, lit in uncollected_literals[:20]:
             lines.append(f"- `{fname}:{line_no}` — {lit}")
+
+    if base_issues:
+        lines.append("")
+        lines.append(f"#### Legacy / Non-ElevenLabs Base Clips (showing {min(20, len(base_issues))} of {len(base_issues)})")
+        for item in base_issues[:20]:
+            lines.append(f"- {item}")
 
     if issues:
         lines.append("")
@@ -268,10 +282,11 @@ def main() -> int:
         except Exception as e:
             print(f"WARNING: could not append to GITHUB_STEP_SUMMARY: {e}")
 
-    has_gap = bool(uncollected_literals or issues)
+    has_gap = bool(uncollected_literals or issues or base_issues)
     if has_gap and not report_only:
         print(
-            f"FAILED: {len(issues)} missing/invalid clip entries ({total_missing_chars} chars) "
+            f"FAILED: {len(issues)} missing/invalid clip entries ({total_missing_chars} chars), "
+            f"{len(base_issues)} legacy base clips, "
             f"and {len(uncollected_literals)} uncollected speakArabic literals."
         )
         return 1
