@@ -171,10 +171,31 @@ def clip_hash(text: str, voice_id: str, model_id: str, tag: str = "") -> str:
     return "el_" + hashlib.sha1(payload).hexdigest()[:14]
 
 
-def phrase_matches_gender(text: str, gender: str) -> bool:
+def phrase_matches_gender(text: str, gender: str, story_set: set[str] | None = None) -> bool:
     """Avoid wasting credits generating feminine-only lines with male voices or vice versa."""
-    boy_only = ("طَاهِيَنَا", "يَا بَطَلُ", "مِنْ فَضْلِكَ", "لَوْ سَمَحْتَ", "صَدِيقِي", "أَحْسَنْتَ", "رَائِعٌ!", "حَاوِلْ", "مَرِّرْ", "اِضْغَطْ", "رَكِّبِ", "بَارَكَ اللَّهُ فِيكَ", "جَزَاكَ اللَّهُ", "وَضْعِ الْبَطَلِ")
-    girl_only = ("طَاهِيَتَنَا", "يَا بَطَلَةُ", "مِنْ فَضْلِكِ", "لَوْ سَمَحْتِ", "صَدِيقَتِي", "أَحْسَنْتِ", "رَائِعَةٌ!", "حَاوِلِي", "مَرِّرِي", "اِضْغَطِي", "رَكِّبِي", "بَارَكَ اللَّهُ فِيكِ", "جَزَاكِ اللَّهُ", "وَضْعِ الْبَطَلَةِ", "أَمِيرَةُ", "ضَعِي", "اسْحَبِي", "انْظُرِي", "اُكْتُبِي")
+    if story_set and text in story_set:
+        return True
+    boy_only = (
+        "طَاهِيَنَا", "يَا طَاهِي!", "يَا بَطَلُ", "يَا بَطَلِي", "يَا ذَكِيُّ",
+        "مِنْ فَضْلِكَ", "لَوْ سَمَحْتَ", "صَدِيقِي", "أَحْسَنْتَ", "أَكْمَلْتَ",
+        "كَتَبْتَ", "وَضَعْتَ", "رَائِعٌ", "مُمْتَازٌ", "حَاوِلْ", "مَرِّرْ",
+        "اِضْغَطْ", "اضْغَطْ", "رَكِّبِ ", "ضَعْ ", "اسْحَبْ ", "اُكْتُبْ ",
+        "أَكْمِلْ ", "تَتَبَّعْ ", "انْظُرْ ", "قَلَمِكَ", "أَنْتَ ", "عَلَيْكَ يَا",
+        "بَارَكَ اللَّهُ فِيكَ", "جَزَاكَ اللَّهُ", "وَضْعِ الْبَطَلِ",
+        "حَرِّكْ ", "قَلِّبْ ", "اِغْسِلْ ", "اِفْرِدْ ", "اِسْكُبْ ",
+        "اِخْفِقْ ", "رُشَّ ", "اِخْبِزْ ",
+    )
+    girl_only = (
+        "طَاهِيَتَنَا", "يَا طَاهِيَةُ", "يَا أَمِيرَةُ", "يَا بَطَلَةُ", "يَا ذَكِيَّةُ",
+        "يَا نَجْمَةُ", "مِنْ فَضْلِكِ", "لَوْ سَمَحْتِ", "صَدِيقَتِي", "أَحْسَنْتِ",
+        "أَكْمَلْتِ", "كَتَبْتِ", "وَضَعْتِ", "رَائِعَةٌ", "مُمْتَازَةٌ", "حَاوِلِي",
+        "مَرِّرِي", "اِضْغَطِي", "اضْغَطِي", "رَكِّبِي", "ضَعِي ", "ضَعِيهَا",
+        "ضَعِيهِ", "اسْحَبِي", "اسْحَبِيهَا", "اسْحَبِيهِ", "اُكْتُبِي", "أَكْمِلِي",
+        "تَتَبَّعِي", "انْظُرِي", "قَلَمِكِ", "أَنْتِ ", "عَلَيْكِ يَا",
+        "بَارَكَ اللَّهُ فِيكِ", "جَزَاكِ اللَّهُ", "وَضْعِ الْبَطَلَةِ",
+        "حَرِّكِي", "قَلِّبِي", "اِغْسِلِي", "اِفْرِدِي", "اِسْكُبِي",
+        "اِخْفِقِي", "رُشِّي", "اِخْبِزِي",
+    )
     if gender == "boy" and any(m in text for m in girl_only) and not any(m in text for m in boy_only):
         return False
     if gender == "girl" and any(m in text for m in boy_only) and not any(m in text for m in girl_only):
@@ -472,17 +493,20 @@ def main():
     )
 
     all_phrases = edge_gen.collect_phrases()
+    ui_priority_set = set(edge_gen.collect_ui_priority_phrases())
     story_set = set(collect_story_texts_only())
     cooking_set = set(edge_gen.collect_cooking_phrases())
 
     def tier_of(t: str) -> int:
+        if t in ui_priority_set:
+            return 0
         if t in cooking_set:
             return 0 if only_cooking else 1
         if t in story_set:
-            return 1 if only_cooking else 0
-        if len(t) >= 24:
             return 2
-        return 3
+        if len(t) >= 24:
+            return 3
+        return 4
 
     if only_cooking:
         target_phrases = sorted(cooking_set, key=lambda t: (-len(t), t))
@@ -505,13 +529,21 @@ def main():
     clips_by_gender.setdefault("girl", {})
 
     # Build (gender, txt, role, v_id, v_name, tagged_txt, settings, tag, rel_file, abs_file) queue
-    to_generate = []
+    # Group by tier and interleave girl first then boy so both genders progress together.
+    tier_buckets: dict[int, dict[str, list]] = {}
     role_counts = {}
     tag_counts = {}
-    for gender in genders:
-        for txt in target_phrases:
+    interleave_order = [g for g in ("girl", "boy") if g in genders]
+    for g in genders:
+        if g not in interleave_order:
+            interleave_order.append(g)
+
+    for txt in target_phrases:
+        t_idx = tier_of(txt)
+        bucket = tier_buckets.setdefault(t_idx, {g: [] for g in interleave_order})
+        for gender in interleave_order:
             if cast_mode == "multi":
-                if not phrase_matches_gender(txt, gender):
+                if not phrase_matches_gender(txt, gender, story_set):
                     continue
                 role, v_id, v_name, tagged_txt, settings, tag = classify_voice_and_expression(txt, gender)
             else:
@@ -533,7 +565,16 @@ def main():
             role_counts[rk] = role_counts.get(rk, 0) + 1
             tk = tag or "(plain)"
             tag_counts[tk] = tag_counts.get(tk, 0) + 1
-            to_generate.append((gender, txt, role, v_id, v_name, tagged_txt, settings, tag, rel_file, abs_file))
+            bucket[gender].append((gender, txt, role, v_id, v_name, tagged_txt, settings, tag, rel_file, abs_file))
+
+    to_generate = []
+    for t_idx in sorted(tier_buckets.keys()):
+        bucket = tier_buckets[t_idx]
+        max_len = max((len(bucket[g]) for g in interleave_order), default=0)
+        for idx in range(max_len):
+            for gender in interleave_order:
+                if idx < len(bucket[gender]):
+                    to_generate.append(bucket[gender][idx])
 
     total_pending_chars = sum(len(x[5]) for x in to_generate)
     print(f"Pending multi-voice clips: {len(to_generate)} ({total_pending_chars} chars incl. audio tags)")
@@ -610,7 +651,7 @@ def main():
         with lock:
             if cast_mode == "multi":
                 clips_by_gender[gender][txt] = entry
-                if gender == "girl" or txt not in clips_map:
+                if gender == "girl" or not (clips_map.get(txt) or {}).get("voice"):
                     clips_map[txt] = entry
             else:
                 clips_map[txt] = entry
@@ -620,7 +661,7 @@ def main():
                 save_manifest(clips_map, voice_id, voice_name, model_id, clips_by_gender, cast_mode)
                 print(f"  Recorded {done_now}/{len(planned)} ({used_chars} chars used, last={abs_file.stat().st_size // 1024}KB)")
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         futs = [pool.submit(worker, it) for it in planned]
         for fut in concurrent.futures.as_completed(futs):
             fut.result()

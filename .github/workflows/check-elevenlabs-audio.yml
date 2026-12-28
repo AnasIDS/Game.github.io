@@ -1,0 +1,46 @@
+name: Check ElevenLabs Audio Coverage
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'cooking.html'
+      - 'data/stories/**'
+      - 'audio/manifest.json'
+      - 'scripts/generate_edge_audio.py'
+      - 'scripts/generate_elevenlabs_audio.py'
+      - 'scripts/verify_elevenlabs_audio.py'
+      - '.github/workflows/check-elevenlabs-audio.yml'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'cooking.html'
+      - 'data/stories/**'
+      - 'audio/manifest.json'
+      - 'scripts/generate_edge_audio.py'
+      - 'scripts/generate_elevenlabs_audio.py'
+      - 'scripts/verify_elevenlabs_audio.py'
+      - '.github/workflows/check-elevenlabs-audio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-elevenlabs-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify every spoken phrase uses ElevenLabs
+        run: python3 scripts/verify_elevenlabs_audio.py

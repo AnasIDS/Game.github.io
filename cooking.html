@@ -1315,7 +1315,7 @@
 
         async function loadStudioManifest() {
             try {
-                const res = await fetch('./audio/manifest.json', { cache: 'no-cache' });
+                const res = await fetch('./audio/manifest.json?v=el3', { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && data.clips && typeof data.clips === 'object') {

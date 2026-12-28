@@ -1847,7 +1847,7 @@
             state.edgeStatus = 'loading';
             updateVoiceUI();
             try {
-                const res = await fetch('./audio/manifest.json', { cache: 'no-cache' });
+                const res = await fetch('./audio/manifest.json?v=el3', { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data && data.clips && Object.keys(data.clips).length > 0) {
@@ -2307,6 +2307,10 @@
                 ['يَا جَمِيلَةُ', 'يَا ذَكِيُّ'],
                 ['يَا ذَكِيَّةُ', 'يَا ذَكِيُّ'],
                 ['يَا صَغِيرَتِي', 'يَا بَطَلِي'],
+                ['يَا نَجْمَةُ', 'يَا بَطَلُ'],
+                ['بِكِ', 'بِكَ'],
+                ['عَلَيْكِ', 'عَلَيْكَ'],
+                ['فِيكِ', 'فِيكَ'],
                 ['أَحْسَنْتِ', 'أَحْسَنْتَ'],
                 ['أحسنتِ', 'أحسنتَ'],
                 ['أَكْمَلْتِ', 'أَكْمَلْتَ'],
@@ -2396,6 +2400,8 @@
             localStorage.setItem('child_gender', val);
             state.selectedNativeVoiceURI = '';
             applyGenderTheme();
+            updateVoiceUI();
+            renderStoriesLibrary();
             playPopSound();
             showToast(val === 'boy' ? '👦 تم تفعيل وضع البطل (لون أزرق وصوت رجالي)!' : '👧 تم تفعيل وضع البطلة (لون وردي وصوت نسائي)!');
             speakArabic(val === 'boy' ? 'أَهْلًا بِكَ يَا بَطَلُ! هَيَّا نَتَعَلَّمُ وَنَلْعَبُ مَعًا!' : 'أَهْلًا بِكِ يَا بَطَلَةُ! هَيَّا نَتَعَلَّمُ وَنَلْعَبُ مَعًا!');
@@ -2416,7 +2422,7 @@
             for (const txt of items) {
                 if (myToken !== speechToken) return;
                 if (!txt) continue;
-                await speakOneInternal(txt, rate, myToken);
+                await speakOneInternal(adaptArabicGender(txt), rate, myToken, txt);
                 if (myToken !== speechToken) return;
                 await new Promise(r => setTimeout(r, pauseMs));
             }
@@ -3099,8 +3105,8 @@
             const mySpeechToken = speechToken;
             const rate = state.speechRate || 0.92;
 
-            // 1. صوت استوديو Edge-TTS الفصيح مع تزامن WordBoundary الدقيق
-            if (state.voiceEngine === 'edge' && state.edgeStatus === 'ready') {
+            // 1. صوت استوديو ElevenLabs الفصيح مع تزامن الكلمات الدقيق
+            if (state.edgeStatus === 'ready') {
                 const clip = lookupEdgeClip(pg.storyText);
                 if (clip) {
                     const container = document.getElementById('storyTextContainer');
@@ -3118,35 +3124,6 @@
                         wordEls.forEach(el => el.classList.remove('reading-now'));
                     }
                     if (ok || myReadToken !== state.activeReadingToken) return;
-                }
-            }
-
-            // 2. عند جاهزية محرك نُطق العصبي
-            if (state.voiceEngine === 'nutuq' && state.nabraStatus === 'ready' && nutuqVoice) {
-                try {
-                    const take = await generateNutuqTake(pg.storyText, rate);
-                    if (myReadToken !== state.activeReadingToken || mySpeechToken !== speechToken) return;
-                    if (take && take.buffer) {
-                        const container = document.getElementById('storyTextContainer');
-                        const hasWords = Array.isArray(take.words) && take.words.length > 0;
-                        if (hasWords) {
-                            container.innerHTML = take.words
-                                .map((w, idx) => `<span class="story-word" data-word-idx="${idx}">${w.text}</span>`)
-                                .join(' ');
-                        }
-                        const wordEls = container.querySelectorAll('.story-word');
-                        await playBufferWithWords(take.buffer, hasWords ? take.words : null, (idx) => {
-                            if (myReadToken !== state.activeReadingToken) return;
-                            wordEls.forEach(el => el.classList.remove('reading-now'));
-                            if (idx >= 0 && wordEls[idx]) wordEls[idx].classList.add('reading-now');
-                        });
-                        if (myReadToken === state.activeReadingToken) {
-                            wordEls.forEach(el => el.classList.remove('reading-now'));
-                        }
-                        return;
-                    }
-                } catch (e) {
-                    console.warn('Nutuq story read fallback:', e);
                 }
             }
 

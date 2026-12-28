@@ -43,9 +43,9 @@ on:
           - boy
           - girl
       max_chars:
-        description: 'Max characters to record in this run (0 = unlimited; default 29500 for 30k plan)'
+        description: 'Max characters to record in this run (0 = unlimited; default 30000 for 30k plan)'
         required: false
-        default: '29500'
+        default: '30000'
         type: string
 
 permissions:
@@ -84,7 +84,7 @@ jobs:
             "${{ inputs.voice_id || 'rPNcQ53R703tTmtue1AT' }}" \
             "${{ inputs.model_id || 'eleven_v3' }}" \
             "${{ inputs.scope || 'all' }}" \
-            "${{ inputs.max_chars || '29500' }}"
+            "${{ inputs.max_chars || '30000' }}"
 
       - name: Commit ElevenLabs studio audio clips
         id: commit_audio
@@ -99,6 +99,10 @@ jobs:
             git push origin HEAD:main
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Report ElevenLabs Audio Coverage
+        if: always()
+        run: python3 scripts/verify_elevenlabs_audio.py --report-only
 
       - name: Trigger GitHub Pages rebuild
         if: steps.commit_audio.outputs.changed == 'true'
