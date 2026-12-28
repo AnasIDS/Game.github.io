@@ -1571,21 +1571,33 @@
         }
 
         function storyMat(opts = {}) {
-            return new THREE.MeshToonMaterial({
+            const matParams = {
                 color: srgbColor(opts.color !== undefined ? opts.color : 0xffffff),
                 map: opts.map || null,
-                gradientMap: toonGradientMap,
+                roughness: opts.roughness !== undefined ? opts.roughness : 0.74,
+                metalness: opts.metalness !== undefined ? opts.metalness : 0.04,
                 transparent: !!opts.transparent,
                 opacity: opts.opacity !== undefined ? opts.opacity : 1,
                 side: opts.side !== undefined ? opts.side : THREE.FrontSide
-            });
+            };
+            if (opts.bumpMap) {
+                matParams.bumpMap = opts.bumpMap;
+                matParams.bumpScale = opts.bumpScale !== undefined ? opts.bumpScale : 0.025;
+            }
+            if (opts.emissive !== undefined) {
+                matParams.emissive = srgbColor(opts.emissive);
+                matParams.emissiveIntensity = opts.emissiveIntensity !== undefined ? opts.emissiveIntensity : 0.2;
+            }
+            return new THREE.MeshStandardMaterial(matParams);
         }
 
         const inkOutlineMatCache = {};
         const texCache = {};
 
-        function addInkOutline(mesh, scale = 1.042, color = 0x5c3d2e) {
+        function addInkOutline(mesh, scale = 1.028, color = 0x4b2f21) {
             if (!mesh || !mesh.geometry) return mesh;
+            // تقليل سماكة الحد الحبري لإبراز التظليل ثلاثي الأبعاد والعمق دون تسطيح الشكل
+            const adjustedScale = Math.min(scale, 1.036);
             if (!inkOutlineMatCache[color]) {
                 inkOutlineMatCache[color] = new THREE.MeshBasicMaterial({
                     color: srgbColor(color),
@@ -1593,20 +1605,144 @@
                 });
             }
             const outline = new THREE.Mesh(mesh.geometry, inkOutlineMatCache[color]);
-            outline.scale.setScalar(scale);
+            outline.scale.setScalar(adjustedScale);
             outline.renderOrder = -1;
             mesh.add(outline);
             return mesh;
         }
 
-        function addWatercolorGrain(ctx, w, h, alpha = 0.045) {
-            for (let i = 0; i < 120; i++) {
+        function createContactShadowTexture() {
+            if (texCache.contactShadow) return texCache.contactShadow;
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+            g.addColorStop(0, 'rgba(34, 18, 8, 0.58)');
+            g.addColorStop(0.45, 'rgba(34, 18, 8, 0.28)');
+            g.addColorStop(0.78, 'rgba(34, 18, 8, 0.08)');
+            g.addColorStop(1, 'rgba(34, 18, 8, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 128, 128);
+            const tex = new THREE.CanvasTexture(c);
+            texCache.contactShadow = tex;
+            return tex;
+        }
+
+        function addContactShadow(parent, rx = 0.7, rz = 0.7, y = 0.006, opacity = 0.62, x = 0, z = 0) {
+            const m = new THREE.Mesh(
+                new THREE.PlaneGeometry(rx * 2, rz * 2),
+                new THREE.MeshBasicMaterial({
+                    map: createContactShadowTexture(),
+                    transparent: true,
+                    opacity,
+                    depthWrite: false
+                })
+            );
+            m.rotation.x = -Math.PI / 2;
+            m.position.set(x, y, z);
+            parent.add(m);
+            return m;
+        }
+
+        function createTileBumpTexture() {
+            if (texCache.tileBump) return texCache.tileBump;
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#383838';
+            ctx.fillRect(0, 0, 512, 512);
+            const tileW = 128;
+            const tileH = 64;
+            for (let row = 0; row < 8; row++) {
+                const offset = (row % 2 === 1) ? -tileW / 2 : 0;
+                for (let col = -1; col < 5; col++) {
+                    const x = col * tileW + offset;
+                    const y = row * tileH;
+                    const g = ctx.createLinearGradient(x, y, x, y + tileH);
+                    g.addColorStop(0, '#f2f2f2');
+                    g.addColorStop(0.5, '#dcdcdc');
+                    g.addColorStop(1, '#c4c4c4');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(x + 4, y + 4, tileW - 8, tileH - 8);
+                }
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(3.4, 2.2);
+            texCache.tileBump = tex;
+            return tex;
+        }
+
+        function createWoodBumpTexture(repeatX = 2.8, repeatY = 1.5) {
+            const k = 'woodBump_' + repeatX + '_' + repeatY;
+            if (texCache[k]) return texCache[k];
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#b0b0b0';
+            ctx.fillRect(0, 0, 512, 512);
+            const rows = 6;
+            const rowH = 512 / rows;
+            for (let r = 0; r < rows; r++) {
+                const y0 = r * rowH;
+                ctx.fillStyle = '#383838';
+                ctx.fillRect(0, y0, 512, 3);
+                const stagger = (r % 2 === 0) ? 0 : 128;
+                for (let s = 0; s < 2; s++) {
+                    ctx.fillRect(s * 256 + stagger, y0, 3, rowH);
+                }
+                for (let i = 0; i < 22; i++) {
+                    const gy = y0 + 5 + Math.random() * (rowH - 10);
+                    ctx.strokeStyle = i % 2 === 0 ? 'rgba(65,65,65,0.38)' : 'rgba(235,235,235,0.32)';
+                    ctx.lineWidth = 1.2 + Math.random() * 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.bezierCurveTo(170, gy + (Math.random() - 0.5) * 6, 340, gy + (Math.random() - 0.5) * 6, 512, gy);
+                    ctx.stroke();
+                }
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(repeatX, repeatY);
+            texCache[k] = tex;
+            return tex;
+        }
+
+        function createShakerCapTexture() {
+            if (texCache.shakerCap) return texCache.shakerCap;
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(0, 0, 128, 128);
+            ctx.fillStyle = '#334155';
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.arc(64 + Math.cos(a) * 28, 64 + Math.sin(a) * 28, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.beginPath(); ctx.arc(64, 64, 7, 0, Math.PI * 2); ctx.fill();
+            const tex = new THREE.CanvasTexture(c);
+            tex.encoding = THREE.sRGBEncoding;
+            texCache.shakerCap = tex;
+            return tex;
+        }
+
+        function addWatercolorGrain(ctx, w, h, alpha = 0.055) {
+            for (let i = 0; i < 160; i++) {
                 const x = Math.random() * w;
                 const y = Math.random() * h;
-                const r = 14 + Math.random() * 28;
+                const r = 10 + Math.random() * 26;
                 ctx.fillStyle = i % 2 === 0
-                    ? `rgba(120, 75, 42, ${alpha})`
-                    : `rgba(255, 250, 238, ${alpha * 1.4})`;
+                    ? `rgba(110, 66, 36, ${alpha})`
+                    : `rgba(255, 248, 232, ${alpha * 1.15})`;
                 ctx.beginPath();
                 ctx.arc(x, y, r, 0, Math.PI * 2);
                 ctx.fill();
@@ -1614,21 +1750,21 @@
         }
 
         function createWatercolorTileTexture(boyMode) {
-            const tileCacheKey = boyMode ? 'tile_boy_v3' : 'tile_girl_v3';
+            const tileCacheKey = boyMode ? 'tile_boy_v4' : 'tile_girl_v4';
             if (texCache[tileCacheKey]) return texCache[tileCacheKey];
             const c = document.createElement('canvas');
             c.width = 512;
             c.height = 512;
             const ctx = c.getContext('2d');
-            // قاعدة خزفية دافئة مزججة كرسوم القصص المصوّرة
-            ctx.fillStyle = boyMode ? '#eef6fb' : '#fcf2eb';
+            // قاعدة خزفية غنية أغمق قليلًا لئلا تبهت تحت الإضاءة وتظهر الزخارف والملاط بوضوح
+            ctx.fillStyle = boyMode ? '#b9d4e6' : '#e0c1b4';
             ctx.fillRect(0, 0, 512, 512);
 
             const tileW = 128;
             const tileH = 64;
             const palette = boyMode
-                ? ['#f4faff', '#e4f3fc', '#eaf8f3', '#dceefa', '#f1f9fd']
-                : ['#fff9f4', '#fceee6', '#fdf0f3', '#fff4e8', '#faeff2'];
+                ? ['#d6e9f5', '#c3dff0', '#cbeae0', '#bbd8ec', '#d0e6f3']
+                : ['#f2ded2', '#ebd0c4', '#efd3db', '#f3dfcf', '#e9cdd6'];
 
             for (let row = 0; row < 8; row++) {
                 const offset = (row % 2 === 1) ? -tileW / 2 : 0;
@@ -1638,62 +1774,66 @@
                     const colHex = palette[(row * 3 + col + 10) % palette.length];
                     const grad = ctx.createLinearGradient(x, y, x + tileW, y + tileH);
                     grad.addColorStop(0, colHex);
-                    grad.addColorStop(0.55, boyMode ? '#ebf5fb' : '#fdf2ea');
-                    grad.addColorStop(1, boyMode ? '#d9eaf6' : '#f4dfd9');
+                    grad.addColorStop(0.55, boyMode ? '#cde3f2' : '#ecd5c9');
+                    grad.addColorStop(1, boyMode ? '#b0d0e6' : '#dfbcae');
                     ctx.fillStyle = grad;
-                    ctx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
+                    ctx.fillRect(x + 3, y + 3, tileW - 6, tileH - 6);
 
-                    // لمسة بريق خزفي مائي ناعم أعلى كل بلاطة
-                    const sheen = ctx.createLinearGradient(x, y + 4, x, y + 20);
-                    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.56)');
+                    // بريق خزفي مائي ناعم أعلى البلاطة + ظل داخلي أسفلها لإحساس العمق
+                    const sheen = ctx.createLinearGradient(x, y + 3, x, y + 20);
+                    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
                     sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
                     ctx.fillStyle = sheen;
-                    ctx.fillRect(x + 5, y + 4, tileW - 10, 16);
+                    ctx.fillRect(x + 5, y + 3, tileW - 10, 17);
 
-                    // زخرفة زهرية أو نجمية مائية رقيقة على كل خامس بلاطة
-                    if (((row * 5 + col + 20) % 5) === 0) {
+                    const bevelShade = ctx.createLinearGradient(x, y + tileH - 14, x, y + tileH - 3);
+                    bevelShade.addColorStop(0, 'rgba(70, 42, 28, 0)');
+                    bevelShade.addColorStop(1, 'rgba(70, 42, 28, 0.14)');
+                    ctx.fillStyle = bevelShade;
+                    ctx.fillRect(x + 3, y + tileH - 14, tileW - 6, 11);
+
+                    // زخرفة زهرية أو نجمية مائية أوضح على كل رابع بلاطة
+                    if (((row * 5 + col + 20) % 4) === 0) {
                         const cx = x + tileW / 2;
                         const cy = y + tileH / 2 + 1;
                         ctx.save();
                         ctx.translate(cx, cy);
                         if (boyMode) {
-                            // وريدة نجمية سداسية سماوية ونعناعية
                             for (let p = 0; p < 6; p++) {
                                 const a = (p / 6) * Math.PI * 2;
                                 ctx.save();
                                 ctx.rotate(a);
-                                ctx.fillStyle = p % 2 === 0 ? 'rgba(91, 168, 214, 0.28)' : 'rgba(116, 198, 175, 0.28)';
+                                ctx.fillStyle = p % 2 === 0 ? 'rgba(54, 128, 178, 0.48)' : 'rgba(66, 156, 132, 0.48)';
                                 ctx.beginPath();
                                 ctx.moveTo(0, -3);
-                                ctx.quadraticCurveTo(5, -10, 0, -15);
-                                ctx.quadraticCurveTo(-5, -10, 0, -3);
+                                ctx.quadraticCurveTo(5.5, -11, 0, -16);
+                                ctx.quadraticCurveTo(-5.5, -11, 0, -3);
                                 ctx.fill();
                                 ctx.restore();
                             }
-                            ctx.fillStyle = 'rgba(245, 190, 79, 0.36)';
-                            ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+                            ctx.fillStyle = 'rgba(224, 158, 38, 0.68)';
+                            ctx.beginPath(); ctx.arc(0, 0, 4.0, 0, Math.PI * 2); ctx.fill();
                         } else {
-                            // زهرة مائية من 6 بتلات وردية ومشمشية
                             for (let p = 0; p < 6; p++) {
                                 const a = (p / 6) * Math.PI * 2;
-                                ctx.fillStyle = p % 2 === 0 ? 'rgba(232, 134, 160, 0.26)' : 'rgba(244, 168, 126, 0.26)';
+                                ctx.fillStyle = p % 2 === 0 ? 'rgba(196, 86, 116, 0.44)' : 'rgba(218, 128, 86, 0.44)';
                                 ctx.beginPath();
-                                ctx.arc(Math.cos(a) * 9, Math.sin(a) * 9, 5.2, 0, Math.PI * 2);
+                                ctx.arc(Math.cos(a) * 9.5, Math.sin(a) * 9.5, 5.5, 0, Math.PI * 2);
                                 ctx.fill();
                             }
-                            ctx.fillStyle = 'rgba(245, 190, 79, 0.38)';
-                            ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fill();
+                            ctx.fillStyle = 'rgba(224, 158, 38, 0.68)';
+                            ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
                         }
                         ctx.restore();
                     }
 
-                    // خطوط الملاط الحبرية الدافئة الواضحة
-                    ctx.strokeStyle = boyMode ? 'rgba(98, 132, 158, 0.42)' : 'rgba(164, 118, 102, 0.42)';
-                    ctx.lineWidth = 2.8;
+                    // خطوط ملاط غائرة واضحة
+                    ctx.strokeStyle = boyMode ? 'rgba(62, 92, 118, 0.58)' : 'rgba(122, 78, 62, 0.58)';
+                    ctx.lineWidth = 3.2;
                     ctx.strokeRect(x + 2, y + 2, tileW - 4, tileH - 4);
                 }
             }
-            addWatercolorGrain(ctx, 512, 512, 0.03);
+            addWatercolorGrain(ctx, 512, 512, 0.045);
             const tex = new THREE.CanvasTexture(c);
             tex.encoding = THREE.sRGBEncoding;
             tex.wrapS = THREE.RepeatWrapping;
@@ -2216,10 +2356,17 @@
                     ctx.stroke();
                 }
             } else if (kind === 'cheese') {
-                ctx.fillStyle = '#fde047';
+                const bg = ctx.createLinearGradient(0, 0, 256, 256);
+                bg.addColorStop(0, '#fde047');
+                bg.addColorStop(1, '#f4b922');
+                ctx.fillStyle = bg;
                 ctx.fillRect(0, 0, 256, 256);
-                ctx.fillStyle = '#eab308';
-                [[60, 70, 20], [170, 95, 16], [115, 175, 22], [205, 190, 14], [45, 205, 15]].forEach(([x, y, r]) => {
+                [[60, 70, 22], [170, 95, 18], [115, 175, 24], [205, 190, 16], [45, 205, 17]].forEach(([x, y, r]) => {
+                    const hg = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+                    hg.addColorStop(0, '#b45309');
+                    hg.addColorStop(0.65, '#d97706');
+                    hg.addColorStop(1, '#eab308');
+                    ctx.fillStyle = hg;
                     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
                 });
             } else if (kind === 'soup') {
@@ -2285,6 +2432,27 @@
                     if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                 }
                 ctx.stroke();
+            } else if (kind === 'dough') {
+                // عجين طري نيئ مرشوش بالدقيق بدون أي بقعة بنية داكنة
+                ctx.fillStyle = '#f3e1b8';
+                ctx.fillRect(0, 0, 256, 256);
+                for (let i = 0; i < 90; i++) {
+                    const rx = Math.random() * 256;
+                    const ry = Math.random() * 256;
+                    const rr = 6 + Math.random() * 18;
+                    ctx.fillStyle = i % 3 === 0
+                        ? 'rgba(255, 252, 242, 0.42)'
+                        : 'rgba(218, 188, 134, 0.22)';
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                for (let i = 0; i < 220; i++) {
+                    ctx.fillStyle = 'rgba(255, 254, 248, 0.55)';
+                    ctx.beginPath();
+                    ctx.arc(Math.random() * 256, Math.random() * 256, 1.2 + Math.random() * 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
             }
             addWatercolorGrain(ctx, 256, 256, 0.05);
             const tex = new THREE.CanvasTexture(c);
@@ -2318,7 +2486,7 @@
 
             const canvas = document.getElementById('threeCanvas');
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(isBoy() ? 0xe7f4fc : 0xfdf2ee);
+            scene.background = new THREE.Color(isBoy() ? 0xddeef9 : 0xf7e7e0);
 
             camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
             camera.position.copy(camCurrentPos);
@@ -2332,26 +2500,30 @@
             renderer.outputEncoding = THREE.sRGBEncoding;
             renderer.toneMapping = THREE.NoToneMapping;
 
-            // إضاءة صباحية دافئة ومتوازنة تحافظ على غنى الألوان المائية ووضوحها
-            const hemi = new THREE.HemisphereLight(0xfff9ee, 0xbc8c60, 0.62);
+            // إضاءة ثلاثية الأبعاد بعمق وتباين: ضوء محيطي معتدل + مفتاح دافئ + ضوء حافة بارد ناعم
+            const hemi = new THREE.HemisphereLight(0xfff6e3, 0x5c3c24, 0.44);
             scene.add(hemi);
 
-            const keyLight = new THREE.DirectionalLight(0xfff1d2, 0.64);
-            keyLight.position.set(4.2, 8.2, 5.8);
+            const keyLight = new THREE.DirectionalLight(0xfff0cc, 1.08);
+            keyLight.position.set(4.6, 7.6, 5.2);
             keyLight.castShadow = true;
-            keyLight.shadow.mapSize.width = 512;
-            keyLight.shadow.mapSize.height = 512;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
             keyLight.shadow.camera.near = 1;
-            keyLight.shadow.camera.far = 25;
-            keyLight.shadow.camera.left = -7;
-            keyLight.shadow.camera.right = 7;
-            keyLight.shadow.camera.top = 7;
-            keyLight.shadow.camera.bottom = -4;
-            keyLight.shadow.bias = -0.0005;
+            keyLight.shadow.camera.far = 22;
+            keyLight.shadow.camera.left = -5.8;
+            keyLight.shadow.camera.right = 5.8;
+            keyLight.shadow.camera.top = 5.8;
+            keyLight.shadow.camera.bottom = -3.6;
+            keyLight.shadow.bias = -0.00045;
             scene.add(keyLight);
 
-            const warmSunFill = new THREE.PointLight(0xffe0a3, 0.18, 16);
-            warmSunFill.position.set(0.2, 3.6, -0.5);
+            const rimLight = new THREE.DirectionalLight(0xb8d8ff, 0.36);
+            rimLight.position.set(-4.2, 5.2, -3.2);
+            scene.add(rimLight);
+
+            const warmSunFill = new THREE.PointLight(0xffdca0, 0.28, 14);
+            warmSunFill.position.set(0.2, 3.4, -0.4);
             scene.add(warmSunFill);
 
             buildKitchenEnvironment();
@@ -2378,15 +2550,21 @@
             // أرضية خشبية دافئة
             const floor = new THREE.Mesh(
                 new THREE.PlaneGeometry(24, 18),
-                storyMat({ color: 0xf4dca8, map: woodTex })
+                storyMat({ color: 0xe6cca0, map: woodTex, bumpMap: createWoodBumpTexture(2.8, 1.5), bumpScale: 0.025, roughness: 0.72 })
             );
             floor.rotation.x = -Math.PI / 2;
             floor.position.y = -0.02;
             floor.receiveShadow = true;
             scene.add(floor);
 
-            // الجدار الخلفي ببلاط مائي مرسوم باليد
-            const wallMat = storyMat({ map: createWatercolorTileTexture(isBoy()) });
+            // الجدار الخلفي ببلاط مائي بارز (bumpMap) وبريق خزفي ناعم
+            const wallMat = storyMat({
+                map: createWatercolorTileTexture(isBoy()),
+                bumpMap: createTileBumpTexture(),
+                bumpScale: 0.045,
+                roughness: 0.44,
+                metalness: 0.05
+            });
             wallMesh = new THREE.Group();
 
             const leftWall = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.4, 0.35), wallMat);
@@ -2624,7 +2802,15 @@
             scene.add(counterBody);
 
             const counterTop = addInkOutline(
-                new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.17, 2.62), storyMat({ map: woodTex })),
+                new THREE.Mesh(
+                    new THREE.BoxGeometry(9.0, 0.17, 2.62),
+                    storyMat({
+                        map: woodTex,
+                        bumpMap: createWoodBumpTexture(2.8, 1.5),
+                        bumpScale: 0.032,
+                        roughness: 0.62
+                    })
+                ),
                 1.012
             );
             counterTop.position.set(0, 1.0, 0.15);
@@ -2632,17 +2818,18 @@
             counterTop.castShadow = true;
             scene.add(counterTop);
 
-            // أصيصان من الفخار الدافئ بالأعشاب على حافة النافذة (مستوحى من مطبخ سارة!)
+            // أصيصان من الفخار الدافئ بالأعشاب على حافة النافذة (مع ظلال تلامس ناعمة)
             [
                 { x: -1.55, s: 1.0, flower: 0xfbbf24 },
                 { x: 1.56, s: 0.85, flower: 0xfb7185 }
             ].forEach((pInfo) => {
+                addContactShadow(scene, 0.22 * pInfo.s, 0.22 * pInfo.s, 1.636, 0.52, pInfo.x, -1.52);
                 const pot = addInkOutline(
                     new THREE.Mesh(
                         new THREE.CylinderGeometry(0.17 * pInfo.s, 0.12 * pInfo.s, 0.24 * pInfo.s, 14),
-                        storyMat({ color: 0xc86d44 })
+                        storyMat({ color: 0xc2613a, roughness: 0.82 })
                     ),
-                    1.05
+                    1.032
                 );
                 pot.position.set(pInfo.x, 1.75, -1.52);
                 pot.castShadow = true;
@@ -2675,10 +2862,20 @@
             boardGroup = new THREE.Group();
             boardGroup.position.set(0, 1.09, 0.12);
 
-            const boardWood = createPainterlyWoodTexture('#dba463', '#9d622b', '#f2cf9d', 1.2, 1.0);
+            addContactShadow(boardGroup, 1.12, 0.72, 0.002, 0.58, 0.08, 0.02);
+
+            const boardWood = createPainterlyWoodTexture('#9b653c', '#5e361a', '#b98253', 1.2, 1.0);
             const board = addInkOutline(
-                new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.085, 1.18), storyMat({ map: boardWood })),
-                1.028
+                new THREE.Mesh(
+                    new THREE.BoxGeometry(1.78, 0.085, 1.18),
+                    storyMat({
+                        map: boardWood,
+                        bumpMap: createWoodBumpTexture(1.2, 1.0),
+                        bumpScale: 0.036,
+                        roughness: 0.66
+                    })
+                ),
+                1.022
             );
             board.position.y = 0.042;
             board.receiveShadow = true;
@@ -2686,39 +2883,68 @@
             boardGroup.add(board);
 
             const handle = addInkOutline(
-                new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.34), storyMat({ color: 0xc98c4d })),
-                1.04
+                new THREE.Mesh(
+                    new THREE.BoxGeometry(0.34, 0.08, 0.34),
+                    storyMat({ color: 0x8d5832, roughness: 0.68 })
+                ),
+                1.028
             );
             handle.position.set(1.02, 0.042, 0);
+            handle.castShadow = true;
             boardGroup.add(handle);
 
             chopFoodGroup = new THREE.Group();
             chopFoodGroup.position.set(0, 0.09, 0);
             boardGroup.add(chopFoodGroup);
 
-            // السكين ثلاثية الأبعاد بتحديد حبري ولمعة معدنية آمنة للأطفال
+            // السكين ثلاثية الأبعاد بنصل معدني مشطوف ومقبض خشبي بمسامير نحاسية
             knifeGroup = new THREE.Group();
             knifeGroup.position.set(0.75, 0.56, 0.1);
 
             const blade = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.BoxGeometry(0.80, 0.20, 0.032),
-                    new THREE.MeshStandardMaterial({ color: 0xe6edf5, metalness: 0.45, roughness: 0.25 })
+                    new THREE.BoxGeometry(0.80, 0.21, 0.034),
+                    new THREE.MeshStandardMaterial({ color: 0xdbe4ee, metalness: 0.80, roughness: 0.22 })
                 ),
-                1.04
+                1.03
             );
             blade.position.set(-0.22, 0, 0);
             blade.castShadow = true;
             knifeGroup.add(blade);
 
+            const bladeEdge = new THREE.Mesh(
+                new THREE.BoxGeometry(0.80, 0.038, 0.038),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.90, roughness: 0.12 })
+            );
+            bladeEdge.position.set(-0.22, -0.092, 0);
+            knifeGroup.add(bladeEdge);
+
+            const bolster = new THREE.Mesh(
+                new THREE.BoxGeometry(0.06, 0.18, 0.085),
+                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.82, roughness: 0.20 })
+            );
+            bolster.position.set(0.18, 0.01, 0);
+            knifeGroup.add(bolster);
+
             const kHandle = addInkOutline(
-                new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.068, 0.44, 14), storyMat({ color: 0x8b4d23 })),
-                1.06
+                new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.060, 0.068, 0.44, 14),
+                    storyMat({ color: 0x5c3317, roughness: 0.58 })
+                ),
+                1.032
             );
             kHandle.rotation.z = Math.PI / 2;
-            kHandle.position.set(0.36, 0.02, 0);
+            kHandle.position.set(0.41, 0.02, 0);
             kHandle.castShadow = true;
             knifeGroup.add(kHandle);
+
+            const rivetMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.85, roughness: 0.25 });
+            [0.29, 0.40, 0.51].forEach(rx => {
+                const rv = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.142, 8), rivetMat);
+                rv.rotation.x = Math.PI / 2;
+                rv.position.set(rx, 0.02, 0);
+                knifeGroup.add(rv);
+            });
 
             knifeGroup.visible = false;
             boardGroup.add(knifeGroup);
@@ -2785,41 +3011,50 @@
             stoveGroup = new THREE.Group();
             stoveGroup.position.set(-2.45, 1.08, 0.05);
 
+            addContactShadow(stoveGroup, 1.18, 0.98, 0.003, 0.62, 0, 0.02);
+
             const stoveBase = addInkOutline(
-                new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.12, 1.62), storyMat({ color: 0x526071 })),
-                1.022
+                new THREE.Mesh(
+                    new THREE.BoxGeometry(1.92, 0.12, 1.62),
+                    storyMat({ color: 0x3b4656, roughness: 0.78, metalness: 0.18 })
+                ),
+                1.02
             );
             stoveBase.position.y = 0.06;
             stoveBase.receiveShadow = true;
+            stoveBase.castShadow = true;
             stoveGroup.add(stoveBase);
 
             burnerGlowMat = new THREE.MeshStandardMaterial({
-                color: 0x3b4454,
+                color: 0x2c3442,
                 emissive: 0xff5a00,
                 emissiveIntensity: 0.08,
-                roughness: 0.35
+                roughness: 0.38,
+                metalness: 0.25
             });
             const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.78, 0.055, 28), burnerGlowMat);
             burner.position.y = 0.14;
             stoveGroup.add(burner);
 
-            // أربعة قضبان حديدية داكنة تحيط بحلقة الشعلة دون حجب توهّجها
-            const grateMat = storyMat({ color: 0x2d3748 });
+            // أربعة قضبان حديدية داكنة سميكة تحيط بحلقة الشعلة دون حجب توهّجها
+            const grateMat = storyMat({ color: 0x1f2733, roughness: 0.72, metalness: 0.35 });
             for (let g = 0; g < 4; g++) {
                 const a = (g * Math.PI) / 2 + Math.PI / 4;
-                const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.032, 0.34), grateMat);
-                bar.position.set(Math.cos(a) * 0.68, 0.172, Math.sin(a) * 0.68);
+                const bar = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.044, 0.38), grateMat);
+                bar.position.set(Math.cos(a) * 0.66, 0.175, Math.sin(a) * 0.66);
                 bar.rotation.y = -a + Math.PI / 2;
+                bar.castShadow = true;
                 stoveGroup.add(bar);
             }
 
             potGroup = new THREE.Group();
             potGroup.position.set(0, 0.17, 0);
+            addContactShadow(potGroup, 0.76, 0.76, 0.008, 0.65);
 
-            potMat = storyMat({ color: 0xdf6790, side: THREE.DoubleSide });
+            potMat = storyMat({ color: 0xdf6790, side: THREE.DoubleSide, roughness: 0.30, metalness: 0.12 });
             const potBody = addInkOutline(
                 new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.60, 0.68, 28, 1, true), potMat),
-                1.032
+                1.028
             );
             potBody.position.y = 0.34;
             potBody.castShadow = true;
@@ -2830,8 +3065,11 @@
             potGroup.add(potBottom);
 
             const potRim = addInkOutline(
-                new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.042, 12, 32), storyMat({ color: 0xf1f5f9 })),
-                1.03
+                new THREE.Mesh(
+                    new THREE.TorusGeometry(0.68, 0.044, 12, 32),
+                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.75, roughness: 0.24 })
+                ),
+                1.024
             );
             potRim.rotation.x = Math.PI / 2;
             potRim.position.y = 0.68;
@@ -2886,15 +3124,34 @@
             ovenGroup = new THREE.Group();
             ovenGroup.position.set(2.55, 1.08, -0.05);
 
-            // هيكل الفرن الكريمي الدافئ بتحديد حبري أنيق
+            addContactShadow(ovenGroup, 1.15, 0.90, 0.004, 0.64, 0, 0.04);
+
+            // هيكل الفرن الكريمي الدافئ بتحديد حبري أنيق وألواح جانبية مهوّاة
             const body = addInkOutline(
-                new THREE.Mesh(new THREE.BoxGeometry(1.78, 1.42, 1.38), storyMat({ color: 0xf7eee0 })),
-                1.022
+                new THREE.Mesh(
+                    new THREE.BoxGeometry(1.78, 1.42, 1.38),
+                    storyMat({ color: 0xf0e1c9, roughness: 0.42, metalness: 0.06 })
+                ),
+                1.018
             );
             body.position.y = 0.71;
             body.castShadow = true;
             body.receiveShadow = true;
             ovenGroup.add(body);
+
+            // زخرفة الألواح الجانبية وفتحات التهوية لإزالة التسطيح عند النظر الجانبي
+            const sideTrimMat = storyMat({ color: 0xdecbb0, roughness: 0.56 });
+            const ventMat = storyMat({ color: 0x4b5563, roughness: 0.65, metalness: 0.35 });
+            [-0.895, 0.895].forEach(sx => {
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.96, 0.98), sideTrimMat);
+                panel.position.set(sx, 0.58, 0);
+                ovenGroup.add(panel);
+                for (let v = 0; v < 4; v++) {
+                    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.042, 0.62), ventMat);
+                    slat.position.set(sx, 0.86 - v * 0.11, -0.02);
+                    ovenGroup.add(slat);
+                }
+            });
 
             const controlBar = new THREE.Mesh(
                 new THREE.BoxGeometry(1.78, 0.30, 0.06),
@@ -3074,10 +3331,12 @@
             rollGroup = new THREE.Group();
             rollGroup.position.set(0, 1.09, 0.12);
 
-            const doughMat = storyMat({ map: createFoodTexture('baked', 0xf6e2b3) });
+            addContactShadow(rollGroup, 0.72, 0.72, 0.092, 0.42);
+
+            const doughMat = storyMat({ map: createFoodTexture('dough', 0xf3e1b8), roughness: 0.90, metalness: 0.01 });
             doughRollMesh = addInkOutline(
-                new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 18), doughMat),
-                1.035
+                new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 20), doughMat),
+                1.026
             );
             doughRollMesh.position.set(0, 0.24, 0);
             doughRollMesh.scale.set(0.58, 1.55, 0.58);
@@ -3168,16 +3427,32 @@
             shakerGroup = new THREE.Group();
             shakerGroup.position.set(0, 1.04, 0);
 
+            const spiceFill = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.118, 0.128, 0.24, 16),
+                storyMat({ color: 0xf7eed7, roughness: 0.92 })
+            );
+            spiceFill.position.y = -0.05;
+            shakerGroup.add(spiceFill);
+
             const jar = addInkOutline(
-                new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.36, 18), storyMat({ color: 0xfffaf0 })),
-                1.05
+                new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.14, 0.15, 0.36, 18),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xeef6fb,
+                        transparent: true,
+                        opacity: 0.56,
+                        roughness: 0.12,
+                        metalness: 0.15
+                    })
+                ),
+                1.032
             );
             jar.castShadow = true;
             shakerGroup.add(jar);
 
             const band = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.152, 0.152, 0.10, 18),
-                storyMat({ color: 0xf4b942 })
+                storyMat({ color: 0xf4b942, roughness: 0.42, metalness: 0.18 })
             );
             band.position.y = -0.02;
             shakerGroup.add(band);
@@ -3185,12 +3460,20 @@
             const cap = addInkOutline(
                 new THREE.Mesh(
                     new THREE.CylinderGeometry(0.115, 0.145, 0.10, 18),
-                    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.55, roughness: 0.25 })
+                    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.78, roughness: 0.22 })
                 ),
-                1.06
+                1.032
             );
             cap.position.y = 0.22;
             shakerGroup.add(cap);
+
+            const capTop = new THREE.Mesh(
+                new THREE.CircleGeometry(0.112, 18),
+                new THREE.MeshStandardMaterial({ map: createShakerCapTexture(), metalness: 0.72, roughness: 0.26 })
+            );
+            capTop.rotation.x = -Math.PI / 2;
+            capTop.position.y = 0.272;
+            shakerGroup.add(capTop);
 
             shakerGroup.rotation.z = Math.PI * 0.88;
             seasonGroup.add(shakerGroup);
@@ -3640,22 +3923,37 @@
                     break;
                 }
                 case 'cheese': {
+                    addContactShadow(g, 0.30, 0.28, 0.004, 0.55);
                     const wedge = addInkOutline(
-                        new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.17, 3), storyMat({ map: createFoodTexture('cheese', 0xfacc15) })),
-                        1.05
+                        new THREE.Mesh(
+                            new THREE.CylinderGeometry(0.25, 0.25, 0.17, 3),
+                            storyMat({ map: createFoodTexture('cheese', 0xfacc15), roughness: 0.56 })
+                        ),
+                        1.032
                     );
                     wedge.position.y = 0.12;
                     wedge.castShadow = true;
+                    wedge.receiveShadow = true;
                     g.add(wedge);
                     break;
                 }
                 case 'olive': {
+                    addContactShadow(g, 0.32, 0.22, 0.004, 0.55);
+                    const oliveMat = storyMat({ color: 0x4d7420, roughness: 0.22, metalness: 0.08 });
+                    const pimentoMat = storyMat({ color: 0xd93829, roughness: 0.36 });
                     for (let i = -1; i <= 1; i++) {
-                        const ol = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 12), storyMat({ color: 0x5c7f28 })), 1.06);
+                        const ox = i * 0.16;
+                        const oz = i === 0 ? 0.11 : -0.05;
+                        const ol = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 14), oliveMat), 1.034);
                         ol.scale.set(1.22, 0.9, 0.9);
-                        ol.position.set(i * 0.15, 0.10, i === 0 ? 0.1 : -0.05);
+                        ol.position.set(ox, 0.10, oz);
                         ol.castShadow = true;
+                        ol.receiveShadow = true;
                         g.add(ol);
+                        // لمسة فلفل أحمر صغيرة في مقدمة كل زيتونة
+                        const pim = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), pimentoMat);
+                        pim.position.set(ox, 0.10, oz + 0.082);
+                        g.add(pim);
                     }
                     break;
                 }
