@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Marhey:wght@600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.147.0/build/three.min.js'"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFLoader.js'"></script>
 
     <style>
         :root {
@@ -2482,6 +2483,151 @@
             return tex;
         }
 
+        function createStudioRoomEnvMap(targetRenderer) {
+            // بيئة استوديو دافئة (RoomEnvironment + PMREMGenerator) لانعكاسات طبيعية على المعادن والخزف والزجاج
+            try {
+                const pmrem = new THREE.PMREMGenerator(targetRenderer);
+                pmrem.compileEquirectangularShader();
+                const envScene = new THREE.Scene();
+                envScene.background = new THREE.Color(0xefe6da);
+
+                const addPanel = (w, h, x, y, z, rx, ry, col, intensity = 1) => {
+                    const m = new THREE.Mesh(
+                        new THREE.PlaneGeometry(w, h),
+                        new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
+                    );
+                    m.material.color.multiplyScalar(intensity);
+                    m.position.set(x, y, z);
+                    m.rotation.set(rx, ry, 0);
+                    envScene.add(m);
+                };
+                // سقف مضيء دافئ + نافذة شمسية أمامية + انعكاس جانبي بارد لطيف + أرضية خشبية دافئة
+                addPanel(14, 14, 0, 7, 0, Math.PI / 2, 0, 0xfff8eb, 1.35);
+                addPanel(10, 6, 4, 3.5, 6, 0, Math.PI, 0xfff0d4, 1.45);
+                addPanel(9, 6, -6, 3.2, -2, 0, Math.PI / 2, 0xd8ecff, 0.95);
+                addPanel(14, 14, 0, -5, 0, -Math.PI / 2, 0, 0x9c724c, 0.55);
+
+                const rt = pmrem.fromScene(envScene, 0.04);
+                pmrem.dispose();
+                return rt.texture;
+            } catch (e) {
+                console.warn('Studio envMap fallback:', e);
+                return null;
+            }
+        }
+
+        function createRoundedBoxGeometry(w, h, d, radius = 0.04, smoothness = 3) {
+            const r = Math.min(radius, w * 0.45, h * 0.45, d * 0.45);
+            const shape = new THREE.Shape();
+            const hw = w / 2 - r;
+            const hh = h / 2 - r;
+            shape.moveTo(-hw, -hh - r);
+            shape.lineTo(hw, -hh - r);
+            shape.quadraticCurveTo(hw + r, -hh - r, hw + r, -hh);
+            shape.lineTo(hw + r, hh);
+            shape.quadraticCurveTo(hw + r, hh + r, hw, hh + r);
+            shape.lineTo(-hw, hh + r);
+            shape.quadraticCurveTo(-hw - r, hh + r, -hw - r, hh);
+            shape.lineTo(-hw - r, -hh);
+            shape.quadraticCurveTo(-hw - r, -hh - r, -hw, -hh - r);
+
+            const depth = Math.max(0.01, d - r * 2);
+            const geo = new THREE.ExtrudeGeometry(shape, {
+                depth,
+                bevelEnabled: true,
+                bevelSegments: smoothness,
+                steps: 1,
+                bevelSize: r,
+                bevelThickness: r,
+                curveSegments: smoothness + 2
+            });
+            geo.center();
+            return geo;
+        }
+
+        // مكتبة نماذج Kenney Food Kit (CC0 .glb) الجاهزة ثلاثية الأبعاد
+        const KENNEY_MODEL_FILES = {
+            carrot: 'carrot.glb',
+            tomato: 'tomato.glb',
+            pepper: 'paprika.glb',
+            cheese: 'cheese.glb',
+            egg: 'egg.glb',
+            scallion: 'leek.glb',
+            honey: 'honey.glb',
+            oil: 'bottle-oil.glb',
+            dough: 'loaf-round.glb',
+            soup: 'bowl-soup.glb',
+            pie: 'pie.glb',
+            omelet: 'egg-cooked.glb',
+            cake: 'cake.glb',
+            bread: 'loaf-round.glb',
+            knife: 'cooking-knife-chopping.glb',
+            board: 'cutting-board.glb',
+            rollingPin: 'rollingPin.glb',
+            whisk: 'whisk.glb',
+            shaker: 'shaker-salt.glb',
+            spoon: 'cooking-spoon.glb',
+            spatula: 'cooking-spatula.glb',
+            pot: 'pot-stew.glb',
+            plate: 'plate.glb'
+        };
+        const kenneyCache = {};
+        let kenneyLoadedCount = 0;
+
+        function preloadKenneyModels() {
+            if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader !== 'function') return;
+            const loader = new THREE.GLTFLoader();
+            const entries = Object.entries(KENNEY_MODEL_FILES);
+            entries.forEach(([key, file]) => {
+                loader.load(
+                    './assets/models/kenney/' + file,
+                    (gltf) => {
+                        const root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+                        if (!root) return;
+                        root.traverse((obj) => {
+                            if (obj.isMesh) {
+                                obj.castShadow = true;
+                                obj.receiveShadow = true;
+                                if (obj.material) {
+                                    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                                    mats.forEach((m) => {
+                                        if ('envMapIntensity' in m) m.envMapIntensity = 0.85;
+                                        if (m.roughness !== undefined) m.roughness = Math.min(0.88, Math.max(0.24, m.roughness));
+                                    });
+                                }
+                            }
+                        });
+                        kenneyCache[key] = root;
+                        kenneyLoadedCount++;
+                    },
+                    undefined,
+                    () => {}
+                );
+            });
+        }
+
+        function cloneKenneyModel(key, targetSize = 0.45, opts = {}) {
+            const src = kenneyCache[key];
+            if (!src) return null;
+            const wrap = new THREE.Group();
+            const clone = src.clone(true);
+            const box = new THREE.Box3().setFromObject(clone);
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+            const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+            const s = targetSize / maxDim;
+            clone.scale.setScalar(s);
+            // محاذاة قاعدة النموذج بدقة عند y = 0 ومركزه في المنتصف
+            clone.position.set(-center.x * s, -box.min.y * s + (opts.yOffset || 0), -center.z * s);
+            if (opts.rotX) wrap.rotation.x = opts.rotX;
+            if (opts.rotY) wrap.rotation.y = opts.rotY;
+            if (opts.rotZ) wrap.rotation.z = opts.rotZ;
+            wrap.add(clone);
+            return wrap;
+        }
+
         function initThreeScene() {
             if (typeof THREE === 'undefined') {
                 showToast('تَعَذَّرَ تَحْمِيلُ الْمَشْهَدِ ثُلَاثِيِّ الْأَبْعَادِ.');
@@ -2504,6 +2650,11 @@
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.outputEncoding = THREE.sRGBEncoding;
             renderer.toneMapping = THREE.NoToneMapping;
+
+            // تفعيل إضاءة الاستوديو البيئية (RoomEnvironment + PMREMGenerator) لعمق وانعكاسات غنية
+            const studioEnv = createStudioRoomEnvMap(renderer);
+            if (studioEnv) scene.environment = studioEnv;
+            preloadKenneyModels();
 
             // إضاءة ثلاثية الأبعاد بعمق وتباين: ضوء محيطي معتدل + مفتاح دافئ + ضوء حافة بارد ناعم
             const hemi = new THREE.HemisphereLight(0xfff6e3, 0x5c3c24, 0.44);
@@ -3020,10 +3171,10 @@
 
             const stoveBase = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.BoxGeometry(1.92, 0.12, 1.62),
-                    storyMat({ color: 0x3b4656, roughness: 0.78, metalness: 0.18 })
+                    createRoundedBoxGeometry(1.92, 0.12, 1.62, 0.032, 3),
+                    storyMat({ color: 0x3b4656, roughness: 0.72, metalness: 0.22 })
                 ),
-                1.02
+                1.018
             );
             stoveBase.position.y = 0.06;
             stoveBase.receiveShadow = true;
@@ -3134,10 +3285,10 @@
             // هيكل الفرن الكريمي الدافئ بتحديد حبري أنيق وألواح جانبية مهوّاة
             const body = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.BoxGeometry(1.78, 1.42, 1.38),
-                    storyMat({ color: 0xf0e1c9, roughness: 0.42, metalness: 0.06 })
+                    createRoundedBoxGeometry(1.78, 1.42, 1.38, 0.055, 3),
+                    storyMat({ color: 0xf0e1c9, roughness: 0.36, metalness: 0.08 })
                 ),
-                1.018
+                1.016
             );
             body.position.y = 0.71;
             body.castShadow = true;
@@ -3867,6 +4018,28 @@
         /* بِنَاءُ الْمُكَوِّنَاتِ ثُلَاثِيَّةِ الْأَبْعَادِ بِخَامَاتٍ مَائِيَّةٍ وَتَحْدِيدٍ حِبْرِيٍّ */
         function createIngredientMesh(ing) {
             const g = new THREE.Group();
+            // استخدام نموذج Kenney Food Kit (CC0 .glb) الجاهز إن كان محمّلًا
+            const kenneyIngMap = {
+                carrot: { key: 'carrot', size: 0.56, rotY: 0.45 },
+                tomato: { key: 'tomato', size: 0.42 },
+                pepper: { key: 'pepper', size: 0.44 },
+                cheese: { key: 'cheese', size: 0.46, rotY: -0.35 },
+                egg: { key: 'egg', size: 0.36 },
+                honey: { key: 'honey', size: 0.46 },
+                oil: { key: 'oil', size: 0.52 },
+                dough: { key: 'dough', size: 0.48 }
+            };
+            const kSpec = (ing.id === 'scallion')
+                ? { key: 'scallion', size: 0.54, rotY: 0.5 }
+                : kenneyIngMap[ing.shape];
+            if (kSpec) {
+                const km = cloneKenneyModel(kSpec.key, kSpec.size, { rotY: kSpec.rotY || 0 });
+                if (km) {
+                    addContactShadow(g, 0.28, 0.28, 0.004, 0.52);
+                    g.add(km);
+                    return g;
+                }
+            }
             const mat = storyMat({ color: ing.color });
 
             switch (ing.shape) {
@@ -4030,6 +4203,16 @@
         /* بِنَاءُ الطَّبَقِ الْمَطْبُوخِ النِّهَائِيِّ بِخَامَاتٍ مَائِيَّةٍ شَهِيَّةٍ */
         function buildCookedDishModel(targetGroup, dishType, goldenFactor = 1.0) {
             while (targetGroup.children.length) targetGroup.remove(targetGroup.children[0]);
+
+            if (goldenFactor >= 0.85 && kenneyCache[dishType]) {
+                const sizeMap = { soup: 0.82, pie: 0.86, omelet: 0.78, cake: 0.82, bread: 0.84 };
+                const km = cloneKenneyModel(dishType, sizeMap[dishType] || 0.82, { rotY: 0.25 });
+                if (km) {
+                    addContactShadow(targetGroup, 0.48, 0.48, 0.004, 0.52);
+                    targetGroup.add(km);
+                    return;
+                }
+            }
 
             if (dishType === 'soup') {
                 const bowl = addInkOutline(
