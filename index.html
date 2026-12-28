@@ -904,82 +904,23 @@
         </div>
     </div>
 
-    <!-- ============ نافذة إعدادات الصوت العربي العصبي (NutuqTTS + iPadOS) ============ -->
+    <!-- ============ نافذة إعدادات صوت استوديو ElevenLabs ============ -->
     <div id="voiceModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 border-4 border-teal-300 shadow-2xl animate-pop text-right flex flex-col gap-3.5 max-h-[92dvh] overflow-y-auto">
             <div class="flex items-center justify-between">
-                <h3 class="font-title text-2xl text-teal-700">🎙️ إعدادات الصوت العربي الفصيح</h3>
+                <h3 class="font-title text-2xl text-teal-700">🎙️ إعدادات صوت ElevenLabs</h3>
                 <button onclick="closeVoiceModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-black text-xl">✕</button>
             </div>
 
-            <!-- صوت استوديو عربي فصيح (rany2/edge-tts · Microsoft Neural) -->
+            <!-- صوت استوديو ElevenLabs متعدد الأصوات والتعبيرات -->
             <div class="bg-gradient-to-br from-amber-50 via-pink-50 to-purple-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
-                    <span id="edgeTitle" class="font-extrabold text-purple-900 text-sm sm:text-base">🌟 صوت استوديو عربي فصيح</span>
-                    <span id="edgeBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">جاري التجهيز...</span>
+                    <span id="edgeTitle" class="font-extrabold text-purple-900 text-sm sm:text-base">🌟 صوت استوديو ElevenLabs</span>
+                    <span id="edgeBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">جاهز ✓</span>
                 </div>
                 <p id="edgeDesc" class="text-xs text-slate-700 font-bold leading-relaxed">
-                    صوت بشري عربي فصيح ودافئ يعمل فوراً بدون انتظار تحميل نماذج ثقيلة مع تزامن دقيق لتظليل الكلمات!
+                    تُقرأ القصص والحوارات بأصوات ElevenLabs العربية الفصيحة بتعبيرات حيّة: أصوات رجالية متعددة في وضع الولد، وأصوات نسائية متعددة في وضع البنت!
                 </p>
-                <button id="btnEngEdge" onclick="selectVoiceEngine('edge')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition w-full">
-                    🌟 استخدام صوت الاستوديو الفصيح (موصى به)
-                </button>
-            </div>
-
-            <!-- محرك نُطق العربي العصبي (NutuqTTS) -->
-            <div class="bg-gradient-to-br from-teal-50 to-cyan-50 border-2 border-teal-200 rounded-2xl p-4 flex flex-col gap-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="font-extrabold text-teal-800 text-sm sm:text-base">✨ أصوات بديلة داخل المتصفح (نُطق)</span>
-                    <span id="nabraBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-teal-100 text-teal-700">اختياري</span>
-                </div>
-                <p id="nutuqDescText" class="text-xs text-teal-900/80 font-bold leading-relaxed">
-                    يعمل الصوت العصبي بالكامل داخل المتصفح (WebGPU / WASM) ويُحفظ تلقائياً بعد التحميل الأول.
-                </p>
-                <div id="nabraProgWrap" class="hidden w-full flex flex-col gap-1">
-                    <div class="w-full bg-white rounded-full h-2.5 overflow-hidden border border-teal-200">
-                        <div id="nabraProgFill" class="bg-teal-500 h-full w-0 transition-all duration-300"></div>
-                    </div>
-                    <span id="nutuqStageText" class="text-[11px] font-bold text-teal-700"></span>
-                </div>
-
-                <!-- اختيار نموذج الصوت العربي -->
-                <div class="grid grid-cols-2 gap-2 mt-0.5">
-                    <button id="btnVoiceNabra" onclick="selectNutuqVoice('nabra')" class="py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col">
-                        <span>🌙 نبرة 82M (أنثى فصحى)</span>
-                        <span class="text-[11px] opacity-80 font-medium">156 MB · الأفضل للقصص</span>
-                    </button>
-                    <button id="btnVoiceNipponjo" onclick="selectNutuqVoice('nipponjo')" class="py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col">
-                        <span>⚡ نيبونجو (فصحى سريع)</span>
-                        <span class="text-[11px] opacity-80 font-medium">39 MB · 4 متحدثين</span>
-                    </button>
-                    <button id="btnVoiceKareem" onclick="selectNutuqVoice('kareem')" class="py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col">
-                        <span>🎙️ كريم (رجالي سريع)</span>
-                        <span class="text-[11px] opacity-80 font-medium">37 MB · Piper VITS</span>
-                    </button>
-                    <button id="btnVoiceBayan" onclick="selectNutuqVoice('bayan')" class="py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col">
-                        <span>🐢 بيان v1.0 (استوديو)</span>
-                        <span class="text-[11px] opacity-80 font-medium">708 MB · WebGPU</span>
-                    </button>
-                </div>
-
-                <!-- اختيار المتحدث لصوت nipponjo -->
-                <div id="nipponjoSpeakerRow" class="hidden bg-white/80 rounded-xl p-2 border border-teal-200 flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold text-teal-800">المتحدث (nipponjo):</span>
-                    <div class="flex gap-1.5">
-                        <button id="btnSpk0" onclick="selectNipponjoSpeaker(0)" class="px-2.5 py-1 rounded-lg text-xs font-bold border-2">١</button>
-                        <button id="btnSpk1" onclick="selectNipponjoSpeaker(1)" class="px-2.5 py-1 rounded-lg text-xs font-bold border-2">٢</button>
-                        <button id="btnSpk2" onclick="selectNipponjoSpeaker(2)" class="px-2.5 py-1 rounded-lg text-xs font-bold border-2">٣</button>
-                        <button id="btnSpk3" onclick="selectNipponjoSpeaker(3)" class="px-2.5 py-1 rounded-lg text-xs font-bold border-2">٤</button>
-                    </div>
-                </div>
-
-                <div class="flex gap-2">
-                    <button id="btnEngNative" onclick="selectVoiceEngine('native')" class="py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex-1">📱 استخدام صوت الجهاز المدمج فقط</button>
-                    <button id="retryNabraBtn" onclick="loadNutuqVoice(state.nutuqVoiceId, true)" class="hidden bg-teal-600 text-white font-bold text-xs py-2 px-4 rounded-xl">
-                        🔄 إعادة التحميل
-                    </button>
-                </div>
-                <p id="nabraErrText" class="hidden text-xs text-rose-700 bg-rose-50 p-2 rounded-xl border border-rose-200 font-medium"></p>
             </div>
 
             <!-- سرعة القراءة -->
@@ -992,19 +933,8 @@
                 </div>
             </div>
 
-            <!-- قائمة أصوات الجهاز كأزرار لمس مباشرة -->
-            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col gap-2">
-                <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-slate-700 text-sm">📱 أصوات الجهاز الاحتياطية:</span>
-                    <button onclick="refreshNativeVoices()" class="bg-white border-2 border-teal-200 text-teal-700 rounded-xl px-3 py-1 text-xs font-extrabold">
-                        🔄 تحديث الأصوات
-                    </button>
-                </div>
-                <div id="nativeVoicesList" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto"></div>
-            </div>
-
             <div class="flex gap-2">
-                <button onclick="speakArabic('مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَضَعُ الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا الصَّحِيحِ.')" class="btn-bubbly btn-teal text-white font-bold py-2.5 px-4 rounded-2xl flex-1">
+                <button onclick="speakArabic(state.gender === 'boy' ? 'أَهْلًا بِكَ يَا بَطَلُ! هَيَّا نَبْدَأُ مُغَامَرَةَ الْحُرُوفِ.' : 'مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَضَعُ الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا الصَّحِيحِ.')" class="btn-bubbly btn-teal text-white font-bold py-2.5 px-4 rounded-2xl flex-1">
                     🔊 تجربة الصوت
                 </button>
                 <button onclick="closeVoiceModal()" class="btn-bubbly btn-pink text-white font-title py-2.5 px-6 rounded-2xl">
@@ -1924,9 +1854,13 @@
         }
 
         function lookupEdgeClip(text) {
-            if (!edgeManifest || !edgeManifest.clips) return null;
+            if (!edgeManifest) return null;
             const key = normSpeechKey(text);
-            return edgeManifest.clips[key] || null;
+            const gKey = state.gender === 'boy' ? 'boy' : 'girl';
+            if (edgeManifest.clipsByGender && edgeManifest.clipsByGender[gKey] && edgeManifest.clipsByGender[gKey][key]) {
+                return edgeManifest.clipsByGender[gKey][key];
+            }
+            return (edgeManifest.clips && edgeManifest.clips[key]) || null;
         }
 
         function playEdgeClip(entry, rate = 0.92, onWordIndex = null) {
@@ -2491,155 +2425,61 @@
         }
 
         function updateVoiceUI() {
+            // استخدام صوت استوديو ElevenLabs حصرياً
+            state.voiceEngine = 'edge';
             const icon = document.getElementById('voiceStatusIcon');
             const txt = document.getElementById('voiceStatusText');
             const edgeBadge = document.getElementById('edgeBadge');
-            const edgeBtn = document.getElementById('btnEngEdge');
-            const badge = document.getElementById('nabraBadge');
-            const descEl = document.getElementById('nutuqDescText');
-            const progWrap = document.getElementById('nabraProgWrap');
-            const progFill = document.getElementById('nabraProgFill');
-            const stageTxt = document.getElementById('nutuqStageText');
-            const retryBtn = document.getElementById('retryNabraBtn');
-            const errTxt = document.getElementById('nabraErrText');
-            const spkRow = document.getElementById('nipponjoSpeakerRow');
-
-            const meta = NUTUQ_META[state.nutuqVoiceId] || NUTUQ_META.nabra;
-
-            const mEngine = (edgeManifest && edgeManifest.engine) || 'edge';
-            const mModel = (edgeManifest && edgeManifest.model) || '';
-            const mLabel = (edgeManifest && edgeManifest.voiceLabel) || state.edgeVoiceLabel || 'صوت عربي فصيح';
             const edgeTitleEl = document.getElementById('edgeTitle');
             const edgeDescEl = document.getElementById('edgeDesc');
 
-            if (state.voiceEngine === 'edge') {
+            const mModel = (edgeManifest && edgeManifest.model) || 'eleven_v3';
+
+            if (icon && txt) {
                 if (state.edgeStatus === 'ready') {
                     icon.textContent = '🌟';
-                    txt.textContent = mEngine === 'elevenlabs' ? 'ElevenLabs ✨' : (mEngine === 'gemini' ? 'Gemini ✨' : 'صوت فصيح ✨');
+                    txt.textContent = 'ElevenLabs ✨';
                 } else if (state.edgeStatus === 'loading') {
-                    icon.textContent = '⏳'; txt.textContent = 'تجهيز الصوت...';
+                    icon.textContent = '⏳';
+                    txt.textContent = 'تجهيز الصوت...';
                 } else {
-                    icon.textContent = '🎙️'; txt.textContent = 'صوت عربي';
+                    icon.textContent = '🎙️';
+                    txt.textContent = 'ElevenLabs';
                 }
-            } else if (state.voiceEngine === 'native') {
-                icon.textContent = '📱'; txt.textContent = 'صوت الجهاز';
-            } else if (state.nabraStatus === 'loading') {
-                icon.textContent = '⏳'; txt.textContent = `${meta.short} ${state.nabraProgress}%`;
-            } else if (state.nabraStatus === 'ready') {
-                icon.textContent = meta.icon; txt.textContent = `${meta.short} ✨`;
-            } else {
-                icon.textContent = '🎙️'; txt.textContent = 'صوت عربي';
             }
 
             if (edgeBadge) {
                 if (state.edgeStatus === 'ready') {
-                    if (mEngine === 'elevenlabs' && edgeManifest && edgeManifest.clips) {
-                        const elCount = Object.values(edgeManifest.clips).filter(c => c.engine === 'elevenlabs').length;
-                        edgeBadge.textContent = `ElevenLabs جاهز (${elCount} قصة / ${state.edgeCount} مقطع) ✓`;
-                    } else {
-                        edgeBadge.textContent = `جاهز (${state.edgeCount} مقطع) ✓`;
-                    }
+                    const elCount = edgeManifest && edgeManifest.clips
+                        ? Object.values(edgeManifest.clips).filter(c => c.engine === 'elevenlabs').length
+                        : state.edgeCount;
+                    edgeBadge.textContent = `ElevenLabs جاهز (${elCount} مقطع) ✓`;
                     edgeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
                 } else if (state.edgeStatus === 'loading') {
-                    edgeBadge.textContent = 'جاري التحقق...';
+                    edgeBadge.textContent = 'جاري التجهيز...';
                     edgeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
                 } else {
-                    edgeBadge.textContent = 'بانتظار بناء GitHub';
+                    edgeBadge.textContent = 'ElevenLabs';
                     edgeBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
                 }
             }
 
-            if (edgeTitleEl && edgeDescEl && state.edgeStatus === 'ready') {
-                if (mEngine === 'elevenlabs') {
-                    edgeTitleEl.textContent = `🌟 صوت استوديو ElevenLabs${mModel ? ' (' + mModel + ')' : ''}`;
-                    edgeDescEl.textContent = `تُقرأ جميع فقرات القصص بصوت ${mLabel} مع توقيت دقيق لتظليل الكلمات بالمللي ثانية! وتعمل عبارات الملصقات والتشجيع بصوت Edge-TTS الفصيح.`;
-                    if (edgeBtn) edgeBtn.textContent = '🌟 استخدام صوت استوديو ElevenLabs الفصيح (موصى به)';
-                } else if (mEngine === 'gemini') {
-                    edgeTitleEl.textContent = '🌟 صوت استوديو جيميني (Gemini TTS)';
-                    edgeDescEl.textContent = `تُقرأ النصوص بصوت ${mLabel} الواضح والدافئ مع تزامن تظليل الكلمات!`;
-                    if (edgeBtn) edgeBtn.textContent = '🌟 استخدام صوت استوديو Gemini الفصيح (موصى به)';
-                } else {
-                    edgeTitleEl.textContent = '🌟 صوت استوديو عربي فصيح (Edge-TTS Neural)';
-                    edgeDescEl.textContent = 'صوت بشري عربي فصيح ودافئ (زاريا العربية · Microsoft Neural) يعمل فوراً بدون انتظار تحميل نماذج ثقيلة مع تزامن دقيق لتظليل الكلمات!';
-                    if (edgeBtn) edgeBtn.textContent = '🌟 استخدام صوت استوديو Edge-TTS الفصيح (موصى به)';
-                }
+            if (edgeTitleEl && edgeDescEl) {
+                const castHint = state.gender === 'boy'
+                    ? 'الوضع الحالي (ولد 👦): أصوات رجالية عربية متعددة (مازن، هيثم، حامد) بتعبيرات حيّة.'
+                    : 'الوضع الحالي (بنت 👧): أصوات نسائية عربية متعددة (غزلان، سلمى، فرح) بتعبيرات حيّة.';
+                edgeTitleEl.textContent = `🌟 صوت استوديو ElevenLabs (${mModel})`;
+                edgeDescEl.textContent = `تُقرأ جميع القصص والحوارات حصرياً بأصوات ElevenLabs العربية الفصيحة. ${castHint}`;
             }
 
-            const onEdge = 'bg-gradient-to-r from-amber-500 to-pink-500 text-white border-pink-600 shadow-sm';
-            const onTeal = 'bg-teal-600 text-white border-teal-700 shadow-sm';
             const offBtn = 'bg-white text-slate-700 border-slate-200';
-
-            if (edgeBtn) {
-                edgeBtn.className = `py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition w-full ${state.voiceEngine === 'edge' ? onEdge : offBtn}`;
-            }
-
-            if (descEl) descEl.textContent = meta.desc;
-
-            if (badge) {
-                if (state.voiceEngine !== 'nutuq') {
-                    badge.textContent = state.nabraStatus === 'ready' ? 'محمّل (بديل)' : 'اختياري';
-                    progWrap.classList.add('hidden');
-                    retryBtn.classList.add('hidden');
-                    errTxt.classList.add('hidden');
-                } else if (state.nabraStatus === 'loading') {
-                    badge.textContent = `جاري التحميل ${state.nabraProgress}%`;
-                    progWrap.classList.remove('hidden');
-                    progFill.style.width = `${state.nabraProgress}%`;
-                    if (stageTxt) stageTxt.textContent = state.nutuqStageText || '';
-                    retryBtn.classList.add('hidden');
-                    errTxt.classList.add('hidden');
-                } else if (state.nabraStatus === 'ready') {
-                    badge.textContent = `${meta.short} جاهز (${state.nabraDevice}) ✓`;
-                    progWrap.classList.add('hidden');
-                    retryBtn.classList.add('hidden');
-                    errTxt.classList.add('hidden');
-                } else if (state.nabraStatus === 'error') {
-                    badge.textContent = 'صوت احتياطي';
-                    progWrap.classList.add('hidden');
-                    retryBtn.classList.remove('hidden');
-                    errTxt.textContent = state.nabraErrorMsg;
-                    errTxt.classList.remove('hidden');
-                } else {
-                    badge.textContent = 'غير محمّل بعد';
-                    progWrap.classList.add('hidden');
-                    retryBtn.classList.remove('hidden');
-                    errTxt.classList.add('hidden');
-                }
-            }
-
-            const voiceBtnMap = {
-                nabra: 'btnVoiceNabra',
-                nipponjo: 'btnVoiceNipponjo',
-                kareem: 'btnVoiceKareem',
-                bayan: 'btnVoiceBayan'
-            };
-            Object.entries(voiceBtnMap).forEach(([vid, elemId]) => {
-                const el = document.getElementById(elemId);
-                if (!el) return;
-                const active = state.voiceEngine === 'nutuq' && state.nutuqVoiceId === vid;
-                el.className = `py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition text-right flex flex-col ${active ? onTeal : offBtn}`;
-            });
-
-            if (spkRow) {
-                const showSpk = state.voiceEngine === 'nutuq' && state.nutuqVoiceId === 'nipponjo';
-                spkRow.classList.toggle('hidden', !showSpk);
-                if (showSpk) {
-                    for (let i = 0; i < 4; i++) {
-                        const sb = document.getElementById(`btnSpk${i}`);
-                        if (sb) sb.className = `px-2.5 py-1 rounded-lg text-xs font-bold border-2 transition ${state.nipponjoSpeaker === i ? 'bg-teal-600 text-white border-teal-700' : 'bg-white text-slate-600 border-slate-200'}`;
-                    }
-                }
-            }
-
-            const nativeBtn = document.getElementById('btnEngNative');
-            if (nativeBtn) {
-                nativeBtn.className = `py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex-1 ${state.voiceEngine === 'native' ? onTeal : offBtn}`;
-            }
-
             const onPink = 'bg-pink-500 text-white border-pink-600';
-            document.getElementById('rateSlow').className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate <= 0.85 ? onPink : offBtn}`;
-            document.getElementById('rateMed').className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate > 0.85 && state.speechRate < 1.0 ? onPink : offBtn}`;
-            document.getElementById('rateFast').className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate >= 1.0 ? onPink : offBtn}`;
+            const rSlow = document.getElementById('rateSlow');
+            const rMed = document.getElementById('rateMed');
+            const rFast = document.getElementById('rateFast');
+            if (rSlow) rSlow.className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate <= 0.85 ? onPink : offBtn}`;
+            if (rMed) rMed.className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate > 0.85 && state.speechRate < 1.0 ? onPink : offBtn}`;
+            if (rFast) rFast.className = `py-2 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${state.speechRate >= 1.0 ? onPink : offBtn}`;
         }
 
         function openVoiceModal() {

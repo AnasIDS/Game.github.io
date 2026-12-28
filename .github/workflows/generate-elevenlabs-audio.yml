@@ -25,6 +25,23 @@ on:
         options:
           - all
           - stories
+      cast_mode:
+        description: 'Voice casting mode (multi = Boy all-male / Girl all-female with expressions)'
+        required: false
+        default: 'multi'
+        type: choice
+        options:
+          - multi
+          - single
+      gender:
+        description: 'Target gender cast (both, boy, girl)'
+        required: false
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - boy
+          - girl
       max_chars:
         description: 'Max characters to record in this run (0 = unlimited; default 29500 for 30k plan)'
         required: false
@@ -61,7 +78,13 @@ jobs:
             echo "ELEVENLABS_API_KEY secret is not configured in GitHub repository Settings -> Secrets -> Actions."
             exit 1
           fi
-          python3 scripts/generate_elevenlabs_audio.py "${{ inputs.voice_id || 'JBFqnCBsd6RMkjVDRZzb' }}" "${{ inputs.model_id || 'eleven_v3' }}" "${{ inputs.scope || 'all' }}" "${{ inputs.max_chars || '29500' }}"
+          python3 scripts/generate_elevenlabs_audio.py \
+            --cast-mode "${{ inputs.cast_mode || 'multi' }}" \
+            --gender "${{ inputs.gender || 'both' }}" \
+            "${{ inputs.voice_id || 'rPNcQ53R703tTmtue1AT' }}" \
+            "${{ inputs.model_id || 'eleven_v3' }}" \
+            "${{ inputs.scope || 'all' }}" \
+            "${{ inputs.max_chars || '29500' }}"
 
       - name: Commit ElevenLabs studio audio clips
         id: commit_audio

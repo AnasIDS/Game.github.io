@@ -40,14 +40,146 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import generate_edge_audio as edge_gen  # noqa: E402
 
 DEFAULT_MODEL = "eleven_v3"
-DEFAULT_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"
+DEFAULT_VOICE_ID = "rPNcQ53R703tTmtue1AT"  # Mazen Lawand (#2 Arabic overall)
 DEFAULT_OUTPUT_FORMAT = "mp3_44100_64"
 API_BASE = "https://api.elevenlabs.io/v1"
 
+# Top-trending Arabic ElevenLabs voices (December 2026 ranking — verified IDs)
+VOICE_CAST = {
+    "boy": {
+        "narrator": {
+            "id": "rPNcQ53R703tTmtue1AT",
+            "name": "Mazen Lawand - Deep & Professional",
+            "traits": "MSA, #2 Arabic, warm confident guide",
+        },
+        "cheerful": {
+            "id": "IES4nrmZdUBHByLBde0P",
+            "name": "Haytham - Energetic, Warm and Cheerful",
+            "traits": "#7 Arabic, energetic cheerful friend (Omar/Yusuf & praise)",
+        },
+        "friendly": {
+            "id": "A9ATTqUUQ6GHu0coCz8t",
+            "name": "Hamid - Friendly, Natural and Positive",
+            "traits": "#3 Arabic, friendly positive helper (Zayd & polite dialogue)",
+        },
+        "storyteller": {
+            "id": "UR972wNGq3zluze0LoIp",
+            "name": "Haytham - Dramatic, Warm and Friendly",
+            "traits": "#21 Arabic, warm dramatic storytelling",
+        },
+    },
+    "girl": {
+        "narrator": {
+            "id": "u0TsaWvt0v8migutHM3M",
+            "name": "Ghizlane - Smooth, Distinctive and Calm",
+            "traits": "MSA, #13 Arabic, smooth warm calm guide",
+        },
+        "cheerful": {
+            "id": "a1KZUXKFVFDOb33I1uqr",
+            "name": "Salma - Positive, Professional and Warm",
+            "traits": "#17 Arabic, positive upbeat friend (Sara & praise)",
+        },
+        "friendly": {
+            "id": "4wf10lgibMnboGJGCLrP",
+            "name": "Farah - Smooth, Calm and Warm",
+            "traits": "#16 Arabic, gentle warm helper (Layla & hints)",
+        },
+        "teacher": {
+            "id": "brtiSvnurnJNVsq4iW0N",
+            "name": "Farah - Premium Female Arabic",
+            "traits": "MSA, clear articulate educational voice (steps & letters)",
+        },
+    },
+}
 
-def clip_hash(text: str, voice_id: str, model_id: str) -> str:
-    payload = f"elevenlabs|v1|{model_id}|{voice_id}|{text}".encode("utf-8")
+EXPRESSION_SETTINGS = {
+    "excited": {"stability": 0.34, "similarity_boost": 0.80, "style": 0.55, "use_speaker_boost": True},
+    "cheerful": {"stability": 0.40, "similarity_boost": 0.80, "style": 0.46, "use_speaker_boost": True},
+    "warm": {"stability": 0.48, "similarity_boost": 0.82, "style": 0.35, "use_speaker_boost": True},
+    "gentle": {"stability": 0.56, "similarity_boost": 0.82, "style": 0.25, "use_speaker_boost": True},
+    "curious": {"stability": 0.42, "similarity_boost": 0.80, "style": 0.42, "use_speaker_boost": True},
+    "clear": {"stability": 0.54, "similarity_boost": 0.84, "style": 0.22, "use_speaker_boost": True},
+}
+
+
+def strip_tashkeel(s: str) -> str:
+    return "".join(ch for ch in s if not (0x064B <= ord(ch) <= 0x065F or ord(ch) == 0x0670))
+
+
+def classify_voice_and_expression(text: str, gender: str) -> tuple[str, str, str, str, dict, str]:
+    """
+    Pick a gender-matched voice role and ElevenLabs v3/v4 audio tag based on
+    speaker character and dialogue mood.
+    Returns (role, voice_id, voice_name, tagged_text, voice_settings, tag).
+    """
+    cast = VOICE_CAST[gender]
+    plain = strip_tashkeel(text)
+
+    # Default narrator role
+    role = "narrator"
+    expr = "warm"
+    tag = "[warmly]"
+
+    # Polite customer orders / greetings
+    if any(k in plain for k in ("السلام عليكم", "أريد ", "من فضلك", "مرحبا", "أهلا")):
+        if any(n in plain for n in ("زيد", "ليلى")):
+            role = "friendly"
+            expr = "warm"
+            tag = "[warmly]"
+        elif any(n in plain for n in ("عمر", "يوسف", "سارة")):
+            role = "cheerful"
+            expr = "cheerful"
+            tag = "[happily]"
+        else:
+            role = "cheerful"
+            expr = "cheerful"
+            tag = "[happily]"
+    # Praise / completion / celebration
+    elif any(k in plain for k in ("أحسنت", "ممتاز", "رائع", "هنيئا", "مبارك", "شهي", "لذيذ", "جاهز", "أتممت", "مدهش", "بارك الله", "شكرا")):
+        role = "cheerful"
+        expr = "excited"
+        tag = "[excited]"
+    # Gentle retry / hint
+    elif any(k in plain for k in ("حاول", "لا بأس", "ليس بعد", "قريب", "انتبه")):
+        role = "friendly"
+        expr = "gentle"
+        tag = "[softly]"
+    # Questions
+    elif "؟" in text or "?" in text:
+        role = "friendly" if gender == "boy" else "teacher" if "teacher" in cast else "friendly"
+        expr = "curious"
+        tag = "[curious]"
+    # Very short letter / ingredient words — crisp clear educational delivery, no heavy tag
+    elif len(plain.strip()) <= 16:
+        role = "narrator" if gender == "boy" else "teacher"
+        expr = "clear"
+        tag = ""
+    # Longer story / instructions
+    else:
+        role = "storyteller" if (gender == "boy" and len(plain) > 65) else ("teacher" if gender == "girl" else "narrator")
+        expr = "warm"
+        tag = "[warmly]"
+
+    chosen = cast.get(role) or cast["narrator"]
+    tagged_text = f"{tag} {text}" if tag else text
+    settings = dict(EXPRESSION_SETTINGS[expr])
+    return role, chosen["id"], chosen["name"], tagged_text, settings, tag
+
+
+def clip_hash(text: str, voice_id: str, model_id: str, tag: str = "") -> str:
+    payload = f"elevenlabs|v2|{model_id}|{voice_id}|{tag}|{text}".encode("utf-8")
     return "el_" + hashlib.sha1(payload).hexdigest()[:14]
+
+
+def phrase_matches_gender(text: str, gender: str) -> bool:
+    """Avoid wasting credits generating feminine-only lines with male voices or vice versa."""
+    boy_only = ("طَاهِيَنَا", "يَا بَطَلُ", "مِنْ فَضْلِكَ", "لَوْ سَمَحْتَ", "صَدِيقِي", "أَحْسَنْتَ", "رَائِعٌ!", "حَاوِلْ", "مَرِّرْ", "اِضْغَطْ", "رَكِّبِ", "بَارَكَ اللَّهُ فِيكَ", "جَزَاكَ اللَّهُ", "وَضْعِ الْبَطَلِ")
+    girl_only = ("طَاهِيَتَنَا", "يَا بَطَلَةُ", "مِنْ فَضْلِكِ", "لَوْ سَمَحْتِ", "صَدِيقَتِي", "أَحْسَنْتِ", "رَائِعَةٌ!", "حَاوِلِي", "مَرِّرِي", "اِضْغَطِي", "رَكِّبِي", "بَارَكَ اللَّهُ فِيكِ", "جَزَاكِ اللَّهُ", "وَضْعِ الْبَطَلَةِ", "أَمِيرَةُ", "ضَعِي", "اسْحَبِي", "انْظُرِي", "اُكْتُبِي")
+    if gender == "boy" and any(m in text for m in girl_only) and not any(m in text for m in boy_only):
+        return False
+    if gender == "girl" and any(m in text for m in boy_only) and not any(m in text for m in girl_only):
+        return False
+    return True
 
 
 def api_json(url: str, api_key: str, method: str = "GET", body: dict | None = None, timeout: int = 90) -> dict:
@@ -156,14 +288,22 @@ def alignment_to_words(alignment: dict | None, text: str) -> list[dict]:
     return words
 
 
-def synthesize_one(api_key: str, text: str, voice_id: str, model_id: str, out_mp3: pathlib.Path, retries: int = 4) -> list[dict]:
+def synthesize_one(
+    api_key: str,
+    text: str,
+    voice_id: str,
+    model_id: str,
+    out_mp3: pathlib.Path,
+    voice_settings: dict | None = None,
+    retries: int = 4,
+) -> list[dict]:
     ts_url = f"{API_BASE}/text-to-speech/{voice_id}/with-timestamps?output_format={DEFAULT_OUTPUT_FORMAT}"
     plain_url = f"{API_BASE}/text-to-speech/{voice_id}?output_format={DEFAULT_OUTPUT_FORMAT}"
     payload = {
         "text": text,
         "model_id": model_id,
         "language_code": "ar",
-        "voice_settings": {
+        "voice_settings": voice_settings or {
             "stability": 0.45,
             "similarity_boost": 0.80,
             "style": 0.35,
@@ -225,15 +365,29 @@ def collect_story_texts_only() -> list[str]:
     return out
 
 
-def save_manifest(clips_map: dict, voice_id: str, voice_name: str, model_id: str):
+def save_manifest(
+    clips_map: dict,
+    voice_id: str,
+    voice_name: str,
+    model_id: str,
+    clips_by_gender: dict | None = None,
+    cast_mode: str = "multi",
+):
     manifest_out = {
         "engine": "elevenlabs",
         "model": model_id,
+        "castMode": cast_mode,
         "voice": voice_id,
-        "voiceLabel": f"{voice_name} (ElevenLabs ✨)",
+        "voiceLabel": (
+            "Multi-Voice Arabic Cast (ElevenLabs ✨)"
+            if cast_mode == "multi"
+            else f"{voice_name} (ElevenLabs ✨)"
+        ),
+        "voiceCast": VOICE_CAST,
         "rate": "+0%",
         "count": len(clips_map),
         "clips": clips_map,
+        "clipsByGender": clips_by_gender or {"boy": {}, "girl": {}},
     }
     MANIFEST_PATH.write_text(
         json.dumps(manifest_out, ensure_ascii=False, separators=(",", ":")),
@@ -242,23 +396,46 @@ def save_manifest(clips_map: dict, voice_id: str, voice_name: str, model_id: str
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--dry-run"]
-    dry_run = "--dry-run" in sys.argv[1:]
+    raw_args = sys.argv[1:]
+    dry_run = "--dry-run" in raw_args
+    only_cooking = "--only-cooking" in raw_args
+
+    cast_mode = "multi"
+    genders = ["boy", "girl"]
+    positional = []
+    i = 0
+    while i < len(raw_args):
+        a = raw_args[i]
+        if a in ("--dry-run", "--only-cooking"):
+            i += 1
+        elif a == "--cast-mode" and i + 1 < len(raw_args):
+            cast_mode = raw_args[i + 1].strip().lower()
+            i += 2
+        elif a == "--gender" and i + 1 < len(raw_args):
+            g_arg = raw_args[i + 1].strip().lower()
+            genders = ["boy", "girl"] if g_arg == "both" else [g_arg]
+            i += 2
+        else:
+            positional.append(a)
+            i += 1
 
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     if not dry_run and not api_key:
         print("ERROR: ELEVENLABS_API_KEY is not set.")
         sys.exit(1)
 
-    req_voice = args[0] if len(args) > 0 else DEFAULT_VOICE_ID
-    model_id = args[1] if len(args) > 1 else DEFAULT_MODEL
-    scope = args[2] if len(args) > 2 else "all"
-    max_chars = int(args[3]) if len(args) > 3 else 29500
+    req_voice = positional[0] if len(positional) > 0 else DEFAULT_VOICE_ID
+    model_id = positional[1] if len(positional) > 1 else DEFAULT_MODEL
+    scope = positional[2] if len(positional) > 2 else "all"
+    max_chars = int(positional[3]) if len(positional) > 3 else 29500
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     CLIPS_DIR.mkdir(parents=True, exist_ok=True)
 
-    if dry_run:
+    if cast_mode == "multi":
+        voice_id = VOICE_CAST["boy"]["narrator"]["id"]
+        voice_name = "Multi-Voice Arabic Cast (Boy=Men / Girl=Women)"
+    elif dry_run:
         voice_id = DEFAULT_VOICE_ID if req_voice.lower() == "auto" else req_voice
         voice_name = f"dry-run ({voice_id})"
     else:
@@ -274,10 +451,7 @@ def main():
             tier = sub.get("tier") or "unknown"
             print(f"ElevenLabs subscription ({tier}): {used}/{limit} chars used, {remaining} remaining.")
             safe_cap = max(0, remaining - 200)
-            if max_chars <= 0:
-                effective_max_chars = safe_cap
-            else:
-                effective_max_chars = min(max_chars, safe_cap)
+            effective_max_chars = safe_cap if max_chars <= 0 else min(max_chars, safe_cap)
         except urllib.error.HTTPError as e:
             err_body = ""
             try:
@@ -293,8 +467,8 @@ def main():
             print(f"WARNING: Could not read subscription quota ({e}); using max_chars={max_chars}")
 
     print(
-        f"Using ElevenLabs voice: {voice_name} ({voice_id}) | model: {model_id} | "
-        f"scope: {scope} | max_chars: {effective_max_chars} | dry_run: {dry_run}"
+        f"Mode: {cast_mode} | genders: {genders} | model: {model_id} | "
+        f"scope: {'cooking' if only_cooking else scope} | max_chars: {effective_max_chars} | dry_run: {dry_run}"
     )
 
     all_phrases = edge_gen.collect_phrases()
@@ -302,23 +476,21 @@ def main():
     cooking_set = set(edge_gen.collect_cooking_phrases())
 
     def tier_of(t: str) -> int:
-        if t in story_set:
-            return 0
         if t in cooking_set:
-            return 1
+            return 0 if only_cooking else 1
+        if t in story_set:
+            return 1 if only_cooking else 0
         if len(t) >= 24:
             return 2
         return 3
 
-    if scope == "stories":
+    if only_cooking:
+        target_phrases = sorted(cooking_set, key=lambda t: (-len(t), t))
+    elif scope == "stories":
         target_phrases = sorted(story_set)
     else:
-        # Priority order: 0) main story texts, 1) cooking.html phrases,
-        # 2) story prompts/dialogues (>=24 chars), 3) short keywords/phonetics
-        target_phrases = sorted(
-            all_phrases,
-            key=lambda t: (tier_of(t), -len(t), t),
-        )
+        target_phrases = sorted(all_phrases, key=lambda t: (tier_of(t), -len(t), t))
+
     print(f"Targeting {len(target_phrases)} phrases (out of {len(all_phrases)} total game phrases)")
 
     existing_manifest = {}
@@ -328,48 +500,58 @@ def main():
         except Exception:
             pass
     clips_map = dict(existing_manifest.get("clips", {}))
+    clips_by_gender = existing_manifest.get("clipsByGender") or {"boy": {}, "girl": {}}
+    clips_by_gender.setdefault("boy", {})
+    clips_by_gender.setdefault("girl", {})
 
+    # Build (gender, txt, role, v_id, v_name, tagged_txt, settings, tag, rel_file, abs_file) queue
     to_generate = []
-    tier_stats = {i: {"total": 0, "total_chars": 0, "cached": 0, "pending": 0, "pending_chars": 0} for i in range(4)}
-    for txt in target_phrases:
-        ti = tier_of(txt)
-        tier_stats[ti]["total"] += 1
-        tier_stats[ti]["total_chars"] += len(txt)
-        h = clip_hash(txt, voice_id, model_id)
-        rel_file = f"audio/clips/{h}.mp3"
-        abs_file = ROOT / rel_file
-        cur = clips_map.get(txt)
-        if cur and cur.get("file") == rel_file and abs_file.exists() and abs_file.stat().st_size > 200:
-            tier_stats[ti]["cached"] += 1
-            continue
-        tier_stats[ti]["pending"] += 1
-        tier_stats[ti]["pending_chars"] += len(txt)
-        to_generate.append((txt, rel_file, abs_file))
+    role_counts = {}
+    tag_counts = {}
+    for gender in genders:
+        for txt in target_phrases:
+            if cast_mode == "multi":
+                if not phrase_matches_gender(txt, gender):
+                    continue
+                role, v_id, v_name, tagged_txt, settings, tag = classify_voice_and_expression(txt, gender)
+            else:
+                role, v_id, v_name, tagged_txt, settings, tag = (
+                    "narrator",
+                    voice_id,
+                    voice_name,
+                    txt,
+                    EXPRESSION_SETTINGS["warm"],
+                    "",
+                )
+            h = clip_hash(txt, v_id, model_id, tag)
+            rel_file = f"audio/clips/{h}.mp3"
+            abs_file = ROOT / rel_file
+            cur = clips_by_gender[gender].get(txt) if cast_mode == "multi" else clips_map.get(txt)
+            if cur and cur.get("file") == rel_file and abs_file.exists() and abs_file.stat().st_size > 200:
+                continue
+            rk = f"{gender}:{role}"
+            role_counts[rk] = role_counts.get(rk, 0) + 1
+            tk = tag or "(plain)"
+            tag_counts[tk] = tag_counts.get(tk, 0) + 1
+            to_generate.append((gender, txt, role, v_id, v_name, tagged_txt, settings, tag, rel_file, abs_file))
 
-    tier_names = {
-        0: "Tier 0 (story paragraphs)",
-        1: "Tier 1 (cooking.html phrases)",
-        2: "Tier 2 (story prompts/dialogues >=24 chars)",
-        3: "Tier 3 (short keywords/phonetics <24 chars)",
-    }
-    print("Tier breakdown:")
-    for ti in range(4):
-        st = tier_stats[ti]
-        print(
-            f"  {tier_names[ti]}: {st['total']} total ({st['total_chars']} chars) | "
-            f"{st['cached']} cached | {st['pending']} pending ({st['pending_chars']} chars)"
-        )
-    print(f"Skipping {len(target_phrases) - len(to_generate)} cached clips; {len(to_generate)} pending ({sum(len(x[0]) for x in to_generate)} chars total)...")
+    total_pending_chars = sum(len(x[5]) for x in to_generate)
+    print(f"Pending multi-voice clips: {len(to_generate)} ({total_pending_chars} chars incl. audio tags)")
+    print("Role distribution:", dict(sorted(role_counts.items())))
+    print("Expression tag distribution:", dict(sorted(tag_counts.items())))
 
     if dry_run:
         sim_chars = 0
         sim_count = 0
-        for txt, _, _ in to_generate:
-            if effective_max_chars > 0 and sim_chars + len(txt) > effective_max_chars:
+        for item in to_generate:
+            if effective_max_chars > 0 and sim_chars + len(item[5]) > effective_max_chars:
                 break
-            sim_chars += len(txt)
+            sim_chars += len(item[5])
             sim_count += 1
         print(f"DRY RUN: Would record {sim_count}/{len(to_generate)} clips ({sim_chars} chars) within cap {effective_max_chars}.")
+        for sample in to_generate[:6]:
+            g, txt, role, v_id, v_name, tagged, _, tag, _, _ = sample
+            print(f"  Sample [{g}/{role} {tag or 'plain'}] {v_name}: {tagged[:70]}")
         return
 
     import concurrent.futures
@@ -382,7 +564,7 @@ def main():
     planned = []
     planned_chars = 0
     for item in to_generate:
-        tlen = len(item[0])
+        tlen = len(item[5])
         if effective_max_chars > 0 and planned_chars + tlen > effective_max_chars:
             continue
         planned.append(item)
@@ -393,26 +575,49 @@ def main():
 
     def worker(item):
         nonlocal used_chars, done_now
-        txt, rel_file, abs_file = item
+        gender, txt, role, v_id, v_name, tagged_txt, settings, tag, rel_file, abs_file = item
         if stop_event.is_set():
             return
+        active_vid = v_id
         try:
-            words = synthesize_one(api_key, txt, voice_id, model_id, abs_file)
+            words = synthesize_one(api_key, tagged_txt, active_vid, model_id, abs_file, voice_settings=settings)
         except Exception as e:
             err_msg = str(e).lower()
-            if "quota" in err_msg or "credit" in err_msg or "402" in err_msg or "exceed" in err_msg:
+            if "voice_not_found" in err_msg or "not found" in err_msg:
+                fallback_vid = VOICE_CAST[gender]["narrator"]["id"]
+                if active_vid != fallback_vid:
+                    print(f"  WARN: voice {v_id} unavailable; falling back to {gender} narrator ({fallback_vid})")
+                    active_vid = fallback_vid
+                    words = synthesize_one(api_key, tagged_txt, active_vid, model_id, abs_file, voice_settings=settings)
+                else:
+                    raise
+            elif "quota" in err_msg or "credit" in err_msg or "402" in err_msg or "exceed" in err_msg:
                 stop_event.set()
                 with lock:
                     print(f"  Stopping gracefully on ElevenLabs quota limit after {done_now} clips ({used_chars} chars): {e}")
                 return
-            stop_event.set()
-            raise
+            else:
+                stop_event.set()
+                raise
+        entry = {
+            "file": rel_file,
+            "engine": "elevenlabs",
+            "voice": active_vid,
+            "role": role,
+            "tag": tag,
+            "words": words,
+        }
         with lock:
-            clips_map[txt] = {"file": rel_file, "engine": "elevenlabs", "words": words}
-            used_chars += len(txt)
+            if cast_mode == "multi":
+                clips_by_gender[gender][txt] = entry
+                if gender == "girl" or txt not in clips_map:
+                    clips_map[txt] = entry
+            else:
+                clips_map[txt] = entry
+            used_chars += len(tagged_txt)
             done_now += 1
             if done_now % 15 == 0 or done_now == len(planned):
-                save_manifest(clips_map, voice_id, voice_name, model_id)
+                save_manifest(clips_map, voice_id, voice_name, model_id, clips_by_gender, cast_mode)
                 print(f"  Recorded {done_now}/{len(planned)} ({used_chars} chars used, last={abs_file.stat().st_size // 1024}KB)")
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
@@ -420,18 +625,26 @@ def main():
         for fut in concurrent.futures.as_completed(futs):
             fut.result()
 
-    # Keep all active phrases (preserving Edge clips for phrases not yet recorded by ElevenLabs)
+    # Keep active phrases and all clips referenced by either clips_map or clips_by_gender
     active_set = set(all_phrases)
     pruned_clips = {k: v for k, v in clips_map.items() if k in active_set}
+    pruned_by_gender = {
+        g: {k: v for k, v in clips_by_gender.get(g, {}).items() if k in active_set}
+        for g in ("boy", "girl")
+    }
     active_files = {pathlib.Path(v["file"]).name for v in pruned_clips.values()}
+    for g in ("boy", "girl"):
+        active_files.update(pathlib.Path(v["file"]).name for v in pruned_by_gender[g].values())
     for mp3 in CLIPS_DIR.glob("*.mp3"):
         if mp3.name not in active_files:
             mp3.unlink(missing_ok=True)
 
-    save_manifest(pruned_clips, voice_id, voice_name, model_id)
+    save_manifest(pruned_clips, voice_id, voice_name, model_id, pruned_by_gender, cast_mode)
     total_kb = sum(p.stat().st_size for p in CLIPS_DIR.glob("*.mp3")) / 1024
-    el_count = sum(1 for v in pruned_clips.values() if v.get("engine") == "elevenlabs")
-    print(f"Done! {len(pruned_clips)} total clips in manifest ({el_count} ElevenLabs, {len(pruned_clips) - el_count} other, {total_kb:.1f} KB)")
+    print(
+        f"Done! {len(pruned_clips)} base clips | "
+        f"boy={len(pruned_by_gender['boy'])} girl={len(pruned_by_gender['girl'])} | {total_kb:.1f} KB"
+    )
 
 
 if __name__ == "__main__":
