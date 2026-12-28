@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'cooking.html'
       - 'data/stories/**'
       - 'scripts/generate_edge_audio.py'
       - '.github/workflows/generate-arabic-audio.yml'

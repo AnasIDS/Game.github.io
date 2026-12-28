@@ -242,31 +242,82 @@ def save_manifest(clips_map: dict, voice_id: str, voice_name: str, model_id: str
 
 
 def main():
+    args = [a for a in sys.argv[1:] if a != "--dry-run"]
+    dry_run = "--dry-run" in sys.argv[1:]
+
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-    if not api_key:
+    if not dry_run and not api_key:
         print("ERROR: ELEVENLABS_API_KEY is not set.")
         sys.exit(1)
 
-    req_voice = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_VOICE_ID
-    model_id = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_MODEL
-    scope = sys.argv[3] if len(sys.argv) > 3 else "stories"
-    max_chars = int(sys.argv[4]) if len(sys.argv) > 4 else 9000
+    req_voice = args[0] if len(args) > 0 else DEFAULT_VOICE_ID
+    model_id = args[1] if len(args) > 1 else DEFAULT_MODEL
+    scope = args[2] if len(args) > 2 else "all"
+    max_chars = int(args[3]) if len(args) > 3 else 29500
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     CLIPS_DIR.mkdir(parents=True, exist_ok=True)
 
-    voice_id, voice_name = pick_best_voice(api_key, req_voice)
-    print(f"Using ElevenLabs voice: {voice_name} ({voice_id}) | model: {model_id} | scope: {scope} | max_chars: {max_chars}")
+    if dry_run:
+        voice_id = DEFAULT_VOICE_ID if req_voice.lower() == "auto" else req_voice
+        voice_name = f"dry-run ({voice_id})"
+    else:
+        voice_id, voice_name = pick_best_voice(api_key, req_voice)
+
+    effective_max_chars = max_chars
+    if not dry_run:
+        try:
+            sub = api_json(f"{API_BASE}/user/subscription", api_key)
+            used = int(sub.get("character_count") or 0)
+            limit = int(sub.get("character_limit") or 0)
+            remaining = max(0, limit - used)
+            tier = sub.get("tier") or "unknown"
+            print(f"ElevenLabs subscription ({tier}): {used}/{limit} chars used, {remaining} remaining.")
+            safe_cap = max(0, remaining - 200)
+            if max_chars <= 0:
+                effective_max_chars = safe_cap
+            else:
+                effective_max_chars = min(max_chars, safe_cap)
+        except urllib.error.HTTPError as e:
+            err_body = ""
+            try:
+                err_body = e.read().decode("utf-8", errors="ignore")
+            except Exception:
+                pass
+            if e.code in (401, 403) and ("missing_permissions" in err_body or "user_read" in err_body):
+                print(f"WARNING: API key lacks user_read permission for quota check; using max_chars={max_chars}")
+            else:
+                print(f"ERROR checking ElevenLabs subscription: HTTP {e.code}")
+                sys.exit(1)
+        except Exception as e:
+            print(f"WARNING: Could not read subscription quota ({e}); using max_chars={max_chars}")
+
+    print(
+        f"Using ElevenLabs voice: {voice_name} ({voice_id}) | model: {model_id} | "
+        f"scope: {scope} | max_chars: {effective_max_chars} | dry_run: {dry_run}"
+    )
 
     all_phrases = edge_gen.collect_phrases()
     story_set = set(collect_story_texts_only())
+    cooking_set = set(edge_gen.collect_cooking_phrases())
+
+    def tier_of(t: str) -> int:
+        if t in story_set:
+            return 0
+        if t in cooking_set:
+            return 1
+        if len(t) >= 24:
+            return 2
+        return 3
+
     if scope == "stories":
-        target_phrases = list(story_set)
+        target_phrases = sorted(story_set)
     else:
-        # Priority order: 1) main story texts, 2) sticker prompts & full dialogues (longer), 3) short keywords/phonetics
+        # Priority order: 0) main story texts, 1) cooking.html phrases,
+        # 2) story prompts/dialogues (>=24 chars), 3) short keywords/phonetics
         target_phrases = sorted(
             all_phrases,
-            key=lambda t: (0 if t in story_set else (1 if len(t) >= 24 else 2), -len(t), t),
+            key=lambda t: (tier_of(t), -len(t), t),
         )
     print(f"Targeting {len(target_phrases)} phrases (out of {len(all_phrases)} total game phrases)")
 
@@ -279,36 +330,95 @@ def main():
     clips_map = dict(existing_manifest.get("clips", {}))
 
     to_generate = []
+    tier_stats = {i: {"total": 0, "total_chars": 0, "cached": 0, "pending": 0, "pending_chars": 0} for i in range(4)}
     for txt in target_phrases:
+        ti = tier_of(txt)
+        tier_stats[ti]["total"] += 1
+        tier_stats[ti]["total_chars"] += len(txt)
         h = clip_hash(txt, voice_id, model_id)
         rel_file = f"audio/clips/{h}.mp3"
         abs_file = ROOT / rel_file
         cur = clips_map.get(txt)
         if cur and cur.get("file") == rel_file and abs_file.exists() and abs_file.stat().st_size > 200:
+            tier_stats[ti]["cached"] += 1
             continue
+        tier_stats[ti]["pending"] += 1
+        tier_stats[ti]["pending_chars"] += len(txt)
         to_generate.append((txt, rel_file, abs_file))
 
+    tier_names = {
+        0: "Tier 0 (story paragraphs)",
+        1: "Tier 1 (cooking.html phrases)",
+        2: "Tier 2 (story prompts/dialogues >=24 chars)",
+        3: "Tier 3 (short keywords/phonetics <24 chars)",
+    }
+    print("Tier breakdown:")
+    for ti in range(4):
+        st = tier_stats[ti]
+        print(
+            f"  {tier_names[ti]}: {st['total']} total ({st['total_chars']} chars) | "
+            f"{st['cached']} cached | {st['pending']} pending ({st['pending_chars']} chars)"
+        )
     print(f"Skipping {len(target_phrases) - len(to_generate)} cached clips; {len(to_generate)} pending ({sum(len(x[0]) for x in to_generate)} chars total)...")
+
+    if dry_run:
+        sim_chars = 0
+        sim_count = 0
+        for txt, _, _ in to_generate:
+            if effective_max_chars > 0 and sim_chars + len(txt) > effective_max_chars:
+                break
+            sim_chars += len(txt)
+            sim_count += 1
+        print(f"DRY RUN: Would record {sim_count}/{len(to_generate)} clips ({sim_chars} chars) within cap {effective_max_chars}.")
+        return
+
+    import concurrent.futures
+    import threading
+
+    lock = threading.Lock()
+    stop_event = threading.Event()
     used_chars = 0
     done_now = 0
-    for idx, (txt, rel_file, abs_file) in enumerate(to_generate, 1):
-        if max_chars > 0 and used_chars + len(txt) > max_chars:
-            print(f"  Reached daily budget cap ({used_chars}/{max_chars} chars). Remaining phrases will run next batch!")
-            break
+    planned = []
+    planned_chars = 0
+    for item in to_generate:
+        tlen = len(item[0])
+        if effective_max_chars > 0 and planned_chars + tlen > effective_max_chars:
+            continue
+        planned.append(item)
+        planned_chars += tlen
+
+    if len(planned) < len(to_generate):
+        print(f"  Budget cap selected {len(planned)}/{len(to_generate)} pending clips ({planned_chars}/{effective_max_chars} chars).")
+
+    def worker(item):
+        nonlocal used_chars, done_now
+        txt, rel_file, abs_file = item
+        if stop_event.is_set():
+            return
         try:
             words = synthesize_one(api_key, txt, voice_id, model_id, abs_file)
         except Exception as e:
             err_msg = str(e).lower()
-            if "quota" in err_msg or "credit" in err_msg or "402" in err_msg:
-                print(f"  Stopping gracefully on ElevenLabs quota limit after {done_now} clips ({used_chars} chars): {e}")
-                break
+            if "quota" in err_msg or "credit" in err_msg or "402" in err_msg or "exceed" in err_msg:
+                stop_event.set()
+                with lock:
+                    print(f"  Stopping gracefully on ElevenLabs quota limit after {done_now} clips ({used_chars} chars): {e}")
+                return
+            stop_event.set()
             raise
-        clips_map[txt] = {"file": rel_file, "engine": "elevenlabs", "words": words}
-        used_chars += len(txt)
-        done_now += 1
-        if done_now % 10 == 0 or idx == len(to_generate):
-            save_manifest(clips_map, voice_id, voice_name, model_id)
-            print(f"  Recorded {done_now}/{len(to_generate)} ({used_chars} chars used, last={abs_file.stat().st_size // 1024}KB)")
+        with lock:
+            clips_map[txt] = {"file": rel_file, "engine": "elevenlabs", "words": words}
+            used_chars += len(txt)
+            done_now += 1
+            if done_now % 15 == 0 or done_now == len(planned):
+                save_manifest(clips_map, voice_id, voice_name, model_id)
+                print(f"  Recorded {done_now}/{len(planned)} ({used_chars} chars used, last={abs_file.stat().st_size // 1024}KB)")
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        futs = [pool.submit(worker, it) for it in planned]
+        for fut in concurrent.futures.as_completed(futs):
+            fut.result()
 
     # Keep all active phrases (preserving Edge clips for phrases not yet recorded by ElevenLabs)
     active_set = set(all_phrases)
@@ -320,7 +430,8 @@ def main():
 
     save_manifest(pruned_clips, voice_id, voice_name, model_id)
     total_kb = sum(p.stat().st_size for p in CLIPS_DIR.glob("*.mp3")) / 1024
-    print(f"Done! {len(pruned_clips)} total clips in manifest ({total_kb:.1f} KB)")
+    el_count = sum(1 for v in pruned_clips.values() if v.get("engine") == "elevenlabs")
+    print(f"Done! {len(pruned_clips)} total clips in manifest ({el_count} ElevenLabs, {len(pruned_clips) - el_count} other, {total_kb:.1f} KB)")
 
 
 if __name__ == "__main__":

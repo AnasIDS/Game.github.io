@@ -484,6 +484,53 @@
             text-align: center;
             color: var(--accent-dark);
         }
+        /* شريط الخطوات الأربع داخل محطة الطبخ */
+        .step-mini-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .step-mini-label {
+            font-size: 0.84rem;
+            font-weight: 900;
+            color: var(--ink-muted);
+            white-space: nowrap;
+        }
+        .step-pills {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .step-pill {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.96rem;
+            border: 2px solid var(--accent-border);
+            background: rgba(255, 255, 255, 0.82);
+            color: var(--ink-muted);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease, border-color 0.22s ease;
+        }
+        .step-pill.done {
+            background: #ecfdf5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .step-pill.current {
+            background: #fffbeb;
+            border-color: var(--warm);
+            transform: scale(1.16);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24);
+        }
+        .step-pill.pending {
+            opacity: 0.56;
+        }
 
         /* تلميح الإيماءة العائم فوق المشهد */
         .gesture-hint {
@@ -866,8 +913,12 @@
                     { id: 'tomato', name: 'طَمَاطِمُ', emoji: '🍅', color: 0xef4444, shape: 'tomato' },
                     { id: 'pepper', name: 'فُلْفُلٌ', emoji: '🫑', color: 0x22c55e, shape: 'pepper' }
                 ],
-                prepAction: 'chop',
-                cookAction: 'stir',
+                steps: [
+                    { action: 'wash', icon: '💧', badge: 'غَسْلُ الْخُضَارِ بِالْمَاءِ' },
+                    { action: 'chop', icon: '🔪', badge: 'تَقْطِيعٌ بِالسِّكِّينِ', chopIds: ['carrot', 'tomato', 'pepper'] },
+                    { action: 'pour', icon: '🫗', badge: 'سَكْبُ الْمَرَقِ الدَّافِئِ', pourColor: 0xf59e0b, target: 'pot' },
+                    { action: 'stir', icon: '🥄', badge: 'تَقْلِيبٌ بِالْمِلْعَقَةِ مَعَ الْبُخَارِ' }
+                ],
                 liquidColor: 0xf59e0b,
                 cookedDishType: 'soup',
                 letters: [
@@ -916,8 +967,12 @@
                     { id: 'cheese', name: 'جُبْنٌ', emoji: '🧀', color: 0xfacc15, shape: 'cheese' },
                     { id: 'olive', name: 'زَيْتُونٌ', emoji: '🫒', color: 0x4d7c0f, shape: 'olive' }
                 ],
-                prepAction: 'chop',
-                cookAction: 'bake',
+                steps: [
+                    { action: 'roll', icon: '🥖', badge: 'فَرْدُ الْعَجِينِ بِالْمِرْقَاقِ' },
+                    { action: 'chop', icon: '🔪', badge: 'تَقْطِيعُ الْجُبْنِ وَالزَّيْتُونِ', chopIds: ['cheese', 'olive'] },
+                    { action: 'season', icon: '🧂', badge: 'رَشُّ الْجُبْنِ وَالزَّيْتُونِ', sprinkleColors: [0xfacc15, 0x4d7c0f, 0xfef08a], target: 'dough' },
+                    { action: 'bake', icon: '🔥', badge: 'خَبْزٌ فِي الْفُرْنِ الدَّافِئِ' }
+                ],
                 liquidColor: 0xfde047,
                 cookedDishType: 'pie',
                 letters: [
@@ -967,8 +1022,12 @@
                     { id: 'cheese2', name: 'جُبْنٌ', emoji: '🧀', color: 0xfacc15, shape: 'cheese' },
                     { id: 'scallion', name: 'بَصَلٌ أَخْضَرُ', emoji: '🧅', color: 0x16a34a, shape: 'herb' }
                 ],
-                prepAction: 'whisk',
-                cookAction: 'stir',
+                steps: [
+                    { action: 'chop', icon: '🔪', badge: 'تَقْطِيعُ الْجُبْنِ وَالْبَصَلِ', chopIds: ['cheese2', 'scallion'] },
+                    { action: 'whisk', icon: '🥣', badge: 'خَفْقُ الْبَيْضِ بِالْمِخْفَقَةِ' },
+                    { action: 'season', icon: '🧂', badge: 'رَشُّ الْجُبْنِ وَالْبَصَلِ الْأَخْضَرِ', sprinkleColors: [0xfacc15, 0x16a34a, 0xfffbeb], target: 'bowl' },
+                    { action: 'stir', icon: '🥄', badge: 'تَقْلِيبٌ بِالْمِلْعَقَةِ مَعَ الْبُخَارِ' }
+                ],
                 liquidColor: 0xfbbf24,
                 cookedDishType: 'omelet',
                 letters: [
@@ -1016,8 +1075,12 @@
                     { id: 'date', name: 'تَمْرٌ', emoji: '🫘', color: 0x78350f, shape: 'date' },
                     { id: 'honey', name: 'عَسَلٌ', emoji: '🍯', color: 0xd97706, shape: 'honey' }
                 ],
-                prepAction: 'whisk',
-                cookAction: 'bake',
+                steps: [
+                    { action: 'chop', icon: '🔪', badge: 'تَقْطِيعُ التَّمْرِ بِالسِّكِّينِ', chopIds: ['date'] },
+                    { action: 'pour', icon: '🫗', badge: 'سَكْبُ الْعَسَلِ الذَّهَبِيِّ', pourColor: 0xd97706, target: 'bowl' },
+                    { action: 'whisk', icon: '🥣', badge: 'خَفْقُ الْخَلِيطِ بِالْمِخْفَقَةِ' },
+                    { action: 'bake', icon: '🔥', badge: 'خَبْزٌ فِي الْفُرْنِ الدَّافِئِ' }
+                ],
                 liquidColor: 0xb45309,
                 cookedDishType: 'cake',
                 letters: [
@@ -1065,8 +1128,12 @@
                     { id: 'oil', name: 'زَيْتٌ', emoji: '🫒', color: 0x84cc16, shape: 'oil' },
                     { id: 'thyme', name: 'زَعْتَرٌ', emoji: '🌿', color: 0x15803d, shape: 'herb' }
                 ],
-                prepAction: 'chop',
-                cookAction: 'bake',
+                steps: [
+                    { action: 'roll', icon: '🥖', badge: 'فَرْدُ الْعَجِينِ بِالْمِرْقَاقِ' },
+                    { action: 'pour', icon: '🫗', badge: 'سَكْبُ زَيْتِ الزَّيْتُونِ', pourColor: 0x84cc16, target: 'dough' },
+                    { action: 'season', icon: '🧂', badge: 'رَشُّ الزَّعْتَرِ الْأَخْضَرِ', sprinkleColors: [0x3f6212, 0x65a30d, 0xfef3c7], target: 'dough' },
+                    { action: 'bake', icon: '🔥', badge: 'خَبْزٌ فِي الْفُرْنِ الدَّافِئِ' }
+                ],
                 liquidColor: 0x84cc16,
                 cookedDishType: 'bread',
                 letters: [
@@ -1088,7 +1155,8 @@
             gender: (localStorage.getItem('child_gender') === 'boy') ? 'boy' : 'girl',
             soundOn: true,
             dishIndex: 0,
-            stage: 'welcome', // welcome | order | ingredients | prep | cook | spell | serve
+            stage: 'welcome', // welcome | order | ingredients | cooking | spell | serve
+            stepIndex: 0,
             collectedIds: [],
             actionProgress: 0, // 0..100
             spellPlaced: 0,
@@ -1107,6 +1175,10 @@
         }
         function currentDish() {
             return DISHES[state.dishIndex];
+        }
+        function currentStep() {
+            const d = currentDish();
+            return (d && d.steps) ? (d.steps[state.stepIndex] || null) : null;
         }
         function toArabicDigits(n) {
             return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
@@ -1171,6 +1243,20 @@
         function playStirSfx() {
             playTone(250 + Math.random() * 90, 0.13, 'sine', 0.07, 340);
         }
+        function playWaterSfx() {
+            playTone(580 + Math.random() * 240, 0.09, 'sine', 0.08, 920);
+            setTimeout(() => playTone(760 + Math.random() * 200, 0.07, 'sine', 0.05, 1120), 28);
+        }
+        function playRollSfx() {
+            playTone(145 + Math.random() * 35, 0.12, 'triangle', 0.10, 110);
+        }
+        function playPourSfx() {
+            playTone(360 + Math.random() * 140, 0.11, 'sine', 0.075, 520);
+        }
+        function playSprinkleSfx() {
+            playTone(1180 + Math.random() * 420, 0.045, 'triangle', 0.06, 980);
+            setTimeout(() => playTone(1420 + Math.random() * 380, 0.04, 'sine', 0.045, 1200), 22);
+        }
         function playOvenDing() {
             playTone(1046.5, 0.45, 'sine', 0.18);
             setTimeout(() => playTone(1568, 0.55, 'sine', 0.14), 120);
@@ -1219,31 +1305,124 @@
         }
 
         let speakUntil = 0;
+        let studioManifest = null;
+        let activeStudioAudio = null;
+
+        function normSpeechKey(s) {
+            return String(s || '').trim().replace(/\s+/g, ' ');
+        }
+
+        async function loadStudioManifest() {
+            try {
+                const res = await fetch('./audio/manifest.json', { cache: 'no-cache' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.clips && typeof data.clips === 'object') {
+                    studioManifest = data;
+                }
+            } catch (e) {
+                console.warn('Studio manifest unavailable, using device voice fallback.');
+            }
+        }
 
         function stopSpeech() {
             speechSeq++;
             speakUntil = 0;
+            if (activeStudioAudio) {
+                try {
+                    activeStudioAudio.onended = null;
+                    activeStudioAudio.onerror = null;
+                    activeStudioAudio.onloadedmetadata = null;
+                    activeStudioAudio.pause();
+                    activeStudioAudio.src = '';
+                } catch (e) {}
+                activeStudioAudio = null;
+            }
             if ('speechSynthesis' in window) {
                 try { window.speechSynthesis.cancel(); } catch (e) {}
             }
         }
 
-        function speakArabic(text, rate = 0.88) {
-            if (!text) return;
-            speakUntil = performance.now() + Math.min(4800, Math.max(1200, text.length * 68));
-            if (!state.soundOn || !('speechSynthesis' in window)) return;
+        function speakWithDeviceFallback(text, rate, mySeq, onDone) {
+            if (!('speechSynthesis' in window)) {
+                speakUntil = 0;
+                if (mySeq === speechSeq && onDone) onDone();
+                return;
+            }
             try {
-                stopSpeech();
-                speakUntil = performance.now() + Math.min(4800, Math.max(1200, text.length * 68));
                 const u = new SpeechSynthesisUtterance(text);
                 u.lang = selectedVoice ? selectedVoice.lang : 'ar-SA';
                 if (selectedVoice) u.voice = selectedVoice;
                 u.rate = rate;
                 u.pitch = isBoy() ? 0.94 : 1.12;
-                u.onend = () => { speakUntil = 0; };
-                u.onerror = () => { speakUntil = 0; };
+                let finished = false;
+                const fin = () => {
+                    if (finished) return;
+                    finished = true;
+                    if (mySeq === speechSeq) {
+                        speakUntil = 0;
+                        if (onDone) onDone();
+                    }
+                };
+                u.onend = fin;
+                u.onerror = fin;
                 window.speechSynthesis.speak(u);
-            } catch (e) {}
+            } catch (e) {
+                speakUntil = 0;
+                if (mySeq === speechSeq && onDone) onDone();
+            }
+        }
+
+        function speakArabic(text, rate = 0.88, onDone = null) {
+            if (!text) return;
+            stopSpeech();
+            const mySeq = speechSeq;
+            speakUntil = performance.now() + Math.min(4800, Math.max(1200, text.length * 68));
+            if (!state.soundOn) return;
+
+            const clip = studioManifest && studioManifest.clips ? studioManifest.clips[normSpeechKey(text)] : null;
+            if (clip && clip.file) {
+                try {
+                    const audio = new Audio('./' + clip.file);
+                    audio.preload = 'auto';
+                    try {
+                        audio.preservesPitch = true;
+                        audio.webkitPreservesPitch = true;
+                    } catch (e) {}
+                    const scale = Math.max(0.78, Math.min(1.22, (rate || 0.88) / 0.88));
+                    audio.playbackRate = Number(scale.toFixed(2));
+                    activeStudioAudio = audio;
+
+                    let doneHandled = false;
+                    const fallback = () => {
+                        if (doneHandled || mySeq !== speechSeq) return;
+                        doneHandled = true;
+                        if (activeStudioAudio === audio) activeStudioAudio = null;
+                        speakWithDeviceFallback(text, rate, mySeq, onDone);
+                    };
+
+                    audio.onloadedmetadata = () => {
+                        if (mySeq === speechSeq && isFinite(audio.duration) && audio.duration > 0) {
+                            speakUntil = performance.now() + (audio.duration / audio.playbackRate) * 1000 + 150;
+                        }
+                    };
+                    audio.onended = () => {
+                        if (doneHandled) return;
+                        doneHandled = true;
+                        if (activeStudioAudio === audio) activeStudioAudio = null;
+                        if (mySeq === speechSeq) {
+                            speakUntil = 0;
+                            if (onDone) onDone();
+                        }
+                    };
+                    audio.onerror = fallback;
+                    const p = audio.play();
+                    if (p && typeof p.catch === 'function') p.catch(fallback);
+                    return;
+                } catch (e) {}
+            }
+
+            speakWithDeviceFallback(text, rate, mySeq, onDone);
         }
 
         let toastTimer = null;
@@ -1260,7 +1439,9 @@
            ========================================================= */
         let scene, camera, renderer;
         let toonGradientMap = null;
-        let wallMesh, awningStripes = [], counterAccentMat, bowlMat, potMat;
+        let wallMesh, awningStripes = [], counterAccentMat, bowlMat, potMat, washBasinMat;
+        let hangingDecorGroup = null;
+        let windowCloudMesh = null;
         let sunMotes = [];
         let customerGroup = null;
         let customerTorso = null;
@@ -1296,6 +1477,22 @@
         let servingPlateGroup = null;
         let servedDishMeshGroup = null;
 
+        // المحطات الجديدة (الغسل، الفرد بالمرقاق، السكب، الرش والتتبيل)
+        let washGroup = null;
+        let washItemsGroup = null;
+        let washRippleMesh = null;
+        let rollGroup = null;
+        let doughRollMesh = null;
+        let rollingPinGroup = null;
+        let pourGroup = null;
+        let pitcherGroup = null;
+        let pourStreamMesh = null;
+        let seasonGroup = null;
+        let shakerGroup = null;
+        let placedToppingsGroup = null;
+        const fallingToppings = [];
+        const washDroplets = [];
+
         // جسيمات البخار والتقطيع والنجوم ثلاثية الأبعاد
         const steamParticles = [];
         const burstParticles = [];
@@ -1303,11 +1500,27 @@
         let lastBakeStep = -1;
         let plateTargetPos = new THREE.Vector3(0, 1.09, 0.35);
 
-        // حركة الكاميرا السلسة بين المحطات
+        // حركة الكاميرا السلسة بين المحطات مع زنبرك مرن
         const camCurrentPos = new THREE.Vector3(0, 2.95, 6.45);
         const camTargetPos = new THREE.Vector3(0, 2.95, 6.45);
         const camCurrentLook = new THREE.Vector3(0, 1.52, -0.8);
         const camTargetLook = new THREE.Vector3(0, 1.52, -0.8);
+
+        const customerHopSpring = { val: 0, vel: 0 };
+        const boardSpring = { val: 0, vel: 0 };
+        let doubleBlinkPending = false;
+        const hoverNDC = new THREE.Vector2(0, 0);
+
+        function damp(cur, target, lambda, dt) {
+            return THREE.MathUtils.lerp(cur, target, 1 - Math.exp(-lambda * dt));
+        }
+
+        function stepSpring(s, target, stiffness, damping, dt) {
+            const force = (target - s.val) * stiffness - s.vel * damping;
+            s.vel += force * dt;
+            s.val += s.vel * dt;
+            return s.val;
+        }
 
         // حالة تحريك الأدوات والشخصية باللمس أو القلم الذكي
         const toolState = {
@@ -1317,6 +1530,15 @@
             lastClientY: 0,
             knifeChopAnim: 0,
             knifeTargetX: 0,
+            washTargetX: 0,
+            washRippleT: 0,
+            rollTargetZ: 0,
+            rollSpin: 0,
+            pourTilt: 0,
+            pourHold: 0,
+            shakerTargetX: 0,
+            shakerTargetZ: 0,
+            shakerBounce: 0,
             whiskAngle: 0,
             whiskSpeed: 0,
             stirAngle: 0,
@@ -1392,41 +1614,82 @@
         }
 
         function createWatercolorTileTexture(boyMode) {
-            const tileCacheKey = boyMode ? 'tile_boy' : 'tile_girl';
+            const tileCacheKey = boyMode ? 'tile_boy_v3' : 'tile_girl_v3';
             if (texCache[tileCacheKey]) return texCache[tileCacheKey];
             const c = document.createElement('canvas');
             c.width = 512;
             c.height = 512;
             const ctx = c.getContext('2d');
-            // قاعدة كريمية دافئة كأوراق القصص المصوّرة
-            ctx.fillStyle = boyMode ? '#f3f8fb' : '#fdf6f2';
+            // قاعدة خزفية دافئة مزججة كرسوم القصص المصوّرة
+            ctx.fillStyle = boyMode ? '#eef6fb' : '#fcf2eb';
             ctx.fillRect(0, 0, 512, 512);
 
             const tileW = 128;
             const tileH = 64;
             const palette = boyMode
-                ? ['#f5fafe', '#eaf5fb', '#eefaf4', '#f8fafc', '#e6f2fa']
-                : ['#fffaf7', '#fdf0f3', '#fff5ec', '#faf3fb', '#fceef2'];
+                ? ['#f4faff', '#e4f3fc', '#eaf8f3', '#dceefa', '#f1f9fd']
+                : ['#fff9f4', '#fceee6', '#fdf0f3', '#fff4e8', '#faeff2'];
 
             for (let row = 0; row < 8; row++) {
                 const offset = (row % 2 === 1) ? -tileW / 2 : 0;
                 for (let col = -1; col < 5; col++) {
                     const x = col * tileW + offset;
                     const y = row * tileH;
-                    const colHex = palette[(row * 3 + col + 8) % palette.length];
+                    const colHex = palette[(row * 3 + col + 10) % palette.length];
                     const grad = ctx.createLinearGradient(x, y, x + tileW, y + tileH);
                     grad.addColorStop(0, colHex);
-                    grad.addColorStop(1, boyMode ? '#e2f0f8' : '#f8e6ec');
+                    grad.addColorStop(0.55, boyMode ? '#ebf5fb' : '#fdf2ea');
+                    grad.addColorStop(1, boyMode ? '#d9eaf6' : '#f4dfd9');
                     ctx.fillStyle = grad;
                     ctx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
 
-                    // لمسة إضاءة مائية لطيفة أعلى البلاطة
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-                    ctx.fillRect(x + 6, y + 5, tileW - 14, 10);
+                    // لمسة بريق خزفي مائي ناعم أعلى كل بلاطة
+                    const sheen = ctx.createLinearGradient(x, y + 4, x, y + 20);
+                    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.56)');
+                    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = sheen;
+                    ctx.fillRect(x + 5, y + 4, tileW - 10, 16);
 
-                    // خطوط فاصل حبرية دافئة ناعمة
-                    ctx.strokeStyle = boyMode ? 'rgba(122, 152, 173, 0.34)' : 'rgba(176, 134, 126, 0.32)';
-                    ctx.lineWidth = 2.5;
+                    // زخرفة زهرية أو نجمية مائية رقيقة على كل خامس بلاطة
+                    if (((row * 5 + col + 20) % 5) === 0) {
+                        const cx = x + tileW / 2;
+                        const cy = y + tileH / 2 + 1;
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        if (boyMode) {
+                            // وريدة نجمية سداسية سماوية ونعناعية
+                            for (let p = 0; p < 6; p++) {
+                                const a = (p / 6) * Math.PI * 2;
+                                ctx.save();
+                                ctx.rotate(a);
+                                ctx.fillStyle = p % 2 === 0 ? 'rgba(91, 168, 214, 0.28)' : 'rgba(116, 198, 175, 0.28)';
+                                ctx.beginPath();
+                                ctx.moveTo(0, -3);
+                                ctx.quadraticCurveTo(5, -10, 0, -15);
+                                ctx.quadraticCurveTo(-5, -10, 0, -3);
+                                ctx.fill();
+                                ctx.restore();
+                            }
+                            ctx.fillStyle = 'rgba(245, 190, 79, 0.36)';
+                            ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+                        } else {
+                            // زهرة مائية من 6 بتلات وردية ومشمشية
+                            for (let p = 0; p < 6; p++) {
+                                const a = (p / 6) * Math.PI * 2;
+                                ctx.fillStyle = p % 2 === 0 ? 'rgba(232, 134, 160, 0.26)' : 'rgba(244, 168, 126, 0.26)';
+                                ctx.beginPath();
+                                ctx.arc(Math.cos(a) * 9, Math.sin(a) * 9, 5.2, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                            ctx.fillStyle = 'rgba(245, 190, 79, 0.38)';
+                            ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+
+                    // خطوط الملاط الحبرية الدافئة الواضحة
+                    ctx.strokeStyle = boyMode ? 'rgba(98, 132, 158, 0.42)' : 'rgba(164, 118, 102, 0.42)';
+                    ctx.lineWidth = 2.8;
                     ctx.strokeRect(x + 2, y + 2, tileW - 4, tileH - 4);
                 }
             }
@@ -1445,43 +1708,72 @@
             c.width = 512;
             c.height = 512;
             const ctx = c.getContext('2d');
-            const bg = ctx.createLinearGradient(0, 0, 0, 512);
-            bg.addColorStop(0, light);
-            bg.addColorStop(0.5, base);
-            bg.addColorStop(1, '#c89154');
-            ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, 512, 512);
 
-            // عروق خشبية مائية متموجة وناعمة
-            for (let i = 0; i < 65; i++) {
-                const y = i * 8 + (Math.random() - 0.5) * 4;
-                ctx.strokeStyle = i % 3 === 0 ? 'rgba(138, 82, 34, 0.22)' : 'rgba(255, 238, 210, 0.24)';
-                ctx.lineWidth = 1.5 + Math.random() * 2.5;
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                for (let x = 0; x <= 512; x += 64) {
-                    ctx.lineTo(x, y + Math.sin(x * 0.015 + i * 0.6) * 4.5);
+            const rows = 6;
+            const rowH = 512 / rows;
+            const plankTones = [light, base, '#d49d60', '#e6be8a', '#c98f50', base];
+
+            for (let r = 0; r < rows; r++) {
+                const y0 = r * rowH;
+                const stagger = (r % 2 === 0) ? 0 : 128;
+                for (let s = -1; s < 3; s++) {
+                    const x0 = s * 256 + stagger;
+                    const pw = 256;
+                    const tone = plankTones[(r * 2 + s + 8) % plankTones.length];
+                    const pg = ctx.createLinearGradient(x0, y0, x0, y0 + rowH);
+                    pg.addColorStop(0, tone);
+                    pg.addColorStop(0.5, base);
+                    pg.addColorStop(1, dark);
+                    ctx.globalAlpha = 0.88;
+                    ctx.fillStyle = pg;
+                    ctx.fillRect(x0, y0, pw, rowH);
+                    ctx.globalAlpha = 1;
+
+                    // عروق خشبية متموجة غنية داخل كل لوح
+                    for (let i = 0; i < 12; i++) {
+                        const gy = y0 + 5 + i * ((rowH - 10) / 11);
+                        ctx.strokeStyle = i % 3 === 0 ? 'rgba(120, 68, 26, 0.25)' : 'rgba(255, 240, 212, 0.26)';
+                        ctx.lineWidth = 1.3 + (i % 2) * 1.1;
+                        ctx.beginPath();
+                        ctx.moveTo(x0, gy);
+                        for (let dx = 0; dx <= pw; dx += 32) {
+                            ctx.lineTo(x0 + dx, gy + Math.sin((dx + r * 43) * 0.025 + i * 0.8) * 3.8);
+                        }
+                        ctx.stroke();
+                    }
+
+                    // عقدة خشبية دافئة في بعض الألواح
+                    if ((r + s) % 3 === 0) {
+                        ctx.strokeStyle = 'rgba(116, 66, 26, 0.26)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.ellipse(x0 + 118 + (r % 2) * 48, y0 + rowH * 0.52, 18, 7, 0.06, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    // فاصل رأسي متدرج بين الألواح
+                    ctx.strokeStyle = 'rgba(98, 58, 24, 0.36)';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(x0, y0);
+                    ctx.lineTo(x0, y0 + rowH);
+                    ctx.stroke();
                 }
-                ctx.stroke();
-            }
-
-            // عقدة خشبية لطيفة وفواصل ألواح دافئة
-            for (let p = 1; p < 4; p++) {
-                ctx.strokeStyle = 'rgba(110, 65, 28, 0.30)';
+                // فاصل أفقي بين صفوف الخشب
+                ctx.strokeStyle = 'rgba(98, 58, 24, 0.34)';
                 ctx.lineWidth = 2.5;
                 ctx.beginPath();
-                ctx.moveTo(0, p * 128);
-                ctx.lineTo(512, p * 128);
+                ctx.moveTo(0, y0);
+                ctx.lineTo(512, y0);
                 ctx.stroke();
             }
-            ctx.strokeStyle = 'rgba(138, 82, 34, 0.22)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(160, 190, 26, 9, 0.08, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.ellipse(380, 340, 20, 7, -0.06, 0, Math.PI * 2);
-            ctx.stroke();
+
+            // لمسة ضوء ذهبية دافئة على الحافة الأمامية للخشب
+            const edgeGlow = ctx.createLinearGradient(0, 470, 0, 512);
+            edgeGlow.addColorStop(0, 'rgba(255, 241, 200, 0)');
+            edgeGlow.addColorStop(1, 'rgba(255, 241, 200, 0.36)');
+            ctx.fillStyle = edgeGlow;
+            ctx.fillRect(0, 470, 512, 42);
 
             addWatercolorGrain(ctx, 512, 512, 0.032);
             const tex = new THREE.CanvasTexture(c);
@@ -1489,6 +1781,139 @@
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.RepeatWrapping;
             tex.repeat.set(repeatX, repeatY);
+            return tex;
+        }
+
+        function createCabinetFrontTexture(boyMode) {
+            const key = boyMode ? 'cab_boy' : 'cab_girl';
+            if (texCache[key]) return texCache[key];
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+
+            const baseBg = boyMode ? '#8ec7e4' : '#f2aec2';
+            const frameCol = boyMode ? '#6eaed1' : '#e08ca6';
+            const insetCol = boyMode ? '#a5d6ee' : '#f9c8d7';
+            const shadowCol = boyMode ? '#4a85a8' : '#b7607c';
+            const knobCol = boyMode ? '#d99e56' : '#e8b556';
+
+            ctx.fillStyle = baseBg;
+            ctx.fillRect(0, 0, 512, 256);
+
+            // شريط علوي للزينة
+            ctx.fillStyle = frameCol;
+            ctx.fillRect(0, 0, 512, 26);
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.fillRect(0, 26, 512, 6);
+
+            // ٤ أبواب خزائن ريفية (شيكر) بإطارات حبرية ومقابض مستديرة
+            const doorW = 128;
+            for (let i = 0; i < 4; i++) {
+                const dx = i * doorW;
+                // ظل خفيف حول الباب
+                ctx.fillStyle = frameCol;
+                ctx.fillRect(dx + 6, 36, doorW - 12, 200);
+                // لوحة غائرة وسطية
+                ctx.fillStyle = insetCol;
+                ctx.fillRect(dx + 22, 54, doorW - 44, 164);
+                ctx.strokeStyle = shadowCol;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(dx + 22, 54, doorW - 44, 164);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(dx + 25, 57, doorW - 50, 158);
+                // حدود الباب الحبرية الناعمة
+                ctx.strokeStyle = 'rgba(92, 61, 46, 0.42)';
+                ctx.lineWidth = 2.6;
+                ctx.strokeRect(dx + 6, 36, doorW - 12, 200);
+                // مقبض خشبي/نحاسي دافئ (بنسبة متوازنة مع عرض الخزانة)
+                const kx = (i % 2 === 0) ? (dx + doorW - 22) : (dx + 22);
+                ctx.fillStyle = 'rgba(92, 61, 46, 0.25)';
+                ctx.beginPath(); ctx.ellipse(kx + 1.5, 135, 5.5, 12.5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = knobCol;
+                ctx.beginPath(); ctx.ellipse(kx, 131, 5.5, 12.5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#5c3d2e';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // قاعدة سفلية غامقة قليلاً
+            ctx.fillStyle = 'rgba(92, 61, 46, 0.20)';
+            ctx.fillRect(0, 238, 512, 18);
+            addWatercolorGrain(ctx, 512, 256, 0.032);
+            const tex = new THREE.CanvasTexture(c);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.repeat.set(2, 1);
+            texCache[key] = tex;
+            return tex;
+        }
+
+        function createOvenControlTexture() {
+            if (texCache.oven_ctrl) return texCache.oven_ctrl;
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            const bg = ctx.createLinearGradient(0, 0, 0, 128);
+            bg.addColorStop(0, '#5a6878');
+            bg.addColorStop(1, '#3e4957');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 512, 128);
+
+            // خط معدني دافئ علوي وسفلي
+            ctx.fillStyle = 'rgba(255, 244, 214, 0.22)';
+            ctx.fillRect(0, 6, 512, 4);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.fillRect(0, 118, 512, 6);
+
+            // علامات ومؤشرات دائرية حول أماكن المفاتيح الثلاثة
+            [118, 256, 394].forEach((cx, idx) => {
+                ctx.strokeStyle = idx === 1 ? '#fbbf24' : '#e2e8f0';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(cx, 66, 40, Math.PI * 0.85, Math.PI * 2.15);
+                ctx.stroke();
+                for (let t = 0; t <= 6; t++) {
+                    const a = Math.PI * 0.85 + (t / 6) * Math.PI * 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + Math.cos(a) * 34, 66 + Math.sin(a) * 34);
+                    ctx.lineTo(cx + Math.cos(a) * 44, 66 + Math.sin(a) * 44);
+                    ctx.stroke();
+                }
+            });
+
+            // مصباح مؤشر صغير برتقالي دافئ
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath(); ctx.arc(466, 66, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff7ed';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.encoding = THREE.sRGBEncoding;
+            texCache.oven_ctrl = tex;
+            return tex;
+        }
+
+        function createPaintedCloudTexture() {
+            if (texCache.painted_cloud) return texCache.painted_cloud;
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 256, 128);
+            const puffs = [[78, 74, 34], [116, 56, 44], [156, 64, 38], [186, 78, 28], [122, 82, 34]];
+            ctx.fillStyle = 'rgba(255, 253, 245, 0.90)';
+            puffs.forEach(([x, y, r]) => {
+                ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.fillStyle = 'rgba(220, 238, 250, 0.42)';
+            ctx.fillRect(62, 86, 134, 14);
+            const tex = new THREE.CanvasTexture(c);
+            tex.encoding = THREE.sRGBEncoding;
+            texCache.painted_cloud = tex;
             return tex;
         }
 
@@ -1935,6 +2360,10 @@
             buildStoveAndPot();
             buildOvenStation();
             buildServingPlate();
+            buildWashStation();
+            buildRollStation();
+            buildPourStation();
+            buildSeasonStation();
             buildSteamPool();
 
             applyThreeGenderPalette();
@@ -1989,6 +2418,18 @@
             skyBg.position.set(0, 1.48, -3.95);
             scene.add(skyBg);
 
+            // سحابة مائية مرسومة تتحرك بهدوء خلف النافذة
+            windowCloudMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.55, 0.78),
+                new THREE.MeshBasicMaterial({
+                    map: createPaintedCloudTexture(),
+                    transparent: true,
+                    depthWrite: false
+                })
+            );
+            windowCloudMesh.position.set(-0.95, 2.68, -3.55);
+            scene.add(windowCloudMesh);
+
             // أشعة شمس ذهبية ناعمة مائلة خلف الزبون لتضيء النافذة دون بهتان الوجه
             const rayMat = new THREE.MeshBasicMaterial({
                 color: 0xfff3bf,
@@ -2032,19 +2473,39 @@
                 scene.add(post);
             });
 
-            // مظلة مقلمة قصصية دافئة
+            // مظلة مقلمة قصصية دافئة مع حافة قماشية مقوّسة (فستانات)
             awningStripes = [];
             const stripeCount = 7;
             const stripeW = 4.12 / stripeCount;
             for (let i = 0; i < stripeCount; i++) {
+                const sx = -2.06 + stripeW * (i + 0.5);
                 const mat = storyMat({ color: i % 2 === 0 ? 0xe8799e : 0xfffaf2 });
                 const piece = addInkOutline(new THREE.Mesh(new THREE.BoxGeometry(stripeW, 0.14, 0.88), mat), 1.03);
-                piece.position.set(-2.06 + stripeW * (i + 0.5), 3.40, -1.24);
+                piece.position.set(sx, 3.40, -1.24);
                 piece.rotation.x = 0.42;
                 piece.castShadow = true;
                 scene.add(piece);
+
+                // قوس قماشي متدلٍ للأسفل أسفل الحافة الأمامية للمظلة
+                const flap = addInkOutline(
+                    new THREE.Mesh(
+                        new THREE.CylinderGeometry(stripeW * 0.49, stripeW * 0.49, 0.08, 16, 1, false, Math.PI * 0.5, Math.PI),
+                        mat
+                    ),
+                    1.045
+                );
+                flap.rotation.set(-Math.PI / 2, 0, 0);
+                flap.scale.set(1, 1, 0.56);
+                flap.position.set(sx, 3.19, -0.85);
+                scene.add(flap);
+
                 if (i % 2 === 0) awningStripes.push(mat);
             }
+
+            // شريط خشبي دافئ عند التقاء سطح الطاولة بالجدار
+            const trimStrip = addInkOutline(new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.12, 0.14), frameMat), 1.02);
+            trimStrip.position.set(0, 1.11, -1.45);
+            scene.add(trimStrip);
 
             // لوحة زهرة مائية مؤطرة على الجدار الأيمن (مستوحاة من مطبخ قصة سارة!)
             const artFrame = addInkOutline(
@@ -2060,7 +2521,53 @@
             artCanvas.position.set(2.85, 2.95, -1.415);
             scene.add(artCanvas);
 
-            // حامل معلق للوح التقطيع والملاعق على الجدار الأيسر (مثل مطبخ سارة!)
+            // رف توابل خشبي علوي على اليسار مع ٣ برطمانات زجاجية مائية (كركم، سماق، نعناع)
+            const spiceShelf = addInkOutline(new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.09, 0.34), frameMat), 1.03);
+            spiceShelf.position.set(-3.45, 3.25, -1.40);
+            spiceShelf.castShadow = true;
+            scene.add(spiceShelf);
+            [-3.95, -2.95].forEach(bx => {
+                const brk = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.24), frameMat);
+                brk.position.set(bx, 3.12, -1.44);
+                scene.add(brk);
+            });
+            [
+                { x: -3.86, col: 0xf59e0b },
+                { x: -3.45, col: 0xb91c1c },
+                { x: -3.04, col: 0x22c55e }
+            ].forEach(j => {
+                const jar = addInkOutline(
+                    new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 14), storyMat({ color: j.col })),
+                    1.05
+                );
+                jar.position.set(j.x, 3.43, -1.39);
+                scene.add(jar);
+                const label = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.116, 0.116, 0.09, 14, 1, true),
+                    storyMat({ color: 0xfffbeb, side: THREE.DoubleSide })
+                );
+                label.position.set(j.x, 3.42, -1.39);
+                scene.add(label);
+                const cork = addInkOutline(
+                    new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.09, 0.08, 12), storyMat({ color: 0xb7844f })),
+                    1.06
+                );
+                cork.position.set(j.x, 3.59, -1.39);
+                scene.add(cork);
+            });
+
+            // زاوية خزانة علوية كريمية دافئة على اليمين
+            const upperCab = addInkOutline(new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.35, 0.56), storyMat({ color: 0xf8efe2 })), 1.02);
+            upperCab.position.set(4.25, 3.55, -1.25);
+            scene.add(upperCab);
+            const upperPanel = addInkOutline(new THREE.Mesh(new THREE.BoxGeometry(1.22, 1.02, 0.04), storyMat({ color: 0xeee1cd })), 1.03);
+            upperPanel.position.set(4.25, 3.55, -0.96);
+            scene.add(upperPanel);
+            const upperKnob = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), storyMat({ color: 0xd99e56 }));
+            upperKnob.position.set(3.84, 3.16, -0.92);
+            scene.add(upperKnob);
+
+            // حامل معلق للوح التقطيع وملعقة مسطحة خشبية تتمايل بلطف
             const rail = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.025, 0.025, 1.35, 10),
                 storyMat({ color: 0x78716c })
@@ -2069,12 +2576,28 @@
             rail.position.set(-3.35, 2.78, -1.42);
             scene.add(rail);
 
+            hangingDecorGroup = new THREE.Group();
+            hangingDecorGroup.position.set(-3.45, 2.78, -1.44);
             const miniBoard = addInkOutline(
                 new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.05), frameMat),
                 1.04
             );
-            miniBoard.position.set(-3.62, 2.42, -1.44);
-            scene.add(miniBoard);
+            miniBoard.position.set(-0.17, -0.36, 0);
+            hangingDecorGroup.add(miniBoard);
+
+            const spatHandle = addInkOutline(
+                new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.42, 10), storyMat({ color: 0xc98e52 })),
+                1.06
+            );
+            spatHandle.position.set(0.30, -0.26, 0.01);
+            hangingDecorGroup.add(spatHandle);
+            const spatBlade = addInkOutline(
+                new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.028), storyMat({ color: 0xe6b87e })),
+                1.06
+            );
+            spatBlade.position.set(0.30, -0.52, 0.01);
+            hangingDecorGroup.add(spatBlade);
+            scene.add(hangingDecorGroup);
 
             // وعاء خزفي للملاعق الخشبية بجانب الموقد
             const crock = addInkOutline(
@@ -2093,8 +2616,8 @@
                 scene.add(st);
             });
 
-            // طاولة المطبخ الرئيسية بخزائن خشبية كريمية ومقابض لطيفة
-            counterAccentMat = storyMat({ color: 0xf6c2d0 });
+            // طاولة المطبخ الرئيسية بخزائن ريفية (شيكر) ومقابض مرسومة
+            counterAccentMat = storyMat({ color: 0xffffff, map: createCabinetFrontTexture(isBoy()) });
             const counterBody = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.96, 2.38), counterAccentMat);
             counterBody.position.set(0, 0.48, 0.15);
             counterBody.receiveShadow = true;
@@ -2280,6 +2803,16 @@
             burner.position.y = 0.14;
             stoveGroup.add(burner);
 
+            // أربعة قضبان حديدية داكنة تحيط بحلقة الشعلة دون حجب توهّجها
+            const grateMat = storyMat({ color: 0x2d3748 });
+            for (let g = 0; g < 4; g++) {
+                const a = (g * Math.PI) / 2 + Math.PI / 4;
+                const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.032, 0.34), grateMat);
+                bar.position.set(Math.cos(a) * 0.68, 0.172, Math.sin(a) * 0.68);
+                bar.rotation.y = -a + Math.PI / 2;
+                stoveGroup.add(bar);
+            }
+
             potGroup = new THREE.Group();
             potGroup.position.set(0, 0.17, 0);
 
@@ -2365,7 +2898,7 @@
 
             const controlBar = new THREE.Mesh(
                 new THREE.BoxGeometry(1.78, 0.30, 0.06),
-                storyMat({ color: 0x475569 })
+                storyMat({ color: 0xffffff, map: createOvenControlTexture() })
             );
             controlBar.position.set(0, 1.24, 0.68);
             ovenGroup.add(controlBar);
@@ -2474,6 +3007,200 @@
 
             servingPlateGroup.visible = false;
             scene.add(servingPlateGroup);
+        }
+
+        function buildWashStation() {
+            washGroup = new THREE.Group();
+            washGroup.position.set(0, 1.09, 0.12);
+
+            washBasinMat = storyMat({ color: 0xe8799e, side: THREE.DoubleSide });
+            const basin = addInkOutline(
+                new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.84, 0.66, 0.42, 28, 1, true),
+                    washBasinMat
+                ),
+                1.032
+            );
+            basin.position.y = 0.21;
+            basin.castShadow = true;
+            basin.receiveShadow = true;
+            washGroup.add(basin);
+
+            const basinFloor = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.66, 0.66, 0.05, 24),
+                storyMat({ color: 0xdff2fa })
+            );
+            basinFloor.position.y = 0.03;
+            washGroup.add(basinFloor);
+
+            const basinRim = addInkOutline(
+                new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.052, 12, 32), storyMat({ color: 0xfffaf2 })),
+                1.035
+            );
+            basinRim.rotation.x = Math.PI / 2;
+            basinRim.position.y = 0.42;
+            washGroup.add(basinRim);
+
+            const water = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.77, 0.72, 0.06, 28),
+                new THREE.MeshStandardMaterial({
+                    color: 0x5cc4f5,
+                    transparent: true,
+                    opacity: 0.74,
+                    roughness: 0.15,
+                    metalness: 0.08
+                })
+            );
+            water.position.y = 0.31;
+            washGroup.add(water);
+
+            washRippleMesh = new THREE.Mesh(
+                new THREE.TorusGeometry(0.28, 0.018, 8, 28),
+                new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.68 })
+            );
+            washRippleMesh.rotation.x = Math.PI / 2;
+            washRippleMesh.position.y = 0.355;
+            washGroup.add(washRippleMesh);
+
+            washItemsGroup = new THREE.Group();
+            washItemsGroup.position.y = 0.24;
+            washGroup.add(washItemsGroup);
+
+            washGroup.visible = false;
+            scene.add(washGroup);
+        }
+
+        function buildRollStation() {
+            rollGroup = new THREE.Group();
+            rollGroup.position.set(0, 1.09, 0.12);
+
+            const doughMat = storyMat({ map: createFoodTexture('baked', 0xf6e2b3) });
+            doughRollMesh = addInkOutline(
+                new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 18), doughMat),
+                1.035
+            );
+            doughRollMesh.position.set(0, 0.24, 0);
+            doughRollMesh.scale.set(0.58, 1.55, 0.58);
+            doughRollMesh.castShadow = true;
+            doughRollMesh.receiveShadow = true;
+            rollGroup.add(doughRollMesh);
+
+            rollingPinGroup = new THREE.Group();
+            rollingPinGroup.position.set(0, 0.56, 0);
+
+            const pinWood = storyMat({ map: createPainterlyWoodTexture('#dba463', '#9d622b', '#f2cf9d', 1.2, 0.8) });
+            const barrel = addInkOutline(
+                new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.98, 18), pinWood),
+                1.045
+            );
+            barrel.rotation.z = Math.PI / 2;
+            barrel.castShadow = true;
+            rollingPinGroup.add(barrel);
+
+            [-0.68, 0.68].forEach(hx => {
+                const handle = addInkOutline(
+                    new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.068, 0.38, 12), storyMat({ color: 0xa46a34 })),
+                    1.06
+                );
+                handle.rotation.z = Math.PI / 2;
+                handle.position.x = hx;
+                rollingPinGroup.add(handle);
+            });
+
+            rollGroup.add(rollingPinGroup);
+            rollGroup.visible = false;
+            scene.add(rollGroup);
+        }
+
+        function buildPourStation() {
+            pourGroup = new THREE.Group();
+            pourGroup.position.set(0, 2.15, 0.12);
+
+            pitcherGroup = new THREE.Group();
+            pitcherGroup.position.set(0.42, 0.34, 0);
+
+            const jugMat = storyMat({ color: 0xfff8ed, side: THREE.DoubleSide });
+            const jugBody = addInkOutline(
+                new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 0.50, 20), jugMat),
+                1.04
+            );
+            jugBody.castShadow = true;
+            pitcherGroup.add(jugBody);
+
+            const spout = addInkOutline(
+                new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 12), jugMat),
+                1.05
+            );
+            spout.rotation.z = Math.PI / 2.2;
+            spout.position.set(-0.20, 0.18, 0);
+            pitcherGroup.add(spout);
+
+            const pHandle = addInkOutline(
+                new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 8, 16, Math.PI * 1.25), storyMat({ color: 0xd99e56 })),
+                1.07
+            );
+            pHandle.rotation.z = -Math.PI * 0.65;
+            pHandle.position.set(0.24, 0.02, 0);
+            pitcherGroup.add(pHandle);
+
+            const streamMat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                transparent: true,
+                opacity: 0.88,
+                roughness: 0.18,
+                emissive: 0xd97706,
+                emissiveIntensity: 0.14
+            });
+            pourStreamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.068, 0.96, 12), streamMat);
+            pourStreamMesh.position.set(-0.18, -0.26, 0);
+            pourStreamMesh.visible = false;
+            pourGroup.add(pourStreamMesh);
+
+            pourGroup.add(pitcherGroup);
+            pourGroup.visible = false;
+            scene.add(pourGroup);
+        }
+
+        function buildSeasonStation() {
+            seasonGroup = new THREE.Group();
+            seasonGroup.position.set(0, 1.09, 0.12);
+
+            shakerGroup = new THREE.Group();
+            shakerGroup.position.set(0, 1.04, 0);
+
+            const jar = addInkOutline(
+                new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.36, 18), storyMat({ color: 0xfffaf0 })),
+                1.05
+            );
+            jar.castShadow = true;
+            shakerGroup.add(jar);
+
+            const band = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.152, 0.152, 0.10, 18),
+                storyMat({ color: 0xf4b942 })
+            );
+            band.position.y = -0.02;
+            shakerGroup.add(band);
+
+            const cap = addInkOutline(
+                new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.115, 0.145, 0.10, 18),
+                    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.55, roughness: 0.25 })
+                ),
+                1.06
+            );
+            cap.position.y = 0.22;
+            shakerGroup.add(cap);
+
+            shakerGroup.rotation.z = Math.PI * 0.88;
+            seasonGroup.add(shakerGroup);
+
+            placedToppingsGroup = new THREE.Group();
+            placedToppingsGroup.position.y = 0.16;
+            seasonGroup.add(placedToppingsGroup);
+
+            seasonGroup.visible = false;
+            scene.add(seasonGroup);
         }
 
         function buildSteamPool() {
@@ -3128,12 +3855,17 @@
                 wallMesh.userData.wallMat.needsUpdate = true;
             }
             awningStripes.forEach(mat => mat.color.copy(srgbColor(boy ? 0x4a9bd1 : 0xe8799e)));
-            if (counterAccentMat) counterAccentMat.color.copy(srgbColor(boy ? 0x89c7e4 : 0xf2a7be));
+            if (counterAccentMat) {
+                counterAccentMat.color.copy(srgbColor(0xffffff));
+                counterAccentMat.map = createCabinetFrontTexture(boy);
+                counterAccentMat.needsUpdate = true;
+            }
             if (bowlMat) bowlMat.color.copy(srgbColor(boy ? 0x3b8ec4 : 0xe0608a));
             if (potMat) potMat.color.copy(srgbColor(boy ? 0x2f7eb0 : 0xd6547f));
+            if (washBasinMat) washBasinMat.color.copy(srgbColor(boy ? 0x4298cc : 0xe8799e));
         }
 
-        function setCameraPreset(preset) {
+        function setCameraPreset(preset, step = null) {
             const portrait = window.innerHeight > window.innerWidth;
             const zAdd = portrait ? 1.55 : 0;
 
@@ -3143,7 +3875,7 @@
             } else if (preset === 'ingredients') {
                 camTargetPos.set(0, 3.15, 4.45 + zAdd);
                 camTargetLook.set(0, 1.15, 0.35);
-            } else if (preset === 'chop' || preset === 'whisk') {
+            } else if (preset === 'wash' || preset === 'chop' || preset === 'roll' || preset === 'whisk') {
                 camTargetPos.set(0, 3.05, 2.95 + zAdd * 0.7);
                 camTargetLook.set(0, 1.18, 0.12);
             } else if (preset === 'stir') {
@@ -3152,13 +3884,51 @@
             } else if (preset === 'bake') {
                 camTargetPos.set(2.45, 2.65, 3.45 + zAdd * 0.7);
                 camTargetLook.set(2.55, 1.62, 0.05);
+            } else if (preset === 'pour') {
+                if (step && step.target === 'pot') {
+                    camTargetPos.set(-2.20, 3.20, 3.25 + zAdd * 0.7);
+                    camTargetLook.set(-2.45, 1.78, 0.05);
+                } else {
+                    camTargetPos.set(0.15, 3.10, 3.25 + zAdd * 0.7);
+                    camTargetLook.set(0, 1.55, 0.12);
+                }
+            } else if (preset === 'season') {
+                camTargetPos.set(0, 3.12, 3.05 + zAdd * 0.7);
+                camTargetLook.set(0, 1.32, 0.12);
             } else if (preset === 'spell') {
                 camTargetPos.set(0, 2.55, 3.15 + zAdd * 0.65);
                 camTargetLook.set(0, 1.15, 0.35);
             }
         }
 
+        function hideAllCookingStations() {
+            if (ingredientsTrayGroup) ingredientsTrayGroup.visible = false;
+            if (boardGroup) boardGroup.visible = false;
+            if (knifeGroup) knifeGroup.visible = false;
+            if (bowlGroup) bowlGroup.visible = false;
+            if (washGroup) washGroup.visible = false;
+            if (rollGroup) rollGroup.visible = false;
+            if (pourGroup) pourGroup.visible = false;
+            if (seasonGroup) seasonGroup.visible = false;
+            if (servingPlateGroup) servingPlateGroup.visible = false;
+            if (whiskGroup) whiskGroup.visible = true;
+            if (rollingPinGroup) rollingPinGroup.visible = true;
+            if (pourStreamMesh) pourStreamMesh.visible = false;
+            toolState.pourHold = 0;
+            toolState.pourTilt = 0;
+            // تنظيف أي إضافات متساقطة مؤقتة عند تبديل المحطة
+            while (fallingToppings.length) {
+                const ft = fallingToppings.pop();
+                if (ft.mesh && ft.mesh.parent) ft.mesh.parent.remove(ft.mesh);
+            }
+            while (washDroplets.length) {
+                const wd = washDroplets.pop();
+                if (wd.mesh && wd.mesh.parent) wd.mesh.parent.remove(wd.mesh);
+            }
+        }
+
         function setupIngredientsOnCounter(dish) {
+            hideAllCookingStations();
             while (ingredientsTrayGroup.children.length) {
                 ingredientsTrayGroup.remove(ingredientsTrayGroup.children[0]);
             }
@@ -3191,59 +3961,158 @@
             ingredientsTrayGroup.visible = true;
         }
 
-        function setupPrepStation3D(dish) {
-            ingredientsTrayGroup.visible = false;
-            servingPlateGroup.visible = false;
+        function populateSoupBits(dish) {
+            soupLiquidMesh.material.map = createFoodTexture('soup', dish.liquidColor);
+            soupLiquidMesh.material.needsUpdate = true;
+            while (soupBitsGroup.children.length) soupBitsGroup.remove(soupBitsGroup.children[0]);
+            const solidBits = dish.ingredients.filter(ing => !['egg', 'oil', 'flour', 'flour2', 'dough', 'honey'].includes(ing.id));
+            const bitList = solidBits.length ? solidBits : dish.ingredients;
+            bitList.forEach((ing, idx) => {
+                for (let j = 0; j < 3; j++) {
+                    const bit = addInkOutline(
+                        new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.065, 0.115), storyMat({ color: ing.color })),
+                        1.07
+                    );
+                    const totalBits = bitList.length * 3;
+                    const a = ((idx * 3 + j) / totalBits) * Math.PI * 2;
+                    const r = 0.18 + (j % 2) * 0.22;
+                    bit.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+                    bit.userData.bobPhase = idx * 1.4 + j * 2.1;
+                    soupBitsGroup.add(bit);
+                }
+            });
+        }
 
-            if (dish.prepAction === 'chop') {
-                boardGroup.visible = true;
-                bowlGroup.visible = false;
-                knifeGroup.visible = true;
-                while (chopFoodGroup.children.length) chopFoodGroup.remove(chopFoodGroup.children[0]);
+        function setupCookingStep3D(dish, step) {
+            hideAllCookingStations();
+            if (!step) return;
+            const action = step.action;
+            ovenDoorTarget = 0;
 
+            if (action === 'wash') {
+                washGroup.visible = true;
+                toolState.washRippleT = 0;
+                while (washItemsGroup.children.length) washItemsGroup.remove(washItemsGroup.children[0]);
                 dish.ingredients.forEach((ing, idx) => {
                     const m = createIngredientMesh(ing);
-                    m.position.set((idx - 1) * 0.48, 0, idx % 2 === 0 ? -0.08 : 0.1);
+                    const a = (idx / dish.ingredients.length) * Math.PI * 2;
+                    const baseY = ing.shape === 'carrot' ? 0.13 : 0.04;
+                    m.position.set(Math.cos(a) * 0.34, baseY, Math.sin(a) * 0.28);
+                    m.scale.setScalar(0.82);
+                    m.userData.baseX = m.position.x;
+                    m.userData.baseY = baseY;
+                    m.userData.baseZ = m.position.z;
+                    m.userData.bobPhase = idx * 1.9;
+                    washItemsGroup.add(m);
+                });
+            } else if (action === 'chop') {
+                boardGroup.visible = true;
+                knifeGroup.visible = true;
+                while (chopFoodGroup.children.length) chopFoodGroup.remove(chopFoodGroup.children[0]);
+                const chopItems = (step.chopIds && step.chopIds.length)
+                    ? dish.ingredients.filter(ing => step.chopIds.includes(ing.id))
+                    : dish.ingredients;
+                let boardLayout = [];
+                if (chopItems.length === 1) {
+                    boardLayout = [
+                        { ing: chopItems[0], x: -0.46, z: -0.06 },
+                        { ing: chopItems[0], x: 0.0, z: 0.08 },
+                        { ing: chopItems[0], x: 0.46, z: -0.06 }
+                    ];
+                } else if (chopItems.length === 2) {
+                    boardLayout = [
+                        { ing: chopItems[0], x: -0.36, z: -0.05 },
+                        { ing: chopItems[1], x: 0.36, z: 0.06 }
+                    ];
+                } else {
+                    boardLayout = chopItems.map((ing, idx) => ({
+                        ing,
+                        x: (idx - 1) * 0.48,
+                        z: idx % 2 === 0 ? -0.08 : 0.1
+                    }));
+                }
+                boardLayout.forEach((slot) => {
+                    const m = createIngredientMesh(slot.ing);
+                    m.position.set(slot.x, 0, slot.z);
                     m.userData.chopped = false;
-                    m.userData.colorHex = ing.color;
+                    m.userData.colorHex = slot.ing.color;
                     chopFoodGroup.add(m);
                 });
-            } else {
-                boardGroup.visible = false;
-                knifeGroup.visible = false;
+            } else if (action === 'roll') {
+                boardGroup.visible = true;
+                rollGroup.visible = true;
+                rollingPinGroup.visible = true;
+                while (chopFoodGroup.children.length) chopFoodGroup.remove(chopFoodGroup.children[0]);
+                doughRollMesh.scale.set(0.72, 0.88, 0.72);
+                doughRollMesh.position.set(0, 0.085 + 0.46 * 0.88 * 0.62, 0);
+                rollingPinGroup.position.set(0, 0.56, 0);
+                toolState.rollTargetZ = 0;
+            } else if (action === 'whisk') {
                 bowlGroup.visible = true;
+                whiskGroup.visible = true;
                 batterMesh.material.map = createFoodTexture('batter', dish.liquidColor);
                 batterMesh.material.needsUpdate = true;
                 batterMesh.position.y = 0.44;
                 batterMesh.scale.set(1, 1, 1);
-            }
-        }
+            } else if (action === 'pour') {
+                pourGroup.visible = true;
+                const pCol = step.pourColor !== undefined ? step.pourColor : dish.liquidColor;
+                pourStreamMesh.material.color.copy(srgbColor(pCol));
+                pourStreamMesh.material.emissive.copy(srgbColor(pCol)).multiplyScalar(0.32);
+                pourStreamMesh.position.set(-0.02, -0.26, 0);
+                pitcherGroup.position.set(0.34, 0.30, 0);
+                pitcherGroup.rotation.z = 0;
 
-        function setupCookStation3D(dish) {
-            boardGroup.visible = false;
-            knifeGroup.visible = false;
-            bowlGroup.visible = false;
-            ingredientsTrayGroup.visible = false;
-            servingPlateGroup.visible = false;
-
-            if (dish.cookAction === 'stir') {
-                soupLiquidMesh.material.map = createFoodTexture('soup', dish.liquidColor);
-                soupLiquidMesh.material.needsUpdate = true;
-                while (soupBitsGroup.children.length) soupBitsGroup.remove(soupBitsGroup.children[0]);
-                dish.ingredients.forEach((ing, idx) => {
-                    for (let j = 0; j < 3; j++) {
-                        const bit = addInkOutline(
-                            new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.065, 0.115), storyMat({ color: ing.color })),
-                            1.07
-                        );
-                        const a = ((idx * 3 + j) / 9) * Math.PI * 2;
-                        const r = 0.18 + (j % 2) * 0.22;
-                        bit.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-                        bit.userData.bobPhase = idx * 1.4 + j * 2.1;
-                        soupBitsGroup.add(bit);
-                    }
-                });
-            } else {
+                if (step.target === 'pot') {
+                    pourGroup.position.set(-2.45, 2.25, 0.05);
+                    populateSoupBits(dish);
+                } else if (step.target === 'bowl') {
+                    pourGroup.position.set(0, 2.15, 0.12);
+                    bowlGroup.visible = true;
+                    whiskGroup.visible = false;
+                    batterMesh.material.map = createFoodTexture('batter', dish.liquidColor);
+                    batterMesh.material.needsUpdate = true;
+                    batterMesh.position.y = 0.42;
+                    batterMesh.scale.set(1, 1, 1);
+                } else {
+                    pourGroup.position.set(0, 2.05, 0.12);
+                    boardGroup.visible = true;
+                    rollGroup.visible = true;
+                    rollingPinGroup.visible = false;
+                    while (chopFoodGroup.children.length) chopFoodGroup.remove(chopFoodGroup.children[0]);
+                    doughRollMesh.scale.set(1.38, 0.34, 1.38);
+                    doughRollMesh.position.set(0, 0.085 + 0.46 * 0.34 * 0.72, 0);
+                }
+            } else if (action === 'season') {
+                seasonGroup.visible = true;
+                shakerGroup.position.set(0, 1.04, 0);
+                toolState.shakerTargetX = 0;
+                toolState.shakerTargetZ = 0;
+                while (placedToppingsGroup.children.length) {
+                    placedToppingsGroup.remove(placedToppingsGroup.children[0]);
+                }
+                if (step.target === 'bowl') {
+                    bowlGroup.visible = true;
+                    whiskGroup.visible = false;
+                    batterMesh.material.map = createFoodTexture('batter', dish.liquidColor);
+                    batterMesh.material.needsUpdate = true;
+                    batterMesh.position.y = 0.50;
+                    batterMesh.scale.set(1.04, 1.25, 1.04);
+                    placedToppingsGroup.position.y = 0.59;
+                    shakerGroup.position.y = 1.28;
+                } else {
+                    boardGroup.visible = true;
+                    rollGroup.visible = true;
+                    rollingPinGroup.visible = false;
+                    while (chopFoodGroup.children.length) chopFoodGroup.remove(chopFoodGroup.children[0]);
+                    doughRollMesh.scale.set(1.38, 0.34, 1.38);
+                    doughRollMesh.position.set(0, 0.085 + 0.46 * 0.34 * 0.72, 0);
+                    placedToppingsGroup.position.y = 0.25;
+                    shakerGroup.position.y = 0.86;
+                }
+            } else if (action === 'stir') {
+                populateSoupBits(dish);
+            } else if (action === 'bake') {
                 lastBakeStep = -1;
                 buildCookedDishModel(ovenBakedMesh, dish.cookedDishType, 0.05);
                 ovenDoorTarget = 0.85;
@@ -3252,10 +4121,7 @@
         }
 
         function setupServeOrSpellPlate(dish, atCustomer) {
-            boardGroup.visible = false;
-            knifeGroup.visible = false;
-            bowlGroup.visible = false;
-            ingredientsTrayGroup.visible = false;
+            hideAllCookingStations();
             ovenDoorTarget = 0;
 
             buildCookedDishModel(servedDishMeshGroup, dish.cookedDishType, 1.0);
@@ -3276,11 +4142,12 @@
             const fx = document.getElementById('fxCanvas');
             fx.width = window.innerWidth;
             fx.height = window.innerHeight;
-            setCameraPreset(
-                state.stage === 'prep' ? currentDish().prepAction :
-                state.stage === 'cook' ? currentDish().cookAction :
-                state.stage
-            );
+            if (state.stage === 'cooking') {
+                const st = currentStep();
+                setCameraPreset(st ? st.action : 'overview', st);
+            } else {
+                setCameraPreset(state.stage);
+            }
         }
         window.addEventListener('resize', onWindowResize);
 
@@ -3386,11 +4253,27 @@
             const t = clock.elapsedTime;
             const nowMs = performance.now();
 
-            // تحريك الكاميرا بنعومة سينمائية
-            camCurrentPos.lerp(camTargetPos, 0.085);
-            camCurrentLook.lerp(camTargetLook, 0.085);
+            // تحريك الكاميرا بنعومة مستقلة عن معدل الإطارات مع تنفس لطيف وإزاحة منظور هادئة
+            const breathY = Math.sin(t * 0.7) * 0.025;
+            const parX = (!toolState.pointerDown ? hoverNDC.x : 0) * 0.08;
+            const parY = (!toolState.pointerDown ? hoverNDC.y : 0) * 0.04;
+            camCurrentPos.x = damp(camCurrentPos.x, camTargetPos.x + parX, 5.2, dt);
+            camCurrentPos.y = damp(camCurrentPos.y, camTargetPos.y + breathY + parY, 5.2, dt);
+            camCurrentPos.z = damp(camCurrentPos.z, camTargetPos.z, 5.2, dt);
+            camCurrentLook.x = damp(camCurrentLook.x, camTargetLook.x + parX * 0.35, 5.5, dt);
+            camCurrentLook.y = damp(camCurrentLook.y, camTargetLook.y, 5.5, dt);
+            camCurrentLook.z = damp(camCurrentLook.z, camTargetLook.z, 5.5, dt);
             camera.position.copy(camCurrentPos);
             camera.lookAt(camCurrentLook);
+
+            // تحريك السحابة المائية خلف النافذة والأدوات المعلقة بلطف
+            if (windowCloudMesh) {
+                windowCloudMesh.position.x += dt * 0.14;
+                if (windowCloudMesh.position.x > 2.3) windowCloudMesh.position.x = -2.3;
+            }
+            if (hangingDecorGroup) {
+                hangingDecorGroup.rotation.z = Math.sin(t * 1.15) * 0.035;
+            }
 
             // ذرات الضوء الذهبية العائمة في أشعة شمس المطبخ
             for (const m of sunMotes) {
@@ -3398,33 +4281,42 @@
                 m.position.x += Math.sin(t * 0.4 + m.userData.phase) * 0.0012;
             }
 
-            // حركات الزبون القصصية الحية (تنفس، رمش، نطق، تلويح مفصلي، نظرات فضولية، وقفزة فرح!)
+            const curStep = (state.stage === 'cooking') ? currentStep() : null;
+            const curAction = curStep ? curStep.action : null;
+
+            // حركات الزبون القصصية الحية (تنفس، رمش مزدوج، نطق، تلويح مفصلي، نظرات فضولية، وقفزة زنبركية!)
             if (customerGroup) {
-                customerGroup.position.x += (customerTargetX - customerGroup.position.x) * 0.14;
+                customerGroup.position.x = damp(customerGroup.position.x, customerTargetX, 8.2, dt);
                 const isServing = (state.stage === 'serve');
                 const isSpeaking = nowMs < speakUntil;
                 if (toolState.cheerTimer > 0) toolState.cheerTimer = Math.max(0, toolState.cheerTimer - dt);
                 const cheering = isServing || toolState.cheerTimer > 0;
 
-                // قفزة فرح مرنة أو تنفس هادئ
+                const hopSpringY = Math.max(0, stepSpring(customerHopSpring, 0, 160, 13, dt));
                 const hopWave = cheering ? Math.abs(Math.sin(t * 7.2)) : 0;
                 const idleBreath = Math.sin(t * 2.4) * 0.022;
-                customerGroup.position.y = 1.16 + hopWave * 0.14 + idleBreath;
+                customerGroup.position.y = 1.16 + hopWave * 0.14 + idleBreath + hopSpringY * 0.16;
 
                 if (customerTorso) {
-                    const stretchY = cheering ? (1 + hopWave * 0.06 - (1 - hopWave) * 0.03) : (1 + Math.sin(t * 2.4) * 0.018);
-                    const squashXZ = 1 / Math.sqrt(stretchY);
+                    const stretchY = cheering ? (1 + hopWave * 0.06 - (1 - hopWave) * 0.03) : (1 + Math.sin(t * 2.4) * 0.018 + hopSpringY * 0.08);
+                    const squashXZ = 1 / Math.sqrt(Math.max(0.85, stretchY));
                     customerTorso.scale.set(squashXZ, stretchY, squashXZ);
                     customerTorso.rotation.z = Math.sin(t * 1.65) * 0.032;
                 }
 
-                // رمش العينين الطبيعي كل ٣ إلى ٤.٥ ثوانٍ
+                // رمش العينين الطبيعي مع رمش مزدوج عفوي أحياناً
                 toolState.blinkTimer -= dt;
                 if (toolState.blinkTimer <= 0) {
-                    toolState.blinkProgress += dt * 11;
+                    toolState.blinkProgress += dt * 12;
                     if (toolState.blinkProgress >= Math.PI) {
                         toolState.blinkProgress = 0;
-                        toolState.blinkTimer = 2.6 + Math.random() * 2.4;
+                        if (doubleBlinkPending) {
+                            doubleBlinkPending = false;
+                            toolState.blinkTimer = 0.08;
+                        } else {
+                            doubleBlinkPending = Math.random() < 0.25;
+                            toolState.blinkTimer = 2.6 + Math.random() * 2.4;
+                        }
                     }
                 }
                 if (customerEyesGroup) {
@@ -3435,21 +4327,24 @@
                 // حركة الفم المتزامنة مع الكلام أو الابتسامة العريضة
                 if (customerMouth) {
                     const talkOpen = isSpeaking ? (0.72 + Math.abs(Math.sin(t * 15.5)) * 0.65) : (cheering ? 1.25 : 0.85);
-                    customerMouth.scale.y += (talkOpen - customerMouth.scale.y) * 0.28;
-                    customerMouth.scale.x = cheering ? 1.12 : 1.0;
+                    customerMouth.scale.y = damp(customerMouth.scale.y, talkOpen, 16, dt);
+                    customerMouth.scale.x = damp(customerMouth.scale.x, cheering ? 1.12 : 1.0, 10, dt);
                 }
 
                 // إمالة الرأس ونظرة فضولية نحو محطة الطبخ النشطة
                 if (customerHead) {
                     let lookY = Math.sin(t * 1.1) * 0.08;
                     let lookX = isSpeaking ? (Math.sin(t * 6.0) * 0.045) : 0.02;
-                    if (state.stage === 'ingredients' || state.stage === 'prep') lookX = 0.16;
-                    else if (state.stage === 'cook') {
-                        lookY = currentDish().cookAction === 'stir' ? -0.32 : 0.32;
-                        lookX = 0.12;
+                    if (state.stage === 'ingredients') {
+                        lookX = 0.16;
+                    } else if (state.stage === 'cooking' && curStep) {
+                        lookX = 0.14;
+                        if (curAction === 'stir' || (curAction === 'pour' && curStep.target === 'pot')) lookY = -0.32;
+                        else if (curAction === 'bake') lookY = 0.32;
+                        else lookY = 0.0;
                     }
-                    customerHead.rotation.y += (lookY - customerHead.rotation.y) * 0.1;
-                    customerHead.rotation.x += (lookX - customerHead.rotation.x) * 0.1;
+                    customerHead.rotation.y = damp(customerHead.rotation.y, lookY, 6.2, dt);
+                    customerHead.rotation.x = damp(customerHead.rotation.x, lookX, 6.2, dt);
                     customerHead.rotation.z = Math.sin(t * 2.1) * (isSpeaking ? 0.075 : 0.045);
                 }
 
@@ -3458,12 +4353,12 @@
                     const waveActive = (state.stage === 'order' || cheering);
                     const targetShoulder = waveActive ? (0.28 + Math.sin(t * 5.6) * 0.18) : -0.35;
                     const targetElbow = waveActive ? (Math.sin(t * 5.6 - 0.65) * 0.42) : 0.06;
-                    customerRightArm.rotation.z += (targetShoulder - customerRightArm.rotation.z) * 0.16;
-                    customerRightForearm.rotation.z += (targetElbow - customerRightForearm.rotation.z) * 0.22;
+                    customerRightArm.rotation.z = damp(customerRightArm.rotation.z, targetShoulder, 9.5, dt);
+                    customerRightForearm.rotation.z = damp(customerRightForearm.rotation.z, targetElbow, 12.5, dt);
                 }
                 if (customerLeftArm) {
                     const targetLeft = cheering ? (-2.15 + Math.sin(t * 7.2) * 0.22) : (Math.sin(t * 1.8) * 0.06);
-                    customerLeftArm.rotation.z += (targetLeft - customerLeftArm.rotation.z) * 0.15;
+                    customerLeftArm.rotation.z = damp(customerLeftArm.rotation.z, targetLeft, 9.0, dt);
                 }
             }
 
@@ -3494,27 +4389,125 @@
                 }
             });
 
-            // ارتداد لوح التقطيع المرن وحركة السكين مع استباق قبل التقطيع
+            // ارتداد لوح التقطيع المرن بزنبرك فيزيائي
             if (boardGroup && boardGroup.visible) {
-                boardRecoil *= 0.82;
-                boardGroup.position.y = 1.09 - boardRecoil * 0.035;
+                const recoilY = stepSpring(boardSpring, 0, 240, 14, dt);
+                boardGroup.position.y = 1.09 + recoilY;
             }
             if (knifeGroup && knifeGroup.visible) {
                 if (toolState.knifeChopAnim > 0) {
                     toolState.knifeChopAnim = Math.max(0, toolState.knifeChopAnim - dt * 4.8);
                 }
                 const a = toolState.knifeChopAnim;
-                // استباق علوي سريع ثم نزول حاسم للتقطيع
                 const windUp = a > 0.72 ? Math.sin(((a - 0.72) / 0.28) * Math.PI) * 0.16 : 0;
                 const slashDown = a <= 0.72 ? Math.sin((a / 0.72) * Math.PI) * 0.40 : 0;
-                knifeGroup.position.x += (toolState.knifeTargetX - knifeGroup.position.x) * 0.28;
+                knifeGroup.position.x = damp(knifeGroup.position.x, toolState.knifeTargetX, 16, dt);
                 knifeGroup.position.y = 0.56 + windUp - slashDown;
                 knifeGroup.rotation.z = -0.16 - windUp * 1.2 + slashDown * 1.15;
             }
 
+            // تحريك محطة غسل الخضار (تموّج ماء، طفو مكوّنات، ورذاذ قطرات)
+            if (washGroup && washGroup.visible) {
+                toolState.washRippleT = (toolState.washRippleT + dt * 1.55) % 1;
+                if (washRippleMesh) {
+                    const rs = 0.65 + toolState.washRippleT * 1.75;
+                    washRippleMesh.scale.set(rs, rs, 1);
+                    washRippleMesh.material.opacity = (1 - toolState.washRippleT) * 0.72;
+                }
+                if (washItemsGroup) {
+                    washItemsGroup.children.forEach((it, idx) => {
+                        const phase = it.userData.bobPhase || idx * 1.5;
+                        it.position.y = (it.userData.baseY || 0.04) + Math.sin(t * 3.8 + phase) * 0.04;
+                        it.position.x = (it.userData.baseX || 0) + Math.sin(t * 1.9 + phase) * 0.045 + toolState.washTargetX * 0.22;
+                        it.rotation.z = Math.sin(t * 2.5 + phase) * 0.16;
+                        it.rotation.y += dt * 0.8;
+                    });
+                }
+            }
+            for (let i = washDroplets.length - 1; i >= 0; i--) {
+                const wd = washDroplets[i];
+                wd.life -= dt;
+                wd.mesh.position.x += wd.vx * dt;
+                wd.mesh.position.y += wd.vy * dt;
+                wd.mesh.position.z += wd.vz * dt;
+                wd.vy -= 5.8 * dt;
+                wd.mesh.scale.setScalar(Math.max(0.01, wd.life * 1.2));
+                if (wd.life <= 0) {
+                    scene.remove(wd.mesh);
+                    washDroplets.splice(i, 1);
+                }
+            }
+
+            // تحريك محطة الفرد بالمرقاق (تسطيح العجين ودحرجة المرقاق للأمام والخلف)
+            if (rollGroup && rollGroup.visible && doughRollMesh) {
+                const frac = curAction === 'roll' ? (state.actionProgress / 100) : 1;
+                const sx = 0.72 + frac * 0.72;
+                const sy = 0.88 - frac * 0.60;
+                doughRollMesh.scale.x = damp(doughRollMesh.scale.x, sx, 10, dt);
+                doughRollMesh.scale.z = damp(doughRollMesh.scale.z, sx, 10, dt);
+                doughRollMesh.scale.y = damp(doughRollMesh.scale.y, sy, 10, dt);
+                doughRollMesh.position.y = 0.085 + 0.46 * doughRollMesh.scale.y * 0.64;
+
+                if (rollingPinGroup && rollingPinGroup.visible) {
+                    const prevZ = rollingPinGroup.position.z;
+                    rollingPinGroup.position.z = damp(prevZ, toolState.rollTargetZ, 12, dt);
+                    const dz = rollingPinGroup.position.z - prevZ;
+                    toolState.rollSpin += dz * 7.2;
+                    rollingPinGroup.rotation.x = toolState.rollSpin;
+                    const doughTopY = doughRollMesh.position.y + 0.46 * doughRollMesh.scale.y * 0.82;
+                    rollingPinGroup.position.y = damp(rollingPinGroup.position.y, Math.max(0.28, doughTopY + 0.10), 12, dt);
+                }
+            }
+
+            // تحريك محطة السكب (إمالة الإبريق وتدفق خيط السائل اللامع)
+            if (pourGroup && pourGroup.visible && pitcherGroup) {
+                if (toolState.pourHold > 0) toolState.pourHold = Math.max(0, toolState.pourHold - dt);
+                const targetTilt = (curAction === 'pour' && toolState.pourHold > 0) ? 0.88 : 0.0;
+                toolState.pourTilt = damp(toolState.pourTilt, targetTilt, 9.5, dt);
+                pitcherGroup.rotation.z = toolState.pourTilt;
+                pitcherGroup.position.y = 0.30 + Math.sin(t * 2.4) * 0.02;
+                if (pourStreamMesh) {
+                    const flowing = toolState.pourTilt > 0.38;
+                    pourStreamMesh.visible = flowing;
+                    if (flowing) {
+                        const s = 0.88 + Math.sin(t * 26) * 0.14;
+                        pourStreamMesh.scale.set(s, 1.0, s);
+                    }
+                }
+            }
+
+            // تحريك محطة الرش والتتبيل (تتبع المملحة لمؤشر القلم/اللمس وتساقط الإضافات وثباتها)
+            if (seasonGroup && seasonGroup.visible && shakerGroup) {
+                toolState.shakerBounce = Math.max(0, toolState.shakerBounce - dt * 5.2);
+                const baseY = (curStep && curStep.target === 'bowl') ? 1.28 : 0.86;
+                shakerGroup.position.x = damp(shakerGroup.position.x, toolState.shakerTargetX, 12, dt);
+                shakerGroup.position.z = damp(shakerGroup.position.z, toolState.shakerTargetZ, 12, dt);
+                shakerGroup.position.y = baseY + Math.sin(toolState.shakerBounce * Math.PI) * 0.14;
+                shakerGroup.rotation.z = Math.PI * 0.88 + Math.sin(toolState.shakerBounce * Math.PI * 2) * 0.18;
+            }
+            for (let i = fallingToppings.length - 1; i >= 0; i--) {
+                const ft = fallingToppings[i];
+                ft.vy -= 5.6 * dt;
+                ft.mesh.position.x += ft.vx * dt;
+                ft.mesh.position.y += ft.vy * dt;
+                ft.mesh.position.z += ft.vz * dt;
+                ft.mesh.rotation.x += dt * 4.5;
+                ft.mesh.rotation.z += dt * 3.8;
+                if (ft.mesh.position.y <= ft.landY) {
+                    ft.mesh.position.y = ft.landY;
+                    if (ft.isRing) {
+                        ft.mesh.rotation.set(Math.PI / 2, 0, Math.random() * Math.PI * 2);
+                    } else {
+                        ft.mesh.rotation.set(0, Math.random() * Math.PI * 2, 0);
+                    }
+                    if (placedToppingsGroup) placedToppingsGroup.add(ft.mesh);
+                    fallingToppings.splice(i, 1);
+                }
+            }
+
             // تحريك المخفقة بمسار رقم ٨ مائل مع تدوير الخليط
-            if (bowlGroup && bowlGroup.visible) {
-                toolState.whiskSpeed *= 0.91;
+            if (bowlGroup && bowlGroup.visible && whiskGroup && whiskGroup.visible) {
+                toolState.whiskSpeed *= Math.pow(0.91, dt * 60);
                 toolState.whiskAngle += (1.3 + toolState.whiskSpeed * 18) * dt;
                 whiskGroup.rotation.y = toolState.whiskAngle * 2.8;
                 whiskGroup.position.x = Math.sin(toolState.whiskAngle) * 0.19;
@@ -3525,13 +4518,13 @@
             }
 
             // تحريك الملعقة والقدر وتموّج الحساء وتصاعد البخار المائي الملتف
-            const activeStir = (state.stage === 'cook' && currentDish().cookAction === 'stir');
+            const activeStir = (curAction === 'stir');
             if (burnerGlowMat) {
-                const targetGlow = activeStir ? (1.05 + Math.sin(t * 7) * 0.22) : 0.08;
-                burnerGlowMat.emissiveIntensity += (targetGlow - burnerGlowMat.emissiveIntensity) * 0.12;
+                const targetGlow = (activeStir || (curAction === 'pour' && curStep && curStep.target === 'pot')) ? (1.05 + Math.sin(t * 7) * 0.22) : 0.08;
+                burnerGlowMat.emissiveIntensity = damp(burnerGlowMat.emissiveIntensity, targetGlow, 7.2, dt);
             }
             if (spoonGroup) {
-                toolState.stirSpeed *= 0.91;
+                toolState.stirSpeed *= Math.pow(0.91, dt * 60);
                 toolState.stirAngle += (activeStir ? (1.1 + toolState.stirSpeed * 10.5) : 0.35) * dt;
                 spoonGroup.position.x = Math.cos(toolState.stirAngle) * 0.28;
                 spoonGroup.position.z = Math.sin(toolState.stirAngle) * 0.22;
@@ -3548,14 +4541,14 @@
             }
 
             // تحريك باب الفرن وحرارة الخبز الدافئة
-            const activeBake = (state.stage === 'cook' && currentDish().cookAction === 'bake');
+            const activeBake = (curAction === 'bake');
             if (ovenDoorPivot) {
                 const targetRotX = ovenDoorTarget * 1.25;
-                ovenDoorPivot.rotation.x += (targetRotX - ovenDoorPivot.rotation.x) * 0.14;
+                ovenDoorPivot.rotation.x = damp(ovenDoorPivot.rotation.x, targetRotX, 8.5, dt);
             }
             if (ovenInteriorLight) {
                 const targetI = activeBake ? (0.65 + (state.actionProgress / 100) * 2.5 + Math.sin(t * 7.5) * 0.24) : 0.22;
-                ovenInteriorLight.intensity += (targetI - ovenInteriorLight.intensity) * 0.12;
+                ovenInteriorLight.intensity = damp(ovenInteriorLight.intensity, targetI, 7.2, dt);
             }
             if (activeBake && state.actionProgress > 20 && Math.random() < 0.16) {
                 spawnSteam(new THREE.Vector3(2.55, 2.34, 0.45), 1);
@@ -3563,7 +4556,9 @@
 
             // انزلاق صحن التقديم مع بخار دافئ متموج
             if (servingPlateGroup && servingPlateGroup.visible) {
-                servingPlateGroup.position.lerp(plateTargetPos, 0.09);
+                servingPlateGroup.position.x = damp(servingPlateGroup.position.x, plateTargetPos.x, 5.5, dt);
+                servingPlateGroup.position.y = damp(servingPlateGroup.position.y, plateTargetPos.y, 5.5, dt);
+                servingPlateGroup.position.z = damp(servingPlateGroup.position.z, plateTargetPos.z, 5.5, dt);
                 servedDishMeshGroup.rotation.y += dt * 0.38;
                 if (Math.random() < 0.15) {
                     spawnSteam(
@@ -3628,6 +4623,20 @@
                 }
                 toolState.pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
                 toolState.pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                hoverNDC.copy(toolState.pointerNDC);
+            }
+
+            function updateToolTargetFromPointer(e) {
+                const nx = (e.clientX / window.innerWidth) - 0.5;
+                const ny = (e.clientY / window.innerHeight) - 0.5;
+                const act = getActiveCookingAction();
+                if (act === 'chop') toolState.knifeTargetX = Math.max(-0.62, Math.min(0.62, nx * 2.2));
+                else if (act === 'wash') toolState.washTargetX = Math.max(-0.8, Math.min(0.8, nx * 2.4));
+                else if (act === 'roll') toolState.rollTargetZ = Math.max(-0.42, Math.min(0.42, ny * 1.4));
+                else if (act === 'season') {
+                    toolState.shakerTargetX = Math.max(-0.48, Math.min(0.48, nx * 1.8));
+                    toolState.shakerTargetZ = Math.max(-0.36, Math.min(0.36, ny * 1.2));
+                }
             }
 
             canvas.addEventListener('pointerdown', (e) => {
@@ -3652,19 +4661,21 @@
                     }
                 }
 
-                if (state.stage === 'prep' || state.stage === 'cook') {
+                if (state.stage === 'cooking') {
+                    updateToolTargetFromPointer(e);
                     addTrailSpark(e.clientX, e.clientY, e.pointerType === 'pen');
-                    performCookingPulse(10, e.clientX, e.clientY);
+                    performCookingPulse(11, e.clientX, e.clientY);
                 }
             }, { passive: false });
 
             canvas.addEventListener('pointermove', (e) => {
-                if (!toolState.pointerDown) return;
                 updatePointerMeta(e);
+                if (state.stage === 'cooking') updateToolTargetFromPointer(e);
+                if (!toolState.pointerDown) return;
                 const dx = e.clientX - toolState.lastClientX;
                 const dy = e.clientY - toolState.lastClientY;
                 const dist = Math.hypot(dx, dy);
-                if (dist > 14 && (state.stage === 'prep' || state.stage === 'cook')) {
+                if (dist > 14 && state.stage === 'cooking') {
                     toolState.lastClientX = e.clientX;
                     toolState.lastClientY = e.clientY;
                     addTrailSpark(e.clientX, e.clientY, e.pointerType === 'pen');
@@ -3680,13 +4691,57 @@
         }
 
         function getActiveCookingAction() {
-            const dish = currentDish();
-            if (state.stage === 'prep') return dish.prepAction;
-            if (state.stage === 'cook') return dish.cookAction;
-            return null;
+            if (state.stage !== 'cooking') return null;
+            const st = currentStep();
+            return st ? st.action : null;
+        }
+
+        function spawnWaterDroplets(originVec, count = 6) {
+            const geo = new THREE.SphereGeometry(0.044, 6, 6);
+            const mat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.9 });
+            for (let i = 0; i < count; i++) {
+                const m = new THREE.Mesh(geo, mat);
+                m.position.copy(originVec);
+                scene.add(m);
+                washDroplets.push({
+                    mesh: m,
+                    vx: (Math.random() - 0.5) * 1.9,
+                    vy: 1.4 + Math.random() * 1.8,
+                    vz: (Math.random() - 0.5) * 1.7,
+                    life: 0.65 + Math.random() * 0.25
+                });
+            }
+        }
+
+        function spawnFallingTopping(step) {
+            if (!seasonGroup) return;
+            const colors = (step && step.sprinkleColors && step.sprinkleColors.length)
+                ? step.sprinkleColors
+                : [0xfacc15, 0x4d7c0f, 0xfef08a];
+            const col = colors[Math.floor(Math.random() * colors.length)];
+            const isRing = (col === 0x4d7c0f || col === 0x3f6212);
+            const geo = isRing
+                ? new THREE.TorusGeometry(0.046, 0.018, 6, 12)
+                : new THREE.BoxGeometry(0.075, 0.036, 0.075);
+            const mesh = new THREE.Mesh(geo, storyMat({ color: col }));
+            const ox = toolState.shakerTargetX + (Math.random() - 0.5) * 0.28;
+            const oz = toolState.shakerTargetZ + (Math.random() - 0.5) * 0.28;
+            const startY = (step && step.target === 'bowl') ? 1.10 : 0.72;
+            const landY = (step && step.target === 'bowl') ? 0.59 : 0.25;
+            mesh.position.set(ox, startY, oz);
+            seasonGroup.add(mesh);
+            fallingToppings.push({
+                mesh,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: -0.6 - Math.random() * 0.5,
+                vz: (Math.random() - 0.5) * 0.35,
+                landY,
+                isRing
+            });
         }
 
         function performCookingPulse(amount, clientX = null, clientY = null) {
+            const step = currentStep();
             const action = getActiveCookingAction();
             if (!action || state.actionProgress >= 100) return;
 
@@ -3695,19 +4750,31 @@
             state.actionProgress = Math.min(100, state.actionProgress + amount);
             toolState.cheerTimer = 0.55;
 
-            if (action === 'chop') {
+            if (action === 'wash') {
+                if (clientX !== null) {
+                    toolState.washTargetX = Math.max(-0.8, Math.min(0.8, ((clientX / window.innerWidth) - 0.5) * 2.4));
+                } else {
+                    toolState.washTargetX = Math.sin(state.actionProgress * 0.14) * 0.65;
+                }
+                toolState.washRippleT = 0.02;
+                if (now - toolState.lastSfxTime > 150) {
+                    playWaterSfx();
+                    spawnWaterDroplets(new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.48, 0.12), 5);
+                    toolState.lastSfxTime = now;
+                }
+            } else if (action === 'chop') {
                 if (clientX !== null) {
                     toolState.knifeTargetX = Math.max(-0.62, Math.min(0.62, ((clientX / window.innerWidth) - 0.5) * 2.2));
                 } else {
                     toolState.knifeTargetX = -0.45 + (state.actionProgress / 100) * 0.9;
                 }
                 toolState.knifeChopAnim = 1.0;
-                boardRecoil = 1.0;
+                boardSpring.vel = -1.65;
                 if (now - toolState.lastSfxTime > 120) {
                     playChopSfx();
                     toolState.lastSfxTime = now;
                 }
-                const thresholdCount = Math.floor((state.actionProgress / 100) * chopFoodGroup.children.length);
+                const thresholdCount = Math.min(chopFoodGroup.children.length, Math.floor(((state.actionProgress + 12) / 100) * chopFoodGroup.children.length));
                 chopFoodGroup.children.forEach((child, idx) => {
                     if (idx < thresholdCount && !child.userData.chopped) {
                         child.userData.chopped = true;
@@ -3726,6 +4793,18 @@
                         spawn3DBurst(new THREE.Vector3(pos.x, 1.32, 0.12), col, 9);
                     }
                 });
+            } else if (action === 'roll') {
+                if (clientY !== null) {
+                    toolState.rollTargetZ = Math.max(-0.42, Math.min(0.42, ((clientY / window.innerHeight) - 0.5) * 1.4));
+                } else {
+                    toolState.rollTargetZ = Math.sin(state.actionProgress * 0.18) * 0.40;
+                }
+                boardSpring.vel = -0.8;
+                if (now - toolState.lastSfxTime > 170) {
+                    playRollSfx();
+                    spawn3DBurst(new THREE.Vector3((Math.random() - 0.5) * 0.65, 1.28, 0.12), 0xfffbeb, 4);
+                    toolState.lastSfxTime = now;
+                }
             } else if (action === 'whisk') {
                 toolState.whiskSpeed = Math.min(1.5, toolState.whiskSpeed + 0.72);
                 const frac = state.actionProgress / 100;
@@ -3734,6 +4813,33 @@
                 if (now - toolState.lastSfxTime > 150) {
                     playWhiskSfx();
                     spawn3DBurst(new THREE.Vector3(0, 1.72, 0.12), dish.liquidColor, 5);
+                    toolState.lastSfxTime = now;
+                }
+            } else if (action === 'pour') {
+                toolState.pourHold = 0.52;
+                const pCol = (step && step.pourColor !== undefined) ? step.pourColor : dish.liquidColor;
+                const targetOrigin = (step && step.target === 'pot')
+                    ? new THREE.Vector3(-2.45, 1.85, 0.05)
+                    : new THREE.Vector3(0, 1.56, 0.12);
+                if (now - toolState.lastSfxTime > 160) {
+                    playPourSfx();
+                    spawn3DBurst(targetOrigin, pCol, 4);
+                    toolState.lastSfxTime = now;
+                }
+            } else if (action === 'season') {
+                if (clientX !== null && clientY !== null) {
+                    toolState.shakerTargetX = Math.max(-0.48, Math.min(0.48, ((clientX / window.innerWidth) - 0.5) * 1.8));
+                    toolState.shakerTargetZ = Math.max(-0.36, Math.min(0.36, ((clientY / window.innerHeight) - 0.5) * 1.2));
+                } else {
+                    const a = state.actionProgress * 0.22;
+                    toolState.shakerTargetX = Math.cos(a) * 0.34;
+                    toolState.shakerTargetZ = Math.sin(a) * 0.24;
+                }
+                toolState.shakerBounce = 1.0;
+                spawnFallingTopping(step);
+                spawnFallingTopping(step);
+                if (now - toolState.lastSfxTime > 135) {
+                    playSprinkleSfx();
                     toolState.lastSfxTime = now;
                 }
             } else if (action === 'stir') {
@@ -3746,9 +4852,9 @@
             } else if (action === 'bake') {
                 ovenDoorTarget = 0;
                 const frac = state.actionProgress / 100;
-                const step = Math.floor(frac * 6);
-                if (step !== lastBakeStep) {
-                    lastBakeStep = step;
+                const bStep = Math.floor(frac * 6);
+                if (bStep !== lastBakeStep) {
+                    lastBakeStep = bStep;
                     buildCookedDishModel(ovenBakedMesh, dish.cookedDishType, frac);
                 }
                 const puff = 1 + Math.sin(frac * Math.PI) * 0.06;
@@ -3774,35 +4880,104 @@
             if (pct) pct.textContent = `${toArabicDigits(Math.round(state.actionProgress))}٪`;
         }
 
+        function getActionMeta(action) {
+            return {
+                wash: {
+                    icon: '💧',
+                    badge: 'غَسْلُ الْخُضَارِ بِالْمَاءِ',
+                    hint: gText('حَرِّكْ إِصْبَعَكَ أَوِ الْقَلَمَ الذَّكِيَّ لِغَسْلِ الْخُضَارِ بِالْمَاءِ النَّظِيفِ!', 'حَرِّكِي إِصْبَعَكِ أَوِ الْقَلَمَ الذَّكِيَّ لِغَسْلِ الْخُضَارِ بِالْمَاءِ النَّظِيفِ!'),
+                    btn: gText('اغْسِلْ 💧', 'اغْسِلِي 💧'),
+                    speak: gText('هَيَّا نَغْسِلُ الْخُضَارَ جَيِّدًا بِالْمَاءِ النَّظِيفِ!', 'هَيَّا نَغْسِلُ الْخُضَارَ جَيِّدًا بِالْمَاءِ النَّظِيفِ!'),
+                    doneMsg: gText('أَحْسَنْتَ! أَصْبَحَتِ الْخُضَارُ نَظِيفَةً وَمُتَلَأْلِئَةً!', 'أَحْسَنْتِ! أَصْبَحَتِ الْخُضَارُ نَظِيفَةً وَمُتَلَأْلِئَةً!')
+                },
+                chop: {
+                    icon: '🔪',
+                    badge: 'تَقْطِيعٌ بِالسِّكِّينِ',
+                    hint: gText('مَرِّرْ إِصْبَعَكَ أَوِ الْقَلَمَ الذَّكِيَّ عَلَى اللَّوْحِ لِلتَّقْطِيعِ!', 'مَرِّرِي إِصْبَعَكِ أَوِ الْقَلَمَ الذَّكِيَّ عَلَى اللَّوْحِ لِلتَّقْطِيعِ!'),
+                    btn: gText('قَطِّعْ 🔪', 'قَطِّعِي 🔪'),
+                    speak: gText('هَيَّا نُقَطِّعُ الْمُكَوِّنَاتِ بِالسِّكِّينِ! مَرِّرْ إِصْبَعَكَ أَوِ الْقَلَمَ الذَّكِيَّ.', 'هَيَّا نُقَطِّعُ الْمُكَوِّنَاتِ بِالسِّكِّينِ! مَرِّرِي إِصْبَعَكِ أَوِ الْقَلَمَ الذَّكِيَّ.'),
+                    doneMsg: gText('أَحْسَنْتَ يَا بَطَلُ! قَطَّعْتَ الْمُكَوِّنَاتِ بِمَهَارَةٍ!', 'أَحْسَنْتِ يَا بَطَلَةُ! قَطَّعْتِ الْمُكَوِّنَاتِ بِمَهَارَةٍ!')
+                },
+                roll: {
+                    icon: '🥖',
+                    badge: 'فَرْدُ الْعَجِينِ بِالْمِرْقَاقِ',
+                    hint: gText('حَرِّكِ الْمِرْقَاقَ لِلْأَمَامِ وَالْخَلْفِ لِفَرْدِ الْعَجِينِ!', 'حَرِّكِي الْمِرْقَاقَ لِلْأَمَامِ وَالْخَلْفِ لِفَرْدِ الْعَجِينِ!'),
+                    btn: gText('افْرِدْ 🥖', 'افْرِدِي 🥖'),
+                    speak: gText('هَيَّا نَفْرِدُ الْعَجِينَ بِالْمِرْقَاقِ حَتَّى يَصِيرَ مُتَسَاوِيًا!', 'هَيَّا نَفْرِدُ الْعَجِينَ بِالْمِرْقَاقِ حَتَّى يَصِيرَ مُتَسَاوِيًا!'),
+                    doneMsg: gText('مُمْتَازٌ! فَرَدْتَ الْعَجِينَ بِالْمِرْقَاقِ بِبَرَاعَةٍ!', 'مُمْتَازَةٌ! فَرَدْتِ الْعَجِينَ بِالْمِرْقَاقِ بِبَرَاعَةٍ!')
+                },
+                whisk: {
+                    icon: '🥣',
+                    badge: 'خَفْقٌ بِالْمِخْفَقَةِ',
+                    hint: gText('حَرِّكْ إِصْبَعَكَ أَوِ الْقَلَمَ الذَّكِيَّ دَائِرِيًّا لِخَفْقِ الْخَلِيطِ!', 'حَرِّكِي إِصْبَعَكِ أَوِ الْقَلَمَ الذَّكِيَّ دَائِرِيًّا لِخَفْقِ الْخَلِيطِ!'),
+                    btn: gText('اخْفِقْ 🥣', 'اخْفِقِي 🥣'),
+                    speak: gText('هَيَّا نَخْفِقُ الْمُكَوِّنَاتِ مَعًا فِي الْوِعَاءِ!', 'هَيَّا نَخْفِقُ الْمُكَوِّنَاتِ مَعًا فِي الْوِعَاءِ!'),
+                    doneMsg: gText('رَائِعٌ يَا بَطَلُ! خَفَقْتَ الْخَلِيطَ بِإِتْقَانٍ!', 'رَائِعَةٌ يَا بَطَلَةُ! خَفَقْتِ الْخَلِيطَ بِإِتْقَانٍ!')
+                },
+                pour: {
+                    icon: '🫗',
+                    badge: 'سَكْبٌ بِالْإِبْرِيقِ',
+                    hint: gText('اِضْغَطْ أَوْ مَرِّرْ لِإِمَالَةِ الْإِبْرِيقِ وَسَكْبِ السَّائِلِ بِهُدُوءٍ!', 'اِضْغَطِي أَوْ مَرِّرِي لِإِمَالَةِ الْإِبْرِيقِ وَسَكْبِ السَّائِلِ بِهُدُوءٍ!'),
+                    btn: gText('اسْكُبْ 🫗', 'اسْكُبِي 🫗'),
+                    speak: gText('هَيَّا نَسْكُبُ السَّائِلَ بِهُدُوءٍ وَإِتْقَانٍ!', 'هَيَّا نَسْكُبُ السَّائِلَ بِهُدُوءٍ وَإِتْقَانٍ!'),
+                    doneMsg: gText('أَحْسَنْتَ! سَكَبْتَ بِهُدُوءٍ دُونَ أَنْ يَنْسَكِبَ شَيْءٌ!', 'أَحْسَنْتِ! سَكَبْتِ بِهُدُوءٍ دُونَ أَنْ يَنْسَكِبَ شَيْءٌ!')
+                },
+                season: {
+                    icon: '🧂',
+                    badge: 'رَشُّ الْإِضَافَاتِ وَالتَّتْبِيلُ',
+                    hint: gText('حَرِّكْ فَوْقَ الطَّبَقِ وَاضْغَطْ لِرَشِّ الْإِضَافَاتِ اللَّذِيذَةِ!', 'حَرِّكِي فَوْقَ الطَّبَقِ وَاضْغَطِي لِرَشِّ الْإِضَافَاتِ اللَّذِيذَةِ!'),
+                    btn: gText('رُشَّ 🧂', 'رُشِّي 🧂'),
+                    speak: gText('هَيَّا نَرُشُّ الْإِضَافَاتِ اللَّذِيذَةَ فَوْقَ طَبَقِنَا!', 'هَيَّا نَرُشُّ الْإِضَافَاتِ اللَّذِيذَةَ فَوْقَ طَبَقِنَا!'),
+                    doneMsg: gText('يَا سَلَامُ! أَضَفْتَ نَكْهَةً شَهِيَّةً لِلطَّبَقِ!', 'يَا سَلَامُ! أَضَفْتِ نَكْهَةً شَهِيَّةً لِلطَّبَقِ!')
+                },
+                stir: {
+                    icon: '🥄',
+                    badge: 'تَقْلِيبٌ بِالْمِلْعَقَةِ مَعَ الْبُخَارِ',
+                    hint: gText('قَلِّبِ الطَّبَقَ بِالْمِلْعَقَةِ الْخَشَبِيَّةِ حَتَّى يَتَصَاعَدَ الْبُخَارُ!', 'قَلِّبِي الطَّبَقَ بِالْمِلْعَقَةِ الْخَشَبِيَّةِ حَتَّى يَتَصَاعَدَ الْبُخَارُ!'),
+                    btn: gText('قَلِّبْ 🥄', 'قَلِّبِي 🥄'),
+                    speak: gText('هَيَّا نُقَلِّبُ الطَّعَامَ بِالْمِلْعَقَةِ الْخَشَبِيَّةِ فَوْقَ الْمَوْقِدِ!', 'هَيَّا نُقَلِّبُ الطَّعَامَ بِالْمِلْعَقَةِ الْخَشَبِيَّةِ فَوْقَ الْمَوْقِدِ!'),
+                    doneMsg: gText('مُمْتَازٌ يَا طَاهِي! نَضِجَ الطَّبَقُ وَفَاحَ بُخَارُهُ الشَّهِيُّ!', 'مُمْتَازَةٌ يَا طَاهِيَةُ! نَضِجَ الطَّبَقُ وَفَاحَ بُخَارُهُ الشَّهِيُّ!')
+                },
+                bake: {
+                    icon: '🔥',
+                    badge: 'خَبْزٌ فِي الْفُرْنِ الدَّافِئِ',
+                    hint: gText('اِضْغَطْ أَوْ مَرِّرْ عَلَى الْفُرْنِ لِيَنْضَجَ الطَّبَقُ ذَهَبِيًّا!', 'اِضْغَطِي أَوْ مَرِّرِي عَلَى الْفُرْنِ لِيَنْضَجَ الطَّبَقُ ذَهَبِيًّا!'),
+                    btn: gText('اخْبِزْ 🔥', 'اخْبِزِي 🔥'),
+                    speak: gText('هَيَّا نَخْبِزُ الطَّبَقَ فِي الْفُرْنِ الدَّافِئِ حَتَّى يَصِيرَ ذَهَبِيًّا!', 'هَيَّا نَخْبِزُ الطَّبَقَ فِي الْفُرْنِ الدَّافِئِ حَتَّى يَصِيرَ ذَهَبِيًّا!'),
+                    doneMsg: gText('مُمْتَازٌ يَا طَاهِي! خَرَجَ الطَّبَقُ مِنَ الْفُرْنِ ذَهَبِيًّا شَهِيًّا!', 'مُمْتَازَةٌ يَا طَاهِيَةُ! خَرَجَ الطَّبَقُ مِنَ الْفُرْنِ ذَهَبِيًّا شَهِيًّا!')
+                }
+            }[action];
+        }
+
         function completeCurrentCookingStep() {
-            const action = getActiveCookingAction();
+            const dish = currentDish();
+            const step = currentStep();
+            const action = step ? step.action : null;
+            if (!action) return;
+
+            customerHopSpring.vel = 4.8;
             if (action === 'bake') {
                 ovenDoorTarget = 0.92;
                 playOvenDing();
                 spawn3DBurst(new THREE.Vector3(2.55, 1.85, 0.55), 0xfbbf24, 14);
             } else {
                 playCelebration();
-                spawn3DBurst(
-                    action === 'stir' ? new THREE.Vector3(-2.45, 1.95, 0.05) : new THREE.Vector3(0, 1.55, 0.12),
-                    0xfbbf24,
-                    12
-                );
+                const burstPos = (action === 'stir' || (action === 'pour' && step.target === 'pot'))
+                    ? new THREE.Vector3(-2.45, 1.95, 0.05)
+                    : new THREE.Vector3(0, 1.55, 0.12);
+                spawn3DBurst(burstPos, 0xfbbf24, 12);
             }
 
-            if (state.stage === 'prep') {
-                const msg = action === 'chop'
-                    ? gText('أَحْسَنْتَ يَا بَطَلُ! قَطَّعْتَ الْمُكَوِّنَاتِ بِمَهَارَةٍ!', 'أَحْسَنْتِ يَا بَطَلَةُ! قَطَّعْتِ الْمُكَوِّنَاتِ بِمَهَارَةٍ!')
-                    : gText('رَائِعٌ يَا بَطَلُ! خَفَقْتَ الْخَلِيطَ بِإِتْقَانٍ!', 'رَائِعَةٌ يَا بَطَلَةُ! خَفَقْتِ الْخَلِيطَ بِإِتْقَانٍ!');
-                showToast(msg);
-                speakArabic(msg);
-                setTimeout(() => goToStage('cook'), 1250);
-            } else if (state.stage === 'cook') {
-                const msg = action === 'stir'
-                    ? gText('مُمْتَازٌ يَا طَاهِي! نَضِجَ الطَّبَقُ وَفَاحَ بُخَارُهُ الشَّهِيُّ!', 'مُمْتَازَةٌ يَا طَاهِيَةُ! نَضِجَ الطَّبَقُ وَفَاحَ بُخَارُهُ الشَّهِيُّ!')
-                    : gText('مُمْتَازٌ يَا طَاهِي! خَرَجَ الطَّبَقُ مِنَ الْفُرْنِ ذَهَبِيًّا شَهِيًّا!', 'مُمْتَازَةٌ يَا طَاهِيَةُ! خَرَجَ الطَّبَقُ مِنَ الْفُرْنِ ذَهَبِيًّا شَهِيًّا!');
-                showToast(msg);
-                speakArabic(msg);
-                setTimeout(() => goToStage('spell'), 1350);
+            const meta = getActionMeta(action);
+            const msg = meta ? meta.doneMsg : gText('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!');
+            showToast(msg);
+            speakArabic(msg);
+
+            if (state.stepIndex < dish.steps.length - 1) {
+                const nextIdx = state.stepIndex + 1;
+                setTimeout(() => startCookingStep(nextIdx), 1150);
+            } else {
+                setTimeout(() => goToStage('spell'), 1250);
             }
         }
 
@@ -3811,12 +4986,22 @@
            ========================================================= */
         function updateStageStrip() {
             const order = ['order', 'ingredients', 'prep', 'cook', 'spell', 'serve'];
-            const idx = order.indexOf(state.stage);
+            let effIdx = order.indexOf(state.stage);
             document.querySelectorAll('.stage-dot').forEach((el) => {
                 const sIdx = order.indexOf(el.dataset.stage);
                 el.classList.remove('current', 'done');
-                if (sIdx === idx) el.classList.add('current');
-                else if (sIdx < idx && idx >= 0) el.classList.add('done');
+                if (state.stage === 'cooking') {
+                    if (sIdx < 2) el.classList.add('done');
+                    else if (state.stepIndex <= 1) {
+                        if (sIdx === 2) el.classList.add('current');
+                    } else {
+                        if (sIdx === 2) el.classList.add('done');
+                        else if (sIdx === 3) el.classList.add('current');
+                    }
+                    return;
+                }
+                if (sIdx === effIdx) el.classList.add('current');
+                else if (sIdx < effIdx && effIdx >= 0) el.classList.add('done');
             });
         }
 
@@ -3829,6 +5014,24 @@
             document.getElementById('gestureHintIcon').textContent = icon;
             document.getElementById('gestureHintText').textContent = text;
             box.classList.add('visible');
+        }
+
+        function startCookingStep(idx) {
+            const dish = currentDish();
+            if (!dish || !dish.steps || idx < 0 || idx >= dish.steps.length) return;
+            state.stage = 'cooking';
+            state.stepIndex = idx;
+            state.actionProgress = 0;
+            const step = dish.steps[idx];
+            const hud = document.getElementById('hudCard');
+            const canvas = document.getElementById('threeCanvas');
+
+            setupCookingStep3D(dish, step);
+            setCameraPreset(step.action, step);
+            updateStageStrip();
+            hud.classList.add('compact');
+            canvas.classList.add('action-active');
+            renderCookingActionHUD(step, true);
         }
 
         function goToStage(newStage) {
@@ -3844,10 +5047,7 @@
 
             if (newStage === 'order') {
                 buildCustomer3D(dish.customer);
-                ingredientsTrayGroup.visible = false;
-                boardGroup.visible = false;
-                bowlGroup.visible = false;
-                servingPlateGroup.visible = false;
+                hideAllCookingStations();
                 setCameraPreset('order');
                 renderOrderHUD(dish);
                 const orderText = gText(dish.customer.orderBoy, dish.customer.orderGirl);
@@ -3857,25 +5057,14 @@
                 setupIngredientsOnCounter(dish);
                 setCameraPreset('ingredients');
                 renderIngredientsHUD(dish);
+                const gTitle = genitiveTitle(dish.title);
                 const prompt = gText(
-                    `هَيَّا نَجْمَعُ مُكَوِّنَاتِ ${dish.title}! اِضْغَطْ عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.`,
-                    `هَيَّا نَجْمَعُ مُكَوِّنَاتِ ${dish.title}! اِضْغَطِي عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.`
+                    `هَيَّا نَجْمَعُ مُكَوِّنَاتِ ${gTitle}! اِضْغَطْ عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.`,
+                    `هَيَّا نَجْمَعُ مُكَوِّنَاتِ ${gTitle}! اِضْغَطِي عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.`
                 );
                 speakArabic(prompt);
-            } else if (newStage === 'prep') {
-                state.actionProgress = 0;
-                setupPrepStation3D(dish);
-                setCameraPreset(dish.prepAction);
-                hud.classList.add('compact');
-                canvas.classList.add('action-active');
-                renderCookingActionHUD(dish.prepAction);
-            } else if (newStage === 'cook') {
-                state.actionProgress = 0;
-                setupCookStation3D(dish);
-                setCameraPreset(dish.cookAction);
-                hud.classList.add('compact');
-                canvas.classList.add('action-active');
-                renderCookingActionHUD(dish.cookAction);
+            } else if (newStage === 'cooking') {
+                startCookingStep(0);
             } else if (newStage === 'spell') {
                 state.spellPlaced = 0;
                 setupServeOrSpellPlate(dish, false);
@@ -3992,6 +5181,7 @@
                 return;
             }
             state.collectedIds.push(ingId);
+            customerHopSpring.vel = 3.2;
             playLetterChime(state.collectedIds.length - 1);
 
             const pick = trayPickables.find(p => p.ingredientId === ingId);
@@ -4009,49 +5199,34 @@
             if (state.collectedIds.length >= dish.ingredients.length) {
                 const nextMsg = gText('أَحْسَنْتَ! جَمَعْتَ كُلَّ الْمُكَوِّنَاتِ!', 'أَحْسَنْتِ! جَمَعْتِ كُلَّ الْمُكَوِّنَاتِ!');
                 showToast(nextMsg);
-                setTimeout(() => goToStage('prep'), 1050);
+                setTimeout(() => goToStage('cooking'), 1050);
             }
         };
 
-        function renderCookingActionHUD(action) {
-            const meta = {
-                chop: {
-                    icon: '🔪',
-                    badge: 'تَقْطِيعٌ بِالسِّكِّينِ',
-                    hint: gText('مَرِّرْ إِصْبَعَكَ أَوِ الْقَلَمَ الذَّكِيَّ عَلَى اللَّوْحِ لِلتَّقْطِيعِ!', 'مَرِّرِي إِصْبَعَكِ أَوِ الْقَلَمَ الذَّكِيَّ عَلَى اللَّوْحِ لِلتَّقْطِيعِ!'),
-                    btn: gText('قَطِّعْ 🔪', 'قَطِّعِي 🔪'),
-                    speak: gText('هَيَّا نُقَطِّعُ الْمُكَوِّنَاتِ بِالسِّكِّينِ! مَرِّرْ إِصْبَعَكَ أَوِ الْقَلَمَ الذَّكِيَّ.', 'هَيَّا نُقَطِّعُ الْمُكَوِّنَاتِ بِالسِّكِّينِ! مَرِّرِي إِصْبَعَكِ أَوِ الْقَلَمَ الذَّكِيَّ.')
-                },
-                whisk: {
-                    icon: '🥣',
-                    badge: 'خَفْقٌ بِالْمِخْفَقَةِ',
-                    hint: gText('حَرِّكْ إِصْبَعَكَ أَوِ الْقَلَمَ الذَّكِيَّ دَائِرِيًّا لِخَفْقِ الْخَلِيطِ!', 'حَرِّكِي إِصْبَعَكِ أَوِ الْقَلَمَ الذَّكِيَّ دَائِرِيًّا لِخَفْقِ الْخَلِيطِ!'),
-                    btn: gText('اخْفِقْ 🥣', 'اخْفِقِي 🥣'),
-                    speak: gText('هَيَّا نَخْفِقُ الْمُكَوِّنَاتِ مَعًا فِي الْوِعَاءِ!', 'هَيَّا نَخْفِقُ الْمُكَوِّنَاتِ مَعًا فِي الْوِعَاءِ!')
-                },
-                stir: {
-                    icon: '🥄',
-                    badge: 'تَقْلِيبٌ بِالْمِلْعَقَةِ مَعَ الْبُخَارِ',
-                    hint: gText('قَلِّبِ الطَّبَقَ بِالْمِلْعَقَةِ الْخَشَبِيَّةِ حَتَّى يَتَصَاعَدَ الْبُخَارُ!', 'قَلِّبِي الطَّبَقَ بِالْمِلْعَقَةِ الْخَشَبِيَّةِ حَتَّى يَتَصَاعَدَ الْبُخَارُ!'),
-                    btn: gText('قَلِّبْ 🥄', 'قَلِّبِي 🥄'),
-                    speak: gText('هَيَّا نُقَلِّبُ الطَّعَامَ بِالْمِلْعَقَةِ الْخَشَبِيَّةِ فَوْقَ الْمَوْقِدِ!', 'هَيَّا نُقَلِّبُ الطَّعَامَ بِالْمِلْعَقَةِ الْخَشَبِيَّةِ فَوْقَ الْمَوْقِدِ!')
-                },
-                bake: {
-                    icon: '🔥',
-                    badge: 'خَبْزٌ فِي الْفُرْنِ الدَّافِئِ',
-                    hint: gText('اِضْغَطْ أَوْ مَرِّرْ عَلَى الْفُرْنِ لِيَنْضَجَ الطَّبَقُ ذَهَبِيًّا!', 'اِضْغَطِي أَوْ مَرِّرِي عَلَى الْفُرْنِ لِيَنْضَجَ الطَّبَقُ ذَهَبِيًّا!'),
-                    btn: gText('اخْبِزْ 🔥', 'اخْبِزِي 🔥'),
-                    speak: gText('هَيَّا نَخْبِزُ الطَّبَقَ فِي الْفُرْنِ الدَّافِئِ حَتَّى يَصِيرَ ذَهَبِيًّا!', 'هَيَّا نَخْبِزُ الطَّبَقَ فِي الْفُرْنِ الدَّافِئِ حَتَّى يَصِيرَ ذَهَبِيًّا!')
-                }
-            }[action];
+        function renderCookingActionHUD(step, shouldSpeak = true) {
+            if (!step) return;
+            const dish = currentDish();
+            const meta = getActionMeta(step.action);
+            if (!meta) return;
+            const stepBadge = step.badge || meta.badge;
+            const stepIcon = step.icon || meta.icon;
 
-            setGestureHint(true, meta.icon, meta.hint);
-            speakArabic(meta.speak);
+            setGestureHint(true, stepIcon, meta.hint);
+            if (shouldSpeak) speakArabic(meta.speak);
+
+            const pillsHtml = dish.steps.map((st, idx) => {
+                const cls = idx < state.stepIndex ? 'done' : (idx === state.stepIndex ? 'current' : 'pending');
+                return `<span class="step-pill ${cls}" title="${st.badge}">${idx < state.stepIndex ? '✅' : st.icon}</span>`;
+            }).join('');
 
             const hud = document.getElementById('hudCard');
             hud.innerHTML = `
+                <div class="step-mini-strip">
+                    <span class="step-mini-label">الْخُطْوَةُ ${toArabicDigits(state.stepIndex + 1)} مِنْ ${toArabicDigits(dish.steps.length)}</span>
+                    <div class="step-pills">${pillsHtml}</div>
+                </div>
                 <div class="hud-header-row" style="margin-bottom:6px;">
-                    <span class="speaker-badge"><span>${meta.icon}</span><span>${meta.badge}</span></span>
+                    <span class="speaker-badge"><span>${stepIcon}</span><span>${stepBadge}</span></span>
                     <button type="button" class="btn-3d btn-warm" style="padding:8px 18px;font-size:1rem;" onclick="manualCookTap()">
                         ${meta.btn}
                     </button>
@@ -4067,7 +5242,7 @@
 
         window.manualCookTap = function () {
             ensureAudioCtx();
-            performCookingPulse(17);
+            performCookingPulse(20);
         };
 
         /* =========================================================
@@ -4141,14 +5316,22 @@
 
                 if (state.spellPlaced >= dish.letters.length) {
                     setTimeout(() => {
-                        speakArabic(`${gText('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!')} ${dish.word}!`);
+                        speakArabic(
+                            gText('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!'),
+                            0.90,
+                            () => speakArabic(dish.word, 0.82)
+                        );
                         showToast(`✨ ${dish.word} — ${gText('تَرْكِيبٌ رَائِعٌ!', 'تَرْكِيبٌ رَائِعٌ!')} ✨`);
                         setTimeout(() => goToStage('serve'), 1650);
                     }, 750);
                 }
             } else {
                 playSoftWrong();
-                speakArabic(`${tile.speak}. ${gText('حَاوِلْ مَرَّةً أُخْرَى يَا بَطَلُ!', 'حَاوِلِي مَرَّةً أُخْرَى يَا بَطَلَةُ!')}`, 0.92);
+                speakArabic(
+                    tile.speak,
+                    0.92,
+                    () => speakArabic(gText('حَاوِلْ مَرَّةً أُخْرَى يَا بَطَلُ!', 'حَاوِلِي مَرَّةً أُخْرَى يَا بَطَلَةُ!'), 0.92)
+                );
                 const btn = document.getElementById(`tile_${tileIdx}`);
                 if (btn) {
                     btn.classList.remove('wrong-shake');
@@ -4219,8 +5402,8 @@
                 ? 'أَهْلًا بِكَ فِي مَطْبَخِ الْحُرُوفِ!'
                 : 'أَهْلًا بِكِ فِي مَطْبَخِ الْحُرُوفِ!';
             document.getElementById('welcomeSubtitle').textContent = boy
-                ? 'اسْتَقْبِلْ طَلَبَاتِ الْأَصْدِقَاءِ بِأَدَبٍ، وَقَطِّعْ وَقَلِّبْ وَاخْفِقْ وَاخْبِزْ فِي مَطْبَخٍ ثُلَاثِيِّ الْأَبْعَادِ، ثُمَّ رَكِّبْ اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ!'
-                : 'اسْتَقْبِلِي طَلَبَاتِ الْأَصْدِقَاءِ بِأَدَبٍ، وَقَطِّعِي وَقَلِّبِي وَاخْفِقِي وَاخْبِزِي فِي مَطْبَخٍ ثُلَاثِيِّ الْأَبْعَادِ، ثُمَّ رَكِّبِي اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ!';
+                ? 'اسْتَقْبِلْ طَلَبَاتِ الْأَصْدِقَاءِ بِأَدَبٍ، وَاغْسِلْ وَقَطِّعْ وَافْرِدْ وَاسْكُبْ وَاخْفِقْ وَرُشَّ وَقَلِّبْ وَاخْبِزْ، ثُمَّ رَكِّبْ اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ!'
+                : 'اسْتَقْبِلِي طَلَبَاتِ الْأَصْدِقَاءِ بِأَدَبٍ، وَاغْسِلِي وَقَطِّعِي وَافْرِدِي وَاسْكُبِي وَاخْفِقِي وَرُشِّي وَقَلِّبِي وَاخْبِزِي، ثُمَّ رَكِّبِي اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ!';
             document.getElementById('dishMenuSub').textContent = boy
                 ? 'اِخْتَرِ الطَّبَقَ الَّذِي تُرِيدُ إِعْدَادَهُ الْآنَ!'
                 : 'اِخْتَارِي الطَّبَقَ الَّذِي تُرِيدِينَ إِعْدَادَهُ الْآنَ!';
@@ -4233,8 +5416,7 @@
                 const dish = currentDish();
                 if (state.stage === 'order') renderOrderHUD(dish);
                 else if (state.stage === 'ingredients') renderIngredientsHUD(dish);
-                else if (state.stage === 'prep') renderCookingActionHUD(dish.prepAction);
-                else if (state.stage === 'cook') renderCookingActionHUD(dish.cookAction);
+                else if (state.stage === 'cooking') renderCookingActionHUD(currentStep(), false);
                 else if (state.stage === 'spell') renderSpellHUD(dish);
                 else if (state.stage === 'serve') renderServeHUD(dish);
             }
@@ -4303,6 +5485,7 @@
 
         /* تَشْغِيلٌ أَوَّلِيٌّ */
         saveProgress();
+        loadStudioManifest();
         initThreeScene();
         setupPointerEvents();
         applyGenderUI(false);

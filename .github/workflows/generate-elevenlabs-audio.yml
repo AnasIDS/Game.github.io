@@ -26,9 +26,9 @@ on:
           - all
           - stories
       max_chars:
-        description: 'Max characters to record in this run (0 = unlimited; default 9000 for 10k/day limit)'
+        description: 'Max characters to record in this run (0 = unlimited; default 29500 for 30k plan)'
         required: false
-        default: '9000'
+        default: '29500'
         type: string
 
 permissions:
@@ -61,7 +61,7 @@ jobs:
             echo "ELEVENLABS_API_KEY secret is not configured in GitHub repository Settings -> Secrets -> Actions."
             exit 1
           fi
-          python3 scripts/generate_elevenlabs_audio.py "${{ inputs.voice_id || 'JBFqnCBsd6RMkjVDRZzb' }}" "${{ inputs.model_id || 'eleven_v3' }}" "${{ inputs.scope || 'all' }}" "${{ inputs.max_chars || '9000' }}"
+          python3 scripts/generate_elevenlabs_audio.py "${{ inputs.voice_id || 'JBFqnCBsd6RMkjVDRZzb' }}" "${{ inputs.model_id || 'eleven_v3' }}" "${{ inputs.scope || 'all' }}" "${{ inputs.max_chars || '29500' }}"
 
       - name: Commit ElevenLabs studio audio clips
         id: commit_audio

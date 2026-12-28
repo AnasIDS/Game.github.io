@@ -36,6 +36,77 @@ def clip_hash(text: str, voice: str = DEFAULT_VOICE) -> str:
     return hashlib.sha1(f"{voice}|{norm_text(text)}".encode("utf-8")).hexdigest()[:12]
 
 
+def _genitive_title(title: str) -> str:
+    return (
+        title.replace("حَسَاءُ", "حَسَاءِ")
+        .replace("فَطِيرَةُ", "فَطِيرَةِ")
+        .replace("عَجَّةُ", "عَجَّةِ")
+        .replace("كَعْكُ", "كَعْكِ")
+        .replace("خُبْزُ", "خُبْزِ")
+    )
+
+
+def collect_cooking_phrases() -> list[str]:
+    """Extract every exact Arabic phrase spoken by cooking.html (boy & girl variants)."""
+    cook_path = ROOT / "cooking.html"
+    if not cook_path.exists():
+        return []
+    html = cook_path.read_text(encoding="utf-8")
+    phrases: set[str] = set()
+
+    def add(txt: str):
+        t = norm_text(txt)
+        if t:
+            phrases.add(t)
+
+    # 1. DISHES dialogues, replies, ingredients, dish words, letter/distractor phonetics
+    m = re.search(r"const DISHES = \[(.*?)\n        \];", html, re.S)
+    if m:
+        block = m.group(1)
+        for field in ("orderBoy", "orderGirl", "thanksBoy", "thanksGirl", "word"):
+            for val in re.findall(rf"\b{field}:\s*'([^']+)'", block):
+                add(val)
+        for rep_block in re.findall(r"replies:\s*\[(.*?)\]", block, re.S):
+            for val in re.findall(r"\b(?:boy|girl):\s*'([^']+)'", rep_block):
+                add(val)
+        for ing_block in re.findall(r"ingredients:\s*\[(.*?)\]", block, re.S):
+            for val in re.findall(r"\bname:\s*'([^']+)'", ing_block):
+                add(val)
+        for spk_block in re.findall(r"(?:letters|distractors):\s*\[(.*?)\]", block, re.S):
+            for val in re.findall(r"\bspeak:\s*'([^']+)'", spk_block):
+                add(val)
+        for title in re.findall(r"\btitle:\s*'([^']+)'", block):
+            g_title = _genitive_title(title)
+            add(f"هَيَّا نَجْمَعُ مُكَوِّنَاتِ {g_title}! اِضْغَطْ عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.")
+            add(f"هَيَّا نَجْمَعُ مُكَوِّنَاتِ {g_title}! اِضْغَطِي عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.")
+        for word in re.findall(r"\bword:\s*'([^']+)'", block):
+            add(f"رَائِعٌ! الْآنَ رَكِّبْ اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: {word}!")
+            add(f"رَائِعَةٌ! الْآنَ رَكِّبِي اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: {word}!")
+
+    # 2. All 8 cooking actions' speak & doneMsg prompts from getActionMeta()
+    am = re.search(r"function getActionMeta\(action\)\s*\{(.*?)\n        \}", html, re.S)
+    if am:
+        meta_block = am.group(1)
+        for key in ("speak", "doneMsg"):
+            for boy_txt, girl_txt in re.findall(rf"{key}:\s*gText\('([^']+)',\s*'([^']+)'\)", meta_block):
+                add(boy_txt)
+                add(girl_txt)
+
+    # 3. Fixed standalone cooking prompts, praises, retries, and gender greetings
+    fixed_cooking = [
+        "أَحْسَنْتَ يَا بَطَلُ!",
+        "أَحْسَنْتِ يَا بَطَلَةُ!",
+        "حَاوِلْ مَرَّةً أُخْرَى يَا بَطَلُ!",
+        "حَاوِلِي مَرَّةً أُخْرَى يَا بَطَلَةُ!",
+        "أَهْلًا بِكَ يَا طَاهِي الصَّغِيرُ! تَمَّ تَفْعِيلُ وَضْعِ الْبَطَلِ.",
+        "أَهْلًا بِكِ يَا طَاهِيَةُ الصَّغِيرَةُ! تَمَّ تَفْعِيلُ وَضْعِ الْبَطَلَةِ.",
+    ]
+    for p in fixed_cooking:
+        add(p)
+
+    return sorted(phrases)
+
+
 def collect_phrases() -> list[str]:
     phrases: set[str] = set()
 
@@ -110,6 +181,10 @@ def collect_phrases() -> list[str]:
                         add(f"مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ {w_spoken} بِخَطٍّ جَمِيلٍ!")
                     for ph in st.get("phonetics", []):
                         add(ph)
+
+    # 4. Include all cooking.html spoken Arabic phrases (boy & girl)
+    for cp in collect_cooking_phrases():
+        add(cp)
 
     return sorted(phrases)
 
