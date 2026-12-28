@@ -934,7 +934,7 @@
             </div>
 
             <div class="flex gap-2">
-                <button onclick="speakArabic(state.gender === 'boy' ? 'أَهْلًا بِكَ يَا بَطَلُ! هَيَّا نَبْدَأُ مُغَامَرَةَ الْحُرُوفِ.' : 'مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَضَعُ الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا الصَّحِيحِ.')" class="btn-bubbly btn-teal text-white font-bold py-2.5 px-4 rounded-2xl flex-1">
+                <button onclick="speakArabic((localStorage.getItem('child_gender') || 'girl') === 'boy' ? 'أَهْلًا بِكَ يَا بَطَلُ! هَيَّا نَبْدَأُ مُغَامَرَةَ الْحُرُوفِ.' : 'مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَضَعُ الْأَمِيرَةَ لَيْلَى فِي مَكَانِهَا الصَّحِيحِ.')" class="btn-bubbly btn-teal text-white font-bold py-2.5 px-4 rounded-2xl flex-1">
                     🔊 تجربة الصوت
                 </button>
                 <button onclick="closeVoiceModal()" class="btn-bubbly btn-pink text-white font-title py-2.5 px-6 rounded-2xl">
@@ -1652,11 +1652,7 @@
                 if (typeof p.activeStoryId === 'string') state.activeStoryId = p.activeStoryId;
                 if (typeof p.currentPageIdx === 'number') state.currentPageIdx = Math.max(0, p.currentPageIdx);
                 if (typeof p.autoWritePopup === 'boolean') state.autoWritePopup = p.autoWritePopup;
-                if (p.voiceVersion >= 2 && p.voiceEngine && ['edge', 'nutuq', 'native'].includes(p.voiceEngine)) {
-                    state.voiceEngine = p.voiceEngine;
-                } else {
-                    state.voiceEngine = 'edge';
-                }
+                state.voiceEngine = 'edge';
                 if (p.nutuqVoiceId && ['nabra', 'nipponjo', 'kareem', 'bayan'].includes(p.nutuqVoiceId)) state.nutuqVoiceId = p.nutuqVoiceId;
                 if (typeof p.nipponjoSpeaker === 'number') state.nipponjoSpeaker = Math.min(3, Math.max(0, p.nipponjoSpeaker));
                 if (p.speechRate) state.speechRate = p.speechRate;
@@ -1854,9 +1850,9 @@
         }
 
         function lookupEdgeClip(text) {
-            if (!edgeManifest) return null;
+            if (!edgeManifest || !text) return null;
             const key = normSpeechKey(text);
-            const gKey = state.gender === 'boy' ? 'boy' : 'girl';
+            const gKey = (localStorage.getItem('child_gender') || 'girl') === 'boy' ? 'boy' : 'girl';
             if (edgeManifest.clipsByGender && edgeManifest.clipsByGender[gKey] && edgeManifest.clipsByGender[gKey][key]) {
                 return edgeManifest.clipsByGender[gKey][key];
             }
@@ -2268,30 +2264,16 @@
             });
         }
 
-        async function speakOneInternal(text, rate, myToken) {
+        async function speakOneInternal(text, rate, myToken, rawFallbackText = null) {
             if (myToken !== speechToken) return;
 
-            // 1. الأولوية الأولى: صوت استوديو Edge-TTS الفصيح (rany2/edge-tts)
-            if (state.voiceEngine === 'edge' && state.edgeStatus === 'ready') {
-                const clip = lookupEdgeClip(text);
+            // صوت استوديو ElevenLabs حصرياً (مع التحقق من النص الأصلي إذا تغيّر بتبديل الجنس)
+            if (state.edgeStatus === 'ready') {
+                const clip = lookupEdgeClip(text) || (rawFallbackText && rawFallbackText !== text ? lookupEdgeClip(rawFallbackText) : null);
                 if (clip) {
                     const ok = await playEdgeClip(clip, rate, null);
                     if (myToken !== speechToken) return;
                     if (ok) return;
-                }
-            }
-
-            // 2. الأولوية الثانية: محرك نُطق العصبي (إذا اختاره المستخدم وكان جاهزاً)
-            if (state.voiceEngine === 'nutuq' && state.nabraStatus === 'ready' && nutuqVoice) {
-                try {
-                    const take = await generateNutuqTake(text, rate);
-                    if (myToken !== speechToken) return;
-                    if (take && take.buffer) {
-                        await playBuffer(take.buffer);
-                        return;
-                    }
-                } catch (e) {
-                    console.warn('Nutuq speak fallback:', e);
                 }
             }
 
@@ -2408,7 +2390,7 @@
             stopAllSpeech();
             const myToken = speechToken;
             const rate = customRate || state.speechRate || 0.92;
-            await speakOneInternal(adaptArabicGender(text), rate, myToken);
+            await speakOneInternal(adaptArabicGender(text), rate, myToken, text);
         }
 
         async function speakSequence(items, pauseMs = 240) {
@@ -2465,7 +2447,7 @@
             }
 
             if (edgeTitleEl && edgeDescEl) {
-                const castHint = state.gender === 'boy'
+                const castHint = (localStorage.getItem('child_gender') || 'girl') === 'boy'
                     ? 'الوضع الحالي (ولد 👦): أصوات رجالية عربية متعددة (مازن، هيثم، حامد) بتعبيرات حيّة.'
                     : 'الوضع الحالي (بنت 👧): أصوات نسائية عربية متعددة (غزلان، سلمى، فرح) بتعبيرات حيّة.';
                 edgeTitleEl.textContent = `🌟 صوت استوديو ElevenLabs (${mModel})`;
