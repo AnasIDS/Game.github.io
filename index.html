@@ -457,7 +457,7 @@
                     <span id="headerStoryIcon" class="text-2xl">🌟</span>
                     <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-purple-900 leading-tight">عالم القصص والألعاب</h1>
                 </button>
-                <span id="siteVersionBadge" dir="ltr" title="نسخة الموقع" class="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-200/80 whitespace-nowrap select-all">v1.1.1</span>
+                <span id="siteVersionBadge" dir="ltr" title="نسخة الموقع" class="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-200/80 whitespace-nowrap select-all">v1.1.2</span>
             </div>
 
             <!-- مبدّل ولد / بنت + الألعاب + الصوت -->
@@ -871,80 +871,80 @@
     </main>
 
     <!-- ============ نافذة تهجئة وكتابة الملصق / الكلمة (نطق + تهجئة + كتابة بقلم الآيباد) ============ -->
-    <div id="wordPracticeModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 border-4 border-purple-300 shadow-2xl animate-pop flex flex-col gap-3.5 max-h-[94dvh] overflow-y-auto">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-2xl">✏️</span>
-                    <h3 id="modalPracticeTitle" class="font-title text-xl sm:text-2xl text-purple-700">تعلّمي وتهجّي واكتبي الكلمة بالقلم!</h3>
+    <div id="wordPracticeModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-3 sm:p-6 border-4 border-purple-300 shadow-2xl animate-pop flex flex-col gap-2 sm:gap-3.5 max-h-[96dvh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xl sm:text-2xl shrink-0">✏️</span>
+                    <h3 id="modalPracticeTitle" class="font-title text-base sm:text-2xl text-purple-700 leading-snug">تعلّمي وتهجّي واكتبي الكلمة بالقلم!</h3>
                 </div>
-                <button onclick="closeWordPracticeModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-black text-xl">✕</button>
+                <button onclick="closeWordPracticeModal()" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-slate-100 text-slate-600 font-black text-lg sm:text-xl">✕</button>
             </div>
 
             <!-- صورة الملصق + الكلمة وحروفها للتهجئة والنطق -->
-            <div class="bg-gradient-to-r from-pink-50 via-purple-50 to-sky-50 border-2 border-purple-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div class="flex items-center gap-3.5">
-                    <div id="modalStickerPreview" class="hidden shrink-0"></div>
-                    <div class="flex flex-col items-center sm:items-start gap-2">
-                        <div id="modalWordBig" class="text-4xl sm:text-5xl font-black text-purple-800">قَصْر</div>
-                        <div id="modalWordLetters" class="flex items-center gap-1.5 sm:gap-2 flex-wrap"></div>
+            <div class="shrink-0 bg-gradient-to-r from-pink-50 via-purple-50 to-sky-50 border-2 border-purple-200 rounded-2xl p-2.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="modalStickerPreview" class="hidden shrink-0 max-w-[76px] sm:max-w-none [&>img]:!max-h-[76px] sm:[&>img]:!max-h-[112px]"></div>
+                    <div class="flex flex-col items-center sm:items-start gap-1.5 sm:gap-2">
+                        <div id="modalWordBig" class="text-3xl sm:text-5xl font-black text-purple-800 leading-none">قَصْر</div>
+                        <div id="modalWordLetters" class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center sm:justify-start"></div>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-center gap-2">
-                    <button onclick="speakModalWord()" class="btn-bubbly btn-teal text-white font-bold px-3.5 py-2 rounded-2xl text-sm flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                    <button onclick="speakModalWord()" class="btn-bubbly btn-teal text-white font-bold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
                         <span>🔊</span>
                         <span>اسمعيها</span>
                     </button>
-                    <button onclick="speakModalWordSlow()" class="btn-bubbly btn-purple text-white font-bold px-3.5 py-2 rounded-2xl text-sm flex items-center gap-1.5">
+                    <button onclick="speakModalWordSlow()" class="btn-bubbly btn-purple text-white font-bold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
                         <span>🐢</span>
                         <span>تهجئة</span>
                     </button>
-                    <button id="recWordBtn" onclick="toggleWordRecording()" class="btn-bubbly btn-pink text-white font-bold px-3.5 py-2 rounded-2xl text-sm flex items-center gap-1.5">
+                    <button id="recWordBtn" onclick="toggleWordRecording()" class="btn-bubbly btn-pink text-white font-bold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
                         <span id="recWordIcon">⏺️</span>
                         <span id="recWordText">سجّلي صوتكِ</span>
                     </button>
-                    <button id="playWordRecBtn" onclick="playWordRecording()" class="hidden btn-bubbly btn-gold text-amber-950 font-bold px-3.5 py-2 rounded-2xl text-sm">
+                    <button id="playWordRecBtn" onclick="playWordRecording()" class="hidden btn-bubbly btn-gold text-amber-950 font-bold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl text-xs sm:text-sm">
                         ▶️ اسمعي صوتكِ
                     </button>
                 </div>
             </div>
 
             <!-- شريط أدوات قلم الآيباد -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-purple-50/70 p-2.5 rounded-2xl border border-purple-100">
-                <div class="flex items-center gap-2">
-                    <button onclick="setWritePen('#ec4899', false, this)" class="color-swatch active w-8 h-8 rounded-full border-2 border-white shadow" style="background:#ec4899"></button>
-                    <button onclick="setWritePen('#7c3aed', false, this)" class="color-swatch w-8 h-8 rounded-full border-2 border-white shadow" style="background:#7c3aed"></button>
-                    <button onclick="setWritePen('#0284c7', false, this)" class="color-swatch w-8 h-8 rounded-full border-2 border-white shadow" style="background:#0284c7"></button>
-                    <button onclick="setWritePen('#16a34a', false, this)" class="color-swatch w-8 h-8 rounded-full border-2 border-white shadow" style="background:#16a34a"></button>
-                    <button onclick="setWritePen('#ec4899', true, this)" class="color-swatch w-8 h-8 rounded-full border-2 border-white shadow text-sm flex items-center justify-center" style="background:conic-gradient(#ec4899,#facc15,#2dd4bf,#8b5cf6,#ec4899)" title="قوس قزح">🌈</button>
+            <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-purple-50/70 p-2 sm:p-2.5 rounded-2xl border border-purple-100">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button onclick="setWritePen('#ec4899', false, this)" class="color-swatch active w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow" style="background:#ec4899"></button>
+                    <button onclick="setWritePen('#7c3aed', false, this)" class="color-swatch w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow" style="background:#7c3aed"></button>
+                    <button onclick="setWritePen('#0284c7', false, this)" class="color-swatch w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow" style="background:#0284c7"></button>
+                    <button onclick="setWritePen('#16a34a', false, this)" class="color-swatch w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow" style="background:#16a34a"></button>
+                    <button onclick="setWritePen('#ec4899', true, this)" class="color-swatch w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white shadow text-sm flex items-center justify-center" style="background:conic-gradient(#ec4899,#facc15,#2dd4bf,#8b5cf6,#ec4899)" title="قوس قزح">🌈</button>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button id="writePalmBtn" onclick="toggleWritePalm()" class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-slate-200 bg-white text-slate-600">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="writePalmBtn" onclick="toggleWritePalm()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold border-2 border-slate-200 bg-white text-slate-600">
                         ✋ القلم + الإصبع
                     </button>
-                    <button onclick="clearWriteCanvas()" class="px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-rose-200 bg-white text-rose-600">
+                    <button onclick="clearWriteCanvas()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold border-2 border-rose-200 bg-white text-rose-600">
                         🧽 مسح
                     </button>
                 </div>
             </div>
 
             <!-- شريط حالة التحقّق من صحة الكتابة -->
-            <div id="writeFeedbackBanner" class="hidden rounded-2xl px-4 py-2.5 text-sm sm:text-base font-extrabold flex items-center justify-between gap-2 border-2 transition-all">
+            <div id="writeFeedbackBanner" class="hidden shrink-0 rounded-2xl px-4 py-2 text-sm sm:text-base font-extrabold flex items-center justify-between gap-2 border-2 transition-all">
                 <span id="writeFeedbackText"></span>
                 <span id="writeFeedbackScore" class="shrink-0 font-black"></span>
             </div>
 
             <!-- دفتر الكتابة -->
-            <div id="writeCanvasContainer" class="relative w-full h-72 sm:h-80 md:h-96 notebook-bg rounded-2xl border-4 border-purple-200 overflow-hidden">
+            <div id="writeCanvasContainer" class="relative shrink-0 w-full h-64 min-h-[240px] sm:h-80 sm:min-h-[300px] md:h-96 notebook-bg rounded-2xl border-4 border-purple-200 overflow-hidden">
                 <canvas id="writeCanvas"></canvas>
             </div>
 
-            <div class="flex flex-wrap justify-center gap-3">
-                <button id="checkWriteBtn" onclick="celebrateWordWritten()" class="btn-bubbly btn-green text-white font-title text-lg sm:text-xl px-7 py-3 rounded-2xl flex items-center gap-2">
+            <div class="shrink-0 flex flex-wrap justify-center gap-2.5 sm:gap-3">
+                <button id="checkWriteBtn" onclick="celebrateWordWritten()" class="btn-bubbly btn-green text-white font-title text-base sm:text-xl px-6 py-2.5 sm:px-7 sm:py-3 rounded-2xl flex items-center gap-2">
                     <span>تحقّقي من كتابتي</span>
                     <span>✓</span>
                 </button>
-                <button onclick="closeWordPracticeModal()" class="btn-bubbly bg-slate-100 border-2 border-slate-200 text-slate-600 font-bold text-base px-5 py-3 rounded-2xl">
+                <button onclick="closeWordPracticeModal()" class="btn-bubbly bg-slate-100 border-2 border-slate-200 text-slate-600 font-bold text-sm sm:text-base px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl">
                     تخطي ⏭️
                 </button>
             </div>
@@ -3777,8 +3777,8 @@
             baseG.fillStyle = '#000';
             baseG.fillText(baseWord, evalW / 2, evalH * 0.54);
 
-            // 2. الممرّ المسموح به بدقة متوازنة (أضيق بـ 2.4x من السابق لمنع نجاح الخط المستقيم أو الشخبطة)
-            const corrTol = Math.max(8, fs * 0.14);
+            // 2. الممرّ المسموح به (متسامح للأطفال عند الكتابة بالإصبع أو القلم، ويقبل التشكيل الاختياري)
+            const corrTol = Math.max(12, fs * 0.22);
             const corrC = makeC();
             const corrG = corrC.getContext('2d');
             setupFont(corrG);
@@ -3830,7 +3830,7 @@
             const userThinC = makeC();
             drawStrokesOn(userThinC.getContext('2d'), 0, true);
 
-            const covTol = Math.max(7, fs * 0.13);
+            const covTol = Math.max(11, fs * 0.20);
             const userWideC = makeC();
             drawStrokesOn(userWideC.getContext('2d'), covTol, false);
 
@@ -3919,10 +3919,8 @@
                         if (cy > 0) { const nb = cur - evalW; if (isBaseArr[nb] && !visited[nb]) { visited[nb] = 1; queue[tail++] = nb; } }
                         if (cy + 1 < evalH) { const nb = cur + evalW; if (isBaseArr[nb] && !visited[nb]) { visited[nb] = 1; queue[tail++] = nb; } }
                     }
-                    // إذا كان الجزء كبيراً (حرف/وصلة >= 35 بكسل) أو نقطة واضحة (>= 12 بكسل) نتحقّق من تغطيته
-                    if (cArea >= 35 && (cCov / cArea) < 0.42) {
-                        missedComponents++;
-                    } else if (cArea >= 12 && cArea < 35 && (cCov / cArea) < 0.30) {
+                    // إذا كان الجزء كبيراً (حرف/وصلة >= 45 بكسل) نتحقّق من تغطيته بشكل متسامح
+                    if (cArea >= 45 && (cCov / cArea) < 0.28) {
                         missedComponents++;
                     }
                 }
@@ -3945,7 +3943,7 @@
             }
             let missedSlices = 0;
             for (let s = 0; s < numSlices; s++) {
-                if (sliceTotal[s] >= 18 && (sliceCov[s] / sliceTotal[s]) < 0.45) {
+                if (sliceTotal[s] >= 18 && (sliceCov[s] / sliceTotal[s]) < 0.28) {
                     missedSlices++;
                 }
             }
@@ -3962,17 +3960,17 @@
             const score = Math.min(100, Math.round(f1 * 100));
 
             // رفض الخطوط المستقيمة أو المسطحة التي لا تتبع ارتفاع الحروف
-            if (verticalRatio < 0.55) {
+            if (verticalRatio < 0.40) {
                 return { ok: false, reason: 'flat', coverage, precision, score, hintCanvas: hintC };
             }
 
             // رفض الشخبطة أو الخروج الواضح عن حدود الحروف أو تلوين الكلمة بالكامل
-            if (precision < 0.72 || inkRatio > 2.6) {
+            if (precision < 0.55 || inkRatio > 3.4) {
                 return { ok: false, reason: 'messy', coverage, precision, score, hintCanvas: hintC };
             }
 
-            // رفض الكتابة الناقصة (تغطية أقل من 72% أو نسيان حرف أو نقطة)
-            if (coverage < 0.72 || missedSlices > 0 || missedComponents > 0) {
+            // رفض الكتابة الناقصة (تغطية أقل من 52% أو نسيان حرف كامل)
+            if (coverage < 0.52 || missedSlices > 0 || missedComponents > 0) {
                 return { ok: false, reason: 'incomplete', coverage, precision, score, hintCanvas: hintC };
             }
 
