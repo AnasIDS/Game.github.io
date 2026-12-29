@@ -2,6 +2,7 @@
 """Record every line of audio/new-lines.csv that has no recording yet, in a boy and a girl voice.
 Files are <name>_b.mp3 and <name>_g.mp3; existing files are kept, so it can be run again after a stop."""
 import concurrent.futures, csv, json, os, sys, threading
+import audit_arabic_grammar as audit
 import generate_elevenlabs_audio as el
 
 ROOT = el.ROOT
@@ -17,9 +18,14 @@ known = [base, table("assets/town/2d/voice.js"), table("assets/cooking/2d/voice.
 def recorded(text, g):
     return text in manifest.get("clips", {}) or any(text in m.get(g, {}) for m in known)
 
-todo = []
+approved = audit.load_approved()
+todo, held = [], []
 with open(ROOT / "audio/new-lines.csv", encoding="utf-8-sig", newline="") as f:
     for row in csv.DictReader(f):
+        # only text that was proofread (grammar_approved.json) and passes the rules gets recorded
+        if audit.phrase_hash(row["text"]) not in approved or audit.audit_phrase(row["text"])[0]:
+            held.append(row["file"])
+            continue
         for g in ("boy", "girl") if row["child"] == "both" else (row["child"],):
             out = ROOT / "audio/clips" / f"{row['file'][:-4]}_{g[0]}.mp3"
             if not recorded(row["text"], g) and not out.exists():
@@ -27,6 +33,7 @@ with open(ROOT / "audio/new-lines.csv", encoding="utf-8-sig", newline="") as f:
                 todo.append((voice, tagged, settings, out, g))
 
 print(f"{len(todo)} recordings to make, {sum(len(t[1]) for t in todo)} characters")
+print(f"{len(held)} lines held back until proofread: {', '.join(held[:20])}")
 if "--dry-run" in sys.argv:
     sys.exit()
 

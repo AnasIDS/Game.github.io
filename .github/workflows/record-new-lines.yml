@@ -26,6 +26,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: python3 scripts/record_new_lines.py
       - name: Connect them to the game and commit
+        if: always()  # keep what was recorded even if the run is stopped
         run: |
           python3 scripts/link_new_audio.py
           git config user.name "github-actions[bot]"

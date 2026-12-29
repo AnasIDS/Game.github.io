@@ -14,7 +14,7 @@ const Guide = (() => {
   <circle cx="50" cy="45" r="7.500" fill="#fff"/><circle cx="48.500" cy="45.500" r="5" fill="#2b1710"/><circle cx="47" cy="43.500" r="1.900" fill="#fff"/><path class="lid" d="M42 45a8 8 0 0 1 16 0a8 8 0 0 1-16 0Z" fill="#eaa263"/><circle cx="58" cy="57" r="5" fill="#f0805a" opacity=".5"/>${wing('wing')}</g></g></svg>`;
   let el, x = -120, y = 200, vx = 0, goal = null, until = 0, quiet = 0, nudges = 0, ring = null, talkT, last = 0, shown = true;
   const api = { home: null, ask: null, tap: null, wait: 11, svg: SVG, step, show, talk, point, rest, nudge, wipe, open, get el() { return el; } };
-  function make() { if (el) return; el = document.createElement('button'); el.id = 'hud'; el.type = 'button'; el.setAttribute('aria-label', 'هُدْهُدٌ، أَحْتَاجُ إِلَى مُسَاعَدَةٍ'); el.innerHTML = SVG; el.hidden = true; document.body.append(el);
+  function make() { if (el) return; el = document.createElement('button'); el.id = 'hud'; el.type = 'button'; el.setAttribute('aria-label', 'يَا هُدْهُدُ، أَحْتَاجُ إِلَى مُسَاعَدَةٍ'); el.innerHTML = SVG; el.hidden = true; document.body.append(el);
     el.onclick = e => { e.stopPropagation(); quiet = 0; el.classList.add('hi'); setTimeout(() => el.classList.remove('hi'), 900); api.tap ? api.tap() : nudge(true); };
     for (const n of ['pointerdown', 'keydown', 'wheel']) addEventListener(n, e => { if (n === 'pointerdown' && e.target.closest?.('#hud')) return; quiet = 0; nudges = 0; if (goal && performance.now() > until - 2600) rest(); }, { capture: true, passive: true }); requestAnimationFrame(loop); }
   function loop(t) { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; step(dt); requestAnimationFrame(loop); }

@@ -34,12 +34,15 @@ Usage:
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
 import pathlib
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -262,6 +265,25 @@ def save_approved(data: dict[str, str]) -> None:
     )
 
 
+def ask_gemini(req: urllib.request.Request) -> list[dict]:
+    """Send one batch; wait and retry when Gemini is busy or a per-minute limit is hit."""
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            parsed = json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
+            return parsed if isinstance(parsed, list) else []
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="ignore")[:400]
+            if e.code not in (429, 500, 503) or attempt == 5:
+                raise RuntimeError(f"Gemini HTTP {e.code}: {detail}") from e
+        except (KeyError, ValueError, OSError):
+            if attempt == 5:
+                raise
+        time.sleep(20)
+    return []
+
+
 def llm_review_batch(phrases: list[str], api_key: str, model: str = "gemini-3.5-flash-lite") -> list[dict]:
     """Review a compact batch of Arabic phrases with Gemini 3.5 Flash-Lite."""
     numbered = "\n".join(f"{i+1}. {p}" for i, p in enumerate(phrases))
@@ -284,11 +306,7 @@ def llm_review_batch(phrases: list[str], api_key: str, model: str = "gemini-3.5-
         headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    txt = data["candidates"][0]["content"]["parts"][0]["text"]
-    parsed = json.loads(txt)
-    return parsed if isinstance(parsed, list) else []
+    return ask_gemini(req)
 
 
 def build_irab_prompt(phrases: list[str]) -> str:
@@ -319,11 +337,7 @@ def llm_irab_batch(phrases: list[str], api_key: str, model: str = "gemini-3.5-fl
         headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    txt = data["candidates"][0]["content"]["parts"][0]["text"]
-    parsed = json.loads(txt)
-    return parsed if isinstance(parsed, list) else []
+    return ask_gemini(req)
 
 
 def main() -> int:
@@ -335,7 +349,11 @@ def main() -> int:
     run_llm_irab = "--llm-irab" in args
     approve_clean = "--approve-clean" in args
 
-    phrases = edge_gen.collect_phrases()
+    phrases = list(edge_gen.collect_phrases())
+    # the newer lines live in their own list and must pass the same check
+    with open(ROOT / "audio" / "new-lines.csv", encoding="utf-8-sig", newline="") as f:
+        phrases += [r["text"] for r in csv.DictReader(f)]
+    phrases = list(dict.fromkeys(phrases))
     approved = load_approved()
 
     err_rows: list[tuple[str, list[str]]] = []
@@ -457,6 +475,13 @@ def main() -> int:
                 f"| {f.get('word', '')} | {f.get('written', '')} | "
                 f"{f.get('expected', '')} | {f.get('irab_reason', '')} |"
             )
+
+    findings_out = os.environ.get("FINDINGS_OUT", "").strip()
+    if findings_out:  # the full list; the report below is shortened
+        pathlib.Path(findings_out).write_text(
+            json.dumps({"reviewed": len(unreviewed), "grammar": llm_findings, "irab": irab_findings}, ensure_ascii=False, indent=1),
+            encoding="utf-8",
+        )
 
     report = "\n".join(lines) + "\n"
     print(report)
