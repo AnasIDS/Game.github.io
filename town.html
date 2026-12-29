@@ -313,6 +313,34 @@
             box-shadow: 0 0 42px rgba(251,146,60,0.92), 0 0 84px rgba(244,63,94,0.45);
         }
 
+        @keyframes rippleOut {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.92; }
+            100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+        }
+        @keyframes joyHop {
+            0%, 100% { transform: translate(-50%, -50%) scale(1, 1); }
+            22% { transform: translate(-50%, -50%) translateY(-16px) scale(0.92, 1.1); }
+            48% { transform: translate(-50%, -50%) translateY(2px) scale(1.08, 0.92); }
+            72% { transform: translate(-50%, -50%) translateY(-8px) scale(0.96, 1.05); }
+        }
+        @keyframes waterTilt {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            35%, 75% { transform: translate(-50%, -50%) rotate(-38deg) scale(1.08); }
+            100% { transform: translate(-50%, -50%) rotate(0deg); }
+        }
+        .ripple-ring {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            border-radius: 9999px;
+            border: 4px solid #4ade80;
+            pointer-events: none;
+            z-index: 95;
+            animation: rippleOut 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .joy-hop { animation: joyHop 0.68s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .water-pour { animation: waterTilt 0.85s ease-in-out; }
+
         @keyframes trailFade {
             0% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
             100% { opacity: 0; transform: translate(-50%, -95%) scale(0.2); }
@@ -1751,17 +1779,42 @@
                 el.classList.add(`sky-${tod}`);
             });
 
+            const svgCloud = (w, opacity, tint = '#ffffff', shade = '#dbeafe') => `
+                <svg width="${w}" height="${Math.round(w * 0.56)}" viewBox="0 0 120 68" style="opacity:${opacity};filter:drop-shadow(0 6px 10px rgba(15,23,42,0.08));">
+                    <path d="M26,56 H94 A20,20 0 0,0 92,16 A28,28 0 0,0 38,16 A22,22 0 0,0 26,56 Z" fill="${shade}"/>
+                    <path d="M26,50 H94 A20,20 0 0,0 92,14 A28,28 0 0,0 38,14 A22,22 0 0,0 26,50 Z" fill="${tint}"/>
+                </svg>`;
+
+            const svgSun = `
+                <svg width="118" height="118" viewBox="0 0 120 120" class="pointer-events-none" style="filter:drop-shadow(0 0 24px rgba(250,204,21,0.85));">
+                    <g style="animation:spinSlow 38s linear infinite; transform-origin:60px 60px;">
+                        ${Array.from({length: 12}, (_, i) => `<line x1="60" y1="8" x2="60" y2="22" stroke="#fde047" stroke-width="6" stroke-linecap="round" transform="rotate(${i*30} 60 60)" opacity="0.88"/>`).join('')}
+                    </g>
+                    <circle cx="60" cy="60" r="34" fill="#fef08a" opacity="0.55"/>
+                    <circle cx="60" cy="60" r="27" fill="#facc15" stroke="#f59e0b" stroke-width="3"/>
+                    <circle cx="51" cy="51" r="8" fill="#fef9c3" opacity="0.72"/>
+                </svg>`;
+
+            const svgMoon = `
+                <svg width="96" height="96" viewBox="0 0 100 100" class="pointer-events-none" style="filter:drop-shadow(0 0 24px rgba(254,240,138,0.82));">
+                    <path d="M54,16 A34,34 0 1,0 84,64 A26,26 0 1,1 54,16 Z" fill="#fef08a" stroke="#facc15" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="38" cy="60" r="4.5" fill="#fde047" opacity="0.72"/>
+                    <circle cx="48" cy="70" r="3" fill="#facc15" opacity="0.58"/>
+                    <circle cx="31" cy="43" r="2.8" fill="#fef9c3" opacity="0.82"/>
+                </svg>`;
+
             const decorHtml = tod === 'night'
-                ? `<div class="absolute top-4 left-7 text-5xl sm:text-6xl pointer-events-none" style="filter:drop-shadow(0 0 22px #fde047)">🌙</div>
+                ? `<div class="absolute top-3 left-6 pointer-events-none">${svgMoon}</div>
                    ${[10,20,30,42,54,66,76,86,93].map((lx, i) => `<div class="absolute text-amber-100 text-base sm:text-lg pointer-events-none" style="left:${lx}%;top:${6 + (i % 3) * 8}%;animation:twinkle ${1.8 + (i % 4) * 0.55}s infinite ${i*0.2}s">✦</div>`).join('')}`
                 : tod === 'sunset'
                 ? `<div class="sunset-orb absolute top-14 left-12 pointer-events-none"></div>
-                   <div class="absolute top-6 text-4xl opacity-85 pointer-events-none" style="animation:cloudDrift 38s linear infinite">☁️</div>
-                   <div class="absolute top-12 text-3xl opacity-75 pointer-events-none" style="animation:cloudDrift 48s linear infinite -16s">☁️</div>
+                   <div class="absolute top-5 pointer-events-none" style="animation:cloudDrift 38s linear infinite">${svgCloud(128, 0.82, '#ffedd5', '#fdba74')}</div>
+                   <div class="absolute top-14 pointer-events-none" style="animation:cloudDrift 48s linear infinite -16s">${svgCloud(96, 0.72, '#fce7f3', '#f9a8d4')}</div>
                    ${[18,45,74,88].map((lx, i) => `<div class="absolute text-amber-100 text-sm pointer-events-none" style="left:${lx}%;top:${7 + (i % 2) * 8}%;animation:twinkle ${2.5 + i*0.4}s infinite">✦</div>`).join('')}`
-                : `<div class="absolute top-3 left-6 text-5xl sm:text-6xl pointer-events-none" style="filter:drop-shadow(0 0 22px #facc15);animation:spinSlow 36s linear infinite">☀️</div>
-                   <div class="absolute top-6 text-5xl opacity-90 pointer-events-none" style="animation:cloudDrift 34s linear infinite">☁️</div>
-                   <div class="absolute top-14 text-4xl opacity-80 pointer-events-none" style="animation:cloudDrift 46s linear infinite -18s">☁️</div>`;
+                : `<div class="absolute -top-6 -left-6 w-72 h-72 rounded-full pointer-events-none" style="background:radial-gradient(circle, rgba(254,249,195,0.42) 0%, rgba(254,249,195,0) 70%);"></div>
+                   <div class="absolute top-1 left-3 pointer-events-none">${svgSun}</div>
+                   <div class="absolute top-5 pointer-events-none" style="animation:cloudDrift 34s linear infinite">${svgCloud(140, 0.94)}</div>
+                   <div class="absolute top-16 pointer-events-none" style="animation:cloudDrift 46s linear infinite -18s">${svgCloud(102, 0.84)}</div>`;
 
             const mapSky = document.getElementById('mapSkyDecor');
             if (mapSky) mapSky.innerHTML = decorHtml;
@@ -1788,6 +1841,17 @@
         }
 
         // مؤثرات بصرية مبهرة (شرارات، كونفيتي، قطرات مطر، أوراق)
+        function spawnRippleRing(parentEl, xPct, yPct, color = '#4ade80') {
+            if (!parentEl) return;
+            const ring = document.createElement('div');
+            ring.className = 'ripple-ring';
+            ring.style.left = `${xPct}%`;
+            ring.style.top = `${yPct}%`;
+            ring.style.borderColor = color;
+            parentEl.appendChild(ring);
+            setTimeout(() => ring.remove(), 680);
+        }
+
         function burstSparkles(parentEl, xPct, yPct, emoji = '✨', count = 7) {
             if (!parentEl) return;
             for (let i = 0; i < count; i++) {
@@ -2157,7 +2221,7 @@
             const envSvg = document.createElement('div');
             envSvg.className = 'absolute inset-0 pointer-events-none z-0';
             envSvg.innerHTML = `
-                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="none">
+                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid slice">
                     <defs>
                         <pattern id="roomWallPat" width="44" height="44" patternUnits="userSpaceOnUse">
                             <rect x="0" y="0" width="22" height="44" fill="rgba(244,114,182,0.08)"/>
@@ -2248,6 +2312,7 @@
                 if (questProgress.doneIds.has(d.id)) return;
                 playFoley(d.foley || 'drop');
                 burstSparkles(stage, tgt.data.snapX, tgt.data.snapY, '💖', 8);
+                spawnRippleRing(stage, tgt.data.snapX, tgt.data.snapY, '#facc15');
 
                 // وضع العنصر فعليًا داخل الأثاث (فوق الوسادة / داخل الرف / داخل الإطار الذهبي)!
                 const placed = document.createElement('div');
@@ -2366,6 +2431,8 @@
                 if (questProgress.doneIds.has(d.id)) return;
                 playFoley(d.foley || 'pop');
                 burstSparkles(stage, tgt.data.x, tgt.data.y, '💖', 8);
+                spawnRippleRing(stage, tgt.data.x, tgt.data.y, '#4ade80');
+                tgt.el.classList.remove('joy-hop'); void tgt.el.offsetWidth; tgt.el.classList.add('joy-hop');
 
                 // إظهار العنصر مستقرًا بجانب الصديق/الهدف (لا يختفي!)
                 const off = d.rewardOffset || [24, 14];
@@ -2470,7 +2537,7 @@
             const gardenSvg = document.createElement('div');
             gardenSvg.className = 'absolute inset-0 pointer-events-none z-0';
             gardenSvg.innerHTML = `
-                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="none">
+                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid slice">
                     <!-- سياج خشبي بالخلف -->
                     <rect x="0" y="216" width="1000" height="12" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
                     ${Array.from({length: 18}, (_, i) => `<path d="M${i*58 + 12},200 L${i*58 + 21},186 L${i*58 + 30},200 L${i*58 + 30},262 L${i*58 + 12},262 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>`).join('')}
@@ -2520,6 +2587,7 @@
                         spawnRainShower(stage, 50, 38);
                     }
                     burstSparkles(stage, 50, 62, questProgress.growStep === 2 ? '🌻' : '💧', 8);
+                    spawnRippleRing(stage, 50, 64, questProgress.growStep === 2 ? '#facc15' : '#38bdf8');
                     questProgress.growStep++;
                     updateDots(3, questProgress.growStep);
                     speakArabic(step.doneSay, q.avatar);
@@ -2687,7 +2755,7 @@
             const streetSvg = document.createElement('div');
             streetSvg.className = 'absolute inset-0 pointer-events-none z-0';
             streetSvg.innerHTML = `
-                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="none">
+                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid slice">
                     <!-- قمر ونجوم -->
                     <circle cx="150" cy="78" r="32" fill="#fef08a"/>
                     <circle cx="164" cy="68" r="27" fill="#090d24"/>
@@ -3096,7 +3164,7 @@
                     ? 'linear-gradient(180deg, #4338ca 0%, #fb7185 32%, #fdba74 44%, #4ade80 45%, #16a34a 100%)'
                     : 'linear-gradient(180deg, #38bdf8 0%, #bae6fd 44%, #86efac 45%, #22c55e 100%)';
                 bg.innerHTML = `
-                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="none">
+                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice">
                         <defs>
                             <pattern id="sbGrass" width="64" height="48" patternUnits="userSpaceOnUse">
                                 <path d="M12,28 Q14,19 16,28 M16,28 Q19,18 21,28" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" opacity="0.24"/>
@@ -3129,7 +3197,7 @@
                     ? 'linear-gradient(180deg, #312e81 0%, #3730a3 54%, #78350f 55%, #451a03 100%)'
                     : 'linear-gradient(180deg, #fdf2f8 0%, #fce7f3 54%, #fde68a 55%, #d97706 100%)';
                 bg.innerHTML = `
-                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="none">
+                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice">
                         <defs>
                             <pattern id="wallStripe" width="44" height="44" patternUnits="userSpaceOnUse">
                                 <rect x="0" y="0" width="22" height="44" fill="${isNight ? 'rgba(255,255,255,0.04)' : 'rgba(244,114,182,0.08)'}"/>
@@ -3181,7 +3249,7 @@
                     ? 'linear-gradient(180deg, #6366f1 0%, #fb7185 28%, #fde68a 42%, #86efac 43%, #22c55e 100%)'
                     : 'linear-gradient(180deg, #0ea5e9 0%, #bae6fd 42%, #bef264 43%, #4ade80 100%)';
                 bg.innerHTML = `
-                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="none">
+                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice">
                         <defs>
                             <pattern id="gingham" width="48" height="48" patternUnits="userSpaceOnUse">
                                 <rect width="48" height="48" fill="#fff"/>
