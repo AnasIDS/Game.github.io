@@ -1284,17 +1284,34 @@
                 pinX: 18, pinY: 66,
                 preferGender: 'girl',
                 avatar: 'assets/stickers/sz_4_3.webp',
-                bg: 'assets/stories/sama_zeina/page_04.webp',
+                bg: 'assets/town/sandbox_park.webp',
                 intro: 'أَهْلًا! أَنَا زِينَةُ وَأُخْتِي سَمَا، تَسَاقَطَتْ وُرُودُ بَائِعَةِ الزُّهُورِ، هَيَّا نَجْمَعْهَا فِي السَّلَّةِ!',
-                taskHint: 'اِسْحَبِ الْوُرُودَ الثَّلَاثَ إِلَى سَلَّةِ الزُّهُورِ لِتَفْرَحَ الْخَالَةُ الطَّيِّبَةُ!',
+                taskHint: 'اِسْحَبِ الْوُرُودَ الثَّلَاثَ مِنَ الْأَرْضِ إِلَى السَّلَّةِ الْفَارِغَةِ!',
                 tactileType: 'match',
                 targets: [
-                    { id: 'basket', label: 'سَلَّةُ الْوُرُودِ', img: 'assets/stickers/sz_4_4.webp', x: 50, y: 66 }
+                    {
+                        id: 'basket',
+                        label: 'سَلَّةُ الْوُرُودِ',
+                        svg: `<svg viewBox="0 0 120 100" class="w-full h-full"><path d="M26 48 C26 10 94 10 94 48" fill="none" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/><path d="M26 48 C26 14 94 14 94 48" fill="none" stroke="#c68b59" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="49" rx="44" ry="12" fill="#5c3a1e" stroke="#8b5a2b" stroke-width="3"/><path d="M16 49 L26 88 Q60 97 94 88 L104 49 Q60 61 16 49 Z" fill="#d9a066" stroke="#7c4d25" stroke-width="3" stroke-linejoin="round"/><path d="M20 62 Q60 72 100 62 M23 75 Q60 85 97 75" fill="none" stroke="#a86d39" stroke-width="2.2"/><path d="M36 53 L40 90 M52 55 L53 92 M68 55 L67 92 M84 53 L80 90" fill="none" stroke="#a86d39" stroke-width="2"/><ellipse cx="60" cy="49" rx="44" ry="10" fill="none" stroke="#e8be8b" stroke-width="3.5"/></svg>`,
+                        x: 50, y: 42
+                    }
                 ],
                 draggables: [
-                    { id: 'f1', targetId: 'basket', label: 'وَرْدَةٌ حَمْرَاءُ', img: 'assets/stickers/sz_5_4.webp', x: 20, y: 27, foley: 'pop', rewardOffset: [-26, -24], doneSay: 'جَمَعْنَا الْوَرْدَةَ الْأُولَى فِي السَّلَّةِ!' },
-                    { id: 'f2', targetId: 'basket', label: 'زَهْرَةٌ زَاهِيَةٌ', img: 'assets/stickers/ok_5_3.webp', x: 50, y: 20, foley: 'pop', rewardOffset: [0, -34], doneSay: 'مَا أَجْمَلَ الزَّهْرَةَ الثَّانِيَةَ!' },
-                    { id: 'f3', targetId: 'basket', label: 'زَهْرَةٌ عَطِرَةٌ', img: 'assets/stickers/sp_6_2.webp', x: 80, y: 27, foley: 'chime', rewardOffset: [26, -24], doneSay: 'شُكْرًا يَا صِغَارِي! اِمْتَلَأَتْ سَلَّةُ الْوُرُودِ وَرَنَّتْ سَاعَةُ الْمَدِينَةِ!' }
+                    {
+                        id: 'f1', targetId: 'basket', label: 'وَرْدَةٌ حَمْرَاءُ',
+                        svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M40 42 Q38 62 32 74" fill="none" stroke="#2f855a" stroke-width="5" stroke-linecap="round"/><path d="M38 56 Q24 52 20 42 Q33 43 38 56 Z" fill="#48bb78" stroke="#276749" stroke-width="2"/><path d="M37 62 Q52 60 58 50 Q45 50 37 62 Z" fill="#38a169" stroke="#276749" stroke-width="2"/><circle cx="40" cy="28" r="17" fill="#e53e3e" stroke="#9b2c2c" stroke-width="2.5"/><path d="M31 24 C34 15 48 16 49 27 C49 35 37 38 33 31 C30 26 36 21 41 24 C44 26 43 30 39 30" fill="none" stroke="#feb2b2" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+                        x: 20, y: 76, foley: 'pop', rewardOffset: [-26, -18], doneSay: 'جَمَعْنَا الْوَرْدَةَ الْأُولَى فِي السَّلَّةِ!'
+                    },
+                    {
+                        id: 'f2', targetId: 'basket', label: 'زَهْرَةٌ زَاهِيَةٌ',
+                        img: 'assets/stickers/lp_4_1.webp',
+                        x: 50, y: 80, foley: 'pop', rewardOffset: [0, -24], doneSay: 'مَا أَجْمَلَ الزَّهْرَةَ الثَّانِيَةَ!'
+                    },
+                    {
+                        id: 'f3', targetId: 'basket', label: 'زَهْرَةٌ عَطِرَةٌ',
+                        svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M40 42 Q41 62 46 74" fill="none" stroke="#2f855a" stroke-width="5" stroke-linecap="round"/><path d="M42 58 Q56 54 60 44 Q47 45 42 58 Z" fill="#48bb78" stroke="#276749" stroke-width="2"/><path d="M40 44 C20 42 18 22 25 14 L33 24 L40 10 L47 24 L55 14 C62 22 60 42 40 44 Z" fill="#ed64a6" stroke="#97266d" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 24 Q40 34 47 24" fill="none" stroke="#fbb6ce" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                        x: 80, y: 76, foley: 'chime', rewardOffset: [26, -18], doneSay: 'شُكْرًا يَا صِغَارِي! اِمْتَلَأَتْ سَلَّةُ الْوُرُودِ وَرَنَّتْ سَاعَةُ الْمَدِينَةِ!'
+                    }
                 ],
                 choicePrompt: 'عِنْدَمَا نَرَى شَخْصًا كَبِيرًا يَحْمِلُ أَغْرَاضًا ثَقِيلَةً، كَيْفَ نَتَصَرَّفُ؟',
                 choices: [
@@ -2139,7 +2156,9 @@
                 reward.className = 'placed-reward pop-in';
                 reward.style.left = `calc(${tgt.data.x}% + ${off[0]}px)`;
                 reward.style.top = `calc(${tgt.data.y}% + ${off[1]}px)`;
-                reward.innerHTML = d.img
+                reward.innerHTML = d.svg
+                    ? `<div class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-md">${d.svg}</div>`
+                    : d.img
                     ? `<img src="${d.img}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-lg">`
                     : `<span class="text-3xl sm:text-4xl drop-shadow-md">${d.emoji}</span>`;
                 stage.appendChild(reward);
@@ -2169,8 +2188,12 @@
                 el.style.top = `${t.y}%`;
                 el.innerHTML = `
                     <div class="contact-shadow"></div>
-                    ${t.img ? `<img src="${t.img}" class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-lg breathe-soft">` : `<span class="text-5xl breathe-soft">${t.emoji}</span>`}
-                    <span class="bg-white/92 text-purple-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow -mt-1">${t.label}</span>
+                    ${t.svg
+                        ? `<div class="w-28 h-24 sm:w-32 sm:h-28 drop-shadow-lg breathe-soft">${t.svg}</div>`
+                        : t.img
+                        ? `<img src="${t.img}" class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-lg breathe-soft">`
+                        : `<span class="text-5xl breathe-soft">${t.emoji}</span>`}
+                    <span class="bg-white/95 text-purple-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow -mt-1">${t.label}</span>
                 `;
                 el.onclick = () => {
                     if (!questProgress.selectedDragId) return;
@@ -2192,8 +2215,12 @@
                 el.style.left = `${d.x}%`;
                 el.style.top = `${d.y}%`;
                 el.innerHTML = `
-                    ${d.img ? `<img src="${d.img}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">` : `<span class="text-4xl sm:text-5xl">${d.emoji}</span>`}
-                    <span class="bg-amber-100/95 border border-amber-300 text-purple-950 text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm mt-0.5">${d.label}</span>
+                    ${d.svg
+                        ? `<div class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md">${d.svg}</div>`
+                        : d.img
+                        ? `<img src="${d.img}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">`
+                        : `<span class="text-4xl sm:text-5xl">${d.emoji}</span>`}
+                    <span class="bg-amber-100/95 border border-amber-300 text-purple-950 text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm mt-0.5 whitespace-nowrap">${d.label}</span>
                 `;
                 stage.appendChild(el);
                 dragEls[d.id] = el;

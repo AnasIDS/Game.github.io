@@ -457,7 +457,7 @@
                     <span id="headerStoryIcon" class="text-2xl">🌟</span>
                     <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-purple-900 leading-tight">عالم القصص والألعاب</h1>
                 </button>
-                <span id="siteVersionBadge" dir="ltr" title="نسخة الموقع" class="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-200/80 whitespace-nowrap select-all">v1.1.2</span>
+                <span id="siteVersionBadge" dir="ltr" title="نسخة الموقع" class="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-200/80 whitespace-nowrap select-all">v1.1.4</span>
             </div>
 
             <!-- مبدّل ولد / بنت + الألعاب + الصوت -->
@@ -723,12 +723,12 @@
                 </div>
             </div>
 
-            <!-- منطقة اللعب الرئيسية: مشهد القصة + صينية الملصقات بجانب الصورة مباشرةً -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-start">
+            <!-- منطقة اللعب الرئيسية: مشهد القصة + صينية الملصقات بجانب الصورة مباشرةً بدون تمرير -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3.5 items-start">
 
-                <!-- 1. إطار مشهد القصة (بجانب الملصقات مباشرة على الآيباد عمودياً وأفقياً) -->
-                <div class="sm:col-span-8 lg:col-span-9 flex flex-col gap-3">
-                    <div id="storyFrame" class="story-frame w-full rounded-[1.75rem] border-4 border-white bg-amber-50 mx-auto" style="max-height: 68vh;">
+                <!-- 1. إطار مشهد القصة -->
+                <div class="order-1 sm:col-span-8 lg:col-span-9 min-w-0">
+                    <div id="storyFrame" class="story-frame w-full rounded-[1.5rem] sm:rounded-[1.75rem] border-4 border-white bg-amber-50 mx-auto" style="max-height: 62vh;">
                         <!-- خلفية المشهد (صورة مرسومة أو SVG) -->
                         <div id="sceneBackground" class="absolute inset-0 w-full h-full pointer-events-none"></div>
 
@@ -741,62 +741,24 @@
                             <span>اكتملت الصفحة!</span>
                         </div>
                     </div>
-
-                    <!-- بطاقة القصة المقروءة (تظهر بالكامل وتقرأ تلقائياً عند إكمال الملصقات) -->
-                    <div id="storyReaderCard" class="storybook-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3 transition-all">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="text-2xl">📖</span>
-                                <h3 id="readerHeading" class="font-title text-lg sm:text-xl text-purple-900">أكملي وضع الملصقات لتُقرأ القصة!</h3>
-                            </div>
-                            <div id="readerAudioControls" class="hidden flex items-center gap-2 flex-wrap">
-                                <button onclick="readCurrentPageStory()" class="btn-bubbly btn-teal text-white font-bold px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
-                                    <span>🔊</span>
-                                    <span>اقرئي القصة مرة أخرى</span>
-                                </button>
-                                <button onclick="openWordPracticeModal()" class="btn-bubbly btn-gold text-amber-950 font-extrabold px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
-                                    <span>✏️</span>
-                                    <span id="practiceWordBtnLabel">اكتبي كلمة الصفحة</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- نص القصة المشكّل مع التظليل كلمة بكلمة -->
-                        <div id="storyTextContainer" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-700 leading-loose bg-amber-50/55 rounded-2xl p-4 border border-amber-200/70 min-h-[5.5rem] flex flex-wrap items-center gap-y-1">
-                            <span class="text-slate-400 text-lg sm:text-xl font-bold">ضعي جميع الملصقات داخل الصورة لتتفتّح قصة هذه الصفحة! 🌸</span>
-                        </div>
-
-                        <!-- أزرار التنقل بين الصفحات -->
-                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                            <button id="prevPageBtn" onclick="goToPage(state.currentPageIdx - 1)" class="btn-bubbly bg-white border border-purple-200 text-purple-800 font-bold px-5 py-2.5 rounded-2xl text-base flex items-center gap-2">
-                                <span>➡️</span>
-                                <span>الصفحة السابقة</span>
-                            </button>
-
-                            <button id="nextPageBtn" onclick="goNextPageOrCelebrate()" class="btn-bubbly btn-pink text-white font-title px-7 py-3 rounded-2xl text-lg sm:text-xl flex items-center gap-2">
-                                <span id="nextPageBtnText">الصفحة التالية</span>
-                                <span>⬅️</span>
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
-                <!-- 2. صينية الملصقات الصغيرة بجانب الصورة مباشرة (تبقى مرئية أثناء السحب) -->
-                <div class="sm:col-span-4 lg:col-span-3 sm:sticky sm:top-4 storybook-card rounded-3xl p-2.5 sm:p-3 flex flex-col gap-2">
-                    <div class="flex items-center justify-between border-b border-amber-200/70 pb-1.5">
+                <!-- 2. صينية الملصقات بجانب الصورة مباشرة (ومباشرةً تحت الصورة على الهاتف قبل نص القصة!) -->
+                <div class="order-2 sm:col-span-4 lg:col-span-3 sm:row-span-2 sm:sticky sm:top-4 storybook-card rounded-2xl sm:rounded-3xl p-2 sm:p-3 flex flex-col gap-1.5 sm:gap-2">
+                    <div class="flex items-center justify-between border-b border-amber-200/70 pb-1">
                         <div>
-                            <h3 id="trayHeading" class="font-title text-sm sm:text-base text-pink-600 leading-tight">🏷️ ملصقات الصفحة</h3>
-                            <p id="traySubheading" class="text-[11px] text-slate-500 font-bold leading-snug">اسحبي الملصق إلى ظله في الصورة</p>
+                            <h3 id="trayHeading" class="font-title text-xs sm:text-base text-pink-600 leading-tight">🏷️ ملصقات الصفحة</h3>
+                            <p id="traySubheading" class="hidden sm:block text-[11px] text-slate-500 font-bold leading-snug">اسحبي الملصق إلى ظله في الصورة</p>
                         </div>
                     </div>
 
-                    <!-- شبكة الملصقات المدمجة والواضحة بجانب الصورة -->
-                    <div id="piecesTray" class="grid grid-cols-2 sm:grid-cols-1 xl:grid-cols-2 gap-2 sm:max-h-[62vh] sm:overflow-y-auto pl-0.5">
+                    <!-- شبكة الملصقات المدمجة: صف أفقي سريع على الهاتف بدون تمرير، وعمودية بجانب الصورة على الشاشات الأكبر -->
+                    <div id="piecesTray" class="flex sm:grid overflow-x-auto sm:overflow-x-visible gap-2 pb-1 sm:pb-0 sm:grid-cols-1 xl:grid-cols-2 sm:max-h-[62vh] sm:overflow-y-auto pl-0.5 [&>*]:shrink-0 sm:[&>*]:shrink [&>*]:min-w-[82px] sm:[&>*]:min-w-0">
                         <!-- يتم توليد الملصقات هنا -->
                     </div>
 
                     <!-- بطاقة كلمة الصفحة التعليمية -->
-                    <div class="mt-0.5 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-2.5 flex flex-col items-center text-center gap-2">
+                    <div class="hidden sm:flex mt-0.5 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-2.5 flex-col items-center text-center gap-2">
                         <div>
                             <span class="text-[11px] font-extrabold text-amber-800 block">🌟 كلمة هذه الصفحة</span>
                             <span id="pageKeywordDisplay" class="text-2xl font-black text-purple-900">قَصْر</span>
@@ -810,6 +772,44 @@
                                 <span>كتابة</span>
                             </button>
                         </div>
+                    </div>
+                </div>
+
+                <!-- 3. بطاقة القصة المقروءة (تحت الصورة مباشرةً بعد الملصقات على الهاتف) -->
+                <div id="storyReaderCard" class="order-3 sm:col-span-8 lg:col-span-9 storybook-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col gap-2.5 sm:gap-3 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl sm:text-2xl">📖</span>
+                            <h3 id="readerHeading" class="font-title text-base sm:text-xl text-purple-900">أكملي وضع الملصقات لتُقرأ القصة!</h3>
+                        </div>
+                        <div id="readerAudioControls" class="hidden flex items-center gap-2 flex-wrap">
+                            <button onclick="readCurrentPageStory()" class="btn-bubbly btn-teal text-white font-bold px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl text-xs sm:text-base flex items-center gap-1.5">
+                                <span>🔊</span>
+                                <span>اقرئي القصة مرة أخرى</span>
+                            </button>
+                            <button onclick="openWordPracticeModal()" class="btn-bubbly btn-gold text-amber-950 font-extrabold px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl text-xs sm:text-base flex items-center gap-1.5">
+                                <span>✏️</span>
+                                <span id="practiceWordBtnLabel">اكتبي كلمة الصفحة</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- نص القصة المشكّل مع التظليل كلمة بكلمة -->
+                    <div id="storyTextContainer" class="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-700 leading-loose bg-amber-50/55 rounded-2xl p-3 sm:p-4 border border-amber-200/70 min-h-[4.25rem] sm:min-h-[5.5rem] flex flex-wrap items-center gap-y-1">
+                        <span class="text-slate-400 text-base sm:text-xl font-bold">ضعي جميع الملصقات داخل الصورة لتتفتّح قصة هذه الصفحة! 🌸</span>
+                    </div>
+
+                    <!-- أزرار التنقل بين الصفحات -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 sm:pt-1">
+                        <button id="prevPageBtn" onclick="goToPage(state.currentPageIdx - 1)" class="btn-bubbly bg-white border border-purple-200 text-purple-800 font-bold px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-1.5">
+                            <span>➡️</span>
+                            <span>الصفحة السابقة</span>
+                        </button>
+
+                        <button id="nextPageBtn" onclick="goNextPageOrCelebrate()" class="btn-bubbly btn-pink text-white font-title px-5 py-2.5 sm:px-7 sm:py-3 rounded-2xl text-base sm:text-xl flex items-center gap-1.5">
+                            <span id="nextPageBtnText">الصفحة التالية</span>
+                            <span>⬅️</span>
+                        </button>
                     </div>
                 </div>
 
