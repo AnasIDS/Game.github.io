@@ -11,11 +11,14 @@ voice = json.loads((ROOT / "data/voice-extra-base.json").read_text(encoding="utf
 found = missing = 0
 with open(ROOT / "audio/new-lines.csv", encoding="utf-8-sig", newline="") as f:
     for row in csv.DictReader(f):
-        if not (ROOT / "audio/clips" / row["file"]).exists():
-            missing += 1
-            continue
-        found += 1
+        stem = row["file"][:-4]
         for g in ("boy", "girl") if row["child"] == "both" else (row["child"],):
-            voice[g][row["text"]] = row["file"][:-4]
+            # a boy or girl take (<name>_b.mp3, <name>_g.mp3) comes before the shared one
+            name = next((n for n in (f"{stem}_{g[0]}", stem) if (ROOT / "audio/clips" / f"{n}.mp3").exists()), None)
+            if name:
+                found += 1
+                voice[g][row["text"]] = name
+            else:
+                missing += 1
 (ROOT / "assets/me/voice-extra.js").write_text("/* made by scripts/link_new_audio.py: spoken text -> audio/clips/<name>.mp3 */\nwindow.EXTRA_VOICE=" + json.dumps(voice, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
-print(f"{found} new lines connected, {missing} still to record")
+print(f"{found} recordings connected, {missing} still to record")
