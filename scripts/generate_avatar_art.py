@@ -26,7 +26,7 @@ def paint(name, prompt, refs):
     try:
         res = json.load(urllib.request.urlopen(req, timeout=180))
     except urllib.error.HTTPError as e:
-        print(name, "HTTP", e.code, e.read().decode()[:300]); return None
+        print(name, "HTTP", e.code, e.read().decode()[:2500]); return None
     for part in res.get("candidates", [{}])[0].get("content", {}).get("parts", []):
         if "inlineData" in part:
             f = out / f"{name}.png"; f.write_bytes(base64.b64decode(part["inlineData"]["data"])); print("made", f); return f
