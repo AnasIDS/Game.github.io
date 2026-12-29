@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>حَيُّ الْخَيْرِ: مُغَامَرَاتُ الْأَصْدِقَاءِ 🏡✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Marhey:wght@600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ec4899;
+            --accent-2: #8b5cf6;
+            --accent-soft: #fdf2f8;
+            --bg-top: #fef3c7;
+            --bg-mid: #fce7f3;
+            --bg-bot: #e0f2fe;
+        }
+        body[data-gender="boy"] {
+            --accent: #0284c7;
+            --accent-2: #0d9488;
+            --accent-soft: #eff6ff;
+            --bg-top: #e0f2fe;
+            --bg-mid: #ccfbf1;
+            --bg-bot: #fef9c3;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        img {
+            -webkit-user-drag: none;
+            user-drag: none;
+            pointer-events: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .font-title { font-family: 'Marhey', 'Tajawal', cursive; }
+        .btn-bubbly {
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.14);
+            cursor: pointer;
+        }
+        .btn-bubbly:active {
+            transform: translateY(3px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.14);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 3px solid rgba(255, 255, 255, 0.96);
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.10);
+        }
+
+        /* Living Map Stage */
+        .town-map-stage {
+            position: relative;
+            width: 100%;
+            min-height: 540px;
+            height: min(68dvh, 620px);
+            border-radius: 2rem;
+            overflow: hidden;
+            touch-action: none;
+            border: 4px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14);
+            transition: background 0.7s ease;
+        }
+        .town-map-stage.sky-day {
+            background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 38%, #dcfce7 39%, #86efac 68%, #4ade80 100%);
+        }
+        .town-map-stage.sky-night {
+            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 38%, #14532d 39%, #166534 72%, #15803d 100%);
+        }
+
+        /* Animated map elements */
+        @keyframes floatBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes cloudDrift {
+            0% { transform: translateX(-12%); }
+            100% { transform: translateX(112%); }
+        }
+        @keyframes tramRide {
+            0% { left: -16%; }
+            100% { left: 108%; }
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
+        @keyframes wiggleNo {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px) rotate(-2deg); }
+            75% { transform: translateX(7px) rotate(2deg); }
+        }
+        @keyframes popCelebrate {
+            0% { transform: scale(0.7); opacity: 0; }
+            60% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+            70% { box-shadow: 0 0 0 16px rgba(250, 204, 21, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+        }
+        .bob-soft { animation: floatBob 3.2s ease-in-out infinite; }
+        .wiggle-no { animation: wiggleNo 0.36s ease; }
+        .pop-in { animation: popCelebrate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+        .map-pin {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 20;
+        }
+        .map-pin:hover, .map-pin:active {
+            transform: translate(-50%, -54%) scale(1.07);
+            z-index: 30;
+        }
+        .map-pin-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid #fff;
+            border-radius: 1.4rem;
+            padding: 0.45rem 0.7rem;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 118px;
+        }
+        .map-pin.featured .map-pin-card {
+            border-color: #facc15;
+            animation: pulseRing 2.2s infinite;
+        }
+        .map-pin.completed .map-pin-card {
+            border-color: #22c55e;
+            background: linear-gradient(180deg, #f0fdf4, #ffffff);
+        }
+
+        /* Interactive Quest Stage */
+        .quest-stage {
+            position: relative;
+            width: 100%;
+            height: min(56dvh, 470px);
+            min-height: 320px;
+            border-radius: 1.75rem;
+            overflow: hidden;
+            touch-action: none;
+            border: 4px solid #fff;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+            background-size: cover;
+            background-position: center;
+        }
+        .drop-target {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            border-radius: 9999px;
+            border: 3px dashed rgba(255, 255, 255, 0.92);
+            background: rgba(250, 204, 21, 0.28);
+            box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .drop-target.hot {
+            transform: translate(-50%, -50%) scale(1.14);
+            background: rgba(34, 197, 94, 0.35);
+            border-color: #4ade80;
+        }
+        .drag-item {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.16s ease, filter 0.16s ease;
+            z-index: 25;
+        }
+        .drag-item.dragging {
+            cursor: grabbing;
+            z-index: 60;
+            filter: drop-shadow(0 14px 20px rgba(15, 23, 42, 0.32));
+            transition: none;
+        }
+        .speech-word {
+            display: inline-block;
+            padding: 0.04rem 0.22rem;
+            border-radius: 0.45rem;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+        .speech-word.active-word {
+            background: #fde047;
+            color: #581c87;
+            transform: scale(1.08);
+            font-weight: 900;
+        }
+
+        /* Sandbox Stage */
+        .sandbox-stage {
+            position: relative;
+            width: 100%;
+            height: min(56dvh, 490px);
+            min-height: 340px;
+            border-radius: 2rem;
+            overflow: hidden;
+            touch-action: none;
+            border: 4px solid #fff;
+            box-shadow: 0 16px 38px rgba(15, 23, 42, 0.14);
+            transition: background 0.7s ease;
+        }
+        .sandbox-stage.sky-day {
+            background: linear-gradient(180deg, #93c5fd 0%, #dbeafe 44%, #bbf7d0 45%, #4ade80 100%);
+        }
+        .sandbox-stage.sky-night {
+            background: linear-gradient(180deg, #0f172a 0%, #312e81 44%, #14532d 45%, #166534 100%);
+        }
+        .sandbox-item {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            touch-action: none;
+            cursor: grab;
+            z-index: 20;
+            transition: filter 0.2s ease;
+        }
+        .sandbox-item.dragging {
+            cursor: grabbing;
+            z-index: 70;
+            filter: drop-shadow(0 14px 22px rgba(15, 23, 42, 0.35));
+        }
+        .lantern-glow {
+            filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.95));
+        }
+        .sparkle-burst {
+            position: absolute;
+            pointer-events: none;
+            font-size: 1.6rem;
+            z-index: 80;
+            animation: burstUp 0.9s ease-out forwards;
+        }
+        @keyframes burstUp {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+            100% { opacity: 0; transform: translate(-50%, -140%) scale(1.35); }
+        }
+    </style>
+</head>
+<body data-gender="girl">
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-40 px-3 sm:px-5 pt-2.5 pb-1.5">
+        <div class="max-w-6xl mx-auto glass-card rounded-3xl px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <a href="index.html" class="btn-bubbly bg-white border-2 border-slate-200 text-slate-700 font-extrabold px-3 py-1.5 rounded-2xl text-xs sm:text-sm no-underline flex items-center gap-1">
+                    <span>🏠</span><span class="hidden sm:inline">الرئيسية</span>
+                </a>
+                <a href="cooking.html" class="btn-bubbly bg-amber-100 border-2 border-amber-300 text-amber-950 font-extrabold px-3 py-1.5 rounded-2xl text-xs sm:text-sm no-underline flex items-center gap-1">
+                    <span>🍳</span><span class="hidden md:inline">المطبخ</span>
+                </a>
+                <div>
+                    <h1 class="font-title text-lg sm:text-xl text-purple-900 leading-tight m-0">🏡 حَيُّ الْخَيْرِ</h1>
+                    <p id="topSubtitle" class="text-[11px] sm:text-xs font-bold text-slate-500 m-0">مُغَامَرَاتُ الْأَصْدِقَاءِ وَالْقِيَمِ</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- نجوم الخير -->
+                <div class="bg-amber-50 border-2 border-amber-300 px-3 py-1 rounded-2xl flex items-center gap-1.5 font-black text-amber-900 text-xs sm:text-sm">
+                    <span>⭐</span>
+                    <span id="starsCounter">0 / 6</span>
+                </div>
+
+                <!-- تبديل النهار والليل -->
+                <button id="skyToggleBtn" onclick="toggleDayNight()" class="btn-bubbly bg-sky-100 border-2 border-sky-300 text-sky-900 font-extrabold px-3 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
+                    <span id="skyIcon">☀️</span>
+                    <span id="skyLabel" class="hidden sm:inline">نَهَارٌ</span>
+                </button>
+
+                <!-- ساحتي التفاعلية -->
+                <button id="openSandboxBtn" onclick="openSandboxView()" class="btn-bubbly bg-emerald-500 text-white font-extrabold px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>🌳</span>
+                    <span>سَاحَتِي</span>
+                </button>
+
+                <!-- مبدل ولد / بنت -->
+                <div class="bg-white border-2 border-slate-200 p-0.5 rounded-2xl flex items-center gap-1">
+                    <button id="btnBoy" onclick="setGender('boy')" class="px-2.5 py-1 rounded-xl text-xs font-black transition">👦 ولد</button>
+                    <button id="btnGirl" onclick="setGender('girl')" class="px-2.5 py-1 rounded-xl text-xs font-black transition">👧 بنت</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط الحوار الصوتي الموحد مع تظليل الكلمات -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 mt-1.5">
+        <div class="glass-card rounded-3xl px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <img id="speakerAvatar" src="assets/stickers/sz_1_1.webp" alt="المتحدث" class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0 rounded-2xl bg-amber-50 border-2 border-amber-200 p-1">
+                <div id="dialogueText" class="text-sm sm:text-lg font-extrabold text-slate-800 leading-relaxed flex-1">
+                    أَهْلًا بِكِ فِي حَيِّ الْخَيْرِ! اِخْتَارِي مَكَانًا عَلَى الْخَرِيطَةِ لِنُسَاعِدَ أَصْدِقَاءَنَا!
+                </div>
+            </div>
+            <button onclick="replayLastSpeech()" class="btn-bubbly shrink-0 bg-purple-600 text-white font-bold px-3.5 py-2 rounded-2xl text-sm flex items-center gap-1">
+                <span>🔊</span><span class="hidden sm:inline">أَعِدْ</span>
+            </button>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto px-3 sm:px-5 py-3">
+        <!-- ============ 1. خريطة حي الخير التفاعلية ============ -->
+        <section id="mapView" class="flex flex-col gap-3">
+            <div id="townMapStage" class="town-map-stage sky-day">
+                <!-- سماء: شمس أو قمر + نجوم + سحب -->
+                <div id="mapSkyDecor" class="absolute inset-0 pointer-events-none"></div>
+
+                <!-- طرق ومنعطفات الحي (SVG) -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 600" preserveAspectRatio="none">
+                    <!-- تلال خضراء ناعمة -->
+                    <path d="M0,255 Q220,195 480,245 T1000,230 L1000,600 L0,600 Z" fill="rgba(255,255,255,0.14)" />
+                    <!-- طريق متعرج دافئ -->
+                    <path d="M-20,415 C180,360 300,505 510,430 C720,355 830,490 1030,425" fill="none" stroke="#fef3c7" stroke-width="52" stroke-linecap="round" opacity="0.92" />
+                    <path d="M-20,415 C180,360 300,505 510,430 C720,355 830,490 1030,425" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="18 18" opacity="0.55" />
+                    <!-- ممر الحديقة العلوي -->
+                    <path d="M180,365 Q480,275 800,355" fill="none" stroke="#fde68a" stroke-width="24" stroke-linecap="round" opacity="0.72" />
+                </svg>
+
+                <!-- الترام الأحمر المتحرك -->
+                <div id="mapTram" class="absolute bottom-[13%] w-24 sm:w-28 pointer-events-none z-10" style="animation: tramRide 26s linear infinite;">
+                    <img src="assets/stickers/sz_2_4.webp" alt="الترام" class="w-full h-auto drop-shadow-md">
+                </div>
+
+                <!-- 6 مواقع تفاعلية على الخريطة -->
+                <div id="mapPinsLayer" class="absolute inset-0"></div>
+            </div>
+
+            <!-- شريط سريع للأصدقاء والوصول السريع -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="questCardsRow"></div>
+        </section>
+
+        <!-- ============ 2. شاشة المغامرة التفاعلية ============ -->
+        <section id="questView" class="hidden flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <button onclick="backToMap()" class="btn-bubbly bg-white border-2 border-slate-200 text-slate-700 font-extrabold px-4 py-2 rounded-2xl text-sm flex items-center gap-1.5">
+                    <span>🗺️</span><span>الْعَوْدَةُ لِلْخَرِيطَةِ</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="questTitleBadge" class="bg-white/95 border-2 border-purple-200 text-purple-900 font-title text-base sm:text-lg px-4 py-1.5 rounded-2xl shadow-sm"></span>
+                    <span id="questStepBadge" class="bg-amber-100 border-2 border-amber-300 text-amber-950 font-black text-xs sm:text-sm px-3 py-1.5 rounded-2xl">1 / 3</span>
+                </div>
+            </div>
+
+            <!-- مسرح المهمة اللمسي -->
+            <div id="questStage" class="quest-stage"></div>
+
+            <!-- لوحة الخيارات / تركيب الجملة / الاحتفال أسفل المسرح -->
+            <div id="questControlPanel" class="glass-card rounded-3xl p-4 flex flex-col items-center gap-3 min-h-[120px]"></div>
+        </section>
+
+        <!-- ============ 3. ساحتي التفاعلية (ملعب حر بأسلوب توكا بوكا وبوك بوك) ============ -->
+        <section id="sandboxView" class="hidden flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <button onclick="backToMap()" class="btn-bubbly bg-white border-2 border-slate-200 text-slate-700 font-extrabold px-4 py-2 rounded-2xl text-sm flex items-center gap-1.5">
+                    <span>🗺️</span><span>خَرِيطَةُ الْحَيِّ</span>
+                </button>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="bg-emerald-50 border-2 border-emerald-300 text-emerald-900 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-2xl">
+                        ✨ اِسْحَبِ الْعَنَاصِرَ وَجَرِّبِ الْمُفَاجَآتِ (الْمِرَشُّ ← الْبُرْعُمُ، الْمَاءُ ← الْقِطَّةُ، الْوَرْدَةُ ← الْأَصْدِقَاءُ)
+                    </span>
+                    <button onclick="resetSandbox()" class="btn-bubbly bg-rose-50 border-2 border-rose-200 text-rose-700 font-extrabold px-3 py-1.5 rounded-2xl text-xs sm:text-sm">
+                        🧹 تَرْتِيبٌ جَدِيدٌ
+                    </button>
+                </div>
+            </div>
+
+            <div id="sandboxStage" class="sandbox-stage sky-day">
+                <div id="sandboxSkyDecor" class="absolute inset-0 pointer-events-none"></div>
+                <div id="sandboxItemsLayer" class="absolute inset-0"></div>
+                <!-- بطاقة الكلمة المنطوقة -->
+                <div id="sandboxWordToast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-white/95 border-3 border-amber-300 text-purple-900 font-title text-xl sm:text-2xl px-5 py-1.5 rounded-full shadow-lg z-40"></div>
+            </div>
+
+            <!-- صينية العناصر المفتوحة -->
+            <div class="glass-card rounded-3xl p-3">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="font-extrabold text-sm text-purple-900">🎒 صُنْدُوقُ أَصْدِقَائِي وَأَلْعَابِي (اِضْغَطْ لِلْإِضَافَةِ)</span>
+                    <span id="sandboxUnlockedCount" class="text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                </div>
+                <div id="sandboxTray" class="flex items-center gap-2.5 overflow-x-auto pb-1"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ============================================================
+        // 1. الصوت الفصيح المعتمد حصريًا على ElevenLabs + Web Audio Foley
+        // ============================================================
+        let studioManifest = null;
+        let activeAudio = null;
+        let activeWordRaf = null;
+        let speechSeq = 0;
+        let lastSpokenText = '';
+        let audioCtx = null;
+
+        function getGender() {
+            return (localStorage.getItem('child_gender') || 'girl') === 'boy' ? 'boy' : 'girl';
+        }
+        function isBoy() { return getGender() === 'boy'; }
+
+        function normSpeechKey(s) {
+            return String(s || '').trim().replace(/\s+/g, ' ');
+        }
+
+        async function loadStudioManifest() {
+            try {
+                const res = await fetch('./audio/manifest.json?v=el4', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.clips) studioManifest = data;
+            } catch (e) {
+                console.warn('Manifest load error:', e);
+            }
+        }
+
+        function stopSpeech() {
+            speechSeq++;
+            if (activeWordRaf) { cancelAnimationFrame(activeWordRaf); activeWordRaf = null; }
+            if (activeAudio) {
+                try { activeAudio.pause(); activeAudio.src = ''; } catch (_) {}
+                activeAudio = null;
+            }
+        }
+
+        function renderDialogueText(text) {
+            const box = document.getElementById('dialogueText');
+            if (!box) return;
+            const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+            box.innerHTML = words.map((w, i) => `<span class="speech-word" data-w="${i}">${w}</span>`).join(' ');
+        }
+
+        function speakArabic(text, avatarSrc = null) {
+            if (!text) return;
+            lastSpokenText = text;
+            if (avatarSrc) {
+                const av = document.getElementById('speakerAvatar');
+                if (av) av.src = avatarSrc;
+            }
+            renderDialogueText(text);
+            stopSpeech();
+            const mySeq = speechSeq;
+            const gKey = getGender();
+            const key = normSpeechKey(text);
+            const clip = studioManifest
+                ? ((studioManifest.clipsByGender && studioManifest.clipsByGender[gKey] && studioManifest.clipsByGender[gKey][key])
+                    || (studioManifest.clips && studioManifest.clips[key]))
+                : null;
+            if (!clip || !clip.file) return;
+
+            try {
+                const audio = new Audio('./' + clip.file);
+                audio.preload = 'auto';
+                activeAudio = audio;
+                const rawWords = Array.isArray(clip.words)
+                    ? clip.words.filter((w, i) => !(i === 0 && /^\[[a-zA-Z\s_-]+\]$/.test((w.text || '').trim())))
+                    : [];
+                const wordEls = document.querySelectorAll('#dialogueText .speech-word');
+                const tick = () => {
+                    if (mySeq !== speechSeq || activeAudio !== audio) return;
+                    const t = audio.currentTime || 0;
+                    if (rawWords.length && wordEls.length) {
+                        let wIdx = -1;
+                        for (let i = 0; i < rawWords.length; i++) {
+                            if (t >= rawWords[i].start - 0.03 && t <= rawWords[i].end + 0.08) { wIdx = i; break; }
+                        }
+                        wordEls.forEach(el => el.classList.remove('active-word'));
+                        if (wIdx >= 0) {
+                            const mapped = Math.min(wordEls.length - 1, Math.round((wIdx / Math.max(1, rawWords.length - 1)) * (wordEls.length - 1)));
+                            if (wordEls[mapped]) wordEls[mapped].classList.add('active-word');
+                        }
+                    }
+                    if (!audio.paused && !audio.ended) {
+                        activeWordRaf = requestAnimationFrame(tick);
+                    }
+                };
+                audio.onplay = () => { activeWordRaf = requestAnimationFrame(tick); };
+                audio.onended = () => {
+                    wordEls.forEach(el => el.classList.remove('active-word'));
+                    if (activeAudio === audio) activeAudio = null;
+                };
+                audio.play().catch(() => {});
+            } catch (_) {}
+        }
+
+        function replayLastSpeech() {
+            playFoley('pop');
+            if (lastSpokenText) speakArabic(lastSpokenText);
+        }
+
+        // أصوات فولي لطيفة بأسلوب Pok Pok (Web Audio API بدون ملفات إضافية)
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+        function playFoley(kind) {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            if (kind === 'pop') {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = 'sine'; o.frequency.setValueAtTime(420, now); o.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+                g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.12);
+            } else if (kind === 'chime') {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.08);
+                    g.gain.setValueAtTime(0.12, now + i * 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.32);
+                    o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.35);
+                });
+            } else if (kind === 'water') {
+                [360, 480, 620, 540].forEach((f, i) => {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.07);
+                    o.frequency.exponentialRampToValueAtTime(f * 1.45, now + i * 0.07 + 0.06);
+                    g.gain.setValueAtTime(0.09, now + i * 0.07); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.08);
+                    o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.09);
+                });
+            } else if (kind === 'chirp') {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = 'sine'; o.frequency.setValueAtTime(1400, now); o.frequency.exponentialRampToValueAtTime(2200, now + 0.08);
+                o.frequency.exponentialRampToValueAtTime(1600, now + 0.16);
+                g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.2);
+            } else if (kind === 'nudge') {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = 'sine'; o.frequency.setValueAtTime(280, now); o.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+                g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.2);
+            }
+        }
+
+        // ============================================================
+        // 2. بيانات المغامرات الـ 6 (نصوص عربية فصحى بالتشكيل الكامل)
+        // ============================================================
+        const TOWN_UI_PHRASES = {
+            welcomeBoy: 'أَهْلًا بِكَ يَا بَطَلَ الْخَيْرِ فِي حَيِّ الْخَيْرِ! اِخْتَرْ مَكَانًا عَلَى الْخَرِيطَةِ لِنُسَاعِدَ أَصْدِقَاءَنَا!',
+            welcomeGirl: 'أَهْلًا بِكِ يَا بَطَلَةَ الْخَيْرِ فِي حَيِّ الْخَيْرِ! اِخْتَارِي مَكَانًا عَلَى الْخَرِيطَةِ لِنُسَاعِدَ أَصْدِقَاءَنَا!',
+            genderBoy: 'أَهْلًا بِكَ يَا بَطَلَ الْخَيْرِ! تَمَّ تَفْعِيلُ وَضْعِ الْبَطَلِ فِي حَيِّ الْخَيْرِ.',
+            genderGirl: 'أَهْلًا بِكِ يَا بَطَلَةَ الْخَيْرِ! تَمَّ تَفْعِيلُ وَضْعِ الْبَطَلَةِ فِي حَيِّ الْخَيْرِ.',
+            dayMode: 'أَشْرَقَتِ الشَّمْسُ الدَّافِئَةُ عَلَى حَيِّ الْخَيْرِ!',
+            nightMode: 'أَطَلَّ الْقَمَرُ الْجَمِيلُ وَأَضَاءَتْ فَوَانِيسُ الْحَيِّ!',
+            sandboxBoy: 'مَرْحَبًا بِكَ فِي سَاحَتِكَ التَّفَاعُلِيَّةِ! رَتِّبْ أَصْدِقَاءَكَ وَأَلْعَابَكَ كَمَا تُحِبُّ!',
+            sandboxGirl: 'مَرْحَبًا بِكِ فِي سَاحَتِكِ التَّفَاعُلِيَّةِ! رَتِّبِي أَصْدِقَاءَكِ وَأَلْعَابَكِ كَمَا تُحِبِّينَ!',
+            gentleRetryBoy: 'قَرِيبٌ جِدًّا يَا بَطَلُ! هَيَّا نُفَكِّرْ فِي الْخِيَارِ الْأَلْطَفِ مَعًا.',
+            gentleRetryGirl: 'قَرِيبٌ جِدًّا يَا بَطَلَةُ! هَيَّا نُفَكِّرْ فِي الْخِيَارِ الْأَلْطَفِ مَعًا.',
+            wordRetryBoy: 'حَاوِلْ تَرْتِيبَ الْكَلِمَاتِ بِشَكْلٍ صَحِيحٍ يَا بَطَلُ!',
+            wordRetryGirl: 'حَاوِلِي تَرْتِيبَ الْكَلِمَاتِ بِشَكْلٍ صَحِيحٍ يَا بَطَلَةُ!',
+            comboBloom: 'يَا لَجَمَالِ الصَّبْرِ! أَزْهَرَتْ زَهْرَةُ الشَّمْسِ الْكَبِيرَةُ!',
+            comboPet: 'مَا أَجْمَلَ الرِّفْقَ بِالْحَيَوَانِ! يَشْعُرُ صَدِيقُنَا الصَّغِيرُ بِالسَّعَادَةِ!',
+            comboGiftBoy: 'شُكْرًا لَكَ يَا صَدِيقِي الْكَرِيمَ! هَدِيَّتُكَ أَسْعَدَتْنَا كَثِيرًا!',
+            comboGiftGirl: 'شُكْرًا لَكِ يَا صَدِيقَتِي الْكَرِيمَةَ! هَدِيَّتُكِ أَسْعَدَتْنَا كَثِيرًا!'
+        };
+
+        const QUESTS = [
+            {
+                id: 'animal_care',
+                title: 'عِيَادَةُ الرِّفْقِ بِالْحَيَوَانِ',
+                valueBadge: '🐰 الرَّحْمَةُ وَالرِّفْقُ',
+                pinX: 20, pinY: 36,
+                preferGender: 'girl',
+                avatar: 'assets/stickers/sh_1_1.webp',
+                bg: 'assets/stories/sama_hala_kindness/page_01.webp',
+                intro: 'السَّلَامُ عَلَيْكُمْ! أَنَا سَمَا وَمَعِي هَالَةُ، هَيَّا نَعْتَنِي بِالْأَرْنَبِ وَالْعُصْفُورِ وَالْقِطَّةِ بِرِفْقٍ!',
+                taskHint: 'اِسْحَبْ كُلَّ أَدَاةٍ لَطِيفَةٍ إِلَى الصَّدِيقِ الصَّغِيرِ الَّذِي يَحْتَاجُهَا!',
+                tactileType: 'match',
+                targets: [
+                    { id: 'bunny', label: 'الْأَرْنَبُ', img: 'assets/stickers/sh_2_1.webp', x: 24, y: 66 },
+                    { id: 'bird', label: 'الْعُصْفُورُ', img: 'assets/stickers/sh_4_1.webp', x: 52, y: 46 },
+                    { id: 'kitten', label: 'الْقِطَّةُ', img: 'assets/stickers/ok_3_2.webp', x: 78, y: 68 }
+                ],
+                draggables: [
+                    { id: 'd_band', targetId: 'bunny', label: 'ضِمَادَةٌ', emoji: '🩹', x: 22, y: 24, foley: 'pop', doneSay: 'أَحْسَنْتُمْ! رَبَطْنَا قَدَمَ الْأَرْنَبِ بِلُطْفٍ فَفَرِحَ كَثِيرًا!' },
+                    { id: 'd_seed', targetId: 'bird', label: 'حُبُوبٌ', img: 'assets/stickers/sh_5_4.webp', x: 50, y: 20, foley: 'chirp', doneSay: 'تَغْرِيدٌ جَمِيلٌ! شَبِعَ الْعُصْفُورُ الصَّغِيرُ وَشَكَرَنَا!' },
+                    { id: 'd_water', targetId: 'kitten', label: 'الْمَاءُ', img: 'assets/stickers/ok_3_4.webp', x: 78, y: 24, foley: 'water', doneSay: 'رَائِعٌ! شَرِبَتِ الْقِطَّةُ الْمَاءَ الْعَذْبَ بِسَعَادَةٍ!' }
+                ],
+                choicePrompt: 'إِذَا رَأَيْنَا عُصْفُورًا صَغِيرًا عَطْشَانًا فِي الْحَدِيقَةِ، مَاذَا نَفْعَلُ؟',
+                choices: [
+                    { good: true, icon: '💧', text: 'نَضَعُ لَهُ وِعَاءَ مَاءٍ نَظِيفٍ بِلُطْفٍ.' },
+                    { good: false, icon: '🏃', text: 'نَتْرُكُهُ وَنَجْرِي بَعِيدًا عَنْهُ.' }
+                ],
+                choiceBravo: 'نَعَمْ! الرَّحْمَةُ بِالْحَيَوَانِ تُفْرِحُ قُلُوبَنَا وَيُحِبُّهَا اللَّهُ.',
+                sentencePrompt: 'الْآنَ نُرَكِّبُ جُمْلَةَ الْخَيْرِ بِتَرْتِيبٍ صَحِيحٍ!',
+                sentenceWords: ['أَرْحَمُ', 'الْحَيَوَانَ', 'بِرِفْقٍ'],
+                sentenceFull: 'أَرْحَمُ الْحَيَوَانَ بِرِفْقٍ!',
+                unlockIds: ['bunny', 'bird']
+            },
+            {
+                id: 'patience_garden',
+                title: 'حَدِيقَةُ الصَّبْرِ وَالنَّمَاءِ',
+                valueBadge: '🌱 الصَّبْرُ وَالْعَطَاءُ',
+                pinX: 49, pinY: 28,
+                preferGender: 'girl',
+                avatar: 'assets/stickers/lp_1_1.webp',
+                bg: 'assets/stories/layla_patience/page_01.webp',
+                intro: 'مَرْحَبًا! أَنَا لَيْلَى، هَيَّا نَزْرَعْ بَذْرَةَ زَهْرَةِ الشَّمْسِ وَنَسْقِهَا بِصَبْرٍ حَتَّى تَكْبُرَ!',
+                taskHint: 'اِسْحَبِ الْبَذْرَةَ، ثُمَّ الْمِرَشَّ، ثُمَّ الشَّمْسَ الدَّافِئَةَ فَوْقَ التُّرْبَةِ!',
+                tactileType: 'grow',
+                steps: [
+                    { id: 'seed', label: 'الْبَذْرَةُ', emoji: '🌰', foley: 'pop', doneSay: 'وَضَعْنَا الْبَذْرَةَ فِي التُّرْبَةِ الدَّافِئَةِ! الْآنَ نَسْقِيهَا بِالْمِرَشِّ.' },
+                    { id: 'water', label: 'الْمِرَشُّ', img: 'assets/stickers/ok_7_4.webp', foley: 'water', doneSay: 'نَبَتَ بُرْعُمٌ أَخْضَرُ جَمِيلٌ! الْآنَ نَجْلِبُ أَشِعَّةَ الشَّمْسِ الدَّافِئَةِ.' },
+                    { id: 'sun', label: 'الشَّمْسُ', emoji: '☀️', foley: 'chime', doneSay: 'مَا شَاءَ اللَّهُ! تَفَتَّحَتْ زَهْرَةُ الشَّمْسِ وَأَقْبَلَتِ الْفَرَاشَةُ!' }
+                ],
+                choicePrompt: 'إِذَا لَمْ تَكْبُرِ النَّبْتَةُ فِي الْيَوْمِ الْأَوَّلِ، مَاذَا نَفْعَلُ؟',
+                choices: [
+                    { good: true, icon: '🌱', text: 'نَصْبِرُ وَنَسْقِيهَا كُلَّ يَوْمٍ بِعِنَايَةٍ.' },
+                    { good: false, icon: '😔', text: 'نَغْضَبُ وَنَقْطَعُ النَّبْتَةَ الصَّغِيرَةَ.' }
+                ],
+                choiceBravo: 'صَحِيحٌ! الصَّبْرُ وَالْمُثَابَرَةُ يُثْمِرَانِ خَيْرًا كَثِيرًا.',
+                sentencePrompt: 'الْآنَ نُرَكِّبُ جُمْلَةَ الْخَيْرِ بِتَرْتِيبٍ صَحِيحٍ!',
+                sentenceWords: ['أَزْرَعُ', 'زَهْرَةَ', 'الشَّمْسِ'],
+                sentenceFull: 'أَزْرَعُ زَهْرَةَ الشَّمْسِ!',
+                unlockIds: ['layla', 'sunflower']
+            },
+            {
+                id: 'honesty_detective',
+                title: 'مُحَقِّقُ الْأَمَانَةِ',
+                valueBadge: '🌟 الصِّدْقُ وَالْأَمَانَةُ',
+                pinX: 79, pinY: 36,
+                preferGender: 'boy',
+                avatar: 'assets/stickers/yh_6_1.webp',
+                bg: 'assets/stories/yusuf_honesty/page_06.webp',
+                intro: 'السَّلَامُ عَلَيْكُمْ! أَنَا يُوسُفُ وَمَعِي زَيْدٌ، وَجَدْنَا أَمَانَاتٍ مَفْقُودَةً فِي الْحَدِيقَةِ، هَيَّا نُعِدْهَا لِأَصْحَابِهَا!',
+                taskHint: 'حَرِّكِ الْعَدَسَةَ الْمُكَبِّرَةَ لِتَكْتَشِفَ الْكِتَابَ وَالْمِحْفَظَةَ، ثُمَّ سَلِّمْ كُلَّ أَمَانَةٍ لِصَاحِبِهَا!',
+                tactileType: 'detective',
+                clues: [
+                    { id: 'book', label: 'الْكِتَابُ', img: 'assets/stickers/zl_1_2.webp', x: 26, y: 64, ownerImg: 'assets/stickers/zl_3_2.webp', ownerName: 'أَمِينُ الْمَكْتَبَةِ', ownerX: 25, ownerY: 34, doneSay: 'شُكْرًا عَلَى أَمَانَتِكُمْ! عَادَ الْكِتَابُ إِلَى الْمَكْتَبَةِ!' },
+                    { id: 'wallet', label: 'الْمِحْفَظَةُ', img: 'assets/stickers/yh_6_2.webp', x: 74, y: 68, ownerImg: 'assets/stickers/yh_7_2.webp', ownerName: 'صَاحِبُ الْمِحْفَظَةِ', ownerX: 75, ownerY: 34, doneSay: 'جَزَاكُمُ اللَّهُ خَيْرًا! أَعَدْتُمُ الْمِحْفَظَةَ بِصِدْقٍ وَأَمَانَةٍ!' }
+                ],
+                choicePrompt: 'وَجَدْنَا كِتَابًا جَمِيلًا عَلَى مَقْعَدِ الْحَدِيقَةِ، مَا التَّصَرُّفُ الْأَمِينُ؟',
+                choices: [
+                    { good: true, icon: '📚', text: 'نُعِيدُهُ إِلَى الْمَكْتَبَةِ أَوْ إِلَى صَاحِبِهِ.' },
+                    { good: false, icon: '🎒', text: 'نُخْفِيهِ فِي الْحَقِيبَةِ وَلَا نُخْبِرُ أَحَدًا.' }
+                ],
+                choiceBravo: 'مُمْتَازٌ! الْأَمَانَةُ صِفَةٌ عَظِيمَةٌ يَثِقُ النَّاسُ بِصَاحِبِهَا.',
+                sentencePrompt: 'الْآنَ نُرَكِّبُ جُمْلَةَ الْخَيْرِ بِتَرْتِيبٍ صَحِيحٍ!',
+                sentenceWords: ['أُعِيدُ', 'الْكِتَابَ', 'بِأَمَانَةٍ'],
+                sentenceFull: 'أُعِيدُ الْكِتَابَ بِأَمَانَةٍ!',
+                unlockIds: ['yusuf', 'zayd']
+            },
+            {
+                id: 'flower_square',
+                title: 'سَاحَةُ الزُّهُورِ وَالْبَهْجَةِ',
+                valueBadge: '💗 الْأُخُوَّةُ وَاللُّطْفُ',
+                pinX: 22, pinY: 70,
+                preferGender: 'girl',
+                avatar: 'assets/stickers/sz_4_3.webp',
+                bg: 'assets/stories/sama_zeina/page_04.webp',
+                intro: 'أَهْلًا! أَنَا زِينَةُ وَأُخْتِي سَمَا، تَسَاقَطَتْ وُرُودُ بَائِعَةِ الزُّهُورِ، هَيَّا نَجْمَعْهَا فِي السَّلَّةِ!',
+                taskHint: 'اِسْحَبِ الْوُرُودَ الثَّلَاثَ إِلَى سَلَّةِ الزُّهُورِ لِتَفْرَحَ الْخَالَةُ الطَّيِّبَةُ!',
+                tactileType: 'match',
+                targets: [
+                    { id: 'basket', label: 'سَلَّةُ الْوُرُودِ', img: 'assets/stickers/sz_4_4.webp', x: 50, y: 62 }
+                ],
+                draggables: [
+                    { id: 'f1', targetId: 'basket', label: 'وَرْدَةٌ حَمْرَاءُ', img: 'assets/stickers/sz_5_4.webp', x: 20, y: 30, foley: 'pop', doneSay: 'جَمَعْنَا الْوَرْدَةَ الْأُولَى فِي السَّلَّةِ!' },
+                    { id: 'f2', targetId: 'basket', label: 'زَهْرَةٌ زَاهِيَةٌ', img: 'assets/stickers/ok_5_3.webp', x: 50, y: 22, foley: 'pop', doneSay: 'مَا أَجْمَلَ الزَّهْرَةَ الثَّانِيَةَ!' },
+                    { id: 'f3', targetId: 'basket', label: 'زَهْرَةٌ عَطِرَةٌ', img: 'assets/stickers/sp_6_2.webp', x: 80, y: 30, foley: 'chime', doneSay: 'شُكْرًا يَا صِغَارِي! اِمْتَلَأَتْ سَلَّةُ الْوُرُودِ وَرَنَّتْ سَاعَةُ الْمَدِينَةِ!' }
+                ],
+                choicePrompt: 'عِنْدَمَا نَرَى شَخْصًا كَبِيرًا يَحْمِلُ أَغْرَاضًا ثَقِيلَةً، كَيْفَ نَتَصَرَّفُ؟',
+                choices: [
+                    { good: true, icon: '🤝', text: 'نُسَارِعُ لِمُسَاعَدَتِهِ بِأَدَبٍ وَابْتِسَامَةٍ.' },
+                    { good: false, icon: '🙈', text: 'نَنْظُرُ إِلَيْهِ دُونَ أَنْ نُقَدِّمَ الْمُسَاعَدَةَ.' }
+                ],
+                choiceBravo: 'رَائِعٌ! احْتِرَامُ الْكِبَارِ وَمُسَاعَدَتُهُمْ مِنْ أَجْمَلِ الْأَخْلَاقِ.',
+                sentencePrompt: 'الْآنَ نُرَكِّبُ جُمْلَةَ الْخَيْرِ بِتَرْتِيبٍ صَحِيحٍ!',
+                sentenceWords: ['أَجْمَعُ', 'الْوُرُودَ', 'بِلُطْفٍ'],
+                sentenceFull: 'أَجْمَعُ الْوُرُودَ بِلُطْفٍ!',
+                unlockIds: ['zeina', 'balloons']
+            },
+            {
+                id: 'happy_home',
+                title: 'مُفَاجَأَةُ الْبَيْتِ السَّعِيدِ',
+                valueBadge: '💖 بِرُّ الْوَالِدَيْنِ',
+                pinX: 52, pinY: 73,
+                preferGender: 'girl',
+                avatar: 'assets/stickers/sp_2_1.webp',
+                bg: 'assets/stories/sara_parents/page_02.webp',
+                intro: 'أَهْلًا بِأَصْدِقَائِي! أَنَا سَارَةُ، أُرِيدُ أَنْ أُرَتِّبَ غُرْفَتِي وَأُقَدِّمَ لَوْحَةً جَمِيلَةً لِأُمِّي وَأَبِي!',
+                taskHint: 'رَتِّبِ الْغُرْفَةَ بِسَحْبِ الدُّبِّ وَالْكِتَابِ وَاللَّوْحَةِ إِلَى مَكَانِهَا الْمُنَاسِبِ!',
+                tactileType: 'match',
+                targets: [
+                    { id: 'bed', label: 'السَّرِيرُ', emoji: '🛏️', x: 24, y: 66 },
+                    { id: 'shelf', label: 'الرَّفُّ', emoji: '📚', x: 52, y: 62 },
+                    { id: 'wall', label: 'هَدِيَّةُ الْوَالِدَيْنِ', img: 'assets/stickers/sp_1_2.webp', x: 78, y: 62 }
+                ],
+                draggables: [
+                    { id: 'h1', targetId: 'bed', label: 'الدُّبُّ', img: 'assets/stickers/sp_2_3.webp', x: 22, y: 24, foley: 'pop', doneSay: 'مَا أَجْمَلَ النِّظَامَ! وَضَعْنَا الدُّبَّ فَوْقَ السَّرِيرِ.' },
+                    { id: 'h2', targetId: 'shelf', label: 'الْكِتَابُ', img: 'assets/stickers/sp_2_2.webp', x: 50, y: 20, foley: 'pop', doneSay: 'أَحْسَنْتُمْ! رَتَّبْنَا الْكِتَابَ عَلَى الرَّفِّ بِنِظَامٍ.' },
+                    { id: 'h3', targetId: 'wall', label: 'اللَّوْحَةُ', img: 'assets/stickers/sp_7_4.webp', x: 78, y: 24, foley: 'chime', doneSay: 'مُفَاجَأَةٌ سَعِيدَةٌ! فَرِحَتْ أُمِّي وَأَبِي بِاللَّوْحَةِ الْجَمِيلَةِ!' }
+                ],
+                choicePrompt: 'كَيْفَ نُدْخِلُ السُّرُورَ عَلَى قَلْبِ أُمِّنَا وَأَبِينَا كُلَّ يَوْمٍ؟',
+                choices: [
+                    { good: true, icon: '💖', text: 'نُطِيعُهُمَا وَنُرَتِّبُ غُرْفَتَنَا بِسُرُورٍ.' },
+                    { good: false, icon: '🧸', text: 'نَتْرُكُ الْأَلْعَابَ مُبَعْثَرَةً عَلَى الْأَرْضِ.' }
+                ],
+                choiceBravo: 'بَارَكَ اللَّهُ فِيكُمْ! بِرُّ الْوَالِدَيْنِ طَرِيقُ السَّعَادَةِ وَالْخَيْرِ.',
+                sentencePrompt: 'الْآنَ نُرَكِّبُ جُمْلَةَ الْخَيْرِ بِتَرْتِيبٍ صَحِيحٍ!',
+                sentenceWords: ['أُرَتِّبُ', 'غُرْفَتِي', 'بِنِظَامٍ'],
+                sentenceFull: 'أُرَتِّبُ غُرْفَتِي بِنِظَامٍ!',
+                unlockIds: ['sara', 'teddy']
+            },
+            {
+                id: 'neighbor_lantern',
+                title: 'فَانُوسُ الْجِيرَانِ تَحْتَ الْقَمَرِ',
+                valueBadge: '🌙 إِكْرَامُ الْجَارِ',
+                pinX: 80, pinY: 70,
+                preferGender: 'boy',
+                avatar: 'assets/stickers/ms_1_1.webp',
+                bg: 'assets/stories/maryam_sharing/page_02.webp',
+                intro: 'مَسَاءُ الْخَيْرِ! أَنَا مَرْيَمُ وَمَعِي عُمَرُ، هَيَّا نُجَهِّزْ سَلَّةَ الْهَدِيَّةِ وَنُضِئْ طَرِيقَ الْجِيرَانِ بِالْفَانُوسِ!',
+                taskHint: 'حَرِّكِ الْفَانُوسَ الْمُضِيءَ فَوْقَ الْمَصَابِيحِ الثَّلَاثَةِ لِتُضِيءَ الطَّرِيقَ إِلَى بَيْتِ الْجِيرَانِ!',
+                tactileType: 'lantern',
+                lamps: [
+                    { id: 'l1', x: 26, y: 58, doneSay: 'أَضَأْنَا الْمِصْبَاحَ الْأَوَّلَ بِنُورٍ دَافِئٍ!' },
+                    { id: 'l2', x: 52, y: 46, doneSay: 'أَضَأْنَا الْمِصْبَاحَ الثَّانِي تَحْتَ ضَوْءِ الْقَمَرِ!' },
+                    { id: 'l3', x: 78, y: 58, doneSay: 'وَصَلْنَا إِلَى بَابِ الْجَارَةِ الطَّيِّبَةِ وَقَدَّمْنَا سَلَّةَ الْهَدِيَّةِ!' }
+                ],
+                choicePrompt: 'أَعَدَّتْ أُسْرَتُنَا طَعَامًا لَذِيذًا، مَاذَا يَفْعَلُ الْجَارُ الْكَرِيمُ؟',
+                choices: [
+                    { good: true, icon: '🧺', text: 'يُشَارِكُ جِيرَانَهُ طَبَقًا جَمِيلًا بِمَحَبَّةٍ.' },
+                    { good: false, icon: '🚪', text: 'يُغْلِقُ الْبَابَ وَلَا يَسْأَلُ عَنْ جِيرَانِهِ.' }
+                ],
+                choiceBravo: 'أَحْسَنْتُمْ! إِكْرَامُ الْجَارِ يَنْشُرُ الْمَحَبَّةَ فِي الْحَيِّ كُلِّهِ.',
+                sentencePrompt: 'الْآنَ نُرَكِّبُ جُمْلَةَ الْخَيْرِ بِتَرْتِيبٍ صَحِيحٍ!',
+                sentenceWords: ['أُكْرِمُ', 'جَارِي', 'بِكَرَمٍ'],
+                sentenceFull: 'أُكْرِمُ جَارِي بِكَرَمٍ!',
+                unlockIds: ['maryam', 'basket']
+            }
+        ];
+
+        // ============================================================
+        // 3. عناصر الساحة التفاعلية (توكا بوكا / بوك بوك)
+        // ============================================================
+        const SANDBOX_CATALOG = [
+            // 6 عناصر مفتوحة من البداية
+            { id: 'sama', name: 'سَمَا', kind: 'friend', starter: true, img: 'assets/stickers/sz_1_1.webp' },
+            { id: 'omar', name: 'عُمَرُ', kind: 'friend', starter: true, img: 'assets/stickers/ok_1_1.webp' },
+            { id: 'kitten', name: 'الْقِطَّةُ', kind: 'pet', starter: true, img: 'assets/stickers/ok_3_2.webp' },
+            { id: 'sprout', name: 'الْبُرْعُمُ', kind: 'plant', starter: true, img: 'assets/stickers/lp_3_1.webp' },
+            { id: 'watercan', name: 'الْمِرَشُّ', kind: 'water', starter: true, img: 'assets/stickers/ok_7_4.webp' },
+            { id: 'lantern', name: 'الْفَانُوسُ', kind: 'lantern', starter: true, img: 'assets/stickers/ms_2_1.webp' },
+            // 12 عنصرًا تُفتح بإكمال المغامرات
+            { id: 'bunny', name: 'الْأَرْنَبُ', kind: 'pet', img: 'assets/stickers/sh_2_1.webp' },
+            { id: 'bird', name: 'الْعُصْفُورُ', kind: 'pet', img: 'assets/stickers/sh_4_1.webp' },
+            { id: 'layla', name: 'لَيْلَى', kind: 'friend', img: 'assets/stickers/lp_1_1.webp' },
+            { id: 'sunflower', name: 'زَهْرَةُ الشَّمْسِ', kind: 'flower', img: 'assets/stickers/lp_4_1.webp' },
+            { id: 'yusuf', name: 'يُوسُفُ', kind: 'friend', img: 'assets/stickers/yh_6_1.webp' },
+            { id: 'zayd', name: 'زَيْدٌ', kind: 'friend', img: 'assets/stickers/zl_1_1.webp' },
+            { id: 'zeina', name: 'زِينَةُ', kind: 'friend', img: 'assets/stickers/sz_4_3.webp' },
+            { id: 'balloons', name: 'الْبَالُونَاتُ', kind: 'gift', img: 'assets/stickers/sz_3_4.webp' },
+            { id: 'sara', name: 'سَارَةُ', kind: 'friend', img: 'assets/stickers/sp_2_1.webp' },
+            { id: 'teddy', name: 'الدُّبُّ', kind: 'gift', img: 'assets/stickers/sp_2_3.webp' },
+            { id: 'maryam', name: 'مَرْيَمُ', kind: 'friend', img: 'assets/stickers/ms_1_1.webp' },
+            { id: 'basket', name: 'سَلَّةُ الْهَدِيَّةِ', kind: 'gift', img: 'assets/stickers/ms_1_2.webp' }
+        ];
+
+        // ============================================================
+        // 4. حالة التطبيق والحفظ في localStorage
+        // ============================================================
+        const SAVE_KEY = 'goodness_town_state_v1';
+        let appState = {
+            completed: [],
+            night: false,
+            sandboxPlaced: [
+                { uid: 's1', id: 'sama', x: 24, y: 66 },
+                { uid: 's2', id: 'kitten', x: 42, y: 74 },
+                { uid: 's3', id: 'sprout', x: 64, y: 72 },
+                { uid: 's4', id: 'watercan', x: 78, y: 64 },
+                { uid: 's5', id: 'lantern', x: 16, y: 36 }
+            ]
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.completed)) appState.completed = parsed.completed;
+                    if (typeof parsed.night === 'boolean') appState.night = parsed.night;
+                    if (Array.isArray(parsed.sandboxPlaced) && parsed.sandboxPlaced.length) {
+                        appState.sandboxPlaced = parsed.sandboxPlaced;
+                    }
+                }
+            } catch (_) {}
+        }
+        function saveState() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(appState)); } catch (_) {}
+        }
+
+        function getUnlockedIds() {
+            const set = new Set(SANDBOX_CATALOG.filter(x => x.starter).map(x => x.id));
+            QUESTS.forEach(q => {
+                if (appState.completed.includes(q.id)) {
+                    (q.unlockIds || []).forEach(u => set.add(u));
+                }
+            });
+            return set;
+        }
+
+        // ============================================================
+        // 5. السمة (ولد / بنت) + النهار والليل
+        // ============================================================
+        function applyThemeUI() {
+            const g = getGender();
+            document.body.dataset.gender = g;
+            const bBoy = document.getElementById('btnBoy');
+            const bGirl = document.getElementById('btnGirl');
+            if (bBoy && bGirl) {
+                bBoy.className = g === 'boy'
+                    ? 'px-2.5 py-1 rounded-xl text-xs font-black bg-sky-600 text-white shadow-sm'
+                    : 'px-2.5 py-1 rounded-xl text-xs font-black text-slate-500';
+                bGirl.className = g === 'girl'
+                    ? 'px-2.5 py-1 rounded-xl text-xs font-black bg-pink-500 text-white shadow-sm'
+                    : 'px-2.5 py-1 rounded-xl text-xs font-black text-slate-500';
+            }
+            const stars = document.getElementById('starsCounter');
+            if (stars) stars.textContent = `${appState.completed.length} / ${QUESTS.length}`;
+            applySkyDecor();
+        }
+
+        function setGender(g) {
+            const val = g === 'boy' ? 'boy' : 'girl';
+            localStorage.setItem('child_gender', val);
+            playFoley('pop');
+            applyThemeUI();
+            renderMap();
+            speakArabic(val === 'boy' ? TOWN_UI_PHRASES.genderBoy : TOWN_UI_PHRASES.genderGirl,
+                val === 'boy' ? 'assets/stickers/ok_1_1.webp' : 'assets/stickers/sz_1_1.webp');
+        }
+
+        function applySkyDecor() {
+            const night = appState.night;
+            const icon = document.getElementById('skyIcon');
+            const label = document.getElementById('skyLabel');
+            if (icon) icon.textContent = night ? '🌙' : '☀️';
+            if (label) label.textContent = night ? 'لَيْلٌ' : 'نَهَارٌ';
+
+            ['townMapStage', 'sandboxStage'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle('sky-night', night);
+                el.classList.toggle('sky-day', !night);
+            });
+
+            const decorHtml = night
+                ? `<div class="absolute top-5 left-8 text-5xl" style="filter:drop-shadow(0 0 18px #fde047)">🌙</div>
+                   ${[12,24,38,54,68,82,91].map((lx, i) => `<div class="absolute text-amber-200 text-lg" style="left:${lx}%;top:${8 + (i % 3) * 9}%;animation:twinkle ${2 + (i % 3) * 0.6}s infinite">✦</div>`).join('')}`
+                : `<div class="absolute top-4 left-7 text-5xl" style="filter:drop-shadow(0 0 16px #facc15)">☀️</div>
+                   <div class="absolute top-6 text-4xl opacity-85" style="animation:cloudDrift 32s linear infinite">☁️</div>
+                   <div class="absolute top-14 text-3xl opacity-75" style="animation:cloudDrift 44s linear infinite -14s">☁️</div>`;
+
+            ['mapSkyDecor', 'sandboxSkyDecor'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = decorHtml;
+            });
+            // إضاءة الفوانيس ليلاً في الساحة
+            document.querySelectorAll('.sandbox-item[data-kind="lantern"]').forEach(el => {
+                el.classList.toggle('lantern-glow', night);
+            });
+        }
+
+        function toggleDayNight() {
+            appState.night = !appState.night;
+            saveState();
+            playFoley('chime');
+            applySkyDecor();
+            speakArabic(appState.night ? TOWN_UI_PHRASES.nightMode : TOWN_UI_PHRASES.dayMode);
+        }
+
+        function burstSparkles(parentEl, xPct, yPct, emoji = '✨') {
+            for (let i = 0; i < 6; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle-burst';
+                s.textContent = i % 2 === 0 ? emoji : '⭐';
+                s.style.left = `${xPct + (Math.random() * 14 - 7)}%`;
+                s.style.top = `${yPct + (Math.random() * 10 - 5)}%`;
+                parentEl.appendChild(s);
+                setTimeout(() => s.remove(), 950);
+            }
+        }
+
+        // ============================================================
+        // 6. عرض الخريطة الحية
+        // ============================================================
+        function renderMap() {
+            const pinsLayer = document.getElementById('mapPinsLayer');
+            const cardsRow = document.getElementById('questCardsRow');
+            if (!pinsLayer || !cardsRow) return;
+            pinsLayer.innerHTML = '';
+            cardsRow.innerHTML = '';
+
+            const pref = getGender();
+            QUESTS.forEach((q, idx) => {
+                const done = appState.completed.includes(q.id);
+                const featured = !done && q.preferGender === pref;
+
+                const pin = document.createElement('button');
+                pin.type = 'button';
+                pin.className = `map-pin ${done ? 'completed' : ''} ${featured ? 'featured' : ''}`;
+                pin.style.left = `${q.pinX}%`;
+                pin.style.top = `${q.pinY}%`;
+                pin.onclick = () => startQuest(q.id);
+                pin.innerHTML = `
+                    <div class="map-pin-card">
+                        <div class="relative">
+                            <img src="${q.avatar}" alt="${q.title}" class="w-14 h-14 sm:w-16 sm:h-16 object-contain bob-soft" style="animation-delay:${idx * 0.35}s">
+                            ${done ? '<span class="absolute -top-1 -right-1 text-lg">⭐</span>' : ''}
+                        </div>
+                        <span class="text-[11px] sm:text-xs font-black text-purple-950 leading-tight text-center mt-0.5">${q.title}</span>
+                    </div>
+                `;
+                pinsLayer.appendChild(pin);
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `btn-bubbly glass-card rounded-2xl p-2.5 flex items-center gap-2 text-right ${done ? 'border-emerald-400 bg-emerald-50/90' : ''}`;
+                card.onclick = () => startQuest(q.id);
+                card.innerHTML = `
+                    <img src="${q.avatar}" alt="" class="w-11 h-11 object-contain shrink-0">
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-purple-950 truncate">${q.title}</div>
+                        <div class="text-[11px] font-bold text-slate-500">${done ? '✅ مُكْتَمَلَةٌ' : q.valueBadge}</div>
+                    </div>
+                `;
+                cardsRow.appendChild(card);
+            });
+        }
+
+        function showView(name) {
+            ['mapView', 'questView', 'sandboxView'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.toggle('hidden', id !== name);
+                    if (id === name) el.classList.add('flex');
+                }
+            });
+        }
+
+        function backToMap() {
+            playFoley('pop');
+            showView('mapView');
+            renderMap();
+            applyThemeUI();
+        }
+
+        // ============================================================
+        // 7. محرك المغامرات اللمسية (3 مراحل لكل مغامرة)
+        // ============================================================
+        let currentQuest = null;
+        let questProgress = { doneIds: new Set(), growStep: 0, foundClues: new Set(), deliveredClues: new Set(), litLamps: new Set(), chosenWords: [] };
+
+        function startQuest(questId) {
+            const q = QUESTS.find(x => x.id === questId);
+            if (!q) return;
+            currentQuest = q;
+            questProgress = {
+                doneIds: new Set(),
+                growStep: 0,
+                foundClues: new Set(),
+                deliveredClues: new Set(),
+                litLamps: new Set(),
+                chosenWords: []
+            };
+            playFoley('pop');
+            showView('questView');
+            document.getElementById('questTitleBadge').textContent = `${q.valueBadge} — ${q.title}`;
+            document.getElementById('questStepBadge').textContent = 'الْمَرْحَلَةُ 1 / 3';
+            speakArabic(q.intro, q.avatar);
+            renderTactileBeat(q);
+        }
+
+        function renderTactileBeat(q) {
+            const stage = document.getElementById('questStage');
+            const panel = document.getElementById('questControlPanel');
+            stage.style.backgroundImage = `linear-gradient(180deg, rgba(15,23,42,0.12), rgba(15,23,42,0.22)), url('${q.bg}')`;
+            stage.innerHTML = '';
+            panel.innerHTML = `
+                <p class="text-base sm:text-lg font-extrabold text-purple-950 text-center m-0">✋ ${q.taskHint}</p>
+                <div id="tactileProgressDots" class="flex items-center gap-2"></div>
+            `;
+
+            if (q.tactileType === 'match') buildMatchStage(q, stage);
+            else if (q.tactileType === 'grow') buildGrowStage(q, stage);
+            else if (q.tactileType === 'detective') buildDetectiveStage(q, stage);
+            else if (q.tactileType === 'lantern') buildLanternStage(q, stage);
+        }
+
+        function updateDots(total, done) {
+            const box = document.getElementById('tactileProgressDots');
+            if (!box) return;
+            box.innerHTML = Array.from({ length: total }, (_, i) =>
+                `<span class="w-4 h-4 rounded-full ${i < done ? 'bg-emerald-500 scale-110' : 'bg-slate-200'} transition-all inline-block"></span>`
+            ).join('');
+        }
+
+        // --- نوع 1: سحب وإفلات ذكي (الحيوانات / الزهور / ترتيب الغرفة) ---
+        function buildMatchStage(q, stage) {
+            updateDots(q.draggables.length, 0);
+            const targetEls = {};
+            q.targets.forEach(t => {
+                const el = document.createElement('div');
+                el.className = 'drop-target w-28 h-28 sm:w-32 sm:h-32 flex-col';
+                el.style.left = `${t.x}%`;
+                el.style.top = `${t.y}%`;
+                el.innerHTML = `
+                    ${t.img ? `<img src="${t.img}" class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow">` : `<span class="text-5xl">${t.emoji}</span>`}
+                    <span class="bg-white/95 text-purple-950 text-xs font-black px-2 py-0.5 rounded-full shadow -mt-1">${t.label}</span>
+                `;
+                stage.appendChild(el);
+                targetEls[t.id] = { el, data: t };
+            });
+
+            q.draggables.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'drag-item bg-white/95 border-3 border-amber-300 rounded-3xl p-2 flex flex-col items-center shadow-lg';
+                el.style.left = `${d.x}%`;
+                el.style.top = `${d.y}%`;
+                el.innerHTML = `
+                    ${d.img ? `<img src="${d.img}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">` : `<span class="text-4xl sm:text-5xl">${d.emoji}</span>`}
+                    <span class="text-xs font-black text-purple-900 mt-0.5">${d.label}</span>
+                `;
+                stage.appendChild(el);
+                attachStageDrag(el, stage, {
+                    onMove: (xPct, yPct) => {
+                        const tgt = targetEls[d.targetId];
+                        if (!tgt) return;
+                        const dist = Math.hypot(xPct - tgt.data.x, yPct - tgt.data.y);
+                        tgt.el.classList.toggle('hot', dist < 17);
+                    },
+                    onDrop: (xPct, yPct) => {
+                        const tgt = targetEls[d.targetId];
+                        if (tgt) tgt.el.classList.remove('hot');
+                        const dist = tgt ? Math.hypot(xPct - tgt.data.x, yPct - tgt.data.y) : 99;
+                        if (dist < 18) {
+                            playFoley(d.foley || 'pop');
+                            burstSparkles(stage, tgt.data.x, tgt.data.y, '💖');
+                            el.style.transition = 'all 0.25s ease';
+                            el.style.left = `${tgt.data.x}%`;
+                            el.style.top = `${tgt.data.y}%`;
+                            el.style.transform = 'translate(-50%, -50%) scale(0.55)';
+                            el.style.opacity = '0';
+                            el.style.pointerEvents = 'none';
+                            questProgress.doneIds.add(d.id);
+                            updateDots(q.draggables.length, questProgress.doneIds.size);
+                            speakArabic(d.doneSay, q.avatar);
+                            if (questProgress.doneIds.size >= q.draggables.length) {
+                                setTimeout(() => renderChoiceBeat(q), 1400);
+                            }
+                        } else {
+                            playFoley('nudge');
+                            el.style.transition = 'left 0.25s ease, top 0.25s ease';
+                            el.style.left = `${d.x}%`;
+                            el.style.top = `${d.y}%`;
+                        }
+                    }
+                });
+            });
+        }
+
+        // --- نوع 2: حديقة الصبر والنماء (زراعة -> سقي -> شمس -> تفتح) ---
+        function buildGrowStage(q, stage) {
+            updateDots(3, 0);
+            const plantSpot = document.createElement('div');
+            plantSpot.className = 'drop-target w-36 h-36 sm:w-44 sm:h-44 flex-col';
+            plantSpot.style.left = '50%';
+            plantSpot.style.top = '66%';
+            plantSpot.innerHTML = `<span id="growVisual" class="text-5xl">🟫</span><span class="bg-white/95 text-emerald-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow mt-1">التُّرْبَةُ</span>`;
+            stage.appendChild(plantSpot);
+
+            const spawnCurrentTool = () => {
+                stage.querySelectorAll('.drag-item').forEach(n => n.remove());
+                const step = q.steps[questProgress.growStep];
+                if (!step) return;
+                const tool = document.createElement('div');
+                tool.className = 'drag-item bg-white/95 border-3 border-amber-300 rounded-3xl p-2.5 flex flex-col items-center shadow-xl pop-in';
+                tool.style.left = '50%';
+                tool.style.top = '23%';
+                tool.innerHTML = `
+                    ${step.img ? `<img src="${step.img}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">` : `<span class="text-5xl">${step.emoji}</span>`}
+                    <span class="text-xs font-black text-purple-900 mt-0.5">${step.label}</span>
+                `;
+                stage.appendChild(tool);
+                attachStageDrag(tool, stage, {
+                    onMove: (xPct, yPct) => {
+                        plantSpot.classList.toggle('hot', Math.hypot(xPct - 50, yPct - 66) < 20);
+                    },
+                    onDrop: (xPct, yPct) => {
+                        plantSpot.classList.remove('hot');
+                        if (Math.hypot(xPct - 50, yPct - 66) < 21) {
+                            playFoley(step.foley);
+                            burstSparkles(stage, 50, 62, questProgress.growStep === 2 ? '🌻' : '💧');
+                            questProgress.growStep++;
+                            updateDots(3, questProgress.growStep);
+                            speakArabic(step.doneSay, q.avatar);
+                            if (questProgress.growStep === 1) {
+                                plantSpot.innerHTML = `<span class="text-5xl pop-in">🌱</span><span class="bg-white/95 text-emerald-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow">بَذْرَةٌ مَزْرُوعَةٌ</span>`;
+                                spawnCurrentTool();
+                            } else if (questProgress.growStep === 2) {
+                                plantSpot.innerHTML = `<img src="assets/stickers/lp_3_1.webp" class="w-24 h-24 object-contain pop-in"><span class="bg-white/95 text-emerald-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow">بُرْعُمٌ جَمِيلٌ</span>`;
+                                spawnCurrentTool();
+                            } else {
+                                tool.remove();
+                                plantSpot.innerHTML = `<img src="assets/stickers/lp_4_1.webp" class="w-32 h-32 object-contain pop-in"><span class="bg-white/95 text-amber-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow">زَهْرَةُ الشَّمْسِ 🌻</span>`;
+                                setTimeout(() => renderChoiceBeat(q), 1500);
+                            }
+                        } else {
+                            playFoley('nudge');
+                            tool.style.transition = 'left 0.25s ease, top 0.25s ease';
+                            tool.style.left = '50%';
+                            tool.style.top = '23%';
+                        }
+                    }
+                });
+            };
+            spawnCurrentTool();
+        }
+
+        // --- نوع 3: محقق الأمانة (عدسة مكبرة + تسليم الأمانة) ---
+        function buildDetectiveStage(q, stage) {
+            updateDots(q.clues.length, 0);
+            const owners = {};
+            const clueEls = {};
+
+            q.clues.forEach(c => {
+                // صاحب الأمانة في الأعلى
+                const ow = document.createElement('div');
+                ow.className = 'drop-target w-28 h-28 flex-col';
+                ow.style.left = `${c.ownerX}%`;
+                ow.style.top = `${c.ownerY}%`;
+                ow.innerHTML = `<img src="${c.ownerImg}" class="w-20 h-20 object-contain"><span class="bg-white/95 text-purple-950 text-[11px] font-black px-2 py-0.5 rounded-full shadow">${c.ownerName}</span>`;
+                stage.appendChild(ow);
+                owners[c.id] = ow;
+
+                // الأمانة المخفية قليلاً حتى تقترب العدسة
+                const cl = document.createElement('div');
+                cl.className = 'drag-item rounded-3xl p-2 flex flex-col items-center';
+                cl.style.left = `${c.x}%`;
+                cl.style.top = `${c.y}%`;
+                cl.style.opacity = '0.28';
+                cl.style.pointerEvents = 'none';
+                cl.innerHTML = `<img src="${c.img}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-lg"><span class="bg-amber-100 text-amber-950 text-xs font-black px-2 py-0.5 rounded-full">${c.label}</span>`;
+                stage.appendChild(cl);
+                clueEls[c.id] = cl;
+
+                attachStageDrag(cl, stage, {
+                    onMove: (xPct, yPct) => {
+                        ow.classList.toggle('hot', Math.hypot(xPct - c.ownerX, yPct - c.ownerY) < 18);
+                    },
+                    onDrop: (xPct, yPct) => {
+                        ow.classList.remove('hot');
+                        if (Math.hypot(xPct - c.ownerX, yPct - c.ownerY) < 19) {
+                            playFoley('chime');
+                            burstSparkles(stage, c.ownerX, c.ownerY, '🌟');
+                            cl.style.opacity = '0';
+                            cl.style.pointerEvents = 'none';
+                            questProgress.deliveredClues.add(c.id);
+                            updateDots(q.clues.length, questProgress.deliveredClues.size);
+                            speakArabic(c.doneSay, q.avatar);
+                            if (questProgress.deliveredClues.size >= q.clues.length) {
+                                setTimeout(() => renderChoiceBeat(q), 1500);
+                            }
+                        } else {
+                            playFoley('nudge');
+                            cl.style.transition = 'left 0.25s ease, top 0.25s ease';
+                            cl.style.left = `${c.x}%`;
+                            cl.style.top = `${c.y}%`;
+                        }
+                    }
+                });
+            });
+
+            // العدسة المكبرة التفاعلية
+            const lens = document.createElement('div');
+            lens.className = 'drag-item w-24 h-24 rounded-full border-4 border-amber-400 bg-amber-100/35 backdrop-blur-[1px] flex items-center justify-center shadow-2xl';
+            lens.style.left = '50%';
+            lens.style.top = '72%';
+            lens.innerHTML = `<span class="text-4xl">🔍</span>`;
+            stage.appendChild(lens);
+
+            attachStageDrag(lens, stage, {
+                onMove: (xPct, yPct) => {
+                    q.clues.forEach(c => {
+                        if (!questProgress.foundClues.has(c.id) && Math.hypot(xPct - c.x, yPct - c.y) < 14) {
+                            questProgress.foundClues.add(c.id);
+                            playFoley('pop');
+                            burstSparkles(stage, c.x, c.y, '🔍');
+                            const el = clueEls[c.id];
+                            el.style.opacity = '1';
+                            el.style.pointerEvents = 'auto';
+                            el.classList.add('bg-white/95', 'border-3', 'border-amber-400', 'shadow-xl', 'pop-in');
+                            if (questProgress.foundClues.size >= q.clues.length) {
+                                lens.style.opacity = '0.25';
+                                lens.style.pointerEvents = 'none';
+                            }
+                        }
+                    });
+                },
+                onDrop: () => {}
+            });
+        }
+
+        // --- نوع 4: فانوس الجيران تحت القمر (إضاءة الطريق بالفانوس) ---
+        function buildLanternStage(q, stage) {
+            updateDots(q.lamps.length, 0);
+            const veil = document.createElement('div');
+            veil.className = 'absolute inset-0 pointer-events-none transition-opacity duration-500';
+            veil.style.background = 'radial-gradient(circle 110px at 18% 72%, rgba(254,240,138,0.12) 0%, rgba(15,23,42,0.72) 100%)';
+            stage.appendChild(veil);
+
+            const lampEls = {};
+            q.lamps.forEach(l => {
+                const el = document.createElement('div');
+                el.className = 'drop-target w-20 h-20 flex-col';
+                el.style.left = `${l.x}%`;
+                el.style.top = `${l.y}%`;
+                el.innerHTML = `<span class="text-3xl opacity-70">🏮</span>`;
+                stage.appendChild(el);
+                lampEls[l.id] = el;
+            });
+
+            const lantern = document.createElement('div');
+            lantern.className = 'drag-item p-2 rounded-full lantern-glow';
+            lantern.style.left = '16%';
+            lantern.style.top = '72%';
+            lantern.innerHTML = `<img src="assets/stickers/ms_2_1.webp" class="w-20 h-20 object-contain">`;
+            stage.appendChild(lantern);
+
+            attachStageDrag(lantern, stage, {
+                onMove: (xPct, yPct) => {
+                    veil.style.background = `radial-gradient(circle 120px at ${xPct}% ${yPct}%, rgba(254,240,138,0.18) 0%, rgba(15,23,42,0.68) 100%)`;
+                    q.lamps.forEach(l => {
+                        if (!questProgress.litLamps.has(l.id) && Math.hypot(xPct - l.x, yPct - l.y) < 13) {
+                            questProgress.litLamps.add(l.id);
+                            playFoley('chime');
+                            burstSparkles(stage, l.x, l.y, '✨');
+                            lampEls[l.id].innerHTML = `<span class="text-4xl lantern-glow pop-in">🏮</span>`;
+                            lampEls[l.id].classList.add('hot');
+                            updateDots(q.lamps.length, questProgress.litLamps.size);
+                            speakArabic(l.doneSay, q.avatar);
+                            if (questProgress.litLamps.size >= q.lamps.length) {
+                                veil.style.opacity = '0.12';
+                                setTimeout(() => renderChoiceBeat(q), 1500);
+                            }
+                        }
+                    });
+                },
+                onDrop: () => {}
+            });
+        }
+
+        // سحب لمسي دقيق للآيباد مع رفع الإصبع -22px ومنع تداخل Safari
+        function attachStageDrag(el, stage, { onMove, onDrop }) {
+            let activeId = null;
+            const block = (e) => e.preventDefault();
+            el.addEventListener('contextmenu', block);
+            el.addEventListener('dragstart', block);
+            el.addEventListener('touchstart', block, { passive: false });
+
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                activeId = e.pointerId;
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                el.style.transition = 'none';
+                el.classList.add('dragging');
+                playFoley('pop');
+            }, { passive: false });
+
+            el.addEventListener('pointermove', (e) => {
+                if (activeId !== e.pointerId) return;
+                e.preventDefault();
+                const r = stage.getBoundingClientRect();
+                const xPct = Math.max(6, Math.min(94, ((e.clientX - r.left) / Math.max(1, r.width)) * 100));
+                const yPct = Math.max(8, Math.min(92, (((e.clientY - 22) - r.top) / Math.max(1, r.height)) * 100));
+                el.style.left = `${xPct}%`;
+                el.style.top = `${yPct}%`;
+                if (onMove) onMove(xPct, yPct);
+            }, { passive: false });
+
+            const finish = (e) => {
+                if (activeId !== e.pointerId) return;
+                activeId = null;
+                el.classList.remove('dragging');
+                const r = stage.getBoundingClientRect();
+                const xPct = Math.max(6, Math.min(94, ((e.clientX - r.left) / Math.max(1, r.width)) * 100));
+                const yPct = Math.max(8, Math.min(92, (((e.clientY - 22) - r.top) / Math.max(1, r.height)) * 100));
+                if (onDrop) onDrop(xPct, yPct);
+            };
+            el.addEventListener('pointerup', finish);
+            el.addEventListener('pointercancel', finish);
+        }
+
+        // --- المرحلة 2: خيار الخير ---
+        function renderChoiceBeat(q) {
+            document.getElementById('questStepBadge').textContent = 'الْمَرْحَلَةُ 2 / 3';
+            speakArabic(q.choicePrompt, q.avatar);
+            const panel = document.getElementById('questControlPanel');
+            const shuffled = [...q.choices].sort(() => Math.random() - 0.5);
+            panel.innerHTML = `
+                <h3 class="font-title text-lg sm:text-xl text-purple-900 text-center m-0">💡 خِيَارُ الْخَيْرِ</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl">
+                    ${shuffled.map((c, idx) => `
+                        <button type="button" data-good="${c.good}" id="choiceBtn_${idx}" class="btn-bubbly bg-white border-3 border-purple-200 hover:border-purple-400 rounded-2xl p-4 flex items-center gap-3 text-right">
+                            <span class="text-3xl shrink-0">${c.icon}</span>
+                            <span class="text-base sm:text-lg font-extrabold text-slate-800">${c.text}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            shuffled.forEach((c, idx) => {
+                const btn = document.getElementById(`choiceBtn_${idx}`);
+                btn.onclick = () => {
+                    if (c.good) {
+                        playFoley('chime');
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                        burstSparkles(document.getElementById('questStage'), 50, 50, '🌟');
+                        speakArabic(q.choiceBravo, q.avatar);
+                        setTimeout(() => renderSentenceBeat(q), 1500);
+                    } else {
+                        playFoley('nudge');
+                        btn.classList.remove('wiggle-no');
+                        void btn.offsetWidth;
+                        btn.classList.add('wiggle-no', 'border-amber-300', 'bg-amber-50/70');
+                        speakArabic(isBoy() ? TOWN_UI_PHRASES.gentleRetryBoy : TOWN_UI_PHRASES.gentleRetryGirl, q.avatar);
+                    }
+                };
+            });
+        }
+
+        // --- المرحلة 3: تركيب جملة الخير (3 كلمات عربية فصحى) ---
+        function renderSentenceBeat(q) {
+            document.getElementById('questStepBadge').textContent = 'الْمَرْحَلَةُ 3 / 3';
+            questProgress.chosenWords = [];
+            speakArabic(q.sentencePrompt, q.avatar);
+            const panel = document.getElementById('questControlPanel');
+            const pool = [...q.sentenceWords].sort(() => Math.random() - 0.5);
+            if (pool.join(' ') === q.sentenceWords.join(' ')) pool.reverse();
+
+            const drawSentenceUI = () => {
+                panel.innerHTML = `
+                    <h3 class="font-title text-lg sm:text-xl text-purple-900 m-0">🧩 رَكِّبْ جُمْلَةَ الْخَيْرِ</h3>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 min-h-[54px] w-full max-w-xl bg-purple-50/90 border-2 border-dashed border-purple-300 rounded-2xl px-4 py-2">
+                        ${q.sentenceWords.map((_, i) => {
+                            const w = questProgress.chosenWords[i];
+                            return `<span class="px-4 py-1.5 rounded-xl font-black text-xl sm:text-2xl ${w ? 'bg-emerald-500 text-white shadow pop-in' : 'bg-white text-slate-300 border-2 border-purple-200'}">${w || '؟'}</span>`;
+                        }).join('')}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        ${pool.map((w, idx) => {
+                            const used = questProgress.chosenWords.includes(w);
+                            return `<button type="button" id="wordTile_${idx}" ${used ? 'disabled' : ''} class="btn-bubbly px-5 py-2.5 rounded-2xl font-black text-xl sm:text-2xl ${used ? 'bg-slate-100 text-slate-300 opacity-40' : 'bg-amber-100 border-3 border-amber-400 text-amber-950'}">${w}</button>`;
+                        }).join('')}
+                    </div>
+                `;
+                pool.forEach((w, idx) => {
+                    const btn = document.getElementById(`wordTile_${idx}`);
+                    if (!btn || btn.disabled) return;
+                    btn.onclick = () => {
+                        const expected = q.sentenceWords[questProgress.chosenWords.length];
+                        if (w === expected) {
+                            playFoley('pop');
+                            questProgress.chosenWords.push(w);
+                            speakArabic(w, q.avatar);
+                            drawSentenceUI();
+                            if (questProgress.chosenWords.length === q.sentenceWords.length) {
+                                setTimeout(() => finishQuest(q), 850);
+                            }
+                        } else {
+                            playFoley('nudge');
+                            btn.classList.add('wiggle-no');
+                            speakArabic(isBoy() ? TOWN_UI_PHRASES.wordRetryBoy : TOWN_UI_PHRASES.wordRetryGirl, q.avatar);
+                        }
+                    };
+                });
+            };
+            drawSentenceUI();
+        }
+
+        function finishQuest(q) {
+            playFoley('chime');
+            burstSparkles(document.getElementById('questStage'), 50, 45, '🎉');
+            if (!appState.completed.includes(q.id)) {
+                appState.completed.push(q.id);
+                saveState();
+                applyThemeUI();
+            }
+            speakArabic(q.sentenceFull, q.avatar);
+            const unlockedNames = (q.unlockIds || [])
+                .map(id => SANDBOX_CATALOG.find(x => x.id === id))
+                .filter(Boolean);
+
+            const panel = document.getElementById('questControlPanel');
+            panel.innerHTML = `
+                <div class="text-center flex flex-col items-center gap-3 pop-in">
+                    <div class="text-4xl">🏆⭐🎉</div>
+                    <h3 class="font-title text-2xl sm:text-3xl text-emerald-700 m-0">${q.sentenceFull}</h3>
+                    <div class="flex items-center gap-2 flex-wrap justify-center">
+                        <span class="text-sm font-extrabold text-purple-900">🎁 فُتِحَ لِسَاحَتِكَ:</span>
+                        ${unlockedNames.map(u => `<span class="bg-amber-50 border-2 border-amber-300 px-3 py-1 rounded-full text-sm font-black text-amber-950 flex items-center gap-1"><img src="${u.img}" class="w-6 h-6 object-contain">${u.name}</span>`).join('')}
+                    </div>
+                    <div class="flex flex-wrap gap-3 justify-center pt-1">
+                        <button onclick="openSandboxView()" class="btn-bubbly bg-emerald-500 text-white font-title text-lg px-6 py-2.5 rounded-2xl">🌳 اِفْتَحْ سَاحَتِي</button>
+                        <button onclick="backToMap()" class="btn-bubbly bg-purple-600 text-white font-title text-lg px-6 py-2.5 rounded-2xl">🗺️ مَكَانٌ آخَرُ</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 8. الساحة التفاعلية الحرة (Toca Boca / Pok Pok Sandbox)
+        // ============================================================
+        function openSandboxView() {
+            playFoley('pop');
+            showView('sandboxView');
+            renderSandbox();
+            speakArabic(isBoy() ? TOWN_UI_PHRASES.sandboxBoy : TOWN_UI_PHRASES.sandboxGirl);
+        }
+
+        function resetSandbox() {
+            playFoley('pop');
+            appState.sandboxPlaced = [
+                { uid: 's1', id: isBoy() ? 'omar' : 'sama', x: 26, y: 66 },
+                { uid: 's2', id: 'kitten', x: 46, y: 74 },
+                { uid: 's3', id: 'sprout', x: 66, y: 72 },
+                { uid: 's4', id: 'watercan', x: 82, y: 64 },
+                { uid: 's5', id: 'lantern', x: 16, y: 36 }
+            ];
+            saveState();
+            renderSandbox();
+        }
+
+        function showSandboxWordToast(word) {
+            const toast = document.getElementById('sandboxWordToast');
+            if (!toast) return;
+            toast.textContent = word;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.add('hidden'), 1800);
+        }
+
+        function renderSandbox() {
+            const layer = document.getElementById('sandboxItemsLayer');
+            const tray = document.getElementById('sandboxTray');
+            const stage = document.getElementById('sandboxStage');
+            const unlocked = getUnlockedIds();
+
+            document.getElementById('sandboxUnlockedCount').textContent = `${unlocked.size} / ${SANDBOX_CATALOG.length}`;
+            layer.innerHTML = '';
+            tray.innerHTML = '';
+
+            // بناء صينية العناصر
+            SANDBOX_CATALOG.forEach(item => {
+                const isOpen = unlocked.has(item.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = !isOpen;
+                btn.className = `btn-bubbly shrink-0 rounded-2xl p-2 border-2 flex flex-col items-center w-20 ${isOpen ? 'bg-white border-purple-200' : 'bg-slate-100 border-slate-200 opacity-45'}`;
+                btn.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}" class="w-11 h-11 object-contain ${isOpen ? '' : 'grayscale'}">
+                    <span class="text-[11px] font-black text-slate-700 truncate w-full text-center mt-0.5">${isOpen ? item.name : '🔒'}</span>
+                `;
+                if (isOpen) {
+                    btn.onclick = () => {
+                        playFoley('pop');
+                        const uid = 'u_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+                        appState.sandboxPlaced.push({ uid, id: item.id, x: 35 + Math.random() * 30, y: 52 + Math.random() * 24 });
+                        if (appState.sandboxPlaced.length > 22) appState.sandboxPlaced.shift();
+                        saveState();
+                        renderSandbox();
+                        showSandboxWordToast(item.name);
+                        speakArabic(item.name, item.img);
+                    };
+                }
+                tray.appendChild(btn);
+            });
+
+            // رسم العناصر الموضوعة على الساحة
+            appState.sandboxPlaced.forEach(placed => {
+                const meta = SANDBOX_CATALOG.find(c => c.id === placed.id);
+                if (!meta) return;
+                const el = document.createElement('div');
+                el.className = `sandbox-item ${meta.kind === 'lantern' && appState.night ? 'lantern-glow' : ''}`;
+                el.dataset.uid = placed.uid;
+                el.dataset.kind = meta.kind;
+                el.style.left = `${placed.x}%`;
+                el.style.top = `${placed.y}%`;
+                el.innerHTML = `<img src="${meta.img}" alt="${meta.name}" class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md">`;
+                layer.appendChild(el);
+
+                let moved = false;
+                let activeId = null;
+                const block = (e) => e.preventDefault();
+                el.addEventListener('contextmenu', block);
+                el.addEventListener('dragstart', block);
+                el.addEventListener('touchstart', block, { passive: false });
+
+                el.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    activeId = e.pointerId;
+                    moved = false;
+                    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                    el.classList.add('dragging');
+                }, { passive: false });
+
+                el.addEventListener('pointermove', (e) => {
+                    if (activeId !== e.pointerId) return;
+                    e.preventDefault();
+                    moved = true;
+                    const r = stage.getBoundingClientRect();
+                    placed.x = Math.max(7, Math.min(93, ((e.clientX - r.left) / Math.max(1, r.width)) * 100));
+                    placed.y = Math.max(12, Math.min(90, (((e.clientY - 18) - r.top) / Math.max(1, r.height)) * 100));
+                    el.style.left = `${placed.x}%`;
+                    el.style.top = `${placed.y}%`;
+                }, { passive: false });
+
+                const finish = (e) => {
+                    if (activeId !== e.pointerId) return;
+                    activeId = null;
+                    el.classList.remove('dragging');
+                    if (!moved) {
+                        playFoley(meta.kind === 'pet' ? 'chirp' : 'pop');
+                        el.classList.remove('pop-in'); void el.offsetWidth; el.classList.add('pop-in');
+                        showSandboxWordToast(meta.name);
+                        speakArabic(meta.name, meta.img);
+                        return;
+                    }
+                    saveState();
+                    checkSandboxMagicCombo(placed, meta, stage);
+                };
+                el.addEventListener('pointerup', finish);
+                el.addEventListener('pointercancel', finish);
+            });
+            applySkyDecor();
+        }
+
+        function checkSandboxMagicCombo(dragged, meta, stage) {
+            const near = appState.sandboxPlaced.find(o => o.uid !== dragged.uid && Math.hypot(o.x - dragged.x, o.y - dragged.y) < 14);
+            if (!near) return;
+            const otherMeta = SANDBOX_CATALOG.find(c => c.id === near.id);
+            if (!otherMeta) return;
+
+            // 1. المرشّ + البرعم => تتفتح زهرة الشمس!
+            if ((meta.kind === 'water' && near.id === 'sprout') || (dragged.id === 'sprout' && otherMeta.kind === 'water')) {
+                const plantObj = dragged.id === 'sprout' ? dragged : near;
+                plantObj.id = 'sunflower';
+                saveState();
+                playFoley('chime');
+                burstSparkles(stage, plantObj.x, plantObj.y, '🌻');
+                renderSandbox();
+                speakArabic(TOWN_UI_PHRASES.comboBloom, 'assets/stickers/lp_4_1.webp');
+            }
+            // 2. الماء + حيوان أليف => فرح وقلوب
+            else if ((meta.kind === 'water' && otherMeta.kind === 'pet') || (meta.kind === 'pet' && otherMeta.kind === 'water')) {
+                playFoley('water');
+                burstSparkles(stage, near.x, near.y, '💖');
+                speakArabic(TOWN_UI_PHRASES.comboPet, otherMeta.kind === 'pet' ? otherMeta.img : meta.img);
+            }
+            // 3. هدية/زهرة + صديق => شكر فصيح
+            else if (((meta.kind === 'gift' || meta.kind === 'flower') && otherMeta.kind === 'friend') || (meta.kind === 'friend' && (otherMeta.kind === 'gift' || otherMeta.kind === 'flower'))) {
+                playFoley('chime');
+                burstSparkles(stage, near.x, near.y, '💐');
+                const friendImg = otherMeta.kind === 'friend' ? otherMeta.img : meta.img;
+                speakArabic(isBoy() ? TOWN_UI_PHRASES.comboGiftBoy : TOWN_UI_PHRASES.comboGiftGirl, friendImg);
+            }
+        }
+
+        // ============================================================
+        // 9. التشغيل الأولي
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadState();
+            applyThemeUI();
+            renderMap();
+            await loadStudioManifest();
+            const welcomeLine = isBoy() ? TOWN_UI_PHRASES.welcomeBoy : TOWN_UI_PHRASES.welcomeGirl;
+            renderDialogueText(welcomeLine);
+            lastSpokenText = welcomeLine;
+        });
+    </script>
+</body>
+</html>

@@ -152,9 +152,9 @@ def main() -> int:
             return 3
         return 4
 
-    # 1. Audit direct Arabic speakArabic(...) literals in index.html and cooking.html
+    # 1. Audit direct Arabic speakArabic(...) literals in index.html, cooking.html, and town.html
     uncollected_literals: list[tuple[str, int, str]] = []
-    for fname in ("index.html", "cooking.html"):
+    for fname in ("index.html", "cooking.html", "town.html"):
         fpath = ROOT / fname
         if not fpath.exists():
             continue

@@ -366,11 +366,30 @@
                 linear-gradient(to bottom, transparent 49.5%, rgba(244, 114, 182, 0.45) 50%, transparent 50.5%),
                 linear-gradient(to bottom, transparent 74%, rgba(147, 197, 253, 0.45) 74.5%, transparent 75%);
         }
+        #writeCanvasContainer, #bigJigsawWrap {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+            -webkit-tap-highlight-color: transparent;
+        }
         #writeCanvas, #bigJigsawCanvas {
             touch-action: none;
             display: block;
             width: 100%;
             height: 100%;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #wordPracticeModal, #wordPracticeModal img {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
         }
 
         .magic-progress {
@@ -464,6 +483,13 @@
                     <span>القصص</span>
                 </button>
 
+                <!-- لعبة حيّ الخير التفاعلية -->
+                <a href="town.html" class="btn-bubbly bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 no-underline">
+                    <span>🏡</span>
+                    <span class="hidden sm:inline">حيّ الخير</span>
+                    <span class="sm:hidden">الحيّ</span>
+                </a>
+
                 <!-- لعبة الطبخ ثلاثية الأبعاد -->
                 <a href="cooking.html" class="btn-bubbly btn-gold text-amber-950 font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 no-underline">
                     <span>🍳</span>
@@ -532,6 +558,10 @@
                             <span>مكتبة القصص</span>
                             <span class="text-xl">📚</span>
                         </button>
+                        <a href="town.html" class="btn-bubbly bg-emerald-500 text-white font-title text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2 no-underline">
+                            <span>حيّ الخير التفاعلي</span>
+                            <span class="text-xl">🏡</span>
+                        </a>
                         <a href="cooking.html" class="btn-bubbly btn-gold text-amber-950 font-title text-lg sm:text-xl px-7 py-3.5 rounded-2xl flex items-center gap-2 no-underline">
                             <span>مطبخ الحروف</span>
                             <span class="text-xl">🍳</span>
@@ -560,6 +590,25 @@
                     <!-- يتم ملؤها بأحدث القصص المصوّرة -->
                 </div>
             </div>
+
+            <!-- بطاقة لعبة حيّ الخير التفاعلية الجديدة -->
+            <a href="town.html" class="w-full storybook-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 no-underline group border-2 border-emerald-300/80 bg-gradient-to-l from-emerald-50/90 via-white to-sky-50/80 hover:scale-[1.01] transition">
+                <div class="flex items-center gap-4 text-right">
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-300 flex items-center justify-center text-4xl shrink-0 shadow-sm">
+                        🏡
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-title text-xl sm:text-2xl text-emerald-950">حَيُّ الْخَيْرِ: مُغَامَرَاتُ الْأَصْدِقَاءِ</span>
+                            <span class="bg-emerald-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">جديد ✨</span>
+                        </div>
+                        <p class="text-sm sm:text-base font-bold text-slate-600">
+                            تجوّل في الحيّ مع شخصيات القصص الـ 9، وساعد الحيوانات والحديقة والجيران، وركّب جمل الخير، والعب بحريّة في ساحتك التفاعلية!
+                        </p>
+                    </div>
+                </div>
+                <span class="btn-bubbly bg-emerald-500 text-white font-title text-lg px-6 py-2.5 rounded-2xl shrink-0">اِلْعَبِ الْآنَ 🌳</span>
+            </a>
 
             <!-- بطاقة لعبة مطبخ الحروف ثلاثية الأبعاد البارزة -->
             <a href="cooking.html" class="w-full storybook-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 no-underline group border-2 border-amber-300/70 bg-gradient-to-l from-amber-50/90 via-white to-emerald-50/80 hover:scale-[1.01] transition">
@@ -1493,7 +1542,7 @@
                 storyText: 'عَبَرَتِ الْأَمِيرَةُ الْجِسْرَ الْخَشَبِيَّ بِتَأَنٍّ، وَرَأَتْ سُلَحْفَاةً حَكِيمَةً تَسِيرُ بِهُدُوءٍ، فَسَاعَدَتْهَا بِلُطْفٍ قُرْبَ زَهْرَةِ اللُّوتُسِ وَشَجَرَةِ الْبَلُّوطِ الْكَبِيرَةِ.',
                 pieces: [
                     { id: 'p5_1', name: 'الْجِسْرُ الْخَشَبِيُّ', prompt: 'كَيْفَ تَعْبُرُ لَيْلَى النَّهْرَ؟ ضَعِي الْجِسْرَ الْخَشَبِيَّ أَوَّلًا!', art: 'bridge', x: 50, y: 74, w: 28 },
-                    { id: 'p5_2', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'بَرَافُو! الْآنَ ضَعِي الْأَمِيرَةَ لَيْلَى تَعْبُرُ فَوْقَ الْجِسْرِ!', art: 'princess', x: 48, y: 50, w: 17 },
+                    { id: 'p5_2', name: 'الْأَمِيرَةُ لَيْلَى', prompt: 'أَحْسَنْتِ! الْآنَ ضَعِي الْأَمِيرَةَ لَيْلَى تَعْبُرُ فَوْقَ الْجِسْرِ!', art: 'princess', x: 48, y: 50, w: 17 },
                     { id: 'p5_3', name: 'السُّلَحْفَاةُ الْحَكِيمَةُ', prompt: 'السُّلَحْفَاةُ الْحَكِيمَةُ تَبْتَسِمُ لِلَيْلَى! ضَعِيهَا عَلَى الضَّفَّةِ!', art: 'turtle', x: 22, y: 66, w: 16 },
                     { id: 'p5_4', name: 'شَجَرَةُ الْبَلُّوطِ', prompt: 'شَجَرَةُ الْبَلُّوطِ الضَّخْمَةُ تُزَيِّنُ الْمَكَانَ! ضَعِيهَا هُنَاكَ!', art: 'oakTree', x: 82, y: 50, w: 23 },
                     { id: 'p5_5', name: 'زَهْرَةُ اللُّوتُسِ', prompt: 'زَهْرَةُ اللُّوتُسِ الْوَرْدِيَّةُ تَطْفُو بِنُعُومَةٍ! ضَعِيهَا فَوْقَ الْمَاءِ!', art: 'lotus', x: 76, y: 86, w: 15 }
@@ -3487,23 +3536,57 @@
             return Math.min(w * scaleFactor, h * 0.60, 140);
         }
 
+        let wResizeObserver = null;
+
+        function getWritePointFromEvent(ev, r) {
+            const cw = Math.max(1, r.width);
+            const ch = Math.max(1, r.height);
+            const nx = Math.max(0, Math.min(1, (ev.clientX - r.left) / cw));
+            const ny = Math.max(0, Math.min(1, (ev.clientY - r.top) / ch));
+            const p = (ev.pointerType === 'pen' && ev.pressure > 0) ? Math.max(0.25, Math.min(1, ev.pressure)) : 0.55;
+            return { nx, ny, p };
+        }
+
         function initWriteCanvas() {
             wCanvas = document.getElementById('writeCanvas');
             if (!wCanvas) return;
             wCtx = wCanvas.getContext('2d');
             if (wListenersReady) return;
 
+            const blockNative = (e) => { e.preventDefault(); };
+            wCanvas.addEventListener('contextmenu', blockNative);
+            wCanvas.addEventListener('dragstart', blockNative);
+            wCanvas.addEventListener('selectstart', blockNative);
+            wCanvas.addEventListener('gesturestart', blockNative, { passive: false });
+            wCanvas.addEventListener('touchstart', blockNative, { passive: false });
+            wCanvas.addEventListener('touchmove', blockNative, { passive: false });
+
+            const wrap = document.getElementById('writeCanvasContainer');
+            if (wrap) {
+                wrap.addEventListener('contextmenu', blockNative);
+                wrap.addEventListener('dragstart', blockNative);
+                wrap.addEventListener('selectstart', blockNative);
+            }
+
+            if (typeof ResizeObserver !== 'undefined') {
+                wResizeObserver = new ResizeObserver(() => resizeWriteCanvas());
+                wResizeObserver.observe(wCanvas);
+            }
+
             wCanvas.addEventListener('pointerdown', (e) => {
                 if (state.writePalmOnly && e.pointerType !== 'pen') return;
                 e.preventDefault();
-                wCanvas.setPointerCapture(e.pointerId);
+                try { wCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                // Ensure backing store matches current unscaled layout before drawing
+                if (wCanvas.clientWidth > 10 && (Math.abs(wCanvas.clientWidth - wWidth) > 1 || Math.abs(wCanvas.clientHeight - wHeight) > 1)) {
+                    resizeWriteCanvas();
+                }
                 writeHintCanvas = null;
                 hideWriteFeedback();
                 const r = wCanvas.getBoundingClientRect();
-                const x = e.clientX - r.left, y = e.clientY - r.top;
-                const p = (e.pointerType === 'pen' && e.pressure > 0) ? Math.max(0.25, Math.min(1, e.pressure)) : 0.55;
+                const { nx, ny, p } = getWritePointFromEvent(e, r);
                 state.isWriting = true;
-                state.currentWriteStroke = { color: state.writeColor, rainbow: state.writeRainbow, pts: [{ nx: x / wWidth, ny: y / wHeight, p, h: state.writeHue }] };
+                state.currentWriteStroke = { color: state.writeColor, rainbow: state.writeRainbow, pts: [{ nx, ny, p, h: state.writeHue }] };
                 state.writeStrokes.push(state.currentWriteStroke);
                 redrawWriteCanvas();
             }, { passive: false });
@@ -3513,12 +3596,14 @@
                 if (state.writePalmOnly && e.pointerType !== 'pen') return;
                 e.preventDefault();
                 const r = wCanvas.getBoundingClientRect();
-                const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-                for (const ev of evs) {
-                    const x = ev.clientX - r.left, y = ev.clientY - r.top;
-                    const p = (ev.pointerType === 'pen' && ev.pressure > 0) ? Math.max(0.25, Math.min(1, ev.pressure)) : 0.55;
+                let evs = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
+                if (!evs || !evs.length) evs = [e];
+                // Safari/iPadOS guard: ignore malformed (0, 0) coalesced points
+                const validEvs = evs.filter(ev => !(ev.clientX === 0 && ev.clientY === 0 && (e.clientX !== 0 || e.clientY !== 0)));
+                for (const ev of (validEvs.length ? validEvs : [e])) {
+                    const { nx, ny, p } = getWritePointFromEvent(ev, r);
                     if (state.currentWriteStroke.rainbow) state.writeHue = (state.writeHue + 4) % 360;
-                    state.currentWriteStroke.pts.push({ nx: x / wWidth, ny: y / wHeight, p, h: state.writeHue });
+                    state.currentWriteStroke.pts.push({ nx, ny, p, h: state.writeHue });
                 }
                 redrawWriteCanvas();
             }, { passive: false });
@@ -3526,18 +3611,25 @@
             const endW = () => { state.isWriting = false; state.currentWriteStroke = null; };
             wCanvas.addEventListener('pointerup', endW);
             wCanvas.addEventListener('pointercancel', endW);
+            wCanvas.addEventListener('lostpointercapture', endW);
             wListenersReady = true;
         }
 
         function resizeWriteCanvas() {
-            const wrap = document.getElementById('writeCanvasContainer');
-            if (!wrap || !wCanvas || !wCtx) return;
-            const r = wrap.getBoundingClientRect();
-            if (r.width < 10) return;
+            if (!wCanvas || !wCtx) return;
+            // clientWidth/clientHeight measure the inner canvas layout box unaffected by CSS transform: scale() animations or parent borders
+            const cw = wCanvas.clientWidth;
+            const ch = wCanvas.clientHeight;
+            if (cw < 10 || ch < 10) return;
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            wWidth = r.width; wHeight = r.height;
-            wCanvas.width = Math.round(wWidth * dpr);
-            wCanvas.height = Math.round(wHeight * dpr);
+            wWidth = cw;
+            wHeight = ch;
+            const targetW = Math.round(wWidth * dpr);
+            const targetH = Math.round(wHeight * dpr);
+            if (wCanvas.width !== targetW || wCanvas.height !== targetH) {
+                wCanvas.width = targetW;
+                wCanvas.height = targetH;
+            }
             wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
             redrawWriteCanvas();
         }

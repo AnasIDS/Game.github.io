@@ -281,7 +281,50 @@ def collect_phrases() -> list[str]:
     for cp in collect_cooking_phrases():
         add(cp)
 
+    # 5. Include all town.html spoken Arabic phrases (Goodness Neighborhood game)
+    for tp in collect_town_phrases():
+        add(tp)
+
     return sorted(phrases)
+
+
+def collect_town_phrases() -> list[str]:
+    """Extract every spoken Arabic phrase from town.html (UI, quests, sentence words, sandbox items)."""
+    town_path = ROOT / "town.html"
+    if not town_path.exists():
+        return []
+    src = town_path.read_text(encoding="utf-8")
+    out: set[str] = set()
+
+    def add(s: str):
+        t = norm_text(s)
+        if t and re.search(r"[\u0600-\u06FF]", t):
+            out.add(t)
+
+    # 1. TOWN_UI_PHRASES object
+    m_ui = re.search(r"const TOWN_UI_PHRASES = \{(.*?)\n        \};", src, re.S)
+    if m_ui:
+        for val in re.findall(r":\s*'([^']+)'", m_ui.group(1)):
+            add(val)
+
+    # 2. QUESTS array spoken fields
+    m_q = re.search(r"const QUESTS = \[(.*?)\n        \];", src, re.S)
+    if m_q:
+        qblk = m_q.group(1)
+        for field in ("intro", "doneSay", "choicePrompt", "choiceBravo", "sentencePrompt", "sentenceFull"):
+            for val in re.findall(rf"\b{field}:\s*'([^']+)'", qblk):
+                add(val)
+        for arr_str in re.findall(r"sentenceWords:\s*\[([^\]]+)\]", qblk):
+            for val in re.findall(r"'([^']+)'", arr_str):
+                add(val)
+
+    # 3. SANDBOX_CATALOG item names (spoken when tapped/placed)
+    m_sb = re.search(r"const SANDBOX_CATALOG = \[(.*?)\n        \];", src, re.S)
+    if m_sb:
+        for val in re.findall(r"\bname:\s*'([^']+)'", m_sb.group(1)):
+            add(val)
+
+    return sorted(out)
 
 
 async def synthesize_one(sem: asyncio.Semaphore, text: str, voice: str, out_path: pathlib.Path):
