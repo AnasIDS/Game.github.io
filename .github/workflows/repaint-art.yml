@@ -1,0 +1,30 @@
+name: Repaint Town Art (Gemini)
+
+on:
+  push:
+    branches: [repaint-art]
+
+permissions:
+  contents: read
+
+jobs:
+  repaint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy scipy
+      - name: Repaint the batch
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/repaint_art.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repaints
+          path: repaint-out/
+          if-no-files-found: warn
