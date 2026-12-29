@@ -492,8 +492,13 @@ def main() -> int:
                         continue
                     llm_checked += 1
                     p_score = int(res.get("pronunciation_score", 5))
-                    # Accept either 1..5 (>=4) or 1..100 (>=80) scoring
-                    score_ok = (p_score >= 4) if p_score <= 5 else (p_score >= 80)
+                    # Accept 1..5 (>=4), 1..10 (>=8), or 1..100 (>=80) scoring
+                    if p_score <= 5:
+                        score_ok = p_score >= 4
+                    elif p_score <= 10:
+                        score_ok = p_score >= 8
+                    else:
+                        score_ok = p_score >= 80
                     if res.get("pass", True) and score_ok:
                         approved[f] = {"p": p_score, "pause": int(res.get("pause_score", 5))}
                     else:
