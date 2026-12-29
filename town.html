@@ -474,8 +474,11 @@
         .quest-stage {
             position: relative;
             width: 100%;
-            height: min(56dvh, 480px);
-            min-height: 330px;
+            max-width: 1024px;
+            aspect-ratio: 16 / 9;
+            max-height: 58dvh;
+            min-height: 300px;
+            margin: 0 auto;
             border-radius: 2.1rem;
             overflow: hidden;
             touch-action: none;
@@ -601,8 +604,11 @@
         .sandbox-stage {
             position: relative;
             width: 100%;
-            height: min(58dvh, 520px);
-            min-height: 360px;
+            max-width: 1024px;
+            aspect-ratio: 16 / 9;
+            max-height: 60dvh;
+            min-height: 320px;
+            margin: 0 auto;
             border-radius: 2.2rem;
             overflow: hidden;
             touch-action: none;
@@ -788,295 +794,55 @@
     <main class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5">
         <!-- ============ 1. خريطة حي الخير الحية (Sago Mini / Toca Boca World) ============ -->
         <section id="mapView" class="flex flex-col gap-3">
-            <div id="townMapStage" class="town-map-stage sky-day">
-                <!-- سماء: شمس/غروب/قمر + نجوم + سحب + طيور -->
-                <div id="mapSkyDecor" class="absolute inset-0 pointer-events-none z-0"></div>
+            <div id="townMapStage" class="town-map-stage sky-day" style="aspect-ratio: 16 / 9; height: auto; max-height: 62dvh; min-height: 360px; margin: 0 auto; max-width: 1120px;">
+                <!-- رسومات نانو بنانا عالية الجودة للنهار والليل (تتبدّل بنعومة!) -->
+                <img id="mapBgDay" src="assets/town/map_day.webp" alt="خريطة حي الخير" class="absolute inset-0 w-full h-full object-fill pointer-events-none z-0 transition-opacity duration-700" style="opacity: 1;">
+                <img id="mapBgNight" src="assets/town/map_night.webp" alt="" class="absolute inset-0 w-full h-full object-fill pointer-events-none z-0 transition-opacity duration-700" style="opacity: 0;">
+                <!-- لمسة الغروب الدافئة -->
+                <div class="absolute inset-0 pointer-events-none z-[2] sunset-warm" style="background: linear-gradient(180deg, rgba(251,146,60,0.42) 0%, rgba(244,63,94,0.18) 55%, rgba(251,146,60,0.28) 100%); mix-blend-mode: multiply;"></div>
 
-                <!-- عالم الحيّ المرسوم بطبقات SVG حيّة -->
-                <svg id="townWorldSvg" class="absolute inset-0 w-full h-full z-10" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+                <!-- سماء: شمس/غروب/قمر + نجوم + سحب + طيور -->
+                <div id="mapSkyDecor" class="absolute inset-0 pointer-events-none z-10 overflow-hidden" style="height: 22%;"></div>
+
+                <!-- طبقة الحركة الحية فوق الخريطة (يراعات ليلية + الترام الأحمر المتحرك على السكة!) -->
+                <svg id="townWorldSvg" class="absolute inset-0 w-full h-full z-10 pointer-events-none" viewBox="0 0 1000 562" preserveAspectRatio="none">
                     <defs>
-                        <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#86efac"/>
-                            <stop offset="100%" stop-color="#4ade80"/>
-                        </linearGradient>
-                        <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#a3e635"/>
-                            <stop offset="100%" stop-color="#4ade80"/>
-                        </linearGradient>
-                        <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#4ade80"/>
-                            <stop offset="100%" stop-color="#16a34a"/>
-                        </linearGradient>
-                        <linearGradient id="pondGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#38bdf8"/>
-                            <stop offset="100%" stop-color="#0284c7"/>
-                        </linearGradient>
-                        <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
-                            <stop offset="55%" stop-color="#facc15" stop-opacity="0.32"/>
-                            <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
-                        </radialGradient>
                         <linearGradient id="headlightBeam" x1="0" y1="50%" x2="100%" y2="50%">
-                            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.8"/>
+                            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.82"/>
                             <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
                         </linearGradient>
-                        <!-- ملمس عشب طبيعي ناعم بأسلوب كتب الأطفال -->
-                        <pattern id="grassPattern" width="60" height="44" patternUnits="userSpaceOnUse">
-                            <path d="M12,26 Q14,18 16,26 M16,26 Q19,17 21,26" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linecap="round" opacity="0.22"/>
-                            <path d="M42,14 Q44,8 46,14 M46,14 Q48,9 50,14" fill="none" stroke="#15803d" stroke-width="1.5" stroke-linecap="round" opacity="0.18"/>
-                            <circle cx="30" cy="34" r="2.2" fill="#fef08a" opacity="0.55"/>
-                            <circle cx="8" cy="10" r="1.8" fill="#fbcfe8" opacity="0.45"/>
-                        </pattern>
                     </defs>
-
-                    <!-- تلال بعيدة متدرجة مع حدود واضحة وملمس عشبي -->
-                    <g class="hill-tint">
-                        <path d="M-20,275 Q170,190 360,248 T720,220 T1030,255 L1030,610 L-20,610 Z" fill="url(#hillFar)" stroke="#22c55e" stroke-width="3"/>
-                        <path d="M-20,335 Q260,260 510,315 T1030,295 L1030,610 L-20,610 Z" fill="url(#hillMid)" stroke="#16a34a" stroke-width="3"/>
-                        <path d="M-20,410 Q240,360 520,400 T1030,375 L1030,610 L-20,610 Z" fill="url(#hillFront)" stroke="#15803d" stroke-width="3.5"/>
-                        <rect x="-20" y="210" width="1050" height="400" fill="url(#grassPattern)" pointer-events="none"/>
-
-                        <!-- ممرات حجرية دافئة مع حواف مرصوفة بالحصى -->
-                        <path d="M180,315 Q340,260 495,250 Q650,255 810,310" fill="none" stroke="#d97706" stroke-width="30" stroke-linecap="round" opacity="0.32"/>
-                        <path d="M180,315 Q340,260 495,250 Q650,255 810,310" fill="none" stroke="#fef3c7" stroke-width="24" stroke-linecap="round" opacity="0.92"/>
-                        <path d="M180,315 Q340,260 495,250 Q650,255 810,310" fill="none" stroke="#fde68a" stroke-width="10" stroke-dasharray="10 14" stroke-linecap="round" opacity="0.85"/>
-                        <path d="M210,320 Q210,410 230,490" fill="none" stroke="#d97706" stroke-width="23" stroke-linecap="round" opacity="0.28"/>
-                        <path d="M210,320 Q210,410 230,490" fill="none" stroke="#fef3c7" stroke-width="18" stroke-linecap="round" opacity="0.88"/>
-                        <path d="M495,260 Q510,390 520,500" fill="none" stroke="#d97706" stroke-width="25" stroke-linecap="round" opacity="0.28"/>
-                        <path d="M495,260 Q510,390 520,500" fill="none" stroke="#fef3c7" stroke-width="20" stroke-linecap="round" opacity="0.88"/>
-                        <path d="M795,320 Q790,410 785,495" fill="none" stroke="#d97706" stroke-width="23" stroke-linecap="round" opacity="0.28"/>
-                        <path d="M795,320 Q790,410 785,495" fill="none" stroke="#fef3c7" stroke-width="18" stroke-linecap="round" opacity="0.88"/>
-
-                        <!-- سكة الترام المتعرجة مع عوارض خشبية وحدود طريق -->
-                        <path d="M-30,470 C180,435 340,520 530,478 C730,432 845,518 1040,472" fill="none" stroke="#b45309" stroke-width="64" stroke-linecap="round" opacity="0.32"/>
-                        <path d="M-30,470 C180,435 340,520 530,478 C730,432 845,518 1040,472" fill="none" stroke="#fef3c7" stroke-width="56" stroke-linecap="round" opacity="0.98"/>
-                        <path d="M-30,471 C180,436 340,521 530,479 C730,433 845,519 1040,473" fill="none" stroke="#92400e" stroke-width="24" stroke-dasharray="7 19" opacity="0.48"/>
-                        <path d="M-30,464 C180,429 340,514 530,472 C730,426 845,512 1040,466" fill="none" stroke="#64748b" stroke-width="4.5" opacity="0.88"/>
-                        <path d="M-30,478 C180,443 340,528 530,486 C730,440 845,526 1040,480" fill="none" stroke="#64748b" stroke-width="4.5" opacity="0.88"/>
-                        <path d="M-30,471 C180,436 340,521 530,479 C730,433 845,519 1040,473" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="16 18" opacity="0.65"/>
-
-                        <!-- بركة البطّ بحافة حجرية دافئة -->
-                        <g id="pondGroup" transform="translate(365, 368)" style="cursor:pointer;">
-                            <ellipse cx="0" cy="0" rx="70" ry="30" fill="#d97706" opacity="0.28"/>
-                            <ellipse cx="0" cy="0" rx="66" ry="27" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
-                            <ellipse cx="0" cy="0" rx="58" ry="22" fill="url(#pondGrad)" stroke="#0284c7" stroke-width="2.5"/>
-                            <ellipse cx="-16" cy="-4" rx="18" ry="5" fill="#bae6fd" opacity="0.65"/>
-                            <ellipse cx="20" cy="5" rx="12" ry="6" fill="#22c55e"/>
-                            <path d="M18,5 L24,0 L26,6 Z" fill="#15803d"/>
-                            <circle cx="20" cy="2" r="2.6" fill="#f472b6"/>
-                            <!-- تموج ماء متحرك -->
-                            <ellipse cx="-10" cy="2" rx="10" ry="4" fill="none" stroke="#e0f2fe" stroke-width="2" style="animation:waterRipple 3s infinite; transform-origin:-10px 2px;"/>
-                            <!-- بطة صغيرة لطيفة -->
-                            <g transform="translate(-14, -4)" class="bob-soft">
-                                <ellipse cx="0" cy="4" rx="9" ry="5.5" fill="#facc15"/>
-                                <circle cx="6" cy="-2" r="4.5" fill="#fde047"/>
-                                <polygon points="10,-2 15,-1 10,1" fill="#f97316"/>
-                                <circle cx="7" cy="-3" r="0.9" fill="#0f172a"/>
-                            </g>
-                        </g>
-
-                        <!-- نافورة ساحة الزهور -->
-                        <g transform="translate(345, 468)" opacity="0.95">
-                            <ellipse cx="0" cy="8" rx="34" ry="12" fill="#e2e8f0"/>
-                            <ellipse cx="0" cy="5" rx="26" ry="8" fill="#38bdf8"/>
-                            <rect x="-5" y="-12" width="10" height="17" rx="4" fill="#cbd5e1"/>
-                            <path d="M0,-14 Q-10,-26 -16,-4" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
-                            <path d="M0,-14 Q10,-26 16,-4" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
-                        </g>
-
-                        <!-- 1. عيادة الرفق بالحيوان (يسار أعلى) -->
-                        <g transform="translate(178, 222)">
-                            <ellipse cx="0" cy="70" rx="74" ry="14" fill="rgba(15,23,42,0.14)"/>
-                            <rect x="-54" y="0" width="108" height="68" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="3"/>
-                            <path d="M-64,6 L0,-40 L64,6 Z" fill="#14b8a6" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
-                            <!-- شارة القلب -->
-                            <circle cx="0" cy="-12" r="14" fill="#fff" stroke="#14b8a6" stroke-width="2.5"/>
-                            <text x="0" y="-7" text-anchor="middle" font-size="14">💚</text>
-                            <!-- باب ونوافذ -->
-                            <rect x="-15" y="28" width="30" height="40" rx="10" fill="#fb923c"/>
-                            <circle cx="8" cy="48" r="2.5" fill="#fef08a"/>
-                            <rect class="win-pane" x="-44" y="18" width="22" height="20" rx="5" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/>
-                            <rect class="win-pane" x="22" y="18" width="22" height="20" rx="5" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/>
-                            <!-- مظلة لطيفة -->
-                            <path d="M-24,28 Q-12,37 0,28 Q12,37 24,28 L20,18 L-20,18 Z" fill="#2dd4bf"/>
-                        </g>
-
-                        <!-- 2. حديقة الصبر والنماء (وسط أعلى) -->
-                        <g transform="translate(495, 178)">
-                            <ellipse cx="0" cy="68" rx="82" ry="14" fill="rgba(15,23,42,0.12)"/>
-                            <!-- سياج خشبي -->
-                            <g fill="#f59e0b" stroke="#b45309" stroke-width="1.5">
-                                <rect x="-74" y="28" width="10" height="34" rx="4"/>
-                                <rect x="-56" y="28" width="10" height="34" rx="4"/>
-                                <rect x="-38" y="28" width="10" height="34" rx="4"/>
-                                <rect x="28" y="28" width="10" height="34" rx="4"/>
-                                <rect x="46" y="28" width="10" height="34" rx="4"/>
-                                <rect x="64" y="28" width="10" height="34" rx="4"/>
-                                <rect x="-76" y="38" width="48" height="7" rx="3"/>
-                                <rect x="26" y="38" width="48" height="7" rx="3"/>
-                            </g>
-                            <!-- قوس الحديقة المزهر -->
-                            <path d="M-30,62 L-30,18 A30,28 0 0,1 30,18 L30,62" fill="none" stroke="#15803d" stroke-width="9" stroke-linecap="round"/>
-                            <circle cx="-26" cy="14" r="6" fill="#f472b6"/>
-                            <circle cx="-8" cy="-4" r="6" fill="#facc15"/>
-                            <circle cx="12" cy="-2" r="6" fill="#fb7185"/>
-                            <circle cx="28" cy="14" r="6" fill="#facc15"/>
-                            <!-- حوض أزهار -->
-                            <ellipse cx="-48" cy="62" rx="22" ry="8" fill="#92400e"/>
-                            <circle cx="-54" cy="54" r="7" fill="#facc15"/>
-                            <circle cx="-42" cy="52" r="6" fill="#f472b6"/>
-                            <ellipse cx="48" cy="62" rx="22" ry="8" fill="#92400e"/>
-                            <circle cx="42" cy="54" r="7" fill="#fb923c"/>
-                            <circle cx="54" cy="52" r="6" fill="#a78bfa"/>
-                        </g>
-
-                        <!-- 3. مكتبة الأمانة (يمين أعلى) -->
-                        <g transform="translate(808, 224)">
-                            <ellipse cx="0" cy="68" rx="76" ry="14" fill="rgba(15,23,42,0.14)"/>
-                            <rect x="-56" y="-4" width="112" height="72" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
-                            <path d="M-64,0 Q0,-56 64,0 Z" fill="#6366f1" stroke="#4338ca" stroke-width="3"/>
-                            <circle cx="0" cy="-22" r="13" fill="#fff" stroke="#4338ca" stroke-width="2.5"/>
-                            <line x1="0" y1="-22" x2="0" y2="-29" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
-                            <line x1="0" y1="-22" x2="5" y2="-20" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
-                            <rect x="-18" y="26" width="36" height="42" rx="16" fill="#92400e"/>
-                            <rect class="win-pane" x="-46" y="14" width="20" height="26" rx="10" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/>
-                            <rect class="win-pane" x="26" y="14" width="20" height="26" rx="10" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/>
-                        </g>
-
-                        <!-- 4. ساحة الزهور (يسار أسفل) -->
-                        <g transform="translate(185, 422)">
-                            <ellipse cx="0" cy="62" rx="70" ry="12" fill="rgba(15,23,42,0.14)"/>
-                            <rect x="-46" y="8" width="92" height="54" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="3"/>
-                            <path d="M-54,12 L-44,-14 L44,-14 L54,12 Z" fill="#ec4899" stroke="#be185d" stroke-width="2.5"/>
-                            <path d="M-36,-14 L-30,12 M-12,-14 L-10,12 M12,-14 L10,12 M36,-14 L30,12" stroke="#fff" stroke-width="4" opacity="0.8"/>
-                            <rect class="win-pane" x="-36" y="24" width="28" height="24" rx="6" fill="#fde68a" stroke="#fff" stroke-width="2.5"/>
-                            <rect x="8" y="24" width="26" height="38" rx="8" fill="#f43f5e"/>
-                        </g>
-
-                        <!-- 5. البيت السعيد لسارة (وسط أسفل) -->
-                        <g transform="translate(505, 412)">
-                            <ellipse cx="0" cy="64" rx="74" ry="13" fill="rgba(15,23,42,0.15)"/>
-                            <!-- مدخنة مع دخان لطيف -->
-                            <rect x="26" y="-42" width="16" height="28" rx="3" fill="#b45309"/>
-                            <circle cx="34" cy="-48" r="6" fill="#ffffff" opacity="0.8" style="animation:smokePuff 3.2s infinite;"/>
-                            <circle cx="34" cy="-48" r="5" fill="#ffffff" opacity="0.7" style="animation:smokePuff 3.2s infinite 1.4s;"/>
-                            <rect x="-52" y="-2" width="104" height="66" rx="12" fill="#fff7ed" stroke="#fdba74" stroke-width="3"/>
-                            <path d="M-64,4 L0,-44 L64,4 Z" fill="#f97316" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
-                            <rect x="-15" y="24" width="30" height="40" rx="11" fill="#db2777"/>
-                            <circle cx="8" cy="45" r="2.6" fill="#fde047"/>
-                            <rect class="win-pane" x="-42" y="14" width="20" height="20" rx="5" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/>
-                            <rect class="win-pane" x="22" y="14" width="20" height="20" rx="5" fill="#bae6fd" stroke="#fff" stroke-width="2.5"/>
-                        </g>
-
-                        <!-- 6. شارع فانوس الجيران (يمين أسفل) -->
-                        <g transform="translate(808, 418)">
-                            <ellipse cx="0" cy="62" rx="78" ry="13" fill="rgba(15,23,42,0.15)"/>
-                            <rect x="-58" y="-2" width="54" height="64" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="2.5"/>
-                            <path d="M-64,2 L-31,-26 L2,2 Z" fill="#7c3aed"/>
-                            <rect x="2" y="6" width="54" height="56" rx="8" fill="#fef9c3" stroke="#eab308" stroke-width="2.5"/>
-                            <path d="M-4,8 L29,-18 L62,8 Z" fill="#d97706"/>
-                            <rect class="win-pane" x="-46" y="14" width="18" height="18" rx="4" fill="#bae6fd" stroke="#fff" stroke-width="2"/>
-                            <rect class="win-pane" x="22" y="20" width="18" height="18" rx="4" fill="#bae6fd" stroke="#fff" stroke-width="2"/>
-                            <!-- حبل فوانيس مضيئة -->
-                            <path d="M-58,4 Q0,24 58,4" fill="none" stroke="#475569" stroke-width="2"/>
-                            <circle cx="-30" cy="13" r="6" fill="#fde047" class="lantern-dot"/>
-                            <circle cx="0" cy="17" r="7" fill="#fb923c" class="lantern-dot"/>
-                            <circle cx="30" cy="13" r="6" fill="#fde047" class="lantern-dot"/>
-                            <circle class="street-glow" cx="0" cy="17" r="46" fill="url(#lampGlow)"/>
-                        </g>
-
-                        <!-- أعمدة إنارة دافئة تضيء ليلاً -->
-                        <g class="street-glow">
-                            <circle cx="185" cy="402" r="56" fill="url(#lampGlow)"/>
-                            <circle cx="505" cy="396" r="62" fill="url(#lampGlow)"/>
-                            <circle cx="808" cy="396" r="60" fill="url(#lampGlow)"/>
-                            <circle cx="365" cy="360" r="44" fill="url(#lampGlow)"/>
-                        </g>
-
-                        <!-- أشجار تتمايل وتتفاعل عند الضغط! (غلاف خارجي يحفظ الموضع) -->
-                        <g transform="translate(88, 330)">
-                            <g id="tree_1" class="sway-tree" style="cursor:pointer;">
-                                <rect x="-7" y="-22" width="14" height="32" rx="5" fill="#92400e"/>
-                                <circle cx="0" cy="-38" r="28" fill="#16a34a"/>
-                                <circle cx="-16" cy="-26" r="18" fill="#22c55e"/>
-                                <circle cx="16" cy="-28" r="17" fill="#15803d"/>
-                                <circle cx="-8" cy="-42" r="4.5" fill="#ef4444"/>
-                                <circle cx="10" cy="-32" r="4" fill="#ef4444"/>
-                            </g>
-                        </g>
-                        <g transform="translate(322, 232)">
-                            <g id="tree_2" class="sway-tree" style="cursor:pointer; animation-delay:-1.2s;">
-                                <rect x="-6" y="-18" width="12" height="28" rx="4" fill="#92400e"/>
-                                <circle cx="0" cy="-34" r="24" fill="#22c55e"/>
-                                <circle cx="14" cy="-22" r="14" fill="#4ade80"/>
-                                <circle cx="-12" cy="-24" r="15" fill="#16a34a"/>
-                            </g>
-                        </g>
-                        <g transform="translate(658, 226)">
-                            <g id="tree_3" class="sway-tree" style="cursor:pointer; animation-delay:-2.1s;">
-                                <rect x="-6" y="-18" width="12" height="28" rx="4" fill="#92400e"/>
-                                <polygon points="0,-68 -24,-22 24,-22" fill="#15803d"/>
-                                <polygon points="0,-52 -20,-12 20,-12" fill="#22c55e"/>
-                            </g>
-                        </g>
-                        <g transform="translate(925, 344)">
-                            <g id="tree_4" class="sway-tree" style="cursor:pointer; animation-delay:-0.7s;">
-                                <rect x="-7" y="-22" width="14" height="32" rx="5" fill="#92400e"/>
-                                <circle cx="0" cy="-38" r="27" fill="#22c55e"/>
-                                <circle cx="-15" cy="-26" r="17" fill="#4ade80"/>
-                                <circle cx="15" cy="-26" r="16" fill="#16a34a"/>
-                                <circle cx="6" cy="-42" r="4.5" fill="#facc15"/>
-                                <circle cx="-9" cy="-30" r="4" fill="#facc15"/>
-                            </g>
-                        </g>
-                    </g>
-
-                    <!-- طيور محلّقة نهارًا -->
-                    <g class="day-only" style="animation: birdFly 24s linear infinite;">
-                        <g transform="translate(0, 88)">
-                            <path d="M-12,0 Q-6,-8 0,0 Q6,-8 12,0" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round" style="animation:wingFlap 0.45s ease-in-out infinite; transform-origin:0 0;"/>
-                        </g>
-                    </g>
-                    <g class="day-only" style="animation: birdFly 32s linear infinite -11s;">
-                        <g transform="translate(0, 132) scale(0.85)">
-                            <path d="M-12,0 Q-6,-8 0,0 Q6,-8 12,0" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round" style="animation:wingFlap 0.52s ease-in-out infinite; transform-origin:0 0;"/>
-                        </g>
-                    </g>
-
-                    <!-- يراعات مضيئة ليلاً -->
+                    <!-- يراعات مضيئة ليلاً حول البركة والحديقة -->
                     <g class="night-only">
-                        <circle cx="350" cy="350" r="4" fill="#fef08a" style="animation:fireflyFloat 4.2s infinite;"/>
-                        <circle cx="400" cy="370" r="3.5" fill="#fde047" style="animation:fireflyFloat 5.1s infinite -1.4s;"/>
-                        <circle cx="640" cy="330" r="4" fill="#fef08a" style="animation:fireflyFloat 4.7s infinite -2.1s;"/>
-                        <circle cx="240" cy="400" r="3.5" fill="#fde047" style="animation:fireflyFloat 3.9s infinite -0.8s;"/>
-                        <circle cx="740" cy="420" r="4" fill="#fef08a" style="animation:fireflyFloat 5.4s infinite -2.8s;"/>
+                        <circle cx="345" cy="260" r="4" fill="#fef08a" style="animation:fireflyFloat 4.2s infinite;"/>
+                        <circle cx="395" cy="278" r="3.5" fill="#fde047" style="animation:fireflyFloat 5.1s infinite -1.4s;"/>
+                        <circle cx="535" cy="145" r="4" fill="#fef08a" style="animation:fireflyFloat 4.7s infinite -2.1s;"/>
+                        <circle cx="240" cy="360" r="3.5" fill="#fde047" style="animation:fireflyFloat 3.9s infinite -0.8s;"/>
+                        <circle cx="790" cy="340" r="4" fill="#fef08a" style="animation:fireflyFloat 5.4s infinite -2.8s;"/>
                     </g>
-
-                    <!-- طبقة غروب دافئة -->
-                    <rect x="0" y="0" width="1000" height="600" fill="#fb923c" class="sunset-warm"/>
-
-                    <!-- الترام الأحمر التفاعلي (غلاف خارجي يثبّته على السكة!) -->
-                    <g transform="translate(0, 444)">
-                        <g id="mapTramSvg" style="animation: tramRide 26s linear infinite; cursor:pointer;">
+                    <!-- منطقة لمس البركة التفاعلية فوق البركة المرسومة -->
+                    <ellipse id="pondGroup" cx="356" cy="265" rx="82" ry="44" fill="transparent" class="pointer-events-auto" style="cursor:pointer;"/>
+                    <!-- الترام الأحمر التفاعلي يسير على السكة المرسومة أسفل الخريطة! -->
+                    <g transform="translate(0, 476)">
+                        <g id="mapTramSvg" class="pointer-events-auto" style="animation: tramRide 26s linear infinite; cursor:pointer;">
                             <g id="tramBodyInner">
-                                <ellipse cx="44" cy="36" rx="48" ry="8" fill="rgba(15,23,42,0.22)"/>
-                                <!-- ضوء الترام الأمامي ليلاً -->
-                                <polygon class="street-glow" points="88,18 176,-4 176,40" fill="url(#headlightBeam)"/>
-                                <image href="assets/stickers/sz_2_4.webp" x="-4" y="-34" width="96" height="72" preserveAspectRatio="xMidYMid meet"/>
+                                <ellipse cx="44" cy="34" rx="48" ry="8" fill="rgba(15,23,42,0.26)"/>
+                                <polygon class="street-glow" points="86,16 178,-6 178,40" fill="url(#headlightBeam)"/>
+                                <image href="assets/stickers/sz_2_4.webp" x="-4" y="-36" width="96" height="72" preserveAspectRatio="xMidYMid meet"/>
                             </g>
                         </g>
                     </g>
                 </svg>
 
-                <!-- مناطق اللمس السحرية في السماء (شمس/قمر/سحب) -->
+                <!-- مناطق اللمس السحرية (فراشات + زهور + سماء) -->
                 <div id="mapEggLayer" class="absolute inset-0 z-20 pointer-events-none"></div>
 
                 <!-- الشخصيات التفاعلية الـ 6 أمام بيوتها -->
                 <div id="mapPinsLayer" class="absolute inset-0 z-30 pointer-events-none"></div>
 
                 <!-- تلميح لطيف أسفل الخريطة -->
-                <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 bg-white/88 backdrop-blur px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-black text-purple-950 shadow pointer-events-none border border-white">
-                    ✨ اضْغَطْ عَلَى أَصْدِقَائِكَ أَوْ التِّرَامِ أَوِ الْأَشْجَارِ أَوِ الْبِرْكَةِ!
+                <div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 bg-white/90 backdrop-blur px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-black text-purple-950 shadow pointer-events-none border border-white">
+                    ✨ اضْغَطْ عَلَى أَصْدِقَائِكَ أَوِ التِّرَامِ أَوِ الْبِرْكَةِ!
                 </div>
             </div>
 
@@ -1427,7 +1193,7 @@
                 id: 'animal_care',
                 title: 'عِيَادَةُ الرِّفْقِ بِالْحَيَوَانِ',
                 valueBadge: '🐰 الرَّحْمَةُ وَالرِّفْقُ',
-                pinX: 18, pinY: 42,
+                pinX: 19, pinY: 28,
                 preferGender: 'girl',
                 avatar: 'assets/stickers/sh_1_1.webp',
                 bg: 'assets/stories/sama_hala_kindness/page_01.webp',
@@ -1459,10 +1225,10 @@
                 id: 'patience_garden',
                 title: 'حَدِيقَةُ الصَّبْرِ وَالنَّمَاءِ',
                 valueBadge: '🌱 الصَّبْرُ وَالْعَطَاءُ',
-                pinX: 50, pinY: 31,
+                pinX: 52, pinY: 24,
                 preferGender: 'girl',
                 avatar: 'assets/stickers/lp_1_1.webp',
-                bg: 'assets/stories/layla_patience/page_01.webp',
+                bg: 'assets/town/quest_garden.webp',
                 intro: 'مَرْحَبًا! أَنَا لَيْلَى، هَيَّا نَزْرَعْ بَذْرَةَ زَهْرَةِ الشَّمْسِ وَنَسْقِهَا بِصَبْرٍ حَتَّى تَكْبُرَ!',
                 taskHint: 'اِسْحَبِ الْبَذْرَةَ، ثُمَّ الْمِرَشَّ، ثُمَّ الشَّمْسَ الدَّافِئَةَ فَوْقَ التُّرْبَةِ!',
                 tactileType: 'grow',
@@ -1486,7 +1252,7 @@
                 id: 'honesty_detective',
                 title: 'مُحَقِّقُ الْأَمَانَةِ',
                 valueBadge: '🌟 الصِّدْقُ وَالْأَمَانَةُ',
-                pinX: 81, pinY: 42,
+                pinX: 83, pinY: 31,
                 preferGender: 'boy',
                 avatar: 'assets/stickers/yh_6_1.webp',
                 bg: 'assets/stories/yusuf_honesty/page_06.webp',
@@ -1512,7 +1278,7 @@
                 id: 'flower_square',
                 title: 'سَاحَةُ الزُّهُورِ وَالْبَهْجَةِ',
                 valueBadge: '💗 الْأُخُوَّةُ وَاللُّطْفُ',
-                pinX: 19, pinY: 75,
+                pinX: 18, pinY: 66,
                 preferGender: 'girl',
                 avatar: 'assets/stickers/sz_4_3.webp',
                 bg: 'assets/stories/sama_zeina/page_04.webp',
@@ -1542,22 +1308,22 @@
                 id: 'happy_home',
                 title: 'مُفَاجَأَةُ الْبَيْتِ السَّعِيدِ',
                 valueBadge: '💖 بِرُّ الْوَالِدَيْنِ',
-                pinX: 50, pinY: 75,
+                pinX: 50, pinY: 66,
                 preferGender: 'girl',
                 avatar: 'assets/stickers/sp_2_1.webp',
-                bg: 'assets/stories/sara_parents/page_02.webp',
+                bg: 'assets/town/quest_bedroom.webp',
                 intro: 'أَهْلًا بِأَصْدِقَائِي! أَنَا سَارَةُ، أُرِيدُ أَنْ أُرَتِّبَ غُرْفَتِي وَأُقَدِّمَ لَوْحَةً جَمِيلَةً لِأُمِّي وَأَبِي!',
                 taskHint: 'رَتِّبِ الْغُرْفَةَ بِسَحْبِ الدُّبِّ وَالْكِتَابِ وَاللَّوْحَةِ إِلَى مَكَانِهَا الْمُنَاسِبِ!',
                 tactileType: 'env_bedroom',
                 targets: [
-                    { id: 'bed', label: 'السَّرِيرُ', x: 20, y: 60, w: 28, h: 25, snapX: 19, snapY: 57, snapSize: 'w-16 h-16 sm:w-20 sm:h-20' },
-                    { id: 'shelf', label: 'الرَّفُّ', x: 52, y: 47, w: 14, h: 17, snapX: 52, snapY: 47, snapSize: 'w-11 h-14 sm:w-12 sm:h-16' },
-                    { id: 'wall', label: 'هَدِيَّةُ الْوَالِدَيْنِ', x: 80, y: 37, w: 16, h: 25, snapX: 80, snapY: 37, snapSize: 'w-20 h-20 sm:w-24 sm:h-24' }
+                    { id: 'bed', label: 'السَّرِيرُ', x: 20, y: 63, w: 28, h: 24, snapX: 17, snapY: 59, snapSize: 'w-16 h-16 sm:w-20 sm:h-20' },
+                    { id: 'shelf', label: 'الرَّفُّ', x: 59, y: 49, w: 11, h: 16, snapX: 59, snapY: 49, snapSize: 'w-10 h-14 sm:w-12 sm:h-16' },
+                    { id: 'wall', label: 'هَدِيَّةُ الْوَالِدَيْنِ', x: 84, y: 37, w: 14, h: 25, snapX: 84, snapY: 37, snapSize: 'w-16 h-20 sm:w-20 sm:h-24' }
                 ],
                 draggables: [
-                    { id: 'h1', targetId: 'bed', label: 'الدُّبُّ', img: 'assets/stickers/sp_2_3.webp', x: 28, y: 84, foley: 'drop', doneSay: 'مَا أَجْمَلَ النِّظَامَ! وَضَعْنَا الدُّبَّ فَوْقَ السَّرِيرِ.' },
-                    { id: 'h2', targetId: 'shelf', label: 'الْكِتَابُ', img: 'assets/stickers/sp_2_2.webp', x: 52, y: 84, foley: 'drop', doneSay: 'أَحْسَنْتُمْ! رَتَّبْنَا الْكِتَابَ عَلَى الرَّفِّ بِنِظَامٍ.' },
-                    { id: 'h3', targetId: 'wall', label: 'اللَّوْحَةُ', img: 'assets/stickers/sp_7_4.webp', x: 76, y: 84, foley: 'chime', doneSay: 'مُفَاجَأَةٌ سَعِيدَةٌ! فَرِحَتْ أُمِّي وَأَبِي بِاللَّوْحَةِ الْجَمِيلَةِ!' }
+                    { id: 'h1', targetId: 'bed', label: 'الدُّبُّ', img: 'assets/stickers/sp_2_3.webp', x: 44, y: 88, foley: 'drop', doneSay: 'مَا أَجْمَلَ النِّظَامَ! وَضَعْنَا الدُّبَّ فَوْقَ السَّرِيرِ.' },
+                    { id: 'h2', targetId: 'shelf', label: 'الْكِتَابُ', img: 'assets/stickers/sp_2_2.webp', x: 59, y: 88, foley: 'drop', doneSay: 'أَحْسَنْتُمْ! رَتَّبْنَا الْكِتَابَ عَلَى الرَّفِّ بِنِظَامٍ.' },
+                    { id: 'h3', targetId: 'wall', label: 'اللَّوْحَةُ', img: 'assets/stickers/sp_7_4.webp', x: 74, y: 88, foley: 'chime', doneSay: 'مُفَاجَأَةٌ سَعِيدَةٌ! فَرِحَتْ أُمِّي وَأَبِي بِاللَّوْحَةِ الْجَمِيلَةِ!' }
                 ],
                 choicePrompt: 'كَيْفَ نُدْخِلُ السُّرُورَ عَلَى قَلْبِ أُمِّنَا وَأَبِينَا كُلَّ يَوْمٍ؟',
                 choices: [
@@ -1574,17 +1340,17 @@
                 id: 'neighbor_lantern',
                 title: 'فَانُوسُ الْجِيرَانِ تَحْتَ الْقَمَرِ',
                 valueBadge: '🌙 إِكْرَامُ الْجَارِ',
-                pinX: 81, pinY: 75,
+                pinX: 81, pinY: 66,
                 preferGender: 'boy',
                 avatar: 'assets/stickers/ms_1_1.webp',
-                bg: 'assets/stories/maryam_sharing/page_02.webp',
+                bg: 'assets/town/quest_lantern_street.webp',
                 intro: 'مَسَاءُ الْخَيْرِ! أَنَا مَرْيَمُ وَمَعِي عُمَرُ، هَيَّا نُجَهِّزْ سَلَّةَ الْهَدِيَّةِ وَنُضِئْ طَرِيقَ الْجِيرَانِ بِالْفَانُوسِ!',
                 taskHint: 'حَرِّكِ الْفَانُوسَ الْمُضِيءَ فَوْقَ الْمَصَابِيحِ الثَّلَاثَةِ لِتُضِيءَ الطَّرِيقَ إِلَى بَيْتِ الْجِيرَانِ!',
                 tactileType: 'lantern',
                 lamps: [
-                    { id: 'l1', x: 26, y: 58, doneSay: 'أَضَأْنَا الْمِصْبَاحَ الْأَوَّلَ بِنُورٍ دَافِئٍ!' },
-                    { id: 'l2', x: 52, y: 42, doneSay: 'أَضَأْنَا الْمِصْبَاحَ الثَّانِي تَحْتَ ضَوْءِ الْقَمَرِ!' },
-                    { id: 'l3', x: 78, y: 58, doneSay: 'وَصَلْنَا إِلَى بَابِ الْجَارَةِ الطَّيِّبَةِ وَقَدَّمْنَا سَلَّةَ الْهَدِيَّةِ!' }
+                    { id: 'l1', x: 15.2, y: 45, doneSay: 'أَضَأْنَا الْمِصْبَاحَ الْأَوَّلَ بِنُورٍ دَافِئٍ!' },
+                    { id: 'l2', x: 44.0, y: 53, doneSay: 'أَضَأْنَا الْمِصْبَاحَ الثَّانِي تَحْتَ ضَوْءِ الْقَمَرِ!' },
+                    { id: 'l3', x: 75.0, y: 48.5, doneSay: 'وَصَلْنَا إِلَى بَابِ الْجَارَةِ الطَّيِّبَةِ وَقَدَّمْنَا سَلَّةَ الْهَدِيَّةِ!' }
                 ],
                 choicePrompt: 'أَعَدَّتْ أُسْرَتُنَا طَعَامًا لَذِيذًا، مَاذَا يَفْعَلُ الْجَارُ الْكَرِيمُ؟',
                 choices: [
@@ -1816,10 +1582,21 @@
                    <div class="absolute top-5 pointer-events-none" style="animation:cloudDrift 34s linear infinite">${svgCloud(140, 0.94)}</div>
                    <div class="absolute top-16 pointer-events-none" style="animation:cloudDrift 46s linear infinite -18s">${svgCloud(102, 0.84)}</div>`;
 
+            const bgDay = document.getElementById('mapBgDay');
+            const bgNight = document.getElementById('mapBgNight');
+            if (bgDay && bgNight) {
+                bgDay.style.opacity = tod === 'night' ? '0' : '1';
+                bgNight.style.opacity = tod === 'night' ? '1' : '0';
+            }
+
             const mapSky = document.getElementById('mapSkyDecor');
-            if (mapSky) mapSky.innerHTML = decorHtml;
+            if (mapSky) {
+                mapSky.innerHTML = tod === 'night'
+                    ? [14,28,44,58,72,88].map((lx, i) => `<div class="absolute text-amber-100 text-sm pointer-events-none" style="left:${lx}%;top:${4 + (i % 3) * 14}%;animation:twinkle ${1.8 + (i % 4) * 0.55}s infinite ${i*0.2}s">✦</div>`).join('')
+                    : '';
+            }
             const sbSky = document.getElementById('sandboxSkyDecor');
-            if (sbSky) sbSky.innerHTML = appState.room === 'room' ? '' : decorHtml;
+            if (sbSky) sbSky.innerHTML = '';
 
             renderMapEggs();
             document.querySelectorAll('.sandbox-item[data-kind="lantern"]').forEach(el => {
@@ -2215,95 +1992,14 @@
         function buildBedroomEnvStage(q, stage) {
             updateDots(q.draggables.length, 0);
             stage.style.backgroundImage = 'none';
-            stage.style.background = 'linear-gradient(180deg, #fdf2f8 0%, #fce7f3 58%, #fde68a 59%, #d97706 100%)';
+            stage.style.background = '#fdf2f8';
 
-            // خلفية الغرفة المرسومة بدقة (سرير + مكتبة برفوف + إطار لوحة ذهبي + سجادة)
-            const envSvg = document.createElement('div');
-            envSvg.className = 'absolute inset-0 pointer-events-none z-0';
-            envSvg.innerHTML = `
-                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                        <pattern id="roomWallPat" width="44" height="44" patternUnits="userSpaceOnUse">
-                            <rect x="0" y="0" width="22" height="44" fill="rgba(244,114,182,0.08)"/>
-                        </pattern>
-                    </defs>
-                    <!-- جدار مخطط دافئ -->
-                    <rect x="0" y="0" width="1000" height="292" fill="url(#roomWallPat)"/>
-                    <!-- شريط أسفل الجدار (Baseboard) -->
-                    <rect x="0" y="278" width="1000" height="16" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
-                    <!-- نافذة صغيرة لطيفة على الجدار الأيسر -->
-                    <rect x="115" y="42" width="150" height="106" rx="16" fill="#7dd3fc" stroke="#fff" stroke-width="8"/>
-                    <line x1="190" y1="42" x2="190" y2="148" stroke="#fff" stroke-width="6"/>
-                    <line x1="115" y1="95" x2="265" y2="95" stroke="#fff" stroke-width="6"/>
-                    <circle cx="152" cy="74" r="14" fill="#fde047"/>
-                    <rect x="104" y="146" width="172" height="12" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
-                    <!-- أرضية خشبية بألواح -->
-                    ${[332,382,434].map(y => `<line x1="0" y1="${y}" x2="1000" y2="${y}" stroke="rgba(120,53,15,0.22)" stroke-width="3"/>`).join('')}
-                    <!-- سجادة دائرية دافئة (مكان الألعاب المبعثرة قبل الترتيب) -->
-                    <ellipse cx="520" cy="408" rx="330" ry="52" fill="#a78bfa" stroke="#6d28d9" stroke-width="3.5" opacity="0.82"/>
-                    <ellipse cx="520" cy="408" rx="285" ry="40" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 8" opacity="0.92"/>
-
-                    <!-- 1. السرير الخشبي الحقيقي (يسار) -->
-                    <g>
-                        <!-- ظل أسفل السرير -->
-                        <ellipse cx="195" cy="368" rx="158" ry="18" fill="rgba(15,23,42,0.22)"/>
-                        <!-- ظهر السرير (Headboard) -->
-                        <rect x="46" y="218" width="22" height="148" rx="9" fill="#b45309" stroke="#78350f" stroke-width="3"/>
-                        <rect x="64" y="232" width="18" height="122" rx="6" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
-                        <!-- مرتبة ووسادة بيضاء منتفخة -->
-                        <rect x="68" y="274" width="268" height="58" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="3"/>
-                        <ellipse cx="132" cy="268" rx="52" ry="22" fill="#fff" stroke="#e2e8f0" stroke-width="3"/>
-                        <!-- لحاف وردي ولافندر دافئ -->
-                        <path d="M160,268 Q245,258 336,274 L336,336 L158,336 Z" fill="#f472b6" stroke="#be185d" stroke-width="3" stroke-linejoin="round"/>
-                        <path d="M160,282 Q245,274 336,288" fill="none" stroke="#fbcfe8" stroke-width="6"/>
-                        <!-- قاعدة السرير وأرجله -->
-                        <rect x="58" y="328" width="286" height="24" rx="8" fill="#d97706" stroke="#78350f" stroke-width="3"/>
-                        <rect x="330" y="294" width="20" height="72" rx="7" fill="#b45309" stroke="#78350f" stroke-width="3"/>
-                    </g>
-
-                    <!-- 2. خزانة الكتب الخشبية بـ 3 رفوف وفراغ واضح للكتاب! (وسط) -->
-                    <g>
-                        <ellipse cx="520" cy="368" rx="112" ry="15" fill="rgba(15,23,42,0.18)"/>
-                        <rect x="424" y="88" width="192" height="278" rx="14" fill="#d97706" stroke="#78350f" stroke-width="4"/>
-                        <!-- تجاويف الرفوف الـ 3 -->
-                        <rect x="438" y="106" width="164" height="74" rx="6" fill="#78350f"/>
-                        <rect x="438" y="192" width="164" height="76" rx="6" fill="#78350f"/>
-                        <rect x="438" y="280" width="164" height="72" rx="6" fill="#78350f"/>
-                        <!-- كتب الرف العلوي -->
-                        <rect x="448" y="122" width="20" height="58" rx="3" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
-                        <rect x="470" y="114" width="22" height="66" rx="3" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
-                        <rect x="494" y="126" width="18" height="54" rx="3" fill="#facc15" stroke="#a16207" stroke-width="2"/>
-                        <rect x="556" y="122" width="20" height="58" rx="3" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
-                        <rect x="578" y="116" width="18" height="64" rx="3" fill="#a78bfa" stroke="#6d28d9" stroke-width="2"/>
-                        <!-- الرف الأوسط: كتب على الجوانب + فراغ واضح في المنتصف! -->
-                        <rect x="448" y="206" width="22" height="62" rx="3" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
-                        <rect x="472" y="214" width="18" height="54" rx="3" fill="#2dd4bf" stroke="#0f766e" stroke-width="2"/>
-                        <rect x="496" y="204" width="48" height="60" rx="5" fill="rgba(254,240,138,0.16)" stroke="#fde047" stroke-width="2.5" stroke-dasharray="6 6"/>
-                        <rect x="552" y="210" width="20" height="58" rx="3" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
-                        <rect x="574" y="202" width="22" height="66" rx="3" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
-                        <!-- ألعاب صغيرة بالرف السفلي -->
-                        <rect x="454" y="312" width="38" height="40" rx="6" fill="#ec4899" stroke="#9d174d" stroke-width="2"/>
-                        <circle cx="566" cy="332" r="20" fill="#fde047" stroke="#b45309" stroke-width="2"/>
-                    </g>
-
-                    <!-- 3. إطار لوحة ذهبي فارغ على الجدار (يمين) -->
-                    <g>
-                        <!-- مسمار وخيط -->
-                        <circle cx="800" cy="96" r="5" fill="#78350f"/>
-                        <line x1="800" y1="96" x2="740" y2="120" stroke="#78350f" stroke-width="2.5"/>
-                        <line x1="800" y1="96" x2="860" y2="120" stroke="#78350f" stroke-width="2.5"/>
-                        <!-- الإطار الذهبي -->
-                        <rect x="724" y="118" width="152" height="118" rx="12" fill="#f59e0b" stroke="#92400e" stroke-width="4"/>
-                        <rect x="738" y="132" width="124" height="90" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 6"/>
-                        <text x="800" y="185" text-anchor="middle" font-size="28" opacity="0.35">🖼️</text>
-                        <!-- طاولة صغيرة أسفل اللوحة مع هدية الوالدين -->
-                        <rect x="738" y="290" width="124" height="18" rx="6" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
-                        <rect x="752" y="308" width="14" height="58" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
-                        <rect x="834" y="308" width="14" height="58" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
-                    </g>
-                </svg>
-            `;
-            stage.appendChild(envSvg);
+            // خلفية غرفة سارة المرسومة بنانو بنانا بدقة عالية
+            const envImg = document.createElement('img');
+            envImg.src = 'assets/town/quest_bedroom.webp';
+            envImg.alt = 'غرفة سارة';
+            envImg.className = 'absolute inset-0 w-full h-full object-fill pointer-events-none z-0';
+            stage.appendChild(envImg);
 
             const targetEls = {};
             const dragEls = {};
@@ -2532,38 +2228,21 @@
         function buildGrowStage(q, stage) {
             updateDots(3, 0);
             stage.style.backgroundImage = 'none';
-            stage.style.background = 'linear-gradient(180deg, #7dd3fc 0%, #bae6fd 52%, #86efac 53%, #22c55e 100%)';
+            stage.style.background = '#7dd3fc';
 
-            const gardenSvg = document.createElement('div');
-            gardenSvg.className = 'absolute inset-0 pointer-events-none z-0';
-            gardenSvg.innerHTML = `
-                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid slice">
-                    <!-- سياج خشبي بالخلف -->
-                    <rect x="0" y="216" width="1000" height="12" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
-                    ${Array.from({length: 18}, (_, i) => `<path d="M${i*58 + 12},200 L${i*58 + 21},186 L${i*58 + 30},200 L${i*58 + 30},262 L${i*58 + 12},262 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>`).join('')}
-                    <!-- سحب لطيفة -->
-                    <ellipse cx="180" cy="84" rx="54" ry="22" fill="#fff" opacity="0.9"/>
-                    <ellipse cx="218" cy="76" rx="40" ry="18" fill="#fff" opacity="0.92"/>
-                    <ellipse cx="810" cy="108" rx="48" ry="20" fill="#fff" opacity="0.88"/>
-                    <!-- حوض الزراعة الخشبي الحقيقي في الوسط -->
-                    <ellipse cx="500" cy="414" rx="190" ry="20" fill="rgba(15,23,42,0.22)"/>
-                    <polygon points="348,320 652,320 630,412 370,412" fill="#b45309" stroke="#78350f" stroke-width="4" stroke-linejoin="round"/>
-                    <rect x="336" y="308" width="328" height="24" rx="8" fill="#d97706" stroke="#78350f" stroke-width="4"/>
-                    <line x1="362" y1="364" x2="638" y2="364" stroke="#78350f" stroke-width="3" opacity="0.55"/>
-                    <!-- التربة الغنية داخل الحوض -->
-                    <ellipse cx="500" cy="316" rx="146" ry="24" fill="#78350f" stroke="#451a03" stroke-width="3"/>
-                    <ellipse cx="500" cy="314" rx="124" ry="16" fill="#92400e" opacity="0.65"/>
-                </svg>
-            `;
-            stage.appendChild(gardenSvg);
+            const gardenImg = document.createElement('img');
+            gardenImg.src = 'assets/town/quest_garden.webp';
+            gardenImg.alt = 'حديقة الصبر';
+            gardenImg.className = 'absolute inset-0 w-full h-full object-fill pointer-events-none z-0';
+            stage.appendChild(gardenImg);
 
-            // منطقة التربة التفاعلية (بدون دائرة بيضاء منقطة!)
+            // منطقة التربة التفاعلية فوق التربة المرسومة داخل الحوض الخشبي
             const plantSpot = document.createElement('div');
             plantSpot.className = 'env-target flex-col';
             plantSpot.style.left = '50%';
-            plantSpot.style.top = '64%';
-            plantSpot.style.width = '30%';
-            plantSpot.style.height = '24%';
+            plantSpot.style.top = '72%';
+            plantSpot.style.width = '48%';
+            plantSpot.style.height = '22%';
             plantSpot.innerHTML = `<span id="plantVisual"></span>`;
             stage.appendChild(plantSpot);
 
@@ -2750,35 +2429,13 @@
         function buildLanternStage(q, stage) {
             updateDots(q.lamps.length, 0);
             stage.style.backgroundImage = 'none';
-            stage.style.background = 'linear-gradient(180deg, #090d24 0%, #1e1b4b 52%, #1e293b 53%, #0f172a 100%)';
+            stage.style.background = '#090d24';
 
-            const streetSvg = document.createElement('div');
-            streetSvg.className = 'absolute inset-0 pointer-events-none z-0';
-            streetSvg.innerHTML = `
-                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="xMidYMid slice">
-                    <!-- قمر ونجوم -->
-                    <circle cx="150" cy="78" r="32" fill="#fef08a"/>
-                    <circle cx="164" cy="68" r="27" fill="#090d24"/>
-                    ${[[310,60],[440,92],[580,54],[720,88],[860,62],[920,120]].map(([sx,sy]) => `<circle cx="${sx}" cy="${sy}" r="3" fill="#fef08a" opacity="0.85"/>`).join('')}
-                    <!-- منازل الجيران الدافئة بالخلفية -->
-                    <rect x="650" y="185" width="140" height="145" rx="8" fill="#312e81" stroke="#475569" stroke-width="3"/>
-                    <path d="M636,192 L720,126 L804,192 Z" fill="#7c3aed" stroke="#4c1d95" stroke-width="3"/>
-                    <rect x="688" y="256" width="44" height="74" rx="16" fill="#f59e0b"/>
-                    <rect x="810" y="205" width="130" height="125" rx="8" fill="#334155" stroke="#475569" stroke-width="3"/>
-                    <path d="M798,212 L875,152 L952,212 Z" fill="#d97706" stroke="#78350f" stroke-width="3"/>
-                    <!-- طريق حجري ليلي -->
-                    <rect x="0" y="330" width="1000" height="150" fill="#334155"/>
-                    <rect x="0" y="324" width="1000" height="12" fill="#64748b"/>
-                    <!-- أعمدة الإنارة الـ 3 الحقيقية -->
-                    ${q.lamps.map(l => {
-                        const px = l.x * 10;
-                        const py = (l.y / 100) * 480;
-                        return `<rect x="${px-6}" y="${py}" width="12" height="${415-py}" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2"/>
-                                <ellipse cx="${px}" cy="415" rx="22" ry="8" fill="#0f172a"/>`;
-                    }).join('')}
-                </svg>
-            `;
-            stage.appendChild(streetSvg);
+            const streetImg = document.createElement('img');
+            streetImg.src = 'assets/town/quest_lantern_street.webp';
+            streetImg.alt = 'شارع الفوانيس';
+            streetImg.className = 'absolute inset-0 w-full h-full object-fill pointer-events-none z-0';
+            stage.appendChild(streetImg);
 
             const veil = document.createElement('div');
             veil.className = 'absolute inset-0 pointer-events-none transition-opacity duration-700 z-10';
@@ -3157,123 +2814,23 @@
             const isNight = tod === 'night';
             const isSunset = tod === 'sunset';
 
-            if (appState.room === 'courtyard') {
-                stage.style.background = isNight
-                    ? 'linear-gradient(180deg, #090d24 0%, #1e1b4b 44%, #14532d 45%, #166534 100%)'
-                    : isSunset
-                    ? 'linear-gradient(180deg, #4338ca 0%, #fb7185 32%, #fdba74 44%, #4ade80 45%, #16a34a 100%)'
-                    : 'linear-gradient(180deg, #38bdf8 0%, #bae6fd 44%, #86efac 45%, #22c55e 100%)';
-                bg.innerHTML = `
-                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice">
-                        <defs>
-                            <pattern id="sbGrass" width="64" height="48" patternUnits="userSpaceOnUse">
-                                <path d="M12,28 Q14,19 16,28 M16,28 Q19,18 21,28" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" opacity="0.24"/>
-                                <path d="M44,16 Q46,9 48,16 M48,16 Q51,10 53,16" fill="none" stroke="#15803d" stroke-width="1.6" stroke-linecap="round" opacity="0.2"/>
-                                <circle cx="32" cy="36" r="2.2" fill="#fef08a" opacity="0.55"/>
-                            </pattern>
-                        </defs>
-                        <!-- ملمس عشبي للحديقة -->
-                        <rect x="0" y="232" width="1000" height="290" fill="url(#sbGrass)"/>
-                        <!-- سياج خشبي بحدود واضحة -->
-                        <rect x="0" y="218" width="1000" height="14" rx="4" fill="#f59e0b" stroke="#92400e" stroke-width="2" opacity="${isNight ? '0.45' : '0.92'}"/>
-                        <rect x="0" y="242" width="1000" height="14" rx="4" fill="#f59e0b" stroke="#92400e" stroke-width="2" opacity="${isNight ? '0.45' : '0.92'}"/>
-                        ${Array.from({length: 18}, (_, i) => `<path d="M${i*58 + 12},204 L${i*58 + 21},192 L${i*58 + 30},204 L${i*58 + 30},262 L${i*58 + 12},262 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2.2" opacity="${isNight ? '0.52' : '0.98'}"/>`).join('')}
-                        <!-- ممر أحجار متدرجة -->
-                        <path d="M415,260 Q500,360 440,520 L575,520 Q560,360 525,260 Z" fill="#d97706" opacity="${isNight ? '0.22' : '0.24'}"/>
-                        ${[{x:475,y:285,rx:32,ry:10},{x:495,y:325,rx:38,ry:12},{x:485,y:375,rx:46,ry:14},{x:505,y:432,rx:54,ry:16},{x:492,y:490,rx:60,ry:16}].map(s => `<ellipse cx="${s.x}" cy="${s.y}" rx="${s.rx}" ry="${s.ry}" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" opacity="${isNight ? '0.55' : '0.95'}"/>`).join('')}
-                        <!-- بركة بحافة حجرية -->
-                        <ellipse cx="145" cy="368" rx="108" ry="44" fill="#fef3c7" stroke="#b45309" stroke-width="3" opacity="${isNight ? '0.55' : '0.95'}"/>
-                        <ellipse cx="145" cy="368" rx="95" ry="37" fill="#38bdf8" stroke="#0284c7" stroke-width="3" opacity="${isNight ? '0.62' : '0.92'}"/>
-                        <ellipse cx="118" cy="356" rx="28" ry="8" fill="#bae6fd" opacity="0.7"/>
-                        <ellipse cx="182" cy="378" rx="16" ry="7" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
-                        <!-- حوض أزهار خشبي -->
-                        <ellipse cx="835" cy="340" rx="92" ry="32" fill="#92400e" stroke="#451a03" stroke-width="3" opacity="${isNight ? '0.7' : '0.92'}"/>
-                        <ellipse cx="835" cy="336" rx="82" ry="25" fill="#78350f"/>
-                        <circle cx="802" cy="324" r="12" fill="#facc15" stroke="#b45309" stroke-width="2"/><circle cx="838" cy="316" r="11" fill="#f472b6" stroke="#be185d" stroke-width="2"/><circle cx="872" cy="326" r="10" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
-                    </svg>
-                `;
-            } else if (appState.room === 'room') {
-                stage.style.background = isNight
-                    ? 'linear-gradient(180deg, #312e81 0%, #3730a3 54%, #78350f 55%, #451a03 100%)'
-                    : 'linear-gradient(180deg, #fdf2f8 0%, #fce7f3 54%, #fde68a 55%, #d97706 100%)';
-                bg.innerHTML = `
-                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice">
-                        <defs>
-                            <pattern id="wallStripe" width="44" height="44" patternUnits="userSpaceOnUse">
-                                <rect x="0" y="0" width="22" height="44" fill="${isNight ? 'rgba(255,255,255,0.04)' : 'rgba(244,114,182,0.08)'}"/>
-                            </pattern>
-                        </defs>
-                        <!-- ورق جدران مخطط ناعم -->
-                        <rect x="0" y="0" width="1000" height="284" fill="url(#wallStripe)"/>
-                        <!-- شريط خشبي أسفل الجدار (Baseboard) -->
-                        <rect x="0" y="270" width="1000" height="18" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
-                        <!-- نافذة تظهر السماء الحقيقية داخل الإطار فقط! -->
-                        <rect x="370" y="64" width="260" height="165" rx="22" fill="${isNight ? '#0f172a' : (isSunset ? '#fb7185' : '#7dd3fc')}" stroke="#fff" stroke-width="11"/>
-                        <rect x="364" y="58" width="272" height="177" rx="26" fill="none" stroke="#b45309" stroke-width="3" opacity="0.35"/>
-                        ${isNight
-                            ? `<circle cx="430" cy="108" r="18" fill="#fef08a"/><circle cx="438" cy="102" r="15" fill="#0f172a"/>
-                               <circle cx="545" cy="98" r="3.5" fill="#fef08a"/><circle cx="590" cy="120" r="2.8" fill="#fff"/><circle cx="568" cy="180" r="3" fill="#fef08a"/>`
-                            : isSunset
-                            ? `<circle cx="500" cy="188" r="32" fill="#fde047" opacity="0.92"/><ellipse cx="435" cy="108" rx="24" ry="11" fill="#fff" opacity="0.55"/>`
-                            : `<circle cx="428" cy="106" r="20" fill="#fde047"/><ellipse cx="562" cy="108" rx="28" ry="12" fill="#fff" opacity="0.88"/><ellipse cx="545" cy="102" rx="18" ry="10" fill="#fff" opacity="0.92"/>`}
-                        <line x1="500" y1="64" x2="500" y2="229" stroke="#fff" stroke-width="8"/>
-                        <line x1="370" y1="146" x2="630" y2="146" stroke="#fff" stroke-width="8"/>
-                        <!-- عتبة نافذة خشبية -->
-                        <rect x="352" y="226" width="296" height="16" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
-                        <!-- ستائر لطيفة بحدود ناعمة ورباط -->
-                        <path d="M355,58 Q390,145 362,240 L336,240 L336,58 Z" fill="#f472b6" stroke="#be185d" stroke-width="2.5" opacity="0.94"/>
-                        <path d="M645,58 Q610,145 638,240 L664,240 L664,58 Z" fill="#f472b6" stroke="#be185d" stroke-width="2.5" opacity="0.94"/>
-                        <!-- أرضية خشبية بألواح واضحة -->
-                        ${[324,376,432,488].map(y => `<line x1="0" y1="${y}" x2="1000" y2="${y}" stroke="rgba(120,53,15,0.28)" stroke-width="3"/>`).join('')}
-                        ${[180,420,680,860].map((x,i) => `<line x1="${x}" y1="${324 + (i%2)*52}" x2="${x}" y2="${376 + (i%2)*52}" stroke="rgba(120,53,15,0.18)" stroke-width="2.5"/>`).join('')}
-                        <!-- سجادة دائرية مطرّزة بحواف دافئة -->
-                        <ellipse cx="500" cy="405" rx="296" ry="77" fill="#7c3aed" stroke="#5b21b6" stroke-width="4" opacity="0.9"/>
-                        <ellipse cx="500" cy="405" rx="276" ry="68" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="10 10" opacity="0.85"/>
-                        <ellipse cx="500" cy="405" rx="240" ry="56" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5" opacity="0.95"/>
-                        <ellipse cx="500" cy="405" rx="180" ry="38" fill="#fbcfe8" stroke="#ec4899" stroke-width="2" opacity="0.8"/>
-                        <!-- رف ألعاب مع كتب ونبتة صغيرة -->
-                        <rect x="85" y="138" width="175" height="18" rx="7" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
-                        <rect x="108" y="96" width="22" height="42" rx="4" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
-                        <rect x="134" y="104" width="20" height="34" rx="4" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
-                        <rect x="158" y="92" width="24" height="46" rx="4" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
-                        <rect x="740" y="138" width="175" height="18" rx="7" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
-                        <path d="M810,138 L818,112 L848,112 L856,138 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
-                        <circle cx="833" cy="100" r="14" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
-                    </svg>
-                `;
-            } else {
-                // picnic park مع مفرش مربعات حقيقي وأعلام بحدود واضحة
-                stage.style.background = isNight
-                    ? 'linear-gradient(180deg, #090d24 0%, #1e1b4b 42%, #14532d 43%, #15803d 100%)'
-                    : isSunset
-                    ? 'linear-gradient(180deg, #6366f1 0%, #fb7185 28%, #fde68a 42%, #86efac 43%, #22c55e 100%)'
-                    : 'linear-gradient(180deg, #0ea5e9 0%, #bae6fd 42%, #bef264 43%, #4ade80 100%)';
-                bg.innerHTML = `
-                    <svg class="w-full h-full" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice">
-                        <defs>
-                            <pattern id="gingham" width="48" height="48" patternUnits="userSpaceOnUse">
-                                <rect width="48" height="48" fill="#fff"/>
-                                <rect width="24" height="48" fill="#fb7185" opacity="0.45"/>
-                                <rect width="48" height="24" fill="#f43f5e" opacity="0.45"/>
-                            </pattern>
-                            <pattern id="parkGrass" width="60" height="46" patternUnits="userSpaceOnUse">
-                                <path d="M14,28 Q16,19 18,28 M18,28 Q21,18 23,28" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" opacity="0.22"/>
-                                <circle cx="44" cy="20" r="2.3" fill="#fef08a" opacity="0.55"/>
-                            </pattern>
-                        </defs>
-                        <!-- ملمس عشب الحديقة -->
-                        <rect x="0" y="220" width="1000" height="300" fill="url(#parkGrass)"/>
-                        <!-- تلال بعيدة ناعمة بحدود -->
-                        <path d="M0,224 Q240,178 490,218 T1000,206 L1000,250 L0,250 Z" fill="#86efac" stroke="#16a34a" stroke-width="2.5" opacity="${isNight ? '0.45' : '0.85'}"/>
-                        <!-- مفرش نزهة بملمس قماش مربعات وإطار دافئ -->
-                        <polygon points="304,335 696,335 768,472 232,472" fill="url(#gingham)" stroke="#be123c" stroke-width="4" stroke-linejoin="round"/>
-                        <polygon points="304,335 696,335 768,472 232,472" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8" opacity="0.85"/>
-                        <!-- أعلام زينة مبهجة بحدود واضحة -->
-                        <path d="M0,120 Q500,210 1000,120" fill="none" stroke="#fff" stroke-width="4" opacity="0.92"/>
-                        ${[120,240,360,480,600,720,840].map((x,i) => `<polygon points="${x-16},${138 + Math.sin(i)*12} ${x+16},${138 + Math.sin(i)*12} ${x},${172 + Math.sin(i)*12}" fill="${['#facc15','#f472b6','#38bdf8','#a78bfa','#fb923c'][i%5]}" stroke="#fff" stroke-width="2"/>`).join('')}
-                    </svg>
-                `;
-            }
+            const imgSrc = appState.room === 'courtyard'
+                ? 'assets/town/sandbox_courtyard.webp'
+                : appState.room === 'room'
+                ? 'assets/town/sandbox_room.webp'
+                : 'assets/stories/sama_hala_kindness/page_01.webp';
+
+            const tint = isNight
+                ? 'linear-gradient(180deg, rgba(15,23,42,0.52) 0%, rgba(30,27,75,0.44) 100%)'
+                : isSunset
+                ? 'linear-gradient(180deg, rgba(251,146,60,0.28) 0%, rgba(244,63,94,0.18) 100%)'
+                : 'none';
+
+            stage.style.background = '#e0f2fe';
+            bg.innerHTML = `
+                <img src="${imgSrc}" alt="${appState.room}" class="absolute inset-0 w-full h-full object-fill pointer-events-none">
+                ${tint !== 'none' ? `<div class="absolute inset-0 pointer-events-none" style="background:${tint};mix-blend-mode:multiply;"></div>` : ''}
+            `;
         }
 
         // فقاعات صابون تفاعلية قابلة للفرقعة بأسلوب Pok Pok / Sago Mini!
