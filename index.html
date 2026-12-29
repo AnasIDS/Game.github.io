@@ -374,7 +374,7 @@
             -webkit-user-drag: none;
             -webkit-tap-highlight-color: transparent;
         }
-        #writeCanvas, #bigJigsawCanvas {
+        #writeCanvas, #bigJigsawCanvas, #coloringPaintCanvas {
             touch-action: none;
             display: block;
             width: 100%;
@@ -384,6 +384,38 @@
             -webkit-touch-callout: none;
             -webkit-user-drag: none;
             -webkit-tap-highlight-color: transparent;
+        }
+        #coloringLayer {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            background-color: #fffdf7;
+            background-image: radial-gradient(rgba(120, 100, 80, 0.045) 1px, transparent 0);
+            background-size: 10px 10px;
+        }
+        .col-tool-btn {
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+        .col-tool-btn.active {
+            transform: translateY(-1px) scale(1.04);
+            border-color: #8b5cf6 !important;
+            background: linear-gradient(135deg, #f3e8ff, #fce7f3) !important;
+            color: #5b21b6 !important;
+            box-shadow: 0 3px 10px rgba(139, 92, 246, 0.28);
+        }
+        .col-swatch {
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+        .col-swatch.active {
+            transform: scale(1.18);
+            box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px #8b5cf6;
+            z-index: 2;
+        }
+        .col-size-btn.active {
+            border-color: #8b5cf6 !important;
+            background: #f3e8ff !important;
+            color: #5b21b6 !important;
         }
         #wordPracticeModal, #wordPracticeModal img {
             user-select: none;
@@ -686,8 +718,16 @@
                         <h2 id="pageTitleText" class="font-title text-lg sm:text-2xl text-purple-900">قصر الأميرة ليلى</h2>
                     </div>
 
-                    <!-- تعليمات الصوت وإعداد نافذة الكتابة التلقائية -->
-                    <div class="flex items-center gap-2 flex-wrap">
+                    <!-- مبدّل وضع اللعب (ملصقات / تلوين) + تعليمات الصوت -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <div class="bg-white/95 border-2 border-purple-200 p-0.5 rounded-2xl flex items-center gap-0.5 shadow-sm" role="group" aria-label="وضع الصفحة">
+                            <button id="modeBtnStickers" onclick="setStoryMode('stickers')" class="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 bg-pink-500 text-white shadow-sm">
+                                <span>🧩</span><span>ملصقات</span>
+                            </button>
+                            <button id="modeBtnColoring" onclick="setStoryMode('coloring')" class="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 text-purple-800 hover:bg-purple-50">
+                                <span>🎨</span><span>تلوين</span>
+                            </button>
+                        </div>
                         <button id="autoWriteToggleBtn" onclick="toggleAutoWritePopup()" class="btn-bubbly bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold px-3 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
                             <span>✏️</span>
                             <span>كتابة تلقائية: نعم</span>
@@ -735,6 +775,16 @@
                         <!-- أماكن الملصقات / القطع -->
                         <div id="sceneSlotsLayer" class="absolute inset-0 w-full h-full"></div>
 
+                        <!-- طبقة التلوين الحر فوق صفحة أبيض وأسود (Multiply Blend Layer) -->
+                        <div id="coloringLayer" class="hidden absolute inset-0 w-full h-full z-20 overflow-hidden">
+                            <canvas id="coloringPaintCanvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+                            <canvas id="coloringLineCanvas" class="absolute inset-0 w-full h-full pointer-events-none" style="mix-blend-mode: multiply;"></canvas>
+                            <div id="coloringBrushCursor" class="hidden absolute pointer-events-none rounded-full border-2 border-purple-700/80 shadow-sm -translate-x-1/2 -translate-y-1/2 z-30" style="box-sizing:border-box;"></div>
+                            <div id="coloringLoadingPill" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white/95 text-purple-800 font-black text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg border-2 border-purple-200 pointer-events-none z-40">
+                                🎨 جارٍ تحويل الصفحة إلى كتاب تلوين...
+                            </div>
+                        </div>
+
                         <!-- طبقة احتفال صغيرة داخل المشهد -->
                         <div id="sceneCompleteBadge" class="hidden absolute top-3 left-3 bg-emerald-500/95 text-white font-title text-sm sm:text-base px-4 py-1.5 rounded-full shadow-lg animate-pop flex items-center gap-1.5 z-30">
                             <span>✨</span>
@@ -743,18 +793,83 @@
                     </div>
                 </div>
 
-                <!-- 2. صينية الملصقات بجانب الصورة مباشرة (ومباشرةً تحت الصورة على الهاتف قبل نص القصة!) -->
+                <!-- 2. صينية الملصقات أو أدوات التلوين بجانب الصورة مباشرة -->
                 <div class="order-2 sm:col-span-4 lg:col-span-3 sm:row-span-2 sm:sticky sm:top-4 storybook-card rounded-2xl sm:rounded-3xl p-2 sm:p-3 flex flex-col gap-1.5 sm:gap-2">
-                    <div class="flex items-center justify-between border-b border-amber-200/70 pb-1">
-                        <div>
-                            <h3 id="trayHeading" class="font-title text-xs sm:text-base text-pink-600 leading-tight">🏷️ ملصقات الصفحة</h3>
-                            <p id="traySubheading" class="hidden sm:block text-[11px] text-slate-500 font-bold leading-snug">اسحبي الملصق إلى ظله في الصورة</p>
+
+                    <!-- لوحة وضع الملصقات -->
+                    <div id="stickersTrayPanel" class="flex flex-col gap-1.5 sm:gap-2">
+                        <div class="flex items-center justify-between border-b border-amber-200/70 pb-1">
+                            <div>
+                                <h3 id="trayHeading" class="font-title text-xs sm:text-base text-pink-600 leading-tight">🏷️ ملصقات الصفحة</h3>
+                                <p id="traySubheading" class="hidden sm:block text-[11px] text-slate-500 font-bold leading-snug">اسحبي الملصق إلى ظله في الصورة</p>
+                            </div>
+                        </div>
+
+                        <!-- شبكة الملصقات المدمجة: صف أفقي سريع على الهاتف بدون تمرير، وعمودية بجانب الصورة على الشاشات الأكبر -->
+                        <div id="piecesTray" class="flex sm:grid overflow-x-auto sm:overflow-x-visible gap-2 pb-1 sm:pb-0 sm:grid-cols-1 xl:grid-cols-2 sm:max-h-[62vh] sm:overflow-y-auto pl-0.5 [&>*]:shrink-0 sm:[&>*]:shrink [&>*]:min-w-[82px] sm:[&>*]:min-w-0">
+                            <!-- يتم توليد الملصقات هنا -->
                         </div>
                     </div>
 
-                    <!-- شبكة الملصقات المدمجة: صف أفقي سريع على الهاتف بدون تمرير، وعمودية بجانب الصورة على الشاشات الأكبر -->
-                    <div id="piecesTray" class="flex sm:grid overflow-x-auto sm:overflow-x-visible gap-2 pb-1 sm:pb-0 sm:grid-cols-1 xl:grid-cols-2 sm:max-h-[62vh] sm:overflow-y-auto pl-0.5 [&>*]:shrink-0 sm:[&>*]:shrink [&>*]:min-w-[82px] sm:[&>*]:min-w-0">
-                        <!-- يتم توليد الملصقات هنا -->
+                    <!-- لوحة استوديو التلوين الحر (تظهر في وضع التلوين 🎨) -->
+                    <div id="coloringToolsPanel" class="hidden flex flex-col gap-2">
+                        <div class="flex items-center justify-between border-b border-purple-200/80 pb-1 gap-1">
+                            <h3 class="font-title text-xs sm:text-base text-purple-700 leading-tight">🎨 استوديو التلوين</h3>
+                            <div class="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200" title="نمط الأبيض والأسود">
+                                <button id="colStyleLine" onclick="setColoringStyle('line')" class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-purple-600 text-white transition">خطوط</button>
+                                <button id="colStyleGray" onclick="setColoringStyle('gray')" class="px-2 py-0.5 rounded-lg text-[10px] font-black text-slate-600 transition">ظلال</button>
+                            </div>
+                        </div>
+
+                        <!-- 7 فرش احترافية -->
+                        <div class="grid grid-cols-4 sm:grid-cols-2 gap-1">
+                            <button data-brush="crayon" onclick="setColoringBrush('crayon', this)" class="col-tool-btn active bg-white border-2 border-purple-200 rounded-xl px-1.5 py-1.5 text-[11px] font-black text-slate-700 flex items-center justify-center gap-1">
+                                <span>🖍️</span><span>شمع</span>
+                            </button>
+                            <button data-brush="marker" onclick="setColoringBrush('marker', this)" class="col-tool-btn bg-white border-2 border-purple-100 rounded-xl px-1.5 py-1.5 text-[11px] font-black text-slate-700 flex items-center justify-center gap-1">
+                                <span>🖌️</span><span>فرشاة</span>
+                            </button>
+                            <button data-brush="watercolor" onclick="setColoringBrush('watercolor', this)" class="col-tool-btn bg-white border-2 border-purple-100 rounded-xl px-1.5 py-1.5 text-[11px] font-black text-slate-700 flex items-center justify-center gap-1">
+                                <span>💧</span><span>مائي</span>
+                            </button>
+                            <button data-brush="glitter" onclick="setColoringBrush('glitter', this)" class="col-tool-btn bg-white border-2 border-purple-100 rounded-xl px-1.5 py-1.5 text-[11px] font-black text-slate-700 flex items-center justify-center gap-1">
+                                <span>✨</span><span>جليتر</span>
+                            </button>
+                            <button data-brush="rainbow" onclick="setColoringBrush('rainbow', this)" class="col-tool-btn bg-white border-2 border-purple-100 rounded-xl px-1.5 py-1.5 text-[11px] font-black text-slate-700 flex items-center justify-center gap-1">
+                                <span>🌈</span><span>قوس</span>
+                            </button>
+                            <button data-brush="fill" onclick="setColoringBrush('fill', this)" class="col-tool-btn bg-white border-2 border-purple-100 rounded-xl px-1.5 py-1.5 text-[11px] font-black text-slate-700 flex items-center justify-center gap-1">
+                                <span>🪣</span><span>دلو</span>
+                            </button>
+                            <button data-brush="eraser" onclick="setColoringBrush('eraser', this)" class="col-tool-btn col-span-2 bg-white border-2 border-rose-200 rounded-xl px-1.5 py-1.5 text-[11px] font-black text-rose-600 flex items-center justify-center gap-1">
+                                <span>🧽</span><span>ممحاة</span>
+                            </button>
+                        </div>
+
+                        <!-- لوحة الألوان الغنية + منتقي لون مخصص -->
+                        <div id="coloringPalette" class="flex flex-wrap items-center justify-center gap-1.5 py-0.5"></div>
+
+                        <!-- حجم الفرشاة + أزرار التحكم (تراجع، إعادة، مسح، حفظ PNG) -->
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <div class="flex items-center gap-1">
+                                    <button data-size="10" onclick="setColoringSize(10, this)" class="col-size-btn w-7 h-7 rounded-lg bg-white border-2 border-slate-200 flex items-center justify-center" title="صغير"><span class="w-2 h-2 rounded-full bg-purple-700"></span></button>
+                                    <button data-size="22" onclick="setColoringSize(22, this)" class="col-size-btn active w-7 h-7 rounded-lg bg-white border-2 border-slate-200 flex items-center justify-center" title="وسط"><span class="w-3.5 h-3.5 rounded-full bg-purple-700"></span></button>
+                                    <button data-size="42" onclick="setColoringSize(42, this)" class="col-size-btn w-7 h-7 rounded-lg bg-white border-2 border-slate-200 flex items-center justify-center" title="كبير"><span class="w-5 h-5 rounded-full bg-purple-700"></span></button>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button id="colUndoBtn" onclick="coloringUndo()" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-black disabled:opacity-35" title="تراجع">↩️</button>
+                                    <button id="colRedoBtn" onclick="coloringRedo()" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-black disabled:opacity-35" title="إعادة">↪️</button>
+                                    <button onclick="coloringClear()" class="w-7 h-7 rounded-lg bg-white border border-rose-200 text-rose-600 text-xs font-black" title="مسح">🗑️</button>
+                                    <button onclick="coloringDownloadPNG()" class="w-7 h-7 rounded-lg bg-white border border-teal-200 text-teal-700 text-xs font-black" title="حفظ الرسمة PNG">💾</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- شريط تقدّم لطيف وتأكيد إتمام التلوين بحرية تامة -->
+                        <button id="colCompleteBtn" onclick="completeColoringPage()" class="btn-bubbly btn-green text-white font-title text-sm sm:text-base py-2 px-3 rounded-2xl w-full flex items-center justify-center gap-1.5 shadow-md">
+                            <span>✓</span><span>أتممت التلوين!</span>
+                        </button>
                     </div>
 
                     <!-- بطاقة كلمة الصفحة التعليمية -->
@@ -2895,6 +3010,10 @@
             const pages = getActivePages();
             const pg = pages[state.currentPageIdx];
             if (!pg) return;
+            if (state.storyMode === 'coloring') {
+                coloringClear();
+                return;
+            }
             getPageItems(pg).forEach(pc => { delete state.placedPieces[pc.id]; });
             delete state.completedPages[`${story.id}_${pg.page}`];
             if (story.id === 'princess_layla') delete state.completedPages[pg.page];
@@ -2949,7 +3068,9 @@
             // تحديث العناوين وشريط الصفحات
             document.getElementById('pageNumberBadge').textContent = `الصفحة ${getArabicPageNum(pg.page)} من ${getArabicPageNum(pages.length)}`;
             document.getElementById('pageTitleText').textContent = pg.title;
-            document.getElementById('pagePiecesStatus').textContent = `${placedCount} / ${items.length} ${unitLabel}`;
+            document.getElementById('pagePiecesStatus').textContent = state.storyMode === 'coloring'
+                ? '🎨 تلوين حر'
+                : `${placedCount} / ${items.length} ${unitLabel}`;
             document.getElementById('pageKeywordDisplay').textContent = pg.keyword;
             document.getElementById('practiceWordBtnLabel').textContent = `اكتبي كلمة «${pg.keyword}»`;
 
@@ -3129,6 +3250,28 @@
                 readerControls.classList.add('hidden');
                 storyTextBox.innerHTML = `<span class="text-slate-400 text-base sm:text-xl font-bold">ضعي جميع ${unitLabel} داخل الصورة لتتفتّح قصة هذه الصفحة وتُقرأ لكِ! 🌸</span>`;
             }
+
+            if (state.storyMode === 'coloring') {
+                const pageKey = `${story.id}_${pg.page}`;
+                const colDone = Boolean(state.completedPages[pageKey]);
+                promptIconEl.textContent = '🎨';
+                promptTextEl.textContent = colDone
+                    ? 'رائعة! أتممتِ تلوين هذه الصفحة، يمكنكِ المتابعة أو التعديل!'
+                    : 'لوّني الصفحة بحرية بالألوان والفرش التي تحبينها، ثم اضغطي «أتممت التلوين»!';
+                if (colDone) {
+                    readerHeading.textContent = `قصة الصفحة ${getArabicPageNum(pg.page)}: ${pg.title}`;
+                    readerControls.classList.remove('hidden');
+                    renderHighlightedStoryText(pg.storyText);
+                } else {
+                    readerHeading.textContent = 'لوّني الصفحة بحرية لتُقرأ القصة!';
+                    readerControls.classList.add('hidden');
+                    storyTextBox.innerHTML = `<span class="text-slate-400 text-base sm:text-xl font-bold">استخدمي الفرش والألوان لتلوين الصفحة كما تحبين، ثم اضغطي «أتممت التلوين!» لتُقرأ القصة لكِ! 🎨</span>`;
+                }
+                syncColoringModeUI(pg, true);
+                return;
+            }
+
+            syncColoringModeUI(pg, false);
 
             if (shouldSpeakPrompt) {
                 setTimeout(() => {
@@ -4641,6 +4784,700 @@
                 });
             }, { passive: true });
         })();
+        // ==================== استوديو التلوين الحر (Coloring Book Studio Engine) ====================
+        const COLORING_PALETTE = [
+            '#ef4444', '#f97316', '#facc15', '#84cc16', '#22c55e', '#14b8a6', '#06b6d4',
+            '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#92400e', '#1e293b'
+        ];
+
+        const colState = {
+            brush: 'crayon',      // crayon | marker | watercolor | glitter | rainbow | fill | eraser
+            color: '#ec4899',
+            size: 22,
+            style: 'line',        // line | gray
+            hue: 320,
+            drawing: false,
+            lastX: 0,
+            lastY: 0,
+            pageKey: '',
+            history: {},          // { pageKey: [ImageData/dataURL, ...] }
+            redoStack: {},        // { pageKey: [dataURL, ...] }
+            savedArt: {},         // { pageKey: dataURL }
+            lineCache: {},        // { `${pageKey}_${style}`: HTMLCanvasElement }
+            barrierMask: null,    // Uint8Array for smart flood fill boundary
+            barrierW: 0,
+            barrierH: 0,
+            listenersReady: false,
+            renderToken: 0,
+            paletteReady: false
+        };
+
+        const COL_INTERNAL_W = 1024;
+        const COL_INTERNAL_H = 576;
+        const COL_MAX_UNDO = 18;
+
+        function getColoringPageKey(pg) {
+            const story = getActiveStory();
+            return `${story.id}_${pg.page}`;
+        }
+
+        function initColoringPalette() {
+            if (colState.paletteReady) return;
+            const box = document.getElementById('coloringPalette');
+            if (!box) return;
+            colState.paletteReady = true;
+            box.innerHTML = '';
+
+            COLORING_PALETTE.forEach((hex) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = `col-swatch w-7 h-7 sm:w-6 sm:h-6 rounded-full border-2 border-white shadow-sm ${hex === colState.color ? 'active' : ''}`;
+                b.style.background = hex;
+                b.title = hex;
+                b.onclick = () => {
+                    colState.color = hex;
+                    if (colState.brush === 'eraser') {
+                        const mk = document.querySelector('#coloringToolsPanel [data-brush="crayon"]');
+                        setColoringBrush('crayon', mk);
+                    }
+                    box.querySelectorAll('.col-swatch').forEach(s => s.classList.remove('active'));
+                    b.classList.add('active');
+                    playPopSound();
+                };
+                box.appendChild(b);
+            });
+
+            // منتقي لون مخصص لأي درجة لون يحبها الطفل
+            const customWrap = document.createElement('label');
+            customWrap.className = 'col-swatch w-7 h-7 sm:w-6 sm:h-6 rounded-full border-2 border-white shadow-sm cursor-pointer flex items-center justify-center text-[11px] font-black text-white overflow-hidden';
+            customWrap.style.background = 'conic-gradient(#ef4444,#facc15,#22c55e,#3b82f6,#8b5cf6,#ec4899,#ef4444)';
+            customWrap.title = 'لون مخصص';
+            const picker = document.createElement('input');
+            picker.type = 'color';
+            picker.value = colState.color;
+            picker.className = 'opacity-0 absolute w-0 h-0';
+            picker.oninput = (e) => {
+                colState.color = e.target.value;
+                box.querySelectorAll('.col-swatch').forEach(s => s.classList.remove('active'));
+                customWrap.classList.add('active');
+            };
+            customWrap.appendChild(picker);
+            box.appendChild(customWrap);
+        }
+
+        function setStoryMode(mode) {
+            state.storyMode = mode === 'coloring' ? 'coloring' : 'stickers';
+            const bS = document.getElementById('modeBtnStickers');
+            const bC = document.getElementById('modeBtnColoring');
+            if (bS && bC) {
+                if (state.storyMode === 'coloring') {
+                    bC.className = 'px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 bg-purple-600 text-white shadow-sm';
+                    bS.className = 'px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 text-purple-800 hover:bg-purple-50';
+                } else {
+                    bS.className = 'px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 bg-pink-500 text-white shadow-sm';
+                    bC.className = 'px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 text-purple-800 hover:bg-purple-50';
+                }
+            }
+            stopAllSpeech();
+            playPopSound();
+            renderCurrentPage(false);
+        }
+
+        function setColoringBrush(brush, btnEl) {
+            colState.brush = brush;
+            document.querySelectorAll('#coloringToolsPanel .col-tool-btn').forEach(b => b.classList.remove('active'));
+            const target = btnEl || document.querySelector(`#coloringToolsPanel [data-brush="${brush}"]`);
+            if (target) target.classList.add('active');
+            playPopSound();
+        }
+
+        function setColoringSize(sz, btnEl) {
+            colState.size = sz;
+            document.querySelectorAll('#coloringToolsPanel .col-size-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            playPopSound();
+        }
+
+        function setColoringStyle(style) {
+            colState.style = style === 'gray' ? 'gray' : 'line';
+            const bL = document.getElementById('colStyleLine');
+            const bG = document.getElementById('colStyleGray');
+            if (bL && bG) {
+                bL.className = `px-2 py-0.5 rounded-lg text-[10px] font-black transition ${colState.style === 'line' ? 'bg-purple-600 text-white' : 'text-slate-600'}`;
+                bG.className = `px-2 py-0.5 rounded-lg text-[10px] font-black transition ${colState.style === 'gray' ? 'bg-purple-600 text-white' : 'text-slate-600'}`;
+            }
+            const pages = getActivePages();
+            const pg = pages[state.currentPageIdx];
+            if (pg && state.storyMode === 'coloring') {
+                renderColoringLineArt(pg);
+            }
+            playPopSound();
+        }
+
+        function updateColoringUndoRedoBtns() {
+            const k = colState.pageKey;
+            const h = colState.history[k] || [];
+            const r = colState.redoStack[k] || [];
+            const ub = document.getElementById('colUndoBtn');
+            const rb = document.getElementById('colRedoBtn');
+            if (ub) ub.disabled = h.length === 0;
+            if (rb) rb.disabled = r.length === 0;
+        }
+
+        function pushColoringUndo() {
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            if (!paintCanvas || !colState.pageKey) return;
+            const k = colState.pageKey;
+            if (!colState.history[k]) colState.history[k] = [];
+            const snap = paintCanvas.toDataURL('image/png');
+            colState.history[k].push(snap);
+            if (colState.history[k].length > COL_MAX_UNDO) colState.history[k].shift();
+            colState.redoStack[k] = [];
+            updateColoringUndoRedoBtns();
+        }
+
+        function persistColoringArt() {
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            if (!paintCanvas || !colState.pageKey) return;
+            const url = paintCanvas.toDataURL('image/png');
+            colState.savedArt[colState.pageKey] = url;
+            try {
+                // Save compact version best-effort to localStorage
+                localStorage.setItem(`coloring_art_${colState.pageKey}`, url);
+            } catch (_) { /* ignore storage quota */ }
+        }
+
+        function restoreColoringArt(pageKey) {
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            if (!paintCanvas) return;
+            const ctx = paintCanvas.getContext('2d');
+            ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+
+            let url = colState.savedArt[pageKey];
+            if (!url) {
+                try { url = localStorage.getItem(`coloring_art_${pageKey}`); } catch (_) {}
+                if (url) colState.savedArt[pageKey] = url;
+            }
+            if (!url) return;
+            const im = new Image();
+            im.onload = () => {
+                if (colState.pageKey !== pageKey) return;
+                ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+                ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
+            };
+            im.src = url;
+        }
+
+        function coloringUndo() {
+            const k = colState.pageKey;
+            const h = colState.history[k];
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            if (!h || !h.length || !paintCanvas) return;
+            if (!colState.redoStack[k]) colState.redoStack[k] = [];
+            colState.redoStack[k].push(paintCanvas.toDataURL('image/png'));
+            const prev = h.pop();
+            const ctx = paintCanvas.getContext('2d');
+            const im = new Image();
+            im.onload = () => {
+                ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+                ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
+                persistColoringArt();
+            };
+            im.src = prev;
+            updateColoringUndoRedoBtns();
+            playPopSound();
+        }
+
+        function coloringRedo() {
+            const k = colState.pageKey;
+            const r = colState.redoStack[k];
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            if (!r || !r.length || !paintCanvas) return;
+            if (!colState.history[k]) colState.history[k] = [];
+            colState.history[k].push(paintCanvas.toDataURL('image/png'));
+            const next = r.pop();
+            const ctx = paintCanvas.getContext('2d');
+            const im = new Image();
+            im.onload = () => {
+                ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+                ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
+                persistColoringArt();
+            };
+            im.src = next;
+            updateColoringUndoRedoBtns();
+            playPopSound();
+        }
+
+        function coloringClear() {
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            if (!paintCanvas) return;
+            pushColoringUndo();
+            paintCanvas.getContext('2d').clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+            persistColoringArt();
+            playPopSound();
+        }
+
+        function coloringDownloadPNG() {
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            const lineCanvas = document.getElementById('coloringLineCanvas');
+            if (!paintCanvas || !lineCanvas) return;
+            const out = document.createElement('canvas');
+            out.width = paintCanvas.width;
+            out.height = paintCanvas.height;
+            const ctx = out.getContext('2d');
+            ctx.fillStyle = '#fffdf7';
+            ctx.fillRect(0, 0, out.width, out.height);
+            ctx.drawImage(paintCanvas, 0, 0);
+            ctx.save();
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.drawImage(lineCanvas, 0, 0);
+            ctx.restore();
+            const a = document.createElement('a');
+            a.download = `${colState.pageKey || 'story'}_coloring.png`;
+            a.href = out.toDataURL('image/png');
+            a.click();
+            playPopSound();
+        }
+
+        function buildColoringFromSourceImage(img, style) {
+            const w = COL_INTERNAL_W;
+            const h = COL_INTERNAL_H;
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const id = ctx.getImageData(0, 0, w, h);
+            const src = id.data;
+            const n = w * h;
+            const lum = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+                const k = i * 4;
+                lum[i] = 0.299 * src[k] + 0.587 * src[k + 1] + 0.114 * src[k + 2];
+            }
+
+            const out = ctx.createImageData(w, h);
+            const dst = out.data;
+            const barrier = new Uint8Array(n);
+
+            if (style === 'gray') {
+                // Soft lightened grayscale sketch so kids can easily color over gentle shading
+                for (let i = 0; i < n; i++) {
+                    const k = i * 4;
+                    const v = Math.min(255, Math.round(lum[i] * 0.62 + 96));
+                    dst[k] = v;
+                    dst[k + 1] = Math.min(255, Math.round(v * 0.99));
+                    dst[k + 2] = Math.min(255, Math.round(v * 0.97));
+                    dst[k + 3] = 255;
+                    if (lum[i] < 95) barrier[i] = 1;
+                }
+            } else {
+                // Crisp Sobel + subtle adaptive contrast coloring-book ink extraction
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const i = y * w + x;
+                        const tl = lum[i - w - 1], tc = lum[i - w], tr = lum[i - w + 1];
+                        const ml = lum[i - 1],                       mr = lum[i + 1];
+                        const bl = lum[i + w - 1], bc = lum[i + w], br = lum[i + w + 1];
+
+                        const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+                        const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+                        const grad = Math.sqrt(gx * gx + gy * gy);
+
+                        const mean = (tl + tc + tr + ml + lum[i] + mr + bl + bc + br) / 9;
+                        const darkDrop = Math.max(0, mean - lum[i]);
+
+                        // Combine strong edges + dark original ink strokes
+                        const edgeStrength = grad * 1.15 + darkDrop * 4.2 + (lum[i] < 65 ? (65 - lum[i]) * 2.2 : 0);
+
+                        let ink = 0;
+                        if (edgeStrength > 56) {
+                            ink = Math.min(1, (edgeStrength - 56) / 68);
+                        }
+                        if (ink > 0.35) barrier[i] = 1;
+
+                        // Warm charcoal ink (#221e2e) on pure white paper
+                        const k = i * 4;
+                        dst[k]     = Math.round(255 - ink * 221);
+                        dst[k + 1] = Math.round(255 - ink * 225);
+                        dst[k + 2] = Math.round(255 - ink * 209);
+                        dst[k + 3] = 255;
+                    }
+                }
+                // White out 1px outer frame border
+                for (let x = 0; x < w; x++) {
+                    for (const y of [0, h - 1]) {
+                        const k = (y * w + x) * 4;
+                        dst[k] = dst[k + 1] = dst[k + 2] = 255; dst[k + 3] = 255;
+                    }
+                }
+                for (let y = 0; y < h; y++) {
+                    for (const x of [0, w - 1]) {
+                        const k = (y * w + x) * 4;
+                        dst[k] = dst[k + 1] = dst[k + 2] = 255; dst[k + 3] = 255;
+                    }
+                }
+            }
+
+            ctx.putImageData(out, 0, 0);
+            return { canvas: c, barrier };
+        }
+
+        function buildSvgDataUrlForPage(pg) {
+            const bgSvg = buildSceneBackdrop(pg.theme);
+            const items = getPageItems(pg);
+            let piecesSvg = '';
+            items.forEach(pc => {
+                if (!pc.art || !ART[pc.art]) return;
+                const wPct = pc.w || 15;
+                const pxW = (wPct / 100) * COL_INTERNAL_W;
+                const pxX = (pc.x / 100) * COL_INTERNAL_W - pxW / 2;
+                const pxY = (pc.y / 100) * COL_INTERNAL_H - pxW / 2;
+                piecesSvg += `<g transform="translate(${pxX.toFixed(1)}, ${pxY.toFixed(1)})"><svg width="${pxW.toFixed(1)}" height="${pxW.toFixed(1)}" viewBox="0 0 100 100">${ART[pc.art].replace(/<svg[^>]*>|<\/svg>/gi, '')}</svg></g>`;
+            });
+            const wrapped = `<svg xmlns="http://www.w3.org/2000/svg" width="${COL_INTERNAL_W}" height="${COL_INTERNAL_H}" viewBox="0 0 ${COL_INTERNAL_W} ${COL_INTERNAL_H}"><g><svg width="${COL_INTERNAL_W}" height="${COL_INTERNAL_H}" preserveAspectRatio="none">${bgSvg}</svg></g>${piecesSvg}</svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(wrapped);
+        }
+
+        async function renderColoringLineArt(pg) {
+            const lineCanvas = document.getElementById('coloringLineCanvas');
+            const loadingPill = document.getElementById('coloringLoadingPill');
+            if (!lineCanvas) return;
+            const story = getActiveStory();
+            const pageKey = getColoringPageKey(pg);
+            const cacheKey = `${pageKey}_${colState.style}`;
+            const token = ++colState.renderToken;
+
+            lineCanvas.width = COL_INTERNAL_W;
+            lineCanvas.height = COL_INTERNAL_H;
+            const lctx = lineCanvas.getContext('2d');
+
+            if (colState.lineCache[cacheKey]) {
+                const cached = colState.lineCache[cacheKey];
+                lctx.clearRect(0, 0, COL_INTERNAL_W, COL_INTERNAL_H);
+                lctx.drawImage(cached.canvas, 0, 0);
+                colState.barrierMask = cached.barrier;
+                colState.barrierW = COL_INTERNAL_W;
+                colState.barrierH = COL_INTERNAL_H;
+                if (loadingPill) loadingPill.classList.add('hidden');
+                return;
+            }
+
+            if (loadingPill) loadingPill.classList.remove('hidden');
+            try {
+                const im = new Image();
+                im.crossOrigin = 'anonymous';
+                await new Promise((resolve, reject) => {
+                    im.onload = resolve;
+                    im.onerror = reject;
+                    im.src = (story.mode === 'illustrated' && pg.image) ? pg.image : buildSvgDataUrlForPage(pg);
+                });
+                if (token !== colState.renderToken) return;
+                const built = buildColoringFromSourceImage(im, colState.style);
+                colState.lineCache[cacheKey] = built;
+                lctx.clearRect(0, 0, COL_INTERNAL_W, COL_INTERNAL_H);
+                lctx.drawImage(built.canvas, 0, 0);
+                colState.barrierMask = built.barrier;
+                colState.barrierW = COL_INTERNAL_W;
+                colState.barrierH = COL_INTERNAL_H;
+            } catch (e) {
+                console.warn('Coloring line-art build failed:', e);
+            } finally {
+                if (token === colState.renderToken && loadingPill) loadingPill.classList.add('hidden');
+            }
+        }
+
+        function hexToRgb(hex) {
+            const clean = (hex || '#ec4899').replace('#', '');
+            const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+            const num = parseInt(full, 16);
+            return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+        }
+
+        function coloringFloodFill(startX, startY) {
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            if (!paintCanvas) return;
+            const w = paintCanvas.width;
+            const h = paintCanvas.height;
+            const sx = Math.max(0, Math.min(w - 1, Math.floor(startX)));
+            const sy = Math.max(0, Math.min(h - 1, Math.floor(startY)));
+            const ctx = paintCanvas.getContext('2d', { willReadFrequently: true });
+            const [fr, fg, fb] = hexToRgb(colState.color);
+
+            // Smart line-art bounded fill (stops at ink outlines so it colors regions cleanly!)
+            if (colState.barrierMask && colState.barrierW === w && colState.barrierH === h) {
+                const img = ctx.getImageData(0, 0, w, h);
+                const d = img.data;
+                const barrier = colState.barrierMask;
+                const n = w * h;
+                const visited = new Uint8Array(n);
+                const startIdx = sy * w + sx;
+                if (barrier[startIdx]) return;
+
+                const stack = [startIdx];
+                visited[startIdx] = 1;
+                let filled = 0;
+                const MAX_PIXELS = Math.round(n * 0.45);
+                while (stack.length && filled < MAX_PIXELS) {
+                    const i = stack.pop();
+                    const k = i * 4;
+                    d[k] = fr; d[k + 1] = fg; d[k + 2] = fb; d[k + 3] = 240;
+                    filled++;
+
+                    const x = i % w;
+                    const y = (i - x) / w;
+                    const neighbors = [];
+                    if (x > 0) neighbors.push(i - 1);
+                    if (x + 1 < w) neighbors.push(i + 1);
+                    if (y > 0) neighbors.push(i - w);
+                    if (y + 1 < h) neighbors.push(i + w);
+                    for (const nb of neighbors) {
+                        if (barrier[nb]) {
+                            // 1px bleed under ink edge to prevent white halos
+                            const nk = nb * 4;
+                            d[nk] = fr; d[nk + 1] = fg; d[nk + 2] = fb; d[nk + 3] = 240;
+                        } else if (!visited[nb]) {
+                            visited[nb] = 1;
+                            stack.push(nb);
+                        }
+                    }
+                }
+                ctx.putImageData(img, 0, 0);
+            } else {
+                // Soft radial splash fallback
+                const r = colState.size * 3.2;
+                const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, r);
+                grad.addColorStop(0, `rgba(${fr},${fg},${fb},0.92)`);
+                grad.addColorStop(1, `rgba(${fr},${fg},${fb},0)`);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            playPopSound();
+        }
+
+        function stampColoringBrush(ctx, x, y, pressure = 0.7) {
+            const sz = Math.max(4, colState.size * (0.7 + pressure * 0.55));
+            const b = colState.brush;
+
+            ctx.save();
+            if (b === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fillStyle = 'rgba(0,0,0,1)';
+                ctx.beginPath();
+                ctx.arc(x, y, sz * 0.75, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (b === 'marker') {
+                ctx.fillStyle = colState.color;
+                ctx.globalAlpha = 0.92;
+                ctx.beginPath();
+                ctx.arc(x, y, sz * 0.48, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (b === 'rainbow') {
+                colState.hue = (colState.hue + 2.4) % 360;
+                ctx.fillStyle = `hsl(${colState.hue}, 92%, 56%)`;
+                ctx.globalAlpha = 0.92;
+                ctx.beginPath();
+                ctx.arc(x, y, sz * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (b === 'watercolor') {
+                const [r, g, bl] = hexToRgb(colState.color);
+                const rad = sz * 0.95;
+                const grad = ctx.createRadialGradient(x, y, rad * 0.1, x, y, rad);
+                grad.addColorStop(0, `rgba(${r},${g},${bl},0.09)`);
+                grad.addColorStop(0.75, `rgba(${r},${g},${bl},0.13)`);
+                grad.addColorStop(1, `rgba(${r},${g},${bl},0)`);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(x, y, rad, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (b === 'crayon') {
+                // Authentic toothy Crayola wax grain
+                ctx.fillStyle = colState.color;
+                const dots = Math.max(10, Math.round(sz * 0.9));
+                const rMax = sz * 0.55;
+                for (let i = 0; i < dots; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const dist = Math.sqrt(Math.random()) * rMax;
+                    const ds = 1.2 + Math.random() * 2.2;
+                    ctx.globalAlpha = 0.25 + Math.random() * 0.55;
+                    ctx.fillRect(x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, ds, ds);
+                }
+            } else if (b === 'glitter') {
+                ctx.fillStyle = colState.color;
+                ctx.globalAlpha = 0.72;
+                ctx.beginPath();
+                ctx.arc(x, y, sz * 0.42, 0, Math.PI * 2);
+                ctx.fill();
+                // Twinkling sparkle stars around stroke
+                for (let i = 0; i < 3; i++) {
+                    const sx = x + (Math.random() - 0.5) * sz * 1.65;
+                    const sy = y + (Math.random() - 0.5) * sz * 1.65;
+                    const sr = 2 + Math.random() * 4.5;
+                    ctx.globalAlpha = 0.75 + Math.random() * 0.25;
+                    ctx.fillStyle = i === 0 ? '#ffffff' : (i === 1 ? '#fef08a' : '#f9a8d4');
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy - sr);
+                    ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy + sr);
+                    ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy - sr);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        function attachColoringListeners() {
+            if (colState.listenersReady) return;
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            const cursorEl = document.getElementById('coloringBrushCursor');
+            if (!paintCanvas) return;
+            colState.listenersReady = true;
+
+            const toCanvasPos = (e) => {
+                const rect = paintCanvas.getBoundingClientRect();
+                return {
+                    cx: (e.clientX - rect.left) * (paintCanvas.width / Math.max(1, rect.width)),
+                    cy: (e.clientY - rect.top) * (paintCanvas.height / Math.max(1, rect.height)),
+                    lx: e.clientX - rect.left,
+                    ly: e.clientY - rect.top,
+                    scaleX: rect.width / paintCanvas.width
+                };
+            };
+
+            const updateCursor = (lx, ly, scaleX) => {
+                if (!cursorEl) return;
+                if (colState.brush === 'fill') { cursorEl.classList.add('hidden'); return; }
+                const d = Math.max(10, colState.size * scaleX);
+                cursorEl.style.width = `${d}px`;
+                cursorEl.style.height = `${d}px`;
+                cursorEl.style.left = `${lx}px`;
+                cursorEl.style.top = `${ly}px`;
+                cursorEl.style.borderColor = colState.brush === 'eraser' ? '#e11d48' : colState.color;
+                cursorEl.classList.remove('hidden');
+            };
+
+            paintCanvas.addEventListener('pointerdown', (e) => {
+                if (state.storyMode !== 'coloring') return;
+                e.preventDefault();
+                try { paintCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                const pos = toCanvasPos(e);
+                pushColoringUndo();
+
+                if (colState.brush === 'fill') {
+                    coloringFloodFill(pos.cx, pos.cy);
+                    persistColoringArt();
+                    return;
+                }
+                colState.drawing = true;
+                colState.lastX = pos.cx;
+                colState.lastY = pos.cy;
+                stampColoringBrush(paintCanvas.getContext('2d'), pos.cx, pos.cy, e.pressure || 0.7);
+                updateCursor(pos.lx, pos.ly, pos.scaleX);
+            });
+
+            paintCanvas.addEventListener('pointermove', (e) => {
+                if (state.storyMode !== 'coloring') return;
+                const pos = toCanvasPos(e);
+                updateCursor(pos.lx, pos.ly, pos.scaleX);
+                if (!colState.drawing) return;
+                e.preventDefault();
+                const ctx = paintCanvas.getContext('2d');
+                const dx = pos.cx - colState.lastX;
+                const dy = pos.cy - colState.lastY;
+                const dist = Math.hypot(dx, dy);
+                const step = colState.brush === 'glitter' ? 10 : Math.max(2, colState.size * 0.14);
+                const steps = Math.max(1, Math.ceil(dist / step));
+                for (let i = 1; i <= steps; i++) {
+                    const t = i / steps;
+                    stampColoringBrush(ctx, colState.lastX + dx * t, colState.lastY + dy * t, e.pressure || 0.7);
+                }
+                colState.lastX = pos.cx;
+                colState.lastY = pos.cy;
+            });
+
+            const stopDrawing = () => {
+                if (colState.drawing) {
+                    colState.drawing = false;
+                    persistColoringArt();
+                }
+            };
+            paintCanvas.addEventListener('pointerup', stopDrawing);
+            paintCanvas.addEventListener('pointercancel', stopDrawing);
+            paintCanvas.addEventListener('pointerleave', () => {
+                stopDrawing();
+                if (cursorEl) cursorEl.classList.add('hidden');
+            });
+        }
+
+        function syncColoringModeUI(pg, active) {
+            const colLayer = document.getElementById('coloringLayer');
+            const slotsLayer = document.getElementById('sceneSlotsLayer');
+            const trayPanel = document.getElementById('stickersTrayPanel');
+            const toolsPanel = document.getElementById('coloringToolsPanel');
+            if (!colLayer || !slotsLayer || !trayPanel || !toolsPanel) return;
+
+            colLayer.classList.toggle('hidden', !active);
+            slotsLayer.classList.toggle('hidden', active);
+            trayPanel.classList.toggle('hidden', active);
+            toolsPanel.classList.toggle('hidden', !active);
+
+            if (!active) return;
+            initColoringPalette();
+            attachColoringListeners();
+
+            const paintCanvas = document.getElementById('coloringPaintCanvas');
+            if (paintCanvas && (paintCanvas.width !== COL_INTERNAL_W || paintCanvas.height !== COL_INTERNAL_H)) {
+                paintCanvas.width = COL_INTERNAL_W;
+                paintCanvas.height = COL_INTERNAL_H;
+            }
+            colState.pageKey = getColoringPageKey(pg);
+            restoreColoringArt(colState.pageKey);
+            updateColoringUndoRedoBtns();
+            renderColoringLineArt(pg);
+        }
+
+        function completeColoringPage() {
+            const story = getActiveStory();
+            const pages = getActivePages();
+            const pg = pages[state.currentPageIdx];
+            if (!pg) return;
+            const pageKey = getColoringPageKey(pg);
+            state.completedPages[pageKey] = true;
+            persistColoringArt();
+            saveState();
+            playFanfare();
+            launchConfetti();
+
+            document.getElementById('sceneCompleteBadge').classList.remove('hidden');
+            document.getElementById('promptIcon').textContent = '🎉';
+            document.getElementById('promptText').textContent = 'مبدعة! أتممتِ تلوين الصفحة بنجاح رائع!';
+            document.getElementById('readerHeading').textContent = `قصة الصفحة ${getArabicPageNum(pg.page)}: ${pg.title}`;
+            document.getElementById('readerAudioControls').classList.remove('hidden');
+            renderHighlightedStoryText(pg.storyText);
+            renderPagesNavStrip();
+            updateGlobalCounters();
+            setTimeout(() => readCurrentPageStory(), 350);
+        }
+
+        // اختصارات لوحة المفاتيح للتراجع والإعادة في وضع التلوين (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y)
+        window.addEventListener('keydown', (e) => {
+            if (state.storyMode !== 'coloring') return;
+            if (!(e.metaKey || e.ctrlKey)) return;
+            const key = (e.key || '').toLowerCase();
+            if (key === 'z' && !e.shiftKey) {
+                e.preventDefault();
+                coloringUndo();
+            } else if ((key === 'z' && e.shiftKey) || key === 'y') {
+                e.preventDefault();
+                coloringRedo();
+            }
+        });
     </script>
 </body>
 </html>
