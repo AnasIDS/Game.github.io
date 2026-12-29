@@ -839,10 +839,17 @@
     <!-- نافذة البداية الترحيبية -->
     <div id="welcomeModal" class="modal-backdrop">
         <div class="modal-box">
-            <div id="welcomeAvatar" style="font-size:3.2rem;line-height:1.1;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:10px;">
-                <img src="assets/cooking/dish_cake.webp" alt="كَعْكُ التَّمْرِ" style="width:74px;height:74px;border-radius:18px;object-fit:cover;border:3px solid #fde68a;box-shadow:0 6px 16px rgba(180,83,9,0.22);transform:rotate(-5deg);">
-                <span>👧🍳</span>
-                <img src="assets/cooking/dish_bread.webp" alt="خُبْزُ الزَّعْتَرِ" style="width:74px;height:74px;border-radius:18px;object-fit:cover;border:3px solid #a7f3d0;box-shadow:0 6px 16px rgba(5,150,105,0.22);transform:rotate(5deg);">
+            <div id="welcomeAvatar" style="margin:-6px 0 12px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                <div style="width:100%;height:148px;border-radius:20px;overflow:hidden;border:3px solid #fde68a;box-shadow:0 8px 22px rgba(120,53,15,0.20);position:relative;">
+                    <img src="assets/cooking/kitchen_bg.webp" alt="مَطْبَخُ الْحُرُوفِ" style="width:100%;height:100%;object-fit:cover;">
+                </div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:-32px;position:relative;z-index:2;">
+                    <img src="assets/cooking/dish_soup.webp" alt="حَسَاءٌ" style="width:58px;height:58px;border-radius:16px;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 14px rgba(15,23,42,0.18);">
+                    <img src="assets/cooking/dish_pie.webp" alt="فَطِيرَةٌ" style="width:58px;height:58px;border-radius:16px;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 14px rgba(15,23,42,0.18);">
+                    <img src="assets/cooking/dish_omelet.webp" alt="عُجَّةٌ" style="width:58px;height:58px;border-radius:16px;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 14px rgba(15,23,42,0.18);">
+                    <img src="assets/cooking/dish_cake.webp" alt="كَعْكٌ" style="width:58px;height:58px;border-radius:16px;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 14px rgba(15,23,42,0.18);">
+                    <img src="assets/cooking/dish_bread.webp" alt="خُبْزٌ" style="width:58px;height:58px;border-radius:16px;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 14px rgba(15,23,42,0.18);">
+                </div>
             </div>
             <h2 id="welcomeTitle" class="font-title" style="margin:0 0 8px;font-size:1.95rem;color:var(--ink);">
                 أَهْلًا بِكِ فِي مَطْبَخِ الْحُرُوفِ!
@@ -892,8 +899,10 @@
                 title: 'حَسَاءُ الْخُضَارِ',
                 word: 'حَسَاءٌ',
                 emoji: '🥣',
+                img: 'assets/cooking/dish_soup.webp',
                 customer: {
                     name: 'عُمَرُ',
+                    img: 'assets/cooking/char_omar.webp',
                     gender: 'boy',
                     outfitStyle: 'overalls',
                     hairStyle: 'messy_boy',
@@ -918,9 +927,9 @@
                     thanksGirl: 'جَزَاكِ اللَّهُ خَيْرًا يَا بَطَلَةُ! بِسْمِ اللَّهِ... مَا أَلَذَّ هٰذَا الْحَسَاءَ الدَّافِئَ! الْحَمْدُ لِلَّهِ!'
                 },
                 ingredients: [
-                    { id: 'carrot', name: 'جَزَرٌ', emoji: '🥕', color: 0xf97316, shape: 'carrot' },
-                    { id: 'tomato', name: 'طَمَاطِمُ', emoji: '🍅', color: 0xef4444, shape: 'tomato' },
-                    { id: 'pepper', name: 'فُلْفُلٌ', emoji: '🫑', color: 0x22c55e, shape: 'pepper' }
+                    { id: 'carrot', name: 'جَزَرٌ', emoji: '🥕', img: 'assets/cooking/ing_carrot.webp', color: 0xf97316, shape: 'carrot' },
+                    { id: 'tomato', name: 'طَمَاطِمُ', emoji: '🍅', img: 'assets/cooking/ing_tomato.webp', color: 0xef4444, shape: 'tomato' },
+                    { id: 'pepper', name: 'فُلْفُلٌ', emoji: '🫑', img: 'assets/cooking/ing_pepper.webp', color: 0x22c55e, shape: 'pepper' }
                 ],
                 steps: [
                     { action: 'wash', icon: '💧', badge: 'غَسْلُ الْخُضَارِ بِالْمَاءِ' },
@@ -946,8 +955,10 @@
                 title: 'فَطِيرَةُ الْجُبْنِ',
                 word: 'فَطِيرَةٌ',
                 emoji: '🫓',
+                img: 'assets/cooking/dish_pie.webp',
                 customer: {
                     name: 'سَارَةُ',
+                    img: 'assets/cooking/char_sara.webp',
                     gender: 'girl',
                     outfitStyle: 'cardigan_floral',
                     hairStyle: 'braids',
@@ -972,9 +983,9 @@
                     thanksGirl: 'شُكْرًا جَزِيلًا يَا طَاهِيَتَنَا الْمَاهِرَةَ! رَائِحَةُ الْفَطِيرَةِ رَائِعَةٌ! بِسْمِ اللَّهِ، الْحَمْدُ لِلَّهِ!'
                 },
                 ingredients: [
-                    { id: 'dough', name: 'عَجِينٌ', emoji: '🥟', color: 0xfde68a, shape: 'dough' },
-                    { id: 'cheese', name: 'جُبْنٌ', emoji: '🧀', color: 0xfacc15, shape: 'cheese' },
-                    { id: 'olive', name: 'زَيْتُونٌ', emoji: '🫒', color: 0x4d7c0f, shape: 'olive' }
+                    { id: 'dough', name: 'عَجِينٌ', emoji: '🥟', img: 'assets/cooking/ing_dough.webp', color: 0xfde68a, shape: 'dough' },
+                    { id: 'cheese', name: 'جُبْنٌ', emoji: '🧀', img: 'assets/cooking/ing_cheese.webp', color: 0xfacc15, shape: 'cheese' },
+                    { id: 'olive', name: 'زَيْتُونٌ', emoji: '🫒', img: 'assets/cooking/ing_olive.webp', color: 0x4d7c0f, shape: 'olive' }
                 ],
                 steps: [
                     { action: 'roll', icon: '🥖', badge: 'فَرْدُ الْعَجِينِ بِالْمِرْقَاقِ' },
@@ -1001,8 +1012,10 @@
                 title: 'عُجَّةُ الْبَيْضِ',
                 word: 'عُجَّةٌ',
                 emoji: '🍳',
+                img: 'assets/cooking/dish_omelet.webp',
                 customer: {
                     name: 'يُوسُفُ',
+                    img: 'assets/cooking/char_yusuf.webp',
                     gender: 'boy',
                     outfitStyle: 'hoodie_star',
                     hairStyle: 'curly_boy',
@@ -1027,9 +1040,9 @@
                     thanksGirl: 'بَارَكَ اللَّهُ فِيكِ يَا صَدِيقَتِي! عُجَّةٌ شَهِيَّةٌ وَمُغَذِّيَةٌ! الْحَمْدُ لِلَّهِ!'
                 },
                 ingredients: [
-                    { id: 'egg', name: 'بَيْضٌ', emoji: '🥚', color: 0xfffbeb, shape: 'egg' },
-                    { id: 'cheese2', name: 'جُبْنٌ', emoji: '🧀', color: 0xfacc15, shape: 'cheese' },
-                    { id: 'scallion', name: 'بَصَلٌ أَخْضَرُ', emoji: '🧅', color: 0x16a34a, shape: 'herb' }
+                    { id: 'egg', name: 'بَيْضٌ', emoji: '🥚', img: 'assets/cooking/ing_egg.webp', color: 0xfffbeb, shape: 'egg' },
+                    { id: 'cheese2', name: 'جُبْنٌ', emoji: '🧀', img: 'assets/cooking/ing_cheese.webp', color: 0xfacc15, shape: 'cheese' },
+                    { id: 'scallion', name: 'بَصَلٌ أَخْضَرُ', emoji: '🧅', img: 'assets/cooking/ing_scallion.webp', color: 0x16a34a, shape: 'herb' }
                 ],
                 steps: [
                     { action: 'chop', icon: '🔪', badge: 'تَقْطِيعُ الْجُبْنِ وَالْبَصَلِ', chopIds: ['cheese2', 'scallion'] },
@@ -1057,6 +1070,7 @@
                 img: 'assets/cooking/dish_cake.webp',
                 customer: {
                     name: 'لَيْلَى',
+                    img: 'assets/cooking/char_layla.webp',
                     gender: 'girl',
                     outfitStyle: 'floral_dress',
                     hairStyle: 'curly_bow',
@@ -1081,9 +1095,9 @@
                     thanksGirl: 'جَزَاكِ اللَّهُ خَيْرًا يَا بَطَلَةُ! سَيَفْرَحُ ضُيُوفُنَا بِكَعْكِ التَّمْرِ الشَّهِيِّ!'
                 },
                 ingredients: [
-                    { id: 'flour', name: 'دَقِيقٌ', emoji: '🌾', color: 0xfef3c7, shape: 'flour' },
-                    { id: 'date', name: 'تَمْرٌ', emoji: '🫘', color: 0x78350f, shape: 'date' },
-                    { id: 'honey', name: 'عَسَلٌ', emoji: '🍯', color: 0xd97706, shape: 'honey' }
+                    { id: 'flour', name: 'دَقِيقٌ', emoji: '🌾', img: 'assets/cooking/ing_flour.webp', color: 0xfef3c7, shape: 'flour' },
+                    { id: 'date', name: 'تَمْرٌ', emoji: '🫘', img: 'assets/cooking/ing_date.webp', color: 0x78350f, shape: 'date' },
+                    { id: 'honey', name: 'عَسَلٌ', emoji: '🍯', img: 'assets/cooking/ing_honey.webp', color: 0xd97706, shape: 'honey' }
                 ],
                 steps: [
                     { action: 'chop', icon: '🔪', badge: 'تَقْطِيعُ التَّمْرِ بِالسِّكِّينِ', chopIds: ['date'] },
@@ -1111,6 +1125,7 @@
                 img: 'assets/cooking/dish_bread.webp',
                 customer: {
                     name: 'زَيْدٌ',
+                    img: 'assets/cooking/char_zayd.webp',
                     gender: 'boy',
                     outfitStyle: 'knit_cardigan',
                     hairStyle: 'cap_boy',
@@ -1135,9 +1150,9 @@
                     thanksGirl: 'جَزَاكِ اللَّهُ خَيْرًا يَا بَطَلَةُ! سَيَسْعَدُ جَدِّي كَثِيرًا بِهٰذَا الْخُبْزِ الطَّيِّبِ!'
                 },
                 ingredients: [
-                    { id: 'flour2', name: 'دَقِيقٌ', emoji: '🌾', color: 0xfef3c7, shape: 'flour' },
-                    { id: 'oil', name: 'زَيْتٌ', emoji: '🫒', color: 0x84cc16, shape: 'oil' },
-                    { id: 'thyme', name: 'زَعْتَرٌ', emoji: '🌿', color: 0x15803d, shape: 'herb' }
+                    { id: 'flour2', name: 'دَقِيقٌ', emoji: '🌾', img: 'assets/cooking/ing_flour.webp', color: 0xfef3c7, shape: 'flour' },
+                    { id: 'oil', name: 'زَيْتٌ', emoji: '🫒', img: 'assets/cooking/ing_oil.webp', color: 0x84cc16, shape: 'oil' },
+                    { id: 'thyme', name: 'زَعْتَرٌ', emoji: '🌿', img: 'assets/cooking/ing_thyme.webp', color: 0x15803d, shape: 'herb' }
                 ],
                 steps: [
                     { action: 'roll', icon: '🥖', badge: 'فَرْدُ الْعَجِينِ بِالْمِرْقَاقِ' },
@@ -2710,27 +2725,42 @@
         }
 
         function buildKitchenEnvironment() {
+            const texLoader = new THREE.TextureLoader();
+            const loadTileTex = (url, rx, ry) => {
+                const t = texLoader.load(url);
+                t.wrapS = THREE.RepeatWrapping;
+                t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(rx, ry);
+                t.encoding = THREE.sRGBEncoding;
+                return t;
+            };
+            const floorTex = loadTileTex('assets/cooking/textures/tex_floor_terracotta.webp', 6, 4.5);
+            const counterWoodTex = loadTileTex('assets/cooking/textures/tex_counter_wood.webp', 2.8, 1.0);
+            const zelligeWallTex = loadTileTex('assets/cooking/textures/tex_wall_zellige.webp', 2.6, 1.8);
+
             const woodTex = createPainterlyWoodTexture('#d8a66a', '#a16632', '#f2d8b0', 2.8, 1.5);
             const warmOakTex = createPainterlyWoodTexture('#c98e52', '#8f5525', '#e4b882', 1.4, 1.4);
 
-            // أرضية خشبية دافئة
+            // أرضية طينية دافئة (Terracotta PBR)
             const floor = new THREE.Mesh(
                 new THREE.PlaneGeometry(24, 18),
-                storyMat({ color: 0xe6cca0, map: woodTex, bumpMap: createWoodBumpTexture(2.8, 1.5), bumpScale: 0.025, roughness: 0.72 })
+                storyMat({ color: 0xfff8f1, map: floorTex, bumpMap: createTileBumpTexture(), bumpScale: 0.025, roughness: 0.8 })
             );
             floor.rotation.x = -Math.PI / 2;
             floor.position.y = -0.02;
             floor.receiveShadow = true;
             scene.add(floor);
 
-            // الجدار الخلفي ببلاط مائي بارز (bumpMap) وبريق خزفي ناعم
+            // الجدار الخلفي ببلاط زليج عربي دافئ (Zellige PBR)
             const wallMat = storyMat({
-                map: createWatercolorTileTexture(isBoy()),
+                color: 0xffffff,
+                map: zelligeWallTex,
                 bumpMap: createTileBumpTexture(),
-                bumpScale: 0.045,
-                roughness: 0.44,
-                metalness: 0.05
+                bumpScale: 0.038,
+                roughness: 0.42,
+                metalness: 0.04
             });
+            wallMat.userData.useZelligeTex = true;
             wallMesh = new THREE.Group();
 
             const leftWall = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.4, 0.35), wallMat);
@@ -2754,11 +2784,21 @@
             wallMesh.userData.wallMat = wallMat;
             scene.add(wallMesh);
 
-            // لوحة الحديقة والشمس المائية خارج نافذة الطلبات (مضبوطة لتظهر السماء والسحب خلف رأس الشخصية)
+            // لوحة المطبخ المصوّرة بالرسوم الدافئة خلف نافذة الطلبات (تُحمَّل كخلفية عالية الجودة)
+            const gardenFallbackTex = createWindowGardenTexture();
+            const skyBgMat = new THREE.MeshBasicMaterial({ map: gardenFallbackTex });
             const skyBg = new THREE.Mesh(
                 new THREE.PlaneGeometry(6.8, 4.9),
-                new THREE.MeshBasicMaterial({ map: createWindowGardenTexture() })
+                skyBgMat
             );
+            try {
+                const bgLoader = new THREE.TextureLoader();
+                bgLoader.load('assets/cooking/kitchen_bg.webp', (tex) => {
+                    tex.encoding = THREE.sRGBEncoding;
+                    skyBgMat.map = tex;
+                    skyBgMat.needsUpdate = true;
+                });
+            } catch (_) {}
             skyBg.position.set(0, 1.48, -3.95);
             scene.add(skyBg);
 
@@ -2971,10 +3011,11 @@
                 new THREE.Mesh(
                     new THREE.BoxGeometry(9.0, 0.17, 2.62),
                     storyMat({
-                        map: woodTex,
+                        color: 0xffffff,
+                        map: counterWoodTex,
                         bumpMap: createWoodBumpTexture(2.8, 1.5),
-                        bumpScale: 0.032,
-                        roughness: 0.62
+                        bumpScale: 0.028,
+                        roughness: 0.56
                     })
                 ),
                 1.012
@@ -4347,7 +4388,11 @@
             const boy = isBoy();
             scene.background = srgbColor(boy ? 0xe7f4fc : 0xfdf2ee);
             if (wallMesh && wallMesh.userData.wallMat) {
-                wallMesh.userData.wallMat.map = createWatercolorTileTexture(boy);
+                if (wallMesh.userData.wallMat.userData.useZelligeTex) {
+                    wallMesh.userData.wallMat.color.setHex(boy ? 0xf2f9ff : 0xfff6f9);
+                } else {
+                    wallMesh.userData.wallMat.map = createWatercolorTileTexture(boy);
+                }
                 wallMesh.userData.wallMat.needsUpdate = true;
             }
             awningStripes.forEach(mat => mat.color.copy(srgbColor(boy ? 0x4a9bd1 : 0xe8799e)));
@@ -5594,9 +5639,14 @@
             const hud = document.getElementById('hudCard');
             hud.innerHTML = `
                 <div class="hud-header-row">
-                    <span class="speaker-badge">
-                        <span>${dish.customer.gender === 'boy' ? '👦' : '👧'}</span>
-                        <span>${dish.customer.gender === 'boy' ? 'صَدِيقُنَا' : 'صَدِيقَتُنَا'} ${dish.customer.name} — ${dish.emoji} ${dish.title}</span>
+                    <span class="speaker-badge" style="gap:8px;align-items:center;">
+                        ${dish.customer.img
+                            ? `<img src="${dish.customer.img}" alt="${dish.customer.name}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.18);background:#fffdf7;">`
+                            : `<span>${dish.customer.gender === 'boy' ? '👦' : '👧'}</span>`}
+                        <span>${dish.customer.gender === 'boy' ? 'صَدِيقُنَا' : 'صَدِيقَتُنَا'} ${dish.customer.name} — ${dish.title}</span>
+                        ${dish.img
+                            ? `<img src="${dish.img}" alt="${dish.title}" style="width:30px;height:30px;border-radius:9px;object-fit:cover;border:1.5px solid rgba(255,255,255,0.9);box-shadow:0 2px 5px rgba(0,0,0,0.14);">`
+                            : `<span>${dish.emoji}</span>`}
                     </span>
                     <button type="button" class="btn-3d btn-soft" style="padding:6px 12px;font-size:0.86rem;" onclick="replayCurrentOrder()">
                         <span>🔊</span><span>${gText('اِسْتَمِعْ مَرَّةً أُخْرَى', 'اِسْتَمِعِي مَرَّةً أُخْرَى')}</span>
@@ -5656,7 +5706,9 @@
                         const done = state.collectedIds.includes(ing.id);
                         return `
                             <button type="button" class="ing-btn ${done ? 'collected' : ''}" onclick="collectIngredient('${ing.id}')">
-                                <span class="ing-emoji">${done ? '✅' : ing.emoji}</span>
+                                ${(!done && ing.img)
+                                    ? `<img src="${ing.img}" alt="${ing.name}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fffdf7;border:2px solid rgba(245,158,11,0.35);display:block;margin:0 auto 2px;">`
+                                    : `<span class="ing-emoji">${done ? '✅' : ing.emoji}</span>`}
                                 <span class="ing-name">${ing.name}</span>
                             </button>
                         `;
@@ -5771,7 +5823,10 @@
                         <span>${dish.emoji} ${dish.word}</span>
                     </button>
                 </div>
-                <div class="spell-preview-word">${isComplete ? `✨ ${dish.word} ✨` : (builtSoFar || '⋯')}</div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:12px;">
+                    ${dish.img ? `<img src="${dish.img}" alt="${dish.title}" style="width:62px;height:62px;border-radius:16px;object-fit:cover;border:2.5px solid #fde68a;box-shadow:0 4px 12px rgba(15,23,42,0.14);">` : ''}
+                    <div class="spell-preview-word">${isComplete ? `✨ ${dish.word} ✨` : (builtSoFar || '⋯')}</div>
+                </div>
                 <div class="spell-slots" aria-label="خَانَاتُ حُرُوفِ الْكَلِمَةِ">
                     ${dish.letters.map((l, idx) => {
                         const filled = idx < state.spellPlaced;
