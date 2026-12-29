@@ -446,8 +446,8 @@
     <div id="dragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl"></div>
 
     <!-- الشريط العلوي المثبّت بتصميم مناسب للأولاد والبنات -->
-    <header class="sticky top-0 z-30 w-full backdrop-blur-md border-b transition-colors" style="background: var(--header-bg); border-color: var(--header-border);">
-        <div class="w-full max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <header id="siteHeader" class="sticky top-0 z-30 w-full backdrop-blur-md border-b transition-all duration-300 ease-in-out" style="background: var(--header-bg); border-color: var(--header-border);">
+        <div class="w-full max-w-7xl mx-auto px-3 sm:px-5 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <button id="backHomeBtn" onclick="showScreen('welcome')" class="hidden btn-bubbly bg-white text-slate-800 font-bold px-3.5 py-2 rounded-2xl border border-slate-200 text-sm sm:text-base flex items-center gap-1.5">
                     <span>🏡</span>
@@ -457,7 +457,7 @@
                     <span id="headerStoryIcon" class="text-2xl">🌟</span>
                     <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-purple-900 leading-tight">عالم القصص والألعاب</h1>
                 </button>
-                <span id="siteVersionBadge" dir="ltr" title="نسخة الموقع" class="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-200/80 whitespace-nowrap select-all">v1.1.4</span>
+                <span id="siteVersionBadge" dir="ltr" title="نسخة الموقع" class="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-200/80 whitespace-nowrap select-all">v1.1.5</span>
             </div>
 
             <!-- مبدّل ولد / بنت + الألعاب + الصوت -->
@@ -4604,6 +4604,42 @@
                     if (v.updated) el.title = `نسخة الموقع (${v.updated})`;
                 }
             } catch (_) {}
+        })();
+
+        (() => {
+            const hdr = document.getElementById('siteHeader');
+            if (!hdr) return;
+            // On short landscape phones, keep header in normal flow so it never covers the story
+            const syncSticky = () => {
+                const isShortLandscape = window.innerHeight <= 560 && window.innerWidth > window.innerHeight;
+                hdr.classList.toggle('sticky', !isShortLandscape);
+                hdr.classList.toggle('relative', isShortLandscape);
+                if (isShortLandscape) hdr.style.transform = '';
+            };
+            syncSticky();
+            window.addEventListener('resize', syncSticky, { passive: true });
+            window.addEventListener('orientationchange', () => setTimeout(syncSticky, 120), { passive: true });
+
+            // Auto-hide sticky header when scrolling down; show again when scrolling up or near top
+            let lastY = window.scrollY || 0;
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    const y = window.scrollY || 0;
+                    const isSticky = hdr.classList.contains('sticky');
+                    if (isSticky) {
+                        if (y > 48 && y > lastY + 4) {
+                            hdr.style.transform = 'translateY(-110%)';
+                        } else if (y < lastY - 4 || y <= 32) {
+                            hdr.style.transform = '';
+                        }
+                    }
+                    lastY = y;
+                    ticking = false;
+                });
+            }, { passive: true });
         })();
     </script>
 </body>
