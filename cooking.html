@@ -1575,6 +1575,11 @@
             stirAngle: 0,
             stirSpeed: 0,
             bakeHeat: 0,
+            camShake: 0,
+            rollSquash: 0,
+            bowlWobble: 0,
+            potBob: 0,
+            chopSlicePops: [],
             lastSfxTime: 0,
             cheerTimer: 0,
             blinkTimer: 2.6,
@@ -4804,7 +4809,17 @@
             camCurrentLook.x = damp(camCurrentLook.x, camTargetLook.x + parX * 0.35, 5.5, dt);
             camCurrentLook.y = damp(camCurrentLook.y, camTargetLook.y, 5.5, dt);
             camCurrentLook.z = damp(camCurrentLook.z, camTargetLook.z, 5.5, dt);
-            camera.position.copy(camCurrentPos);
+            if (toolState.camShake > 0.001) {
+                toolState.camShake = Math.max(0, toolState.camShake - dt * 3.8);
+                const sh = toolState.camShake * toolState.camShake * 0.055;
+                camera.position.set(
+                    camCurrentPos.x + Math.sin(t * 58) * sh,
+                    camCurrentPos.y + Math.cos(t * 64) * sh * 0.85,
+                    camCurrentPos.z
+                );
+            } else {
+                camera.position.copy(camCurrentPos);
+            }
             camera.lookAt(camCurrentLook);
 
             // تحريك السحابة المائية خلف النافذة والأدوات المعلقة بلطف
@@ -4937,14 +4952,30 @@
             }
             if (knifeGroup && knifeGroup.visible) {
                 if (toolState.knifeChopAnim > 0) {
-                    toolState.knifeChopAnim = Math.max(0, toolState.knifeChopAnim - dt * 4.8);
+                    toolState.knifeChopAnim = Math.max(0, toolState.knifeChopAnim - dt * 4.4);
                 }
                 const a = toolState.knifeChopAnim;
-                const windUp = a > 0.72 ? Math.sin(((a - 0.72) / 0.28) * Math.PI) * 0.16 : 0;
-                const slashDown = a <= 0.72 ? Math.sin((a / 0.72) * Math.PI) * 0.40 : 0;
-                knifeGroup.position.x = damp(knifeGroup.position.x, toolState.knifeTargetX, 16, dt);
+                const windUp = a > 0.68 ? Math.sin(((a - 0.68) / 0.32) * Math.PI) * 0.24 : 0;
+                const slashDown = a <= 0.68 ? Math.sin((a / 0.68) * Math.PI) * 0.45 : 0;
+                knifeGroup.position.x = damp(knifeGroup.position.x, toolState.knifeTargetX, 17, dt);
                 knifeGroup.position.y = 0.56 + windUp - slashDown;
-                knifeGroup.rotation.z = -0.16 - windUp * 1.2 + slashDown * 1.15;
+                knifeGroup.rotation.z = -0.14 - windUp * 1.45 + slashDown * 1.32;
+            }
+            for (let i = toolState.chopSlicePops.length - 1; i >= 0; i--) {
+                const sp = toolState.chopSlicePops[i];
+                sp.t += dt * 3.8;
+                const p = Math.min(1, sp.t);
+                const arc = Math.sin(p * Math.PI) * sp.jumpH;
+                const settle = 1 + Math.sin(p * Math.PI * 2) * (1 - p) * 0.14;
+                sp.mesh.position.y = sp.baseY + arc;
+                sp.mesh.rotation.z = sp.baseRotZ + Math.sin(p * Math.PI * 1.5) * sp.spin;
+                sp.mesh.scale.set(settle, 2 - settle, settle);
+                if (p >= 1) {
+                    sp.mesh.position.y = sp.baseY;
+                    sp.mesh.rotation.z = sp.baseRotZ;
+                    sp.mesh.scale.set(1, 1, 1);
+                    toolState.chopSlicePops.splice(i, 1);
+                }
             }
 
             // تحريك محطة غسل الخضار (تموّج ماء، طفو مكوّنات، ورذاذ قطرات)
@@ -4979,40 +5010,44 @@
                 }
             }
 
-            // تحريك محطة الفرد بالمرقاق (تسطيح العجين ودحرجة المرقاق للأمام والخلف)
+            // تحريك محطة الفرد بالمرقاق (تسطيح العجين ودحرجة المرقاق للأمام والخلف مع ضغط مرن)
             if (rollGroup && rollGroup.visible && doughRollMesh) {
+                toolState.rollSquash = Math.max(0, toolState.rollSquash - dt * 4.2);
+                const sqPulse = Math.sin(toolState.rollSquash * Math.PI) * 0.11;
                 const frac = curAction === 'roll' ? (state.actionProgress / 100) : 1;
-                const sx = 0.72 + frac * 0.72;
-                const sy = 0.88 - frac * 0.60;
-                doughRollMesh.scale.x = damp(doughRollMesh.scale.x, sx, 10, dt);
-                doughRollMesh.scale.z = damp(doughRollMesh.scale.z, sx, 10, dt);
-                doughRollMesh.scale.y = damp(doughRollMesh.scale.y, sy, 10, dt);
+                const sx = 0.72 + frac * 0.72 + sqPulse * 0.65;
+                const sy = Math.max(0.22, 0.88 - frac * 0.60 - sqPulse);
+                doughRollMesh.scale.x = damp(doughRollMesh.scale.x, sx, 11, dt);
+                doughRollMesh.scale.z = damp(doughRollMesh.scale.z, sx, 11, dt);
+                doughRollMesh.scale.y = damp(doughRollMesh.scale.y, sy, 11, dt);
                 doughRollMesh.position.y = 0.085 + 0.46 * doughRollMesh.scale.y * 0.64;
 
                 if (rollingPinGroup && rollingPinGroup.visible) {
                     const prevZ = rollingPinGroup.position.z;
                     rollingPinGroup.position.z = damp(prevZ, toolState.rollTargetZ, 12, dt);
                     const dz = rollingPinGroup.position.z - prevZ;
-                    toolState.rollSpin += dz * 7.2;
+                    toolState.rollSpin += dz * 7.8;
                     rollingPinGroup.rotation.x = toolState.rollSpin;
                     const doughTopY = doughRollMesh.position.y + 0.46 * doughRollMesh.scale.y * 0.82;
                     rollingPinGroup.position.y = damp(rollingPinGroup.position.y, Math.max(0.28, doughTopY + 0.10), 12, dt);
                 }
             }
 
-            // تحريك محطة السكب (إمالة الإبريق وتدفق خيط السائل اللامع)
+            // تحريك محطة السكب (إمالة الإبريق وتدفق خيط السائل اللامع بانسيابية)
             if (pourGroup && pourGroup.visible && pitcherGroup) {
                 if (toolState.pourHold > 0) toolState.pourHold = Math.max(0, toolState.pourHold - dt);
-                const targetTilt = (curAction === 'pour' && toolState.pourHold > 0) ? 0.88 : 0.0;
-                toolState.pourTilt = damp(toolState.pourTilt, targetTilt, 9.5, dt);
+                const targetTilt = (curAction === 'pour' && toolState.pourHold > 0) ? 0.94 : 0.0;
+                toolState.pourTilt = damp(toolState.pourTilt, targetTilt, 10.2, dt);
                 pitcherGroup.rotation.z = toolState.pourTilt;
-                pitcherGroup.position.y = 0.30 + Math.sin(t * 2.4) * 0.02;
+                pitcherGroup.position.y = 0.30 + Math.sin(t * 2.4) * 0.02 + Math.sin(toolState.pourTilt) * 0.06;
                 if (pourStreamMesh) {
-                    const flowing = toolState.pourTilt > 0.38;
+                    const flowing = toolState.pourTilt > 0.34;
                     pourStreamMesh.visible = flowing;
                     if (flowing) {
-                        const s = 0.88 + Math.sin(t * 26) * 0.14;
-                        pourStreamMesh.scale.set(s, 1.0, s);
+                        const sx = 0.85 + Math.sin(t * 30) * 0.16;
+                        const sz = 0.85 + Math.cos(t * 26) * 0.14;
+                        pourStreamMesh.scale.set(sx, 1.0 + Math.sin(t * 18) * 0.04, sz);
+                        pourStreamMesh.rotation.z = Math.sin(t * 20) * 0.045;
                     }
                 }
             }
@@ -5046,38 +5081,43 @@
                 }
             }
 
-            // تحريك المخفقة بمسار رقم ٨ مائل مع تدوير الخليط
+            // تحريك المخفقة بمسار رقم ٨ مائل مع تدوير الخليط واهتزاز لطيف للوعاء
             if (bowlGroup && bowlGroup.visible && whiskGroup && whiskGroup.visible) {
                 toolState.whiskSpeed *= Math.pow(0.91, dt * 60);
-                toolState.whiskAngle += (1.3 + toolState.whiskSpeed * 18) * dt;
-                whiskGroup.rotation.y = toolState.whiskAngle * 2.8;
-                whiskGroup.position.x = Math.sin(toolState.whiskAngle) * 0.19;
-                whiskGroup.position.z = Math.sin(toolState.whiskAngle * 2) * 0.11;
-                whiskGroup.rotation.z = Math.cos(toolState.whiskAngle) * 0.14;
-                whiskGroup.rotation.x = Math.sin(toolState.whiskAngle * 2) * 0.10;
-                batterMesh.rotation.y += (0.5 + toolState.whiskSpeed * 7.5) * dt;
+                toolState.bowlWobble = Math.max(0, toolState.bowlWobble - dt * 3.8);
+                toolState.whiskAngle += (1.35 + toolState.whiskSpeed * 20) * dt;
+                whiskGroup.rotation.y = toolState.whiskAngle * 2.9;
+                whiskGroup.position.x = Math.sin(toolState.whiskAngle) * 0.21;
+                whiskGroup.position.z = Math.sin(toolState.whiskAngle * 2) * 0.12;
+                whiskGroup.rotation.z = Math.cos(toolState.whiskAngle) * 0.16;
+                whiskGroup.rotation.x = Math.sin(toolState.whiskAngle * 2) * 0.12;
+                batterMesh.rotation.y += (0.55 + toolState.whiskSpeed * 8.5) * dt;
+                const bw = Math.sin(t * 24) * toolState.bowlWobble * 0.035;
+                bowlGroup.rotation.z = damp(bowlGroup.rotation.z, bw, 14, dt);
+            } else if (bowlGroup) {
+                bowlGroup.rotation.z = damp(bowlGroup.rotation.z, 0, 10, dt);
             }
 
             // تحريك الملعقة والقدر وتموّج الحساء وتصاعد البخار المائي الملتف
             const activeStir = (curAction === 'stir');
             if (burnerGlowMat) {
-                const targetGlow = (activeStir || (curAction === 'pour' && curStep && curStep.target === 'pot')) ? (1.05 + Math.sin(t * 7) * 0.22) : 0.08;
+                const targetGlow = (activeStir || (curAction === 'pour' && curStep && curStep.target === 'pot')) ? (1.15 + Math.sin(t * 7.8) * 0.26) : 0.08;
                 burnerGlowMat.emissiveIntensity = damp(burnerGlowMat.emissiveIntensity, targetGlow, 7.2, dt);
             }
             if (spoonGroup) {
                 toolState.stirSpeed *= Math.pow(0.91, dt * 60);
-                toolState.stirAngle += (activeStir ? (1.1 + toolState.stirSpeed * 10.5) : 0.35) * dt;
+                toolState.stirAngle += (activeStir ? (1.15 + toolState.stirSpeed * 11.2) : 0.35) * dt;
                 spoonGroup.position.x = Math.cos(toolState.stirAngle) * 0.28;
                 spoonGroup.position.z = Math.sin(toolState.stirAngle) * 0.22;
                 spoonGroup.rotation.y = -toolState.stirAngle;
-                spoonGroup.rotation.x = Math.sin(toolState.stirAngle) * 0.12;
-                soupLiquidMesh.rotation.y = toolState.stirAngle * 0.85;
-                soupBitsGroup.rotation.y = toolState.stirAngle * 0.72;
+                spoonGroup.rotation.x = Math.sin(toolState.stirAngle) * 0.14;
+                soupLiquidMesh.rotation.y = toolState.stirAngle * 0.9;
+                soupBitsGroup.rotation.y = toolState.stirAngle * 0.78;
                 soupBitsGroup.children.forEach((bit) => {
-                    bit.position.y = Math.sin(t * 4.5 + (bit.userData.bobPhase || 0)) * (activeStir ? 0.032 : 0.01);
+                    bit.position.y = Math.sin(t * 4.8 + (bit.userData.bobPhase || 0)) * (activeStir ? 0.038 : 0.01);
                 });
             }
-            if (activeStir && Math.random() < (0.18 + toolState.stirSpeed * 0.32)) {
+            if (activeStir && Math.random() < (0.24 + toolState.stirSpeed * 0.36)) {
                 spawnSteam(new THREE.Vector3(-2.45, 1.92, 0.05), 1);
             }
 
@@ -5088,10 +5128,12 @@
                 ovenDoorPivot.rotation.x = damp(ovenDoorPivot.rotation.x, targetRotX, 8.5, dt);
             }
             if (ovenInteriorLight) {
-                const targetI = activeBake ? (0.65 + (state.actionProgress / 100) * 2.5 + Math.sin(t * 7.5) * 0.24) : 0.22;
-                ovenInteriorLight.intensity = damp(ovenInteriorLight.intensity, targetI, 7.2, dt);
+                const bakePct = state.actionProgress / 100;
+                const pulseAmp = 0.26 + bakePct * 0.34;
+                const targetI = activeBake ? (0.75 + bakePct * 3.1 + Math.sin(t * (7.2 + bakePct * 5.0)) * pulseAmp) : 0.22;
+                ovenInteriorLight.intensity = damp(ovenInteriorLight.intensity, targetI, 7.6, dt);
             }
-            if (activeBake && state.actionProgress > 20 && Math.random() < 0.16) {
+            if (activeBake && state.actionProgress > 15 && Math.random() < (0.18 + (state.actionProgress / 100) * 0.18)) {
                 spawnSteam(new THREE.Vector3(2.55, 2.34, 0.45), 1);
             }
 
@@ -5310,7 +5352,8 @@
                     toolState.knifeTargetX = -0.45 + (state.actionProgress / 100) * 0.9;
                 }
                 toolState.knifeChopAnim = 1.0;
-                boardSpring.vel = -1.65;
+                boardSpring.vel = -1.95;
+                toolState.camShake = Math.max(toolState.camShake, 0.72);
                 if (now - toolState.lastSfxTime > 120) {
                     playChopSfx();
                     toolState.lastSfxTime = now;
@@ -5327,11 +5370,22 @@
                                 new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.058, 14), storyMat({ color: col })),
                                 1.07
                             );
-                            slice.position.set((s - 2) * 0.092, 0.032 + (s % 2) * 0.028, s % 2 === 0 ? 0.065 : -0.065);
-                            slice.rotation.z = (s - 2) * 0.15;
+                            const baseY = 0.032 + (s % 2) * 0.028;
+                            const baseRotZ = (s - 2) * 0.15;
+                            slice.position.set((s - 2) * 0.092, baseY, s % 2 === 0 ? 0.065 : -0.065);
+                            slice.rotation.z = baseRotZ;
                             child.add(slice);
+                            toolState.chopSlicePops.push({
+                                mesh: slice,
+                                baseY,
+                                baseRotZ,
+                                jumpH: 0.14 + Math.random() * 0.14,
+                                spin: (Math.random() - 0.5) * 1.4,
+                                t: -s * 0.08
+                            });
                         }
-                        spawn3DBurst(new THREE.Vector3(pos.x, 1.32, 0.12), col, 9);
+                        toolState.camShake = 1.0;
+                        spawn3DBurst(new THREE.Vector3(pos.x, 1.32, 0.12), col, 11);
                     }
                 });
             } else if (action === 'roll') {
@@ -5340,14 +5394,16 @@
                 } else {
                     toolState.rollTargetZ = Math.sin(state.actionProgress * 0.18) * 0.40;
                 }
-                boardSpring.vel = -0.8;
+                boardSpring.vel = -0.95;
+                toolState.rollSquash = 1.0;
                 if (now - toolState.lastSfxTime > 170) {
                     playRollSfx();
                     spawn3DBurst(new THREE.Vector3((Math.random() - 0.5) * 0.65, 1.28, 0.12), 0xfffbeb, 4);
                     toolState.lastSfxTime = now;
                 }
             } else if (action === 'whisk') {
-                toolState.whiskSpeed = Math.min(1.5, toolState.whiskSpeed + 0.72);
+                toolState.whiskSpeed = Math.min(1.65, toolState.whiskSpeed + 0.78);
+                toolState.bowlWobble = Math.min(1.0, toolState.bowlWobble + 0.55);
                 const frac = state.actionProgress / 100;
                 batterMesh.position.y = 0.44 + frac * 0.17;
                 batterMesh.scale.set(1 + frac * 0.09, 1 + frac * 0.48, 1 + frac * 0.09);
@@ -5357,14 +5413,15 @@
                     toolState.lastSfxTime = now;
                 }
             } else if (action === 'pour') {
-                toolState.pourHold = 0.52;
+                toolState.pourHold = 0.58;
                 const pCol = (step && step.pourColor !== undefined) ? step.pourColor : dish.liquidColor;
                 const targetOrigin = (step && step.target === 'pot')
                     ? new THREE.Vector3(-2.45, 1.85, 0.05)
                     : new THREE.Vector3(0, 1.56, 0.12);
                 if (now - toolState.lastSfxTime > 160) {
                     playPourSfx();
-                    spawn3DBurst(targetOrigin, pCol, 4);
+                    spawn3DBurst(targetOrigin, pCol, 5);
+                    spawnWaterDroplets(targetOrigin, 3);
                     toolState.lastSfxTime = now;
                 }
             } else if (action === 'season') {
