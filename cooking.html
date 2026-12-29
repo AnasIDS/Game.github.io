@@ -777,6 +777,7 @@
                 <span style="font-size:1.45rem;">🍳</span>
                 <h1 class="font-title">مَطْبَخُ الْحُرُوفِ</h1>
             </div>
+            <span id="siteVersionBadge" dir="ltr" title="نسخة الموقع" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:9999px;background:rgba(243,232,255,0.92);color:#5b21b6;border:1px solid rgba(196,181,253,0.9);white-space:nowrap;user-select:all;">v1.1.0</span>
         </div>
 
         <div class="top-group">
@@ -5988,6 +5989,18 @@
         applyGenderUI(false);
         buildCustomer3D(DISHES[0].customer);
         setCameraPreset('overview');
+    })();
+    (async () => {
+        try {
+            const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) return;
+            const v = await res.json();
+            const el = document.getElementById('siteVersionBadge');
+            if (el && v.version) {
+                el.textContent = v.commit ? `v${v.version} · ${v.commit}` : `v${v.version}`;
+                if (v.updated) el.title = `نسخة الموقع (${v.updated})`;
+            }
+        } catch (_) {}
     })();
     </script>
 </body>
