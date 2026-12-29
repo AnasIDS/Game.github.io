@@ -82,7 +82,7 @@ const Me = (() => {
     W('scarf', 'extra', 'وِشَاحٌ', 7, '#2c8780'), W('bag', 'extra', 'حَقِيبَةُ ظَهْرٍ', 12, '#d3553c'), W('apron', 'extra', 'مِئْزَرُ الطَّبْخِ', 10, '#e58aa5'), W('helper', 'extra', 'صُدْرَةُ الْمُتَطَوِّعِ', 14, '#f2ab2e'), RW('straw', 'head', 'قُبَّعَةُ الْقَشِّ', 28, '#e2566a'), RW('captain', 'head', 'قُبَّعَةُ الْقُبْطَانِ', 32, '#33456b'), RW('float', 'extra', 'عَوَّامَةُ الْبَطَّةِ', 30, '#f6c343'), RW('lifev', 'extra', 'سُتْرَةُ النَّجَاةِ', 26, '#f2863a'), RW('neck', 'extra', 'عِقْدُ الصَّدَفِ', 24, '#f7a6bf', 'girl'), W('medal', 'extra', 'وِسَامُ التَّاجِرِ الْأَمِينِ', -1, '#4a78b0'),
   ].map(q => [q.id, q])); window.WEAR = WEAR;
   const DYES = ['#d3553c', '#f2ab2e', '#f6c343', '#7ab04c', '#2c8780', '#5b9fd0', '#33456b', '#a184d6', '#f08ba5', '#a5673a', '#4a4a5a', '#fbf6ea'];
-  const SLOTS = [['top', 'الثِّيَابُ', '66 196 188 200'], ['bottom', 'السَّرَاوِيلُ', '84 296 152 176'], ['shoes', 'الْأَحْذِيَةُ', '96 420 128 84'], ['head', 'الرَّأْسُ', '44 -14 232 220'], ['extra', 'إِضَافَاتٌ', '66 190 188 200']];
+  const SLOTS = [['top', 'الثِّيَابُ', '84 168 152 190'], ['bottom', 'السَّرَاوِيلُ', '88 296 144 184'], ['shoes', 'الْأَحْذِيَةُ', '100 414 120 92'], ['head', 'الرَّأْسُ', '70 14 180 180'], ['extra', 'إِضَافَاتٌ', '76 164 168 200']];
   /* town projects paid for by giving; the finished ones stand in the town */
   const GIVE = [{ id: 'bird', name: 'بَيْتٌ لِلْعَصَافِيرِ', img: 'f_bird', need: 10 }, { id: 'tree', name: 'شَجَرَةٌ لِلظِّلِّ', img: 'f_tree', need: 15 }, { id: 'books', name: 'كُتُبٌ لِلْمَكْتَبَةِ', img: 'f_books', need: 20 }, { id: 'water', name: 'سَبِيلُ مَاءٍ', img: 'f_fount', need: 30 }];
 
@@ -153,13 +153,13 @@ const Me = (() => {
   }
   const PARTS = [['skin', 'الْوَجْهُ'], ['eyes', 'الْعَيْنَانِ'], ['mouth', 'الْفَمُ'], ['hair', 'الشَّعْرُ'], ['glass', 'النَّظَّارَةُ']];
   function builder(first) {
-    const me = first ? draft : st, L = AVATAR_LOOK, k = me.look; const vw = { skin: '66 14 188 188', eyes: '86 88 148 70', mouth: '112 118 96 66', hair: '30 -14 260 250', glass: '80 74 160 90' };
+    const me = first ? draft : st, L = AVATAR_LOOK, k = me.look; const vw = { skin: '92 56 136 136', eyes: '116 96 88 58', mouth: '122 124 76 56', hair: '74 30 172 190', glass: '106 96 108 60' };
     const opt = (key, v, crop) => { const m = { g: me.g, look: { ...k, [key]: v }, wear: { ...me.wear, head: '', extra: '' }, dye: me.dye }; return `<button class="opt" data-a="set:${key}:${v}" aria-pressed="${k[key] === v}">${avatarSVG(m, { crop })}</button>`; };
     const dots = (key, cols) => `<div class="dots">${cols.map((c, i) => `<button data-a="set:${key}:${i}" aria-pressed="${k[key] === i}" style="background:${c}" aria-label="${AR(i + 1)}"></button>`).join('')}</div>`, grid = (key, list, crop) => `<div class="opts">${list.map(v => opt(key, v, crop)).join('')}</div>`;
-    const body = { skin: () => dots('skin', L.skin) + grid('face', L.face, vw.skin) + grid('mark', L.mark, vw.mouth), eyes: () => dots('eyeCol', L.eyeCol) + grid('eyes', L.eyes, vw.eyes), mouth: () => grid('mouth', L.mouth, vw.mouth), hair: () => dots('hairCol', L.hairCol) + grid('hair', L.hair[me.g], vw.hair), glass: () => grid('glass', L.glass, vw.glass) }[part]();
+    const body = { skin: () => grid('mark', L.mark, vw.skin), eyes: () => grid('eyes', L.eyes, vw.eyes), mouth: () => grid('mouth', L.mouth, vw.mouth), hair: () => grid('hair', L.hair[me.g], vw.hair), glass: () => grid('glass', L.glass, vw.glass) }[part]();
     act = {
       part: p => { part = p; fx('pop'); builder(first); }, set: s => { const [key, v] = s.split(':'); k[key] = /skin|Col/.test(key) ? +v : v; fx('pop'); if (!first) { save(); tell(); } builder(first); $('.stage svg', root)?.classList.add('hop'); },
-      dice: () => { for (const q of ['skin', 'hairCol', 'eyeCol']) k[q] = rnd(L[q].length); for (const q of ['eyes', 'mouth', 'face']) k[q] = L[q][rnd(L[q].length)]; k.hair = L.hair[me.g][rnd(8)]; fx('coin'); builder(first); if (!first) { save(); tell(); } },
+      dice: () => { for (const q of ['skin', 'hairCol', 'eyeCol']) k[q] = rnd(L[q].length); for (const q of ['eyes', 'mouth', 'face']) k[q] = L[q][rnd(L[q].length)]; k.hair = L.hair[me.g][rnd(L.hair[me.g].length)]; fx('coin'); builder(first); if (!first) { save(); tell(); } },
       back: () => hello(), ok: () => { const old = oldCoins(); st = { v: 1, ...draft, coins: 20 + old, save: 0, given: 0, made: 0, once: {}, log: [], day: '', runs: {}, lv: {}, proj: {}, goal: '' }; draft = null; note(20 + old, 'هَدِيَّةُ الْبِدَايَةِ'); save(); fx('win'); const t = line('welcome'); close(); say(t); toast(t); if (done) { const f = done; done = null; f(); } },
     };
     const inner = `<div class="parts">${PARTS.map(([a, n]) => `<button data-a="part:${a}" aria-pressed="${a === part}">${n}</button>`).join('')}</div>${body}`, side = `${avatarSVG(me)}<button class="mi dice" data-a="dice" aria-label="شَخْصِيَّةٌ مُفَاجِئَةٌ">${I.dice}</button>`;
@@ -173,14 +173,14 @@ const Me = (() => {
   /* ================= clothes ================= */
   let slot = 'top', tryOn = null, sea = false; const has = id => WEAR[id].price === 0 || st.own.includes(id);
   function wardrobe() {
-    tab = 'wear'; const list = Object.values(WEAR).filter(q => q.slot === slot && (!q.g || q.g === st.g) && (!q.rare || sea || has(q.id))).sort((a, b) => sea ? !!b.rare - !!a.rare : 0), vb = SLOTS.find(s => s[0] === slot)[2], me = tryOn ? { ...st, wear: { ...st.wear, [WEAR[tryOn].slot]: tryOn } } : st, cur = tryOn || st.wear[slot], q = WEAR[cur];
+    tab = 'wear'; const list = Object.values(WEAR).filter(q => q.slot === slot && (!q.g || q.g === st.g) && window.AVATAR_ART[st.g][q.id] && (!q.rare || sea || has(q.id))).sort((a, b) => sea ? !!b.rare - !!a.rare : 0), vb = SLOTS.find(s => s[0] === slot)[2], me = tryOn ? { ...st, wear: { ...st.wear, [WEAR[tryOn].slot]: tryOn } } : st, cur = tryOn || st.wear[slot], q = WEAR[cur];
     const long = ['dress', 'tiers', 'pinny', 'abaya', 'thobe', 'bisht', 'overall'];
     act = {
       slot: s => { slot = s; tryOn = null; fx('pop'); wardrobe(); }, dye: c => { st.dye[cur] = c; save(); fx('pop'); tell(); wardrobe(); }, none: () => { st.wear[slot] = ''; tryOn = null; save(); fx('pop'); tell(); wardrobe(); },
       wear: id => { fx('pop'); if (has(id)) { st.wear[WEAR[id].slot] = id; tryOn = null; if (WEAR[id].slot === 'bottom' && long.includes(st.wear.top)) st.wear.top = boy() ? 'shirt' : 'blouse'; save(); tell(); } else tryOn = id; wardrobe(); $('.stage svg', root)?.classList.add('hop'); },
       buy: () => { const w = WEAR[tryOn]; deal({ name: w.name, price: w.price, html: thumb(w, vb) }, () => { st.own.push(w.id); st.wear[w.slot] = w.id; tryOn = null; save(); tell(); }, wardrobe); }, goal: () => { st.goal = tryOn; save(); fx('coin'); open('purse'); },
     };
-    const lock = tryOn && !has(tryOn), foot = lock ? (q.price < 0 ? `<p class="small">هَدِيَّةٌ لِمَنْ يُنْهِي دَرْسَ «بَسْطَتِي»</p>` : `<div class="row">${btn('buy', `أَشْتَرِيهِ ${coin(1, 26)} ${AR(q.price)}`, 'go')}${st.coins < q.price ? btn('goal', 'أَدَّخِرُ لَهُ', 'soft') : ''}</div>`) : q ? `<div class="dots">${DYES.map(c => `<button data-a="dye:${c}" aria-label="لَوْنٌ" aria-pressed="${(st.dye[cur] || q.col) === c}" style="background:${c}"></button>`).join('')}</div>` : '';
+    const lock = tryOn && !has(tryOn), foot = lock ? (q.price < 0 ? `<p class="small">هَدِيَّةٌ لِمَنْ يُنْهِي دَرْسَ «بَسْطَتِي»</p>` : `<div class="row">${btn('buy', `أَشْتَرِيهِ ${coin(1, 26)} ${AR(q.price)}`, 'go')}${st.coins < q.price ? btn('goal', 'أَدَّخِرُ لَهُ', 'soft') : ''}</div>`) : '';
     const keep = $('.pane', root || document)?.scrollTop, same = root?.dataset.slot === slot;
     frame(`<div class="parts">${SLOTS.map(([a, n]) => `<button data-a="slot:${a}" aria-pressed="${a === slot}">${n}</button>`).join('')}</div><div class="cards">${slot === 'head' || slot === 'extra' ? `<button class="card" data-a="none" aria-pressed="${!cur}"><span class="none"></span><b>بِلَا</b></button>` : ''}${list.map(w => `<button class="card ${has(w.id) ? '' : 'lock'}" data-a="wear:${w.id}" aria-pressed="${w.id === cur}">${thumb(w, vb)}<b>${w.name}</b>${has(w.id) ? '' : w.price < 0 ? '<i class="tag">هَدِيَّةٌ</i>' : `<i class="tag">${coin(1, 20)}${AR(w.price)}</i>`}</button>`).join('')}</div>`, `${avatarSVG(me)}<div class="foot">${foot}</div>`);
     root.dataset.slot = slot; if (keep && same) $('.pane', root).scrollTop = keep;
