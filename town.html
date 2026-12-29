@@ -2792,29 +2792,29 @@
                     layer.appendChild(glow);
                 }
             } else if (appState.room === 'courtyard') {
-                // بركة تفاعلية بالحديقة
+                // بركة الشلال التفاعلية بالحديقة (خلف-يسار)
                 const pondBtn = document.createElement('button');
                 pondBtn.type = 'button';
-                pondBtn.className = 'absolute pointer-events-auto cursor-pointer bg-transparent border-0 w-36 h-20 rounded-full';
-                pondBtn.style.left = '6%';
-                pondBtn.style.top = '60%';
+                pondBtn.className = 'absolute pointer-events-auto cursor-pointer bg-transparent border-0 w-44 h-24 rounded-full';
+                pondBtn.style.left = '9%';
+                pondBtn.style.top = '38%';
                 pondBtn.setAttribute('aria-label', 'بركة الحديقة');
                 pondBtn.onclick = () => {
                     playFoley('splash');
-                    burstSparkles(stage, 14, 68, '💧', 6);
+                    burstSparkles(stage, 22, 48, '💧', 6);
                 };
                 layer.appendChild(pondBtn);
 
-                // حوض أزهار تفاعلي
+                // حوض الأزهار الخشبي التفاعلي (خلف-يمين)
                 const bedBtn = document.createElement('button');
                 bedBtn.type = 'button';
-                bedBtn.className = 'absolute pointer-events-auto cursor-pointer bg-transparent border-0 w-32 h-16 rounded-full';
-                bedBtn.style.left = '76%';
-                bedBtn.style.top = '58%';
+                bedBtn.className = 'absolute pointer-events-auto cursor-pointer bg-transparent border-0 w-44 h-20 rounded-full';
+                bedBtn.style.left = '62%';
+                bedBtn.style.top = '34%';
                 bedBtn.setAttribute('aria-label', 'حوض الأزهار');
                 bedBtn.onclick = () => {
                     playFoley('pop');
-                    burstSparkles(stage, 84, 64, '🌸', 6);
+                    burstSparkles(stage, 74, 42, '🌸', 6);
                 };
                 layer.appendChild(bedBtn);
             } else {
@@ -2844,22 +2844,18 @@
             const isNight = tod === 'night';
             const isSunset = tod === 'sunset';
 
-            const imgSrc = appState.room === 'courtyard'
-                ? 'assets/town/sandbox_courtyard.webp'
-                : appState.room === 'room'
-                ? 'assets/town/sandbox_room.webp'
-                : 'assets/town/sandbox_park.webp';
+            const roomPairs = {
+                courtyard: ['assets/town/sandbox_courtyard.webp', 'assets/town/sandbox_courtyard_night.webp'],
+                room: ['assets/town/sandbox_room.webp', 'assets/town/sandbox_room_night.webp'],
+                park: ['assets/town/sandbox_park.webp', 'assets/town/sandbox_park_night.webp']
+            };
+            const [daySrc, nightSrc] = roomPairs[appState.room] || roomPairs.courtyard;
 
-            const tint = isNight
-                ? 'linear-gradient(180deg, rgba(15,23,42,0.52) 0%, rgba(30,27,75,0.44) 100%)'
-                : isSunset
-                ? 'linear-gradient(180deg, rgba(251,146,60,0.28) 0%, rgba(244,63,94,0.18) 100%)'
-                : 'none';
-
-            stage.style.background = '#e0f2fe';
+            stage.style.background = isNight ? '#0f172a' : '#e0f2fe';
             bg.innerHTML = `
-                <img src="${imgSrc}" alt="${appState.room}" class="absolute inset-0 w-full h-full object-fill pointer-events-none">
-                ${tint !== 'none' ? `<div class="absolute inset-0 pointer-events-none" style="background:${tint};mix-blend-mode:multiply;"></div>` : ''}
+                <img src="${daySrc}" alt="${appState.room}" class="absolute inset-0 w-full h-full object-fill pointer-events-none transition-opacity duration-700" style="opacity:${isNight ? '0' : '1'};">
+                <img src="${nightSrc}" alt="" class="absolute inset-0 w-full h-full object-fill pointer-events-none transition-opacity duration-700" style="opacity:${isNight ? '1' : '0'};">
+                ${isSunset ? `<div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg, rgba(251,146,60,0.30) 0%, rgba(244,63,94,0.16) 100%);mix-blend-mode:multiply;"></div>` : ''}
             `;
         }
 
@@ -3030,7 +3026,7 @@
                 const meta = SANDBOX_CATALOG.find(c => c.id === placed.id);
                 if (!meta) return;
                 const el = document.createElement('div');
-                const persp = 0.84 + (placed.y / 100) * 0.28;
+                const persp = 0.62 + (placed.y / 100) * 0.56;
                 el.className = `sandbox-item ${meta.kind === 'lantern' && appState.timeOfDay !== 'day' ? 'lantern-glow' : ''}`;
                 el.dataset.uid = placed.uid;
                 el.dataset.kind = meta.kind;
@@ -3075,7 +3071,7 @@
                     placed.y = Math.max(14, Math.min(92, (((e.clientY - 18) - r.top) / Math.max(1, r.height)) * 100));
                     el.style.left = `${placed.x}%`;
                     el.style.top = `${placed.y}%`;
-                    const np = 0.84 + (placed.y / 100) * 0.28;
+                    const np = 0.62 + (placed.y / 100) * 0.56;
                     el.style.transform = `translate(-50%, -56%) scale(${(np * 1.12).toFixed(2)}) rotate(${tilt}deg)`;
                     spawnTrailSpark(stage, placed.x, placed.y);
                     if (trash) {
@@ -3099,7 +3095,7 @@
                             return;
                         }
                     }
-                    const np = 0.84 + (placed.y / 100) * 0.28;
+                    const np = 0.62 + (placed.y / 100) * 0.56;
                     el.style.zIndex = String(Math.round(placed.y));
                     el.style.transform = `translate(-50%, -50%) scale(${np.toFixed(2)})`;
 
