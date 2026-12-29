@@ -14,6 +14,12 @@ const Me = (() => {
   const masters = new Set(), loud = () => { for (const g of masters) g.gain.value = pref.fx; document.documentElement.classList.toggle('calm', !!pref.calm); document.documentElement.classList.toggle('big', !!pref.big); }; loud();
   const setPref = (k, v) => { pref[k] = v; try { keep(PREF, JSON.stringify(pref)); } catch (e) {} loud(); };
   { const P = HTMLMediaElement.prototype, pl = P.play; P.play = function () { this.volume = pref.voice; return pl.call(this); }; if (window.AudioNode) { const N = AudioNode.prototype, cn = N.connect, M = new WeakMap(); N.connect = function (d, ...a) { if (!(d instanceof AudioDestinationNode)) return cn.call(this, d, ...a); let g = M.get(d); if (!g) { g = this.context.createGain(); g.gain.value = pref.fx; cn.call(g, d); M.set(d, g); masters.add(g); } cn.call(this, g); return d; }; } }
+  /* the child's first name, typed by a grown-up and kept on this device. It is only shown, never spoken: the voices are recordings */
+  const NAME = 'friends_name_v1', clean = v => String(v || '').replace(/[^\p{L}\p{M} ]/gu, '').replace(/ +/g, ' ').slice(0, 20), nick = () => { try { return clean(localStorage.getItem(NAME)).trim(); } catch (e) { return ''; } };
+  const setName = v => { const n = clean(v).trim(); try { n ? keep(NAME, n) : localStorage.removeItem(NAME); } catch (e) {} paintChips(); };
+  /* when a line of praise or welcome is said, the name comes up with a star */
+  const PRAISE = /^(\[\w+\] )?(أحسنت|رائع|ممتاز|ما شاء الله|أهلا|مبارك)/;
+  function hail(t) { const n = nick(); if (!n || !PRAISE.test(String(t || '').replace(/[\u064B-\u0652\u0670]/g, ''))) return; document.querySelector('.me-hail')?.remove(); const q = document.createElement('div'); q.className = 'me-toast me-hail'; q.textContent = '⭐ ' + n + ' ⭐'; document.body.append(q); setTimeout(() => q.remove(), 3200); }
   const save = () => { try { if (st) { keep(KEY, JSON.stringify(st)); keep('child_gender', st.g); } } catch (e) {} };
   const boy = () => (st || draft)?.g === 'boy';
 
@@ -85,7 +91,7 @@ const Me = (() => {
   const line = k => { const l = ME_LINES[k]; return Array.isArray(l) ? l[boy() ? 0 : 1] : l; };
   let man = null, vo = null; if (location.protocol.startsWith('http') && !window.TOWN_SOLO) fetch('audio/manifest.json').then(r => r.ok ? r.json() : null).then(m => { man = m; }).catch(() => {});
   const sounds = () => typeof S === 'undefined' || S.on !== false;
-  function say(t) { try { if (typeof hush === 'function') hush(); else if (typeof stopAllSpeech === 'function') stopAllSpeech(); } catch (e) {} if (vo) vo.pause(); const f = man && (man.clipsByGender?.[boy() ? 'boy' : 'girl']?.[t] || man.clips?.[t]), x = window.EXTRA_VOICE?.[boy() ? 'boy' : 'girl']?.[t]; if ((f || x) && sounds()) { const u = f ? f.file : window.CLIP?.(x); if (!u && window.CLIP?.need) { const me0 = vo = new Audio(); CLIP.need(x).then(() => { if (vo === me0) { vo.src = CLIP(x); vo.play().catch(() => {}); } }, () => {}); return; } vo = new Audio(u || `audio/clips/${x}.mp3`); vo.play().catch(() => {}); } }
+  function say(t) { hail(t); try { if (typeof hush === 'function') hush(); else if (typeof stopAllSpeech === 'function') stopAllSpeech(); } catch (e) {} if (vo) vo.pause(); const f = man && (man.clipsByGender?.[boy() ? 'boy' : 'girl']?.[t] || man.clips?.[t]), x = window.EXTRA_VOICE?.[boy() ? 'boy' : 'girl']?.[t]; if ((f || x) && sounds()) { const u = f ? f.file : window.CLIP?.(x); if (!u && window.CLIP?.need) { const me0 = vo = new Audio(); CLIP.need(x).then(() => { if (vo === me0) { vo.src = CLIP(x); vo.play().catch(() => {}); } }, () => {}); return; } vo = new Audio(u || `audio/clips/${x}.mp3`); vo.play().catch(() => {}); } }
   const fx = k => { try { if (typeof audio === 'function') audio(); if (typeof sfx !== 'undefined') ({ pop: sfx.pop, no: sfx.no, win: sfx.win, coin: () => sfx.tick(5) })[k](); else ({ pop: playPopSound, no: playWrongSound, win: playFanfare, coin: playPopSound })[k](); } catch (e) {} };
   const svg = (d, w = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="fill:none;stroke:currentColor" aria-hidden="true">${d}</svg>`;
   const I = { x: svg('<path d="m6 6 12 12M18 6 6 18"/>'), out: svg('<path d="M14 4H5.500v16H14M10 12h10.500M17 8l4 4-4 4"/>'), dice: svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" stroke-width="3.400"/>'), say: svg('<path d="M4 9.500v5h3.500L12.500 19V5L7.500 9.500ZM16 9c1.500 1.700 1.500 4.300 0 6M18.500 6.500c3 3.200 3 7.800 0 11"/>'), ok: svg('<path d="m5 12.500 4.500 4.500L19 7"/>'), back: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'), map: svg('<path d="M9 4 3.500 6.500v13L9 17l6 2.500 5.500-2.500V4L15 6.500ZM9 4v13M15 6.500v13"/>') };
@@ -126,7 +132,7 @@ const Me = (() => {
   const fold = m => document.querySelectorAll('.me-pop').forEach(p => { const on = p.parentNode === m && p.hidden; p.hidden = !on; p.previousElementSibling.setAttribute('aria-expanded', on); });
   addEventListener('pointerdown', e => { if (!e.target.closest?.('.me-menu')) fold(null); }, true);
   let chipKey = '';
-  function paintChips() { if (!st) return; const k = JSON.stringify([st.look, st.wear, st.dye]); document.querySelectorAll('.me-chip').forEach(b => { if (b.dataset.k !== '1' || k !== chipKey) { b.innerHTML = `<i>${face()}</i>${coin(1, 24)}<b></b>`; b.dataset.k = '1'; } const t = AR(st.coins), q = $('b', b); if (q.textContent !== t) { q.textContent = t; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }); chipKey = k; }
+  function paintChips() { if (!st) return; const k = JSON.stringify([st.look, st.wear, st.dye]); document.querySelectorAll('.me-chip').forEach(b => { if (b.dataset.k !== '1' || k !== chipKey) { b.innerHTML = `<i>${face()}</i><em></em>${coin(1, 24)}<b></b>`; b.dataset.k = '1'; } const em = $('em', b); if (em && em.textContent !== nick()) em.textContent = nick(); const t = AR(st.coins), q = $('b', b); if (q.textContent !== t) { q.textContent = t; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }); chipKey = k; }
   addEventListener('click', e => { if (e.target.closest?.('.me-chip')) { fx('pop'); open('me'); } else if (e.target.closest?.('.me-more')) { fx('pop'); fold(e.target.closest('.me-menu')); } else if (e.target.closest?.('.me-out')) { fx('pop'); fold(null); exit(); } else if (e.target.closest?.('.me-map')) { fx('pop'); parent.postMessage('town:back', '*'); } });
 
   /* ================= the overlay ================= */
@@ -256,7 +262,7 @@ const Me = (() => {
   const MINE = k => k === KEY || k === 'child_gender' || /^(friends_town|goodness_town|cooking_|princess_story|coloring_art_|friends_)/.test(k);
   function exit() {
     if (!st) return hello(); st.out = 1; save(); act = { go: () => { delete st.out; save(); fx('pop'); close(); }, over: sure };
-    panel(`<div class="hello bye">${avatarSVG(st, { wave: 1 })}<div><h2>${line('bye')}</h2>${btn('go', 'أُتَابِعُ', 'go big')}${btn('over', 'أَبْدَأُ مِنْ جَدِيدٍ', 'soft')}</div></div>`, 'full'); say(line('bye'));
+    panel(`<div class="hello bye">${avatarSVG(st, { wave: 1 })}<div><h2>${line('bye')}</h2><p class="me-who">${nick()}</p>${btn('go', 'أُتَابِعُ', 'go big')}${btn('over', 'أَبْدَأُ مِنْ جَدِيدٍ', 'soft')}</div></div>`, 'full'); say(line('bye'));
   }
   function sure() {
     act = { no: exit }; panel(`<div class="hello bye">${avatarSVG(st)}<div><h2>أَبْدَأُ مِنْ جَدِيدٍ؟</h2>${sayBar('again')}${btn('no', 'لَا، أَرْجِعُ', 'go big')}<button class="mb hold" id="meHold"><span>أَضْغَطُ مُطَوَّلًا لِلْبَدْءِ مِنْ جَدِيدٍ</span></button></div></div>`, 'full'); say(line('again'));
@@ -266,6 +272,6 @@ const Me = (() => {
 
   /* call once when the page is ready; f runs when there is a child to play with */
   function boot(f) { if (st) { document.body.dataset.gender = st.g; paintChips(); f && f(); if (st.out && !inTown) exit(); } else { done = () => { document.body.dataset.gender = st.g; f && f(); }; hello(); } }
-  return { keep, pref, setPref, mine: k => MINE(k), boot, mount, reload, inTown, open, exit, close, earn, spend, deal, say, coin, pile, AR, face, svg: o => st ? avatarSVG(st, o) : '', LINES: ME_LINES, CHOICES: ME_CHOICES, GIVE, get st() { return st; }, get g() { return st?.g || (localStorage.getItem('child_gender') === 'boy' ? 'boy' : 'girl'); }, get coins() { return st ? st.coins : 0; }, set coins(v) { if (st) { st.coins = v; save(); paintChips(); } }, get busy() { return !!root; }, built: id => { const q = GIVE.find(p => p.id === id); return !!st && (st.proj[id] || 0) >= q.need; } };
+  return { keep, pref, setPref, hail, setName, get name() { return nick(); }, mine: k => MINE(k), boot, mount, reload, inTown, open, exit, close, earn, spend, deal, say, coin, pile, AR, face, svg: o => st ? avatarSVG(st, o) : '', LINES: ME_LINES, CHOICES: ME_CHOICES, GIVE, get st() { return st; }, get g() { return st?.g || (localStorage.getItem('child_gender') === 'boy' ? 'boy' : 'girl'); }, get coins() { return st ? st.coins : 0; }, set coins(v) { if (st) { st.coins = v; save(); paintChips(); } }, get busy() { return !!root; }, built: id => { const q = GIVE.find(p => p.id === id); return !!st && (st.proj[id] || 0) >= q.need; } };
 })();
 window.Me = Me;

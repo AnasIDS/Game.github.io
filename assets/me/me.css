@@ -74,3 +74,6 @@ progress{appearance:none;-webkit-appearance:none;width:100%;height:14px;border:2
 /* the logo, the question and the two children fit on one screen */
 #me .hello:has(.brand) .kids button{padding:8px 16px 4px;line-height:1}#me .hello:has(.brand) .kids button svg{height:min(330px,calc(100vh - min(460px,72vw,58vh)*.5 - 220px),66vw);width:auto;max-width:38vw}
 @media(max-height:520px){#me .hello:has(.brand) .kids button{padding:4px 22px 0;font-size:20px}#me .hello:has(.brand) .kids button svg{height:calc(79vh - 120px)}#me .hello:has(.brand) h2{font-size:20px;line-height:1.5;margin:0}}
+.me-chip em{font-style:normal;max-width:9ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me-chip em:empty,.me-who:empty{display:none}.me-who{font-size:26px;margin:0}
+.me-toast.me-hail{top:auto;bottom:38%;left:50%;right:auto;transform:translateX(-50%);animation:none;justify-content:center;white-space:nowrap;font-size:28px!important;pointer-events:none}
+@media(max-width:480px){.me-chip em{max-width:6ch;font-size:15px}}

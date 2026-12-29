@@ -31,7 +31,7 @@ const Guide = (() => {
   }
   const clampX = (v, s) => Math.max(4, Math.min(innerWidth - s - 4, v));
   function show(v) { make(); shown = v; }
-  function talk(text) { make(); clearTimeout(talkT); el.classList.toggle('talk', !!text); if (text) talkT = setTimeout(() => el.classList.remove('talk'), Math.min(6000, 700 + text.length * 48)); }
+  function talk(text) { if (text) window.Me?.hail?.(text); make(); clearTimeout(talkT); el.classList.toggle('talk', !!text); if (text) talkT = setTimeout(() => el.classList.remove('talk'), Math.min(6000, 700 + text.length * 48)); }
   /* fly to something and stay there a moment */
   function point(g, s = 3.8, mark = true) { make(); rest(); goal = g; until = performance.now() + s * 1000; quiet = 0; const e = typeof g === 'function' ? g() : g; if (mark && e?.classList) { ring = e; e.classList.add('hud-ring'); } }
   function rest() { goal = null; ring?.classList.remove('hud-ring'); ring = null; }
