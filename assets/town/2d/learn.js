@@ -103,5 +103,5 @@ function word(b) {
   if (!A || b.classList.contains('used')) return; const i = +b.dataset.i, s = document.querySelectorAll('.slots i'), same = A.w[i] === A.w[A.next];
   if (!same) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.no(); A.bad++; if (++A.miss > 1 || !A.bd) [...document.querySelectorAll('.tiles button')].find(x => !x.classList.contains('used') && A.w[+x.dataset.i] === A.w[A.next]).classList.add('hint'); speak(G2('wordRetry')); return; }
   b.classList.add('used'); b.classList.remove('hint'); const e = s[A.next]; e.textContent = A.w[i]; e.classList.remove('next'); e.classList.add('ok'); sfx.tick(A.next + 2); A.next++; A.miss = 0; const a = A;
-  if (A.next < A.w.length) { s[A.next].classList.add('next'); speak(A.w[i]); } else { learnt('order', A.bad); speak(A.w[i], () => A === a && speak(a.full, () => A === a && setTimeout(() => { if (A === a) { A = null; a.done(); } }, 300))); }
+  if (A.next < A.w.length) { s[A.next].classList.add('next'); } else { learnt('order', A.bad); speak(a.full, () => A === a && setTimeout(() => { if (A === a) { A = null; a.done(); } }, 300)); }   /* a sentence is only ever spoken whole, in one voice */
 }
