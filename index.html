@@ -871,7 +871,7 @@
 
     <!-- ============ نافذة تهجئة وكتابة الملصق / الكلمة (نطق + تهجئة + كتابة بقلم الآيباد) ============ -->
     <div id="wordPracticeModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 border-4 border-purple-300 shadow-2xl animate-pop flex flex-col gap-3.5 max-h-[94dvh] overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 border-4 border-purple-300 shadow-2xl animate-pop flex flex-col gap-3.5 max-h-[94dvh] overflow-y-auto">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="text-2xl">✏️</span>
@@ -934,7 +934,7 @@
             </div>
 
             <!-- دفتر الكتابة -->
-            <div id="writeCanvasContainer" class="relative w-full h-52 sm:h-60 notebook-bg rounded-2xl border-4 border-purple-200 overflow-hidden">
+            <div id="writeCanvasContainer" class="relative w-full h-72 sm:h-80 md:h-96 notebook-bg rounded-2xl border-4 border-purple-200 overflow-hidden">
                 <canvas id="writeCanvas"></canvas>
             </div>
 
@@ -3534,7 +3534,12 @@
         function getWriteGuideFontSize(word, w, h) {
             const wordLen = (word || '').replace(/[\u064B-\u0652\u0670]/g, '').length || 4;
             const scaleFactor = wordLen > 5 ? 0.21 : 0.27;
-            return Math.min(w * scaleFactor, h * 0.60, 140);
+            return Math.min(w * scaleFactor, h * 0.62, 180);
+        }
+
+        function getWriteStrokeWidth(pressure, isDot = false) {
+            const p = Math.max(0.2, Math.min(1, pressure || 0.55));
+            return isDot ? (3.5 + p * 4.5) : (3.5 + p * 5.5);
         }
 
         let wResizeObserver = null;
@@ -3669,7 +3674,7 @@
                 if (pts.length === 1) {
                     const pt = pts[0];
                     wCtx.beginPath();
-                    wCtx.arc(pt.nx * wWidth, pt.ny * wHeight, (9 + pt.p * 12) / 2, 0, Math.PI * 2);
+                    wCtx.arc(pt.nx * wWidth, pt.ny * wHeight, getWriteStrokeWidth(pt.p, true) / 2, 0, Math.PI * 2);
                     wCtx.fillStyle = st.rainbow ? `hsl(${pt.h}, 92%, 55%)` : st.color;
                     wCtx.fill();
                     continue;
@@ -3679,7 +3684,7 @@
                     wCtx.beginPath();
                     wCtx.moveTo(a.nx * wWidth, a.ny * wHeight);
                     wCtx.lineTo(b.nx * wWidth, b.ny * wHeight);
-                    wCtx.lineWidth = 9 + ((a.p + b.p) / 2) * 14;
+                    wCtx.lineWidth = getWriteStrokeWidth((a.p + b.p) / 2, false);
                     wCtx.strokeStyle = st.rainbow ? `hsl(${b.h}, 92%, 55%)` : st.color;
                     wCtx.stroke();
                 }
@@ -3777,9 +3782,9 @@
                     const pts = st.pts || [];
                     if (!pts.length) continue;
                     if (pts.length === 1) {
-                        const lw = usePressure ? (9 + (pts[0].p || 0.55) * 12) * scale : lineWidthPx;
+                        const lw = usePressure ? getWriteStrokeWidth(pts[0].p, true) * scale : lineWidthPx;
                         g.beginPath();
-                        g.arc(pts[0].nx * evalW, pts[0].ny * evalH, Math.max(2.5, lw / 2), 0, Math.PI * 2);
+                        g.arc(pts[0].nx * evalW, pts[0].ny * evalH, Math.max(1.8, lw / 2), 0, Math.PI * 2);
                         g.fill();
                         continue;
                     }
@@ -3794,7 +3799,7 @@
                     } else {
                         for (let i = 1; i < pts.length; i++) {
                             const a = pts[i - 1], b = pts[i];
-                            g.lineWidth = Math.max(3, (9 + ((a.p + b.p) / 2) * 14) * scale);
+                            g.lineWidth = Math.max(2, getWriteStrokeWidth((a.p + b.p) / 2, false) * scale);
                             g.beginPath();
                             g.moveTo(a.nx * evalW, a.ny * evalH);
                             g.lineTo(b.nx * evalW, b.ny * evalH);
