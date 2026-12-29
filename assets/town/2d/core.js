@@ -1,0 +1,199 @@
+/* Core: view, pictures, sound, voice, particles, saved progress. Shared by the map, the helping tasks and the home.
+   Task scenes use a 760x760 box (x -380..380, y 0..760) that is always fully visible; scenes bleed past it. */
+'use strict';
+const $ = s => document.querySelector(s);
+const TAU = Math.PI * 2, { min, max, abs, sin, cos, PI, hypot, floor, random } = Math;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => 1 - (1 - clamp(t)) ** 3;
+const back = t => { t = clamp(t) - 1; return 1 + 2.7 * t * t * t + 1.7 * t * t; };
+const rnd = (a, b) => a + random() * (b - a);
+const pick = a => a[floor(random() * a.length)];
+const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)); const p = h(a), q = h(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], clamp(t))))})`; };
+const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches || !!Me.pref.calm;
+const DIR = 'assets/town/2d/';
+
+/* ---------- view ---------- */
+const cv = $('#cv'); let c = cv.getContext('2d');
+const swap = (e, fn) => { const keep = c; c = e.getContext('2d'); try { fn(c); } finally { c = keep; } };
+const V = { w: 0, h: 0, s: 1, ox: 0, oy: 0, L: 0, R: 0, T: 0, B: 0, wide: true, short: false };
+/* sharpness: full on fast devices; it steps down by itself when frames come late (grown-ups can fix it in the settings) */
+const QUAL = { k: +sessionStorage.getItem('friends_sharp') || 1, sum: 0, n: 0, bad: 0 };
+const sharp = () => { const p = Me.pref.pic; return p === 1 ? 1 : p === 2 ? .6 : QUAL.k; };
+function pace(gap) {
+  if (gap > 200 || Me.pref.pic) return; QUAL.sum += gap; if (++QUAL.n < 80) return; const a = QUAL.sum / QUAL.n; QUAL.sum = QUAL.n = 0; QUAL.bad = a > 22 ? QUAL.bad + 1 : 0;
+  if (QUAL.bad > 1 && QUAL.k > .5) { QUAL.bad = 0; QUAL.k = max(.5, QUAL.k * .8); try { sessionStorage.setItem('friends_sharp', QUAL.k); } catch (e) {} layout(); CACHE = {}; }
+}
+function layout() {
+  const d = max(.75, min(devicePixelRatio || 1, 2) * sharp()), w = innerWidth, h = innerHeight;
+  cv.width = w * d; cv.height = h * d;
+  const short = h < 520 && w > h, top = short ? 56 : 78, bot = short ? 52 : w < 700 ? 96 : 92;
+  const s = min((h - top - bot) / 760, w / 760);
+  Object.assign(V, { w, h, d, s, short, wide: w > h, ox: w / 2, oy: top + (h - top - bot - 760 * s) / 2 });
+  V.L = -w / 2 / s; V.R = -V.L; V.T = -V.oy / s; V.B = (h - V.oy) / s;
+}
+addEventListener('resize', layout); layout();
+const toWorld = e => ({ x: (e.clientX - V.ox) / V.s, y: (e.clientY - V.oy) / V.s });
+
+/* ---------- pictures: loaded on first use. 's/name' is one of the site's stickers ---------- */
+const NONE = { width: 0, height: 0, complete: false }; let SPARE = 1e9; /* how many costly pictures may still be made in this frame */
+const bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+const meURL = (n, fresh) => { if (fresh || !URLS[n]) URLS[n] = 'data:image/svg+xml,' + encodeURIComponent(Me.st ? Me.svg({ crop: n === 'me' ? '' : 'bust' }) : avatarSVG({ g: 'girl', ...AVATAR_START.girl })); return URLS[n]; };
+const IMG = {}, URLS = {}; let loading = 0;
+const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('coloring_art_wall_' + n.slice(4)) || '' : n === 'me' || n === 'mebust' ? meURL(n) : window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/stickers/${n.slice(2)}.webp` : n.startsWith('c/') ? `assets/cooking/2d/${n.slice(2)}.webp` : `${DIR}${n}.webp`;
+/* a picture counts as there only when it is unpacked, so drawing it never holds up a frame */
+const WEB = location.protocol.startsWith('http') && !!window.createImageBitmap, SMALL = min(innerWidth, innerHeight) * min(devicePixelRatio || 1, 2) < 1000; const BIGB = /^b_/; let HELD = 0;
+function im(n) {
+  let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : NONE); } i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
+  const end = () => { if (i.fin) return; i.fin = 1; loading--; i.dispatchEvent(new Event('fin')); }, plain = () => { const u = src(n); if (u) i.src = u; else end(); };
+  /* online a picture is unpacked beside the game into a bitmap that is ready to draw */
+  const go = async () => { if (!WEB || n.startsWith('art:') || n === 'me' || n === 'mebust') return plain(); try {
+    const f = window.PACK?.has(n) ? PACK.blob(n) : await fetch(src(n)).then(r => r.ok ? r.blob() : Promise.reject()), b = await (SMALL && BIGB.test(n) ? createImageBitmap(f, { resizeWidth: 620, resizeQuality: 'medium' }) : createImageBitmap(f));
+    b.at = performance.now(); if (IMG[n] !== i) { b.close(); return end(); } i.bmp = b; i.ok = 1; HELD += b.width * b.height * 4; end(); if (HELD > (SMALL ? 14e7 : 24e7)) setTimeout(tidyPics, 0); } catch (e) { window.PACK?.has(n) || i.fin ? plain() : end(); } };
+  i.onload = () => { const ok = () => { if (!i.ok) { i.ok = 1; i.at = performance.now(); } end(); }; i.decode ? i.decode().then(ok, ok) : ok(); setTimeout(ok, 1500); }; i.onerror = end; window.PACK?.has(n) ? PACK.need(n).then(go, end) : go(); return i.ok ? i : NONE;
+}
+let NOWT = performance.now(); const dropPic = n => { const i = IMG[n]; if (!i) return; delete IMG[n]; if (i.bmp) { HELD -= i.bmp.width * i.bmp.height * 4; i.bmp.close(); } };
+/* when many pictures are held, those not seen for a while make room */
+function tidyPics() { const lim = SMALL ? 1e8 : 18e7; for (const [n] of Object.entries(IMG).filter(([, i]) => i.bmp && NOWT - i.use > 2e4).sort((a, b) => a[1].use - b[1].use)) { if (HELD < lim) break; dropPic(n); } }
+const ready = names => Promise.all(names.map(n => { im(n); const i = IMG[n]; return i.fin || i.ok ? 0 : new Promise(r => i.addEventListener('fin', r)); }));
+/* recolour: the picture's colour layer (name_t) is multiplied by the chosen colour */
+const TINTS = new Map();
+function pic(n, col) {
+  const b = im(n); if (!col) return b; const m = im(n + '_t'), key = n + col; if (TINTS.has(key)) return TINTS.get(key);
+  if (b.width && !m.width && IMG[n + '_t'].fin) return b; if (!b.width || !m.width || SPARE < 1) return null; SPARE--; const mk = () => { const q = document.createElement('canvas'); q.width = b.width; q.height = b.height; return q; }, a = mk(), l = mk(), g = a.getContext('2d'), h = l.getContext('2d');
+  h.drawImage(m, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = col; h.fillRect(0, 0, l.width, l.height); g.drawImage(b, 0, 0); g.globalCompositeOperation = 'multiply'; g.drawImage(l, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(b, 0, 0);
+  if (TINTS.size > 90) TINTS.delete(TINTS.keys().next().value); TINTS.set(key, a); return a;
+}
+/* x,y is the anchor point (ax,ay as fractions of the picture); w is the drawn width, or h the height */
+function spr(n, x, y, w, o = {}) {
+  const i = pic(n, o.c); if (!i || !i.width) return; if (o.h) w = o.h * i.width / i.height; const h = w * i.height / i.width;
+  c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale((o.flip ? -1 : 1) * (o.sx ?? 1), o.sy ?? 1); if (o.a != null) c.globalAlpha *= o.a;
+  c.drawImage(i, -w * (o.ax ?? .5), -h * (o.ay ?? .5), w, h); c.restore();
+}
+const ratio = n => { const i = im(n); return i.width ? i.height / i.width : 1; };
+const ell = (x, y, rx, ry, r = 0) => { c.beginPath(); c.ellipse(x, y, max(0, rx), max(0, ry), r, 0, TAU); };
+function shadow(x, y, rx, ry, a = .34) {
+  const k = c.globalAlpha; c.globalAlpha = k * min(1, a); c.drawImage(soft('60,28,10', .2, .6), x - rx, y - ry, rx * 2, ry * 2); c.globalAlpha = k;
+}
+/* soft round spots are painted once and stretched */
+const SPOTS = {};
+function soft(rgb, from = 0, mid = 0) { const key = rgb + from; let e = SPOTS[key]; if (e) return e; e = SPOTS[key] = document.createElement('canvas'); e.width = e.height = 128; const g = e.getContext('2d'), r = g.createRadialGradient(64, 64, 64 * from, 64, 64, 64); r.addColorStop(0, `rgb(${rgb})`); if (mid) r.addColorStop(mid, `rgba(${rgb},${mid})`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return e; }
+function glow(x, y, r, rgb, a) { const k = c.globalAlpha; c.globalAlpha = k * clamp(a); c.drawImage(soft(rgb), x - r, y - r, r * 2, r * 2); c.globalAlpha = k; }
+function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function star(x, y, r, rot = 0) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = rot - PI / 2 + i * PI / 5, q = i % 2 ? r * .5 : r; c.lineTo(x + cos(a) * q, y + sin(a) * q); } c.closePath(); }
+function label(t, x, y, size, col = '#4a2b1a', halo = '#fff6e1') {
+  c.save(); c.font = `700 ${size}px Marhey,'Baloo Bhaijaan 2',sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl'; c.lineJoin = 'round';
+  if (halo) { c.strokeStyle = halo; c.lineWidth = size * .28; c.strokeText(t, x, y); } c.fillStyle = col; c.fillText(t, x, y); c.restore();
+}
+
+/* ---------- particles ---------- */
+let parts = [];
+const add = p => { if (parts.length < 420) parts.push(Object.assign({ vx: 0, vy: 0, g: 0, t: 0, life: 1, s: 10, r: 0, vr: 0, k: 'dot', col: '#fff' }, p)); };
+function burst(x, y, n, o = {}) { if (CALM) n = n / 3 | 0; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.4, 1) * (o.v || 380); add({ x, y, vx: cos(a) * v, vy: sin(a) * v - (o.up || 120), g: o.g ?? 900, life: rnd(.5, 1.1), s: rnd(.6, 1.2) * (o.s || 16), r: rnd(0, 6), vr: rnd(-8, 8), k: o.k || 'star', col: Array.isArray(o.col) ? pick(o.col) : o.col || '#ffc93c' }); } }
+const steam = (x, y, s = 40) => add({ k: 'steam', x: x + rnd(-1, 1) * s, y, vx: rnd(-8, 8), vy: rnd(-90, -55), life: rnd(1.2, 2), s: s * rnd(.6, 1.1), r: rnd(0, 6) });
+function confetti() { for (let i = 0; i < (CALM ? 25 : 150); i++) add({ k: 'conf', x: rnd(V.L, V.R), y: V.T - rnd(10, 500), vx: rnd(-50, 50), vy: rnd(200, 380), life: rnd(3, 5), s: rnd(12, 22), r: rnd(0, 6), vr: rnd(-7, 7), col: pick(['#d3553c', '#2c8780', '#f2ab2e', '#fff3d6', '#e58aa5']) }); }
+const say2 = (t, x, y, col = '#d3553c') => { parts = parts.filter(p => p.k !== 'txt'); add({ k: 'txt', txt: t, x, y, vy: -70, life: 1.3, s: 46, col }); };
+function stepParts(dt) { for (const p of parts) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; if (p.floor != null && p.y > p.floor) p.t = 9e9; } parts = parts.filter(p => p.t < p.life); }
+function drawParts() {
+  for (const p of parts) {
+    const f = p.t / p.life, a = clamp((1 - f) * 2.5); c.save(); c.globalAlpha = a; c.fillStyle = p.col;
+    if (p.k === 'txt') { const s = back(min(1, p.t * 5)); label(p.txt, p.x, p.y, p.s * s + .1, p.col); }
+    else if (p.k === 'steam') { const s = p.s * (.6 + f); c.globalAlpha = 1; glow(p.x, p.y, s, '255,255,255', sin(f * PI) * .3); }
+    else if (p.k === 'bub') { ell(p.x, p.y, p.s, p.s); c.fillStyle = 'rgba(235,250,255,.4)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2.5; c.stroke(); ell(p.x - p.s * .35, p.y - p.s * .35, p.s * .2, p.s * .2); c.fillStyle = '#fff'; c.fill(); }
+    else if (p.k === 'heart') { const s = p.s; c.translate(p.x + sin(p.t * 5) * 8, p.y); c.beginPath(); c.moveTo(0, s * .8); c.bezierCurveTo(-s * 1.3, -s * .1, -s * .6, -s, 0, -s * .3); c.bezierCurveTo(s * .6, -s, s * 1.3, -s * .1, 0, s * .8); c.fill(); }
+    else if (p.k === 'conf') { c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, cos(p.r * 1.7)); c.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); }
+    else if (p.k === 'star') { star(p.x, p.y, p.s, p.r); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(120,60,10,.45)'; c.stroke(); }
+    else if (p.k === 'drop') { ell(p.x, p.y, p.s * .5, p.s, Math.atan2(-p.vx, p.vy)); c.fill(); }
+    else if (p.k === 'spr') { spr(p.n, p.x, p.y, p.s, { rot: p.r }); }
+    else { ell(p.x, p.y, p.s, p.s); c.fill(); }
+    c.restore();
+  }
+}
+
+/* ---------- pointing hand for wordless demos ---------- */
+function hand(x, y, down) {
+  c.save(); c.translate(x, y); c.rotate(-.3); const k = down ? .92 : 1.06; c.scale(k, k);
+  if (down) { ell(0, 0, 30, 30); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 7; c.stroke(); }
+  c.beginPath(); c.moveTo(-13, 6); c.quadraticCurveTo(0, -14, 13, 6); c.lineTo(13, 50); c.quadraticCurveTo(26, 42, 34, 54); c.quadraticCurveTo(46, 48, 52, 62); c.quadraticCurveTo(66, 60, 66, 78); c.lineTo(62, 112); c.quadraticCurveTo(56, 136, 30, 136); c.lineTo(6, 136); c.quadraticCurveTo(-12, 134, -22, 114); c.lineTo(-42, 82); c.quadraticCurveTo(-38, 66, -22, 76); c.lineTo(-13, 86); c.closePath();
+  c.shadowColor = 'rgba(60,28,10,.45)'; c.shadowBlur = 14; c.shadowOffsetY = 7; c.fillStyle = '#fffaf0'; c.fill(); c.shadowColor = 'transparent'; c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = '#4a2b1a'; c.stroke(); c.restore();
+}
+
+/* ---------- sound: clips in sounds.js, mixed gently and lowered while a voice speaks ---------- */
+let vo = null;
+const S = { on: true, ctx: null, amb: {}, buf: {}, asked: {}, out: null };
+function audio() {
+  try {
+    if (!S.ctx) {
+      S.ctx = new (window.AudioContext || window.webkitAudioContext)(); const k = S.ctx.createDynamicsCompressor(); k.threshold.value = -9; k.knee.value = 6; k.ratio.value = 4; k.attack.value = .004; k.release.value = .18;
+      S.out = S.ctx.createGain(); S.out.connect(k).connect(S.ctx.destination);
+      unpackSfx();
+    }
+    if (S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
+  } catch (e) {}
+}
+/* the clips are unpacked a few at a time; one that is wanted now goes first */
+function sfxOne(n) { const q = window.COOK_SFX?.[n]; if (!q || S.asked[n] || !S.ctx) return; S.asked[n] = 1; S.ctx.decodeAudioData(bytes(q[1]).buffer, b => { S.buf[n] = b; }, () => {}); }
+function unpackSfx() { if (!window.COOK_SFX) return void setTimeout(unpackSfx, 250); const n = Object.keys(COOK_SFX).find(n => !S.asked[n]); if (n) { sfxOne(n); setTimeout(unpackSfx, 40); } }
+const talking = () => !!(vo && !vo.paused && !vo.ended);
+/* one-shot: volume, pitch, delay, left/right position (-1..1); waits briefly if it is still decoding */
+function play(n, { v = 1, rate = 1, at = 0, pan = 0 } = {}, tries = 8) {
+  if (!S.on || !S.ctx) return; const b = S.buf[n]; if (!b) { sfxOne(n); if (tries && window.COOK_SFX?.[n]) setTimeout(() => play(n, { v, rate, at, pan }, tries - 1), 40); return; }
+  const o = S.ctx.createBufferSource(), g = S.ctx.createGain(); o.buffer = b; o.playbackRate.value = rate; g.gain.value = v * (talking() ? .6 : 1); let end = g;
+  if (pan && S.ctx.createStereoPanner) { end = S.ctx.createStereoPanner(); end.pan.value = clamp(pan, -1, 1); g.connect(end); } o.connect(g); end.connect(S.out); o.start(S.ctx.currentTime + at);
+}
+/* loops: call every frame while the sound should be heard; it fades by itself */
+function amb(k, v, rate = 1) {
+  let a = S.amb[k]; if (!a) { const b = S.buf[k]; if (v && S.ctx) sfxOne(k); if (!b || !v || !S.on || !S.ctx) return; const o = S.ctx.createBufferSource(), g = S.ctx.createGain(); o.buffer = b; o.loop = true; o.loopStart = .1; o.loopEnd = .1 + window.COOK_SFX[k][0]; g.gain.value = 0; o.connect(g).connect(S.out); o.start(0, .1 + random() * 3); a = S.amb[k] = { g, o, want: 0 }; }
+  a.want = max(a.want, v); a.o.playbackRate.setTargetAtTime(rate, S.ctx.currentTime, .08);
+}
+function stepAmb() { if (S.ctx) for (const k in S.amb) { const a = S.amb[k], v = S.on ? a.want * (talking() ? .5 : 1) : 0; a.g.gain.setTargetAtTime(v, S.ctx.currentTime, v ? .05 : .1); a.want = 0; } }
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19].map(n => 2 ** (n / 12)); let lastChop = 0;
+const sfx = {
+  pop: () => play('pop', { v: 1, rate: rnd(.95, 1.08) }),
+  tick: i => play('note', { v: .42, rate: SCALE[max(0, i) % 9] }),
+  chop: () => { lastChop = (lastChop + 1 + floor(random() * 3)) % 4; play('chop' + lastChop, { v: .95, rate: rnd(.94, 1.07) }); },
+  tumble: () => play('tumble', { v: .6, rate: rnd(.92, 1.08), pan: .35 }),
+  no: () => play('no', { v: .5 }),
+  ding: () => play('ding', { v: .6 }),
+  splash: () => play('splash', { v: .8, rate: rnd(.85, 1.2) }),
+  win: () => play('win', { v: .6 }),
+  serve: () => play('serve', { v: .75 }),
+  whoosh: () => play('whoosh', { v: .5, rate: rnd(.92, 1.08) }),
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); S.ctx?.suspend(); } else if (S.ctx) S.ctx.resume().catch(() => {}); });
+
+
+/* ---------- voice: studio recordings only ---------- */
+let voTok = 0; const LIVE = { boy: {}, girl: {}, any: {} };
+/* on the website, recordings made later are picked up from the site's own list */
+if (location.protocol.startsWith('http') && window.TOWN_SITE) fetch('audio/manifest.json').then(r => r.ok ? r.json() : null).then(m => { if (m) { LIVE.boy = m.clipsByGender?.boy || {}; LIVE.girl = m.clipsByGender?.girl || {}; LIVE.any = m.clips || {}; } }).catch(() => {});
+const recorded = t => { const g = GENDER(), l = LIVE[g][t] || LIVE.any[t], x = window.EXTRA_VOICE?.[g]?.[t]; return l ? l.file : x ? `audio/clips/${x}.mp3` : (window.TOWN_VOICE?.[g] || {})[t] ? `audio/clips/${window.TOWN_VOICE[g][t]}.mp3` : null; };
+function hush() { voTok++; Guide.talk(''); if (vo) { vo.onended = vo.onerror = null; vo.pause(); vo = null; } }
+function speak(text, done) {
+  hush(); Guide.talk(text); const tok = voTok; let fired = false;
+  const fin = () => { if (!fired && tok === voTok) { fired = true; done && done(); } };
+  if (!S.on) { setTimeout(fin, 900); return; }
+  const file = recorded(text);
+  /* no recording yet: the words stay on screen long enough to be read (the site never uses a computer voice) */
+  const silent = () => setTimeout(fin, 900 + text.length * 34);
+  if (!file) return silent();
+  const id = file.split('/').pop().slice(0, -4), start = u => { if (tok !== voTok) return; vo = new Audio(u); vo.preload = 'auto'; vo.onended = fin; vo.onerror = silent; const p = vo.play(); p && p.catch(e => { if (e.name !== 'AbortError') silent(); }); setTimeout(fin, 12000); };
+  /* online the voices come in parts: when this one is still on its way, wait for it a little */
+  const u = window.CLIP?.(id); if (u || !window.CLIP?.need) return start(u || file); let gone = 0; const late = setTimeout(() => { gone = 1; if (tok === voTok) silent(); }, 5000); CLIP.need(id).then(() => { clearTimeout(late); if (!gone) start(CLIP(id)); }, () => { clearTimeout(late); if (!gone && tok === voTok) silent(); });
+}
+
+/* ---------- saved progress ---------- */
+const KEY = 'friends_town_v2';
+let G = { gender: localStorage.getItem('child_gender') === 'boy' ? 'boy' : 'girl', coins: 20, done: [], own: [], errands: 0, sky: 'day', rooms: {}, look: {}, roof: '#d3553c', at: 'home', car: '#d3553c', ch: null, land: 'city', ride: 'car', rides: ['car'], paint: {}, finds: {}, seen: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) Object.assign(G, s); else { const o = JSON.parse(localStorage.getItem('goodness_town_state_v1')); if (o && Array.isArray(o.completed)) { G.done = o.completed.slice(); G.coins += o.completed.length * 10; } } } catch (e) {}
+/* places helped before there were three challenges keep their first star */
+if (!G.ch) { G.ch = {}; for (const q of QUESTS) if (G.done.includes(q.id)) G.ch[q.place] = 1; }
+const GENDER = () => G.gender, saveNow = () => { clearTimeout(saveT); saveT = 0; try { if (Me.st && G) Me.keep(KEY, JSON.stringify(G)); } catch (e) {} };
+/* many small changes come together: they are written once, and always before the page goes away */
+let saveT = 0; const save = () => { saveT ||= setTimeout(saveNow, 400); };
+addEventListener('pagehide', () => { if (saveT) saveNow(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) saveNow(); });
+/* the child's character is a picture like any other: 'me' (whole) and 'mebust' (in the car) */
+const HERO = () => 'me';
+{ const old = G.coins; delete G.coins; delete G.gender; Object.defineProperty(G, 'coins', { get: () => Me.coins, set: v => { Me.coins = v; } }); Object.defineProperty(G, 'gender', { get: () => Me.g }); }
+function redrawMe() { for (const n of ['me', 'mebust']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
+addEventListener('me:change', redrawMe);

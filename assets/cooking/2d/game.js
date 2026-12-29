@@ -1,0 +1,178 @@
+/* Flow: home -> order -> gather -> cook (4 steps) -> spell -> serve */
+'use strict';
+const ROW = { soup: 'omar', pie: 'sara', omelet: 'yusuf', cake: 'layla', bread: 'zayd', loaf: 'yusuf', eid: 'sara', party: 'layla' };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} } };
+/* child_gender, cooking_stars and cooking_completed are the site's existing keys */
+const G = { gender: store.raw('child_gender') === 'boy' ? 'boy' : 'girl', stars: +store.raw('cooking_stars') || 0, done: store.get('cooking_completed', []), best: store.get('cooking_best', {}), stage: 'home', di: 0, si: 0, T: 0, ready: false };
+const GENDER = () => G.gender, tx = (b, g) => G.gender === 'boy' ? b : g;
+const D = () => DISHES[G.di], who = () => ROW[D().id], AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const ico = (n, cls = '') => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const POOL = {}; DISHES.forEach(d => d.ingredients.forEach(g => POOL[bare(g.id)] = g.name));
+
+let mini = null, food = null, tok = 0, jolt = 0, idle = 0, helping = 0, line = '', wrongs = 0, enter = 0, table = 540, tableTo = 540, blur = 0;
+let shelf = [];
+const shake = v => { if (!CALM) jolt = v; };
+/* timers and speech callbacks die when the stage changes */
+const later = (fn, ms) => { const k = tok; setTimeout(() => k === tok && fn(), ms); };
+const sayThen = (t, fn, cap = 5200, floorMs = 900) => { const k = tok, t0 = performance.now(); let once = false; const go = () => { if (once || k !== tok) return; once = true; setTimeout(() => k === tok && fn(), max(0, floorMs - (performance.now() - t0))); }; speak(t, go); setTimeout(go, cap); };
+
+const TABLE = { home: 540, order: 590, gather: 215, cook: 150, spell: 40, serve: 520 };
+function show(stage) {
+  tok++; hush(); G.stage = stage; enter = 0; idle = 0; helping = 0; PTR.down = false; tableTo = TABLE[stage]; if (stage !== 'cook') mini = null;
+  for (const id of ['home', 'order', 'spell', 'serve']) $('#' + id).hidden = id !== stage;
+  $('#ribbon').hidden = !['home', 'gather', 'cook'].includes(stage); Guide.rest(); $('#bHome').innerHTML = stage === 'home' ? `${ico('map')}<b>الْمَدِينَةُ</b>` : `<img src="${DIR}${BAKERY ? 'dish_loaf' : 'tool_pot'}.webp" alt=""><b>${NAME}</b>`; ticket();
+}
+function ticket() {
+  const t = $('#ticket'); t.replaceChildren(); if (G.stage === 'home') { t.append(el('b', '', NAME)); return; }
+  const im = new Image(); im.src = DIR + `dish_${D().id}.webp`; im.alt = ''; t.append(im);
+  if (G.stage === 'gather') { const u = el('ul'); for (const g of D().ingredients) { const got = food.got.includes(bare(g.id)), li = el('li', got ? 'ok' : ''); li.innerHTML = got ? ico('check') : ''; li.append(g.name); u.append(li); } t.append(u); return; }
+  t.append(el('b', '', D().title)); const o = el('ol'), at = { order: 0, cook: 1 + G.si, spell: 5, serve: 6 }[G.stage];
+  for (let i = 0; i < 6; i++) o.append(el('li', i < at ? 'ok' : i === at ? 'on' : '')); t.append(o);
+}
+function ribbon(text, voice) { $('#ribbon p').textContent = text; line = voice; }
+
+/* ---------- home ---------- */
+const NAME = BAKERY ? 'مَخْبَزُ الْحَيِّ' : 'مَطْبَخُ الْحُرُوفِ', fresh = () => { const n = DISHES.findIndex(d => !G.done.includes(d.id)); return n < 0 ? floor(G.T) % DISHES.length : n; };
+function home() {
+  show('home'); parts = []; const now = fresh(); $('#menu').replaceChildren(...DISHES.map((d, i) => { const b = el('button', i === now ? 'now' : ''), im = new Image(), s = el('span'); im.src = DIR + `dish_${d.id}.webp`; im.alt = ''; s.innerHTML = [0, 1, 2].map(k => `<svg viewBox="0 0 24 24" class="${k < (G.best[d.id] ?? (G.done.includes(d.id) ? 1 : 0)) ? 'got' : ''}"><use href="#i-star"/></svg>`).join(''); b.append(im, el('b', '', d.title), s); b.onclick = () => { if (!G.ready) return; audio(); sfx.pop(); order(i); }; return b; }));
+  const t = 'مَاذَا نُعِدُّ الْيَوْمَ؟ نَخْتَارُ طَبَقًا لَذِيذًا!'; ribbon(t, t); if (G.ready) later(() => speak(t), 300);
+}
+function setGender(g) { G.gender = g; document.body.dataset.gender = g; }
+/* ---------- order ---------- */
+function order(i) {
+  G.di = i; const d = D(), cu = d.customer; food = { dish: d, tops: [], got: [], q: [], broth: '#f59e0b' }; show('order'); parts = []; cheer(who());
+  const t = tx(cu.orderBoy, cu.orderGirl); line = t; $('#order h2').textContent = cu.name; const p = $('#order p'); p.replaceChildren(); t.split(/[«»]/).forEach((s, i) => p.append(i % 2 ? el('mark', '', s) : s));
+  const r = $('#order .replies'); r.replaceChildren(); cu.replies.forEach(a => { const s = tx(a.boy, a.girl), b = el('button', 'btn', s); b.onclick = () => { if (r.dataset.t == tok) return; r.dataset.t = tok; sfx.pop(); cheer(who()); [...r.children].forEach(x => x !== b && (x.style.visibility = 'hidden')); sayThen(s, gather, 6500); }; r.append(b); });
+  later(() => speak(t), 650);
+}
+/* ---------- gather: three right items among six ---------- */
+function gather() {
+  const want = D().ingredients.map(g => bare(g.id)), others = Object.keys(POOL).filter(k => !want.includes(k)).sort(() => random() - .5).slice(0, 3);
+  show('gather'); const all = [...want, ...others].sort(() => random() - .5);
+  shelf = all.map((id, i) => ({ id, good: want.includes(id), x: [-250, 0, 250][i % 3], y: i < 3 ? 330 : 590, t: -i * .08, out: 0, no: 0, j: 0 }));
+  const gt = d => d.title.replace(/^(\S+)ُ /, '$1ِ '), v = `هَيَّا نَجْمَعُ مُكَوِّنَاتِ ${gt(D())}! ${tx('اِضْغَطْ', 'اِضْغَطِي')} عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.`;
+  ribbon(v, v); later(() => speak(v), 350);
+}
+function grab(s) {
+  if (s.out) return; idle = 0; s.j = 1;
+  if (s.good) { s.out = .001; food.got.push(s.id); sfx.tick(food.got.length * 2); burst(s.x, s.y, 10); ticket(); const all = food.got.length === 3; if (all) tok++; all ? sayThen(POOL[s.id], () => { const t = tx('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!'); cheer(who()); sfx.win(); sayThen(t, () => cook(0), 3500); }, 2500) : speak(POOL[s.id]); }
+  else { s.no = 1; sfx.no(); speak(POOL[s.id]); }
+}
+/* ---------- cook ---------- */
+function cook(i) {
+  G.si = i; const st = D().steps[i], meta = getActionMeta(st.action, tx); if (st.target === 'pot') food.broth = st.pour; show('cook'); mini = STEP[st.action](st, food); mini.meta = meta; sfx.whoosh();
+  ribbon(meta.hint, meta.speak); later(() => speak(meta.speak), 300);
+}
+function cooked() {
+  const m = mini; m.over = true; PTR.down = false; m.up?.(); food.q.push(m.q); sfx.win(); cheer(who()); burst(0, 380, 26, { v: 620, col: ['#ffc93c', '#fff3d6', '#ff9d3a'] }); $('#ribbon p').textContent = m.meta.doneMsg;
+  sayThen(m.meta.doneMsg, () => G.si < D().steps.length - 1 ? cook(G.si + 1) : spell(), 5500, 1500);
+}
+/* ---------- spell ---------- */
+let sp = null;
+function spell() {
+  if (D().id === 'loaf') IMG.dish_loaf = snapshot(food);
+  show('spell'); const d = D(), box = $('#spell'); box.classList.remove('won'); wrongs = 0; sp = { at: 0, miss: 0 };
+  const w = $('.word'), sl = $('.slots'), ti = $('.tiles'); w.textContent = ''; sl.replaceChildren(...d.letters.map(l => el('i', '', l.ch))); sl.children[0].classList.add('next');
+  const mixd = [...d.letters, ...d.distractors].map(l => ({ l, r: random() })).sort((a, b) => a.r - b.r);
+  ti.replaceChildren(...mixd.map(({ l }) => { const b = el('button', '', l.ch); tile(b, l); return b; }));
+  line = tx(`رَائِعٌ! الْآنَ رَكِّبِ اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`, `رَائِعَةٌ! الْآنَ رَكِّبِي اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`); later(() => speak(line), 400);
+}
+/* tap a letter, or drag it onto the word */
+function tile(b, l) {
+  let s = null; const reset = () => { b.classList.remove('drag'); b.style.transform = ''; };
+  b.onpointerdown = e => { audio(); s = { x: e.clientX, y: e.clientY, far: false }; try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+  b.onpointermove = e => { if (!s) return; const x = e.clientX - s.x, y = e.clientY - s.y; if (hypot(x, y) > 12) s.far = true; if (s.far) { b.classList.add('drag'); b.style.transform = `translate(${x}px,${y}px) scale(1.1)`; } };
+  b.onpointerup = e => { if (!s) return; const far = s.far; s = null; b.dataset.skip = far ? 1 : ''; if (far) { const r = $('.slots').getBoundingClientRect(); reset(); if (e.clientY > r.top - 60 && e.clientY < r.bottom + 40) put(b, l); } };
+  b.onpointercancel = () => { s = null; reset(); };
+  b.onclick = () => { if (b.dataset.skip) { b.dataset.skip = ''; return; } put(b, l); };
+}
+function put(b, l) {
+  const d = D(), sl = $('.slots').children; if (G.stage !== 'spell' || sp.at >= d.letters.length || b.classList.contains('used')) return; idle = 0; $('.tiles .hint')?.classList.remove('hint');
+  if (l.ch === d.letters[sp.at].ch) {
+    b.classList.add('used'); sl[sp.at].className = 'ok'; sfx.tick(sp.at * 2); sp.at++; sp.miss = 0; $('.word').textContent = d.letters.slice(0, sp.at).map(q => q.ch).join('');
+    if (sp.at < d.letters.length) { sl[sp.at].classList.add('next'); speak(l.speak); }
+    else { tok++; sayThen(l.speak, () => { $('#spell').classList.add('won'); $('.word').textContent = d.word; sfx.win(); cheer(who()); sayThen(d.word, () => sayThen(tx('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!'), serve, 3000), 2600, 1300); }, 3000); }
+  } else {
+    wrongs++; sp.miss++; sfx.no(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); if (sp.miss > 1) sl[sp.at].classList.add('show');
+    speak(l.speak, () => G.stage === 'spell' && speak(tx('حَاوِلْ مَرَّةً أُخْرَى يَا بَطَلُ!', 'حَاوِلِي مَرَّةً أُخْرَى يَا بَطَلَةُ!')));
+  }
+}
+/* ---------- serve ---------- */
+function serve() {
+  show('serve'); const d = D(), cu = d.customer, q = [...food.q, clamp(1 - wrongs * .12, .5, 1)], avg = q.reduce((a, b) => a + b) / q.length, n = avg > .93 ? 3 : avg > .75 ? 2 : 1;
+  const paid = (G.done.includes(d.id) ? 2 : 6) + n; G.stars += n; if (!G.done.includes(d.id)) G.done.push(d.id); G.best[d.id] = max(G.best[d.id] || 0, n); store.set('cooking_stars', String(G.stars)); store.set('cooking_completed', G.done); store.set('cooking_best', G.best);
+  $('.stars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < n ? 'got' : ''}" style="animation-delay:${1.9 + i * .3}s"><use href="#i-star"/></svg>`).join('');
+  line = tx(cu.thanksBoy, cu.thanksGirl); $('#serve p').textContent = line; $('#bNext').innerHTML = `${AT.get('give') ? 'نُوصِلُ الطَّبَقَ إِلَى جِيرَانِنَا' : 'إِلَى الْمَدِينَةِ'} ${ico('go')}`; if (Me.inTown) parent.postMessage('town:cooked:' + d.id, '*');
+  later(() => { sfx.serve(); confetti(); cheer(who()); speak(line); }, 1300); for (let i = 0; i < n; i++) later(() => sfx.tick(i * 2 + 2), 1900 + i * 300); later(() => Me.earn(paid, (BAKERY ? 'خَبَزْتُ ' : 'طَبَخْتُ ') + d.title), 2300);
+  for (let i = 0; i < 4; i++) later(() => cheer(who()), 2600 + i * 1500);
+}
+/* ---------- scene painting ---------- */
+function room() {
+  const vw = V.R - V.L, k = max(vw / 1792, (table + 30 - V.T) / (1008 * .8)), w = 1792 * k, y0 = table + 30 - 1008 * .8 * k, spare = w - vw, x = V.L - spare * (V.wide ? .5 : .12);
+  c.drawImage(IMG.bg, x, y0, w, 1008 * k); if (blur > .01) { c.globalAlpha = blur; c.drawImage(IMG.bg_blur, x, y0, w, 1008 * k); c.globalAlpha = 1; }
+  const g = c.createLinearGradient(0, V.T, 0, table); g.addColorStop(0, 'rgba(255,236,190,0)'); g.addColorStop(1, 'rgba(120,66,24,.22)'); c.fillStyle = g; c.fillRect(V.L, V.T, vw, table - V.T);
+  if (!CALM) for (let i = 0; i < 14; i++) { const f = (G.T * .035 + i * .137) % 1; ell(V.L + vw * ((i * .371 + .06 * sin(G.T * .3 + i)) % 1), lerp(table, V.T, f), 2.2 + i % 3, 2.2 + i % 3); c.fillStyle = `rgba(255,246,205,${sin(f * PI) * .6})`; c.fill(); }
+}
+function counter() {
+  const vw = V.R - V.L, hh = V.B - table + 4, w = max(vw, 1500), h = max(hh, 420); c.fillStyle = 'rgba(70,34,12,.3)'; c.fillRect(V.L, table - 7, vw, 8);
+  c.drawImage(IMG.table, -w / 2, table, w, h); c.fillStyle = 'rgba(255,240,205,.55)'; c.fillRect(V.L, table, vw, 5); const g = c.createLinearGradient(0, table, 0, V.B); g.addColorStop(0, 'rgba(90,45,15,.16)'); g.addColorStop(.25, 'rgba(90,45,15,0)'); g.addColorStop(1, 'rgba(90,45,15,.22)'); c.fillStyle = g; c.fillRect(V.L, table, vw, hh);
+}
+const SCENE = {
+  home(t) {
+    const all = ['zayd', 'layla', 'omar', 'sara', 'yusuf'], vw = V.R - V.L, n = vw > 1080 ? 5 : 3, ks = n === 5 ? all : ['omar', 'layla', 'sara'], gap = min(vw / n, 330), h = min(gap * 1.42, 430); room();
+    ks.forEach((k, i) => friend(k, (i - (n - 1) / 2) * gap * .97, table + 22 + (k === 'omar' ? 8 : 0), h * (i % 2 ? 1 : .92) * (k === 'omar' ? .8 : 1), t)); counter();
+  },
+  order(t) {
+    room(); const e = back(enter * 1.5), x = V.wide ? (V.R * .56) : 0, h = V.wide ? 620 : 520; friend(who(), lerp(V.R + 260, x, e), table + 24, h * (who() === 'omar' ? .8 : 1), t, { lean: (1 - e) * .15 }); counter();
+    if (V.wide) { shadow(x + 10, table + 110, 180, 34); spr('tool_board', x, table + 78, 250); }
+  },
+  gather(t, dt) {
+    room(); side(t); counter();
+    for (const s of shelf) { s.t += dt; s.no = max(0, s.no - dt * 2); s.j = max(0, s.j - dt * 3); if (s.out) s.out += dt * 1.5; const a = back(s.t * 2.4); if (s.t < 0 || s.out > 1) continue;
+      const i = IMG['ing_' + s.id], w = 185 * min(1, 1.1 * i.width / i.height), f = ease(s.out), x = lerp(s.x, 0, f) + sin(s.no * 26) * s.no * 14, y = lerp(s.y, V.T, f) - sin(s.out * PI) * 60, k = a * (1 - f * .7) * (1 + sin(s.j * PI) * .12); if (!s.out) shadow(x, s.y + 62, w * .55 * a, 22);
+      if (s.out && random() < .5) add({ x, y, k: 'star', col: '#ffd84a', s: 8, life: .5, vx: rnd(-60, 60), vy: rnd(-20, 60) }); spr('ing_' + s.id, x, y + 74, w * k, { ay: 1 }); if (!s.out) { c.save(); c.globalAlpha = clamp(s.t * 3); label(POOL[s.id], x, s.y + 108, 38); c.restore(); } }
+  },
+  cook(t, dt) { room(); side(t); counter(); c.save(); const e = back(enter * 2); c.translate(0, (1 - e) * 60); c.globalAlpha = clamp(enter * 4); if (!mini.over) { mini.update(dt); if (helping > 0) { helping -= dt; mini.auto(dt); } } mini.draw(t); c.restore(); if (mini.p >= 1 && !mini.over) cooked(); if (!mini.over && idle > 2.6 && helping <= 0) { const h = mini.hint(t); if (h) { c.globalAlpha = clamp((idle - 2.6) * 3); hand(h.x, h.y, h.down); c.globalAlpha = 1; } } },
+  spell(t) { room(); counter(); const x = V.short ? V.R * .66 : 0, y = V.short ? 380 : V.wide ? 195 : 290, w = V.short ? 480 : V.wide ? 430 : 560, k = back(enter * 1.6); rays(x, y, w * .85 * k, t); shadow(x, y + w * .3, w * .5, w * .1); spr('dish_' + D().id, x, y, w * k); if (random() < .12) steam(x + rnd(-60, 60), y - w * .2, 46); },
+  serve(t) {
+    room(); const f = enter > 1.2, x = V.wide ? V.R * .5 : 0, h = V.wide ? 560 : 430, ty = V.wide ? 0 : -150; if (!V.wide) tableTo = 360; friend(who(), x, table + 24, h * (who() === 'omar' ? .8 : 1), t, { happy: f && t % 5 > 1.6 }); counter();
+    const e = ease(enter), w = V.wide ? 400 : 420, y = lerp(V.B + 250, table + 105, e); rays(x, y, w * .7 * e, t); shadow(x, y + w * .28, w * .5, w * .1); spr('dish_' + D().id, x, y, w); if (random() < .12) steam(x + rnd(-60, 60), y - 70, 46); if (f && random() < .06) add({ k: 'heart', x: x + pick([-1, 1]) * rnd(150, 230), y: table - rnd(120, 380), vy: -90, life: 1.6, s: rnd(12, 24), col: pick(['#e4574b', '#f08a9b']) });
+  },
+};
+/* the friend waits behind the counter while you cook */
+function side(t) {
+  if (V.R - V.L <= 1180) return; const x = V.R * .74, under = x + 110 > V.R - 118 / V.s; /* stay below the corner buttons where they would meet */
+  const h = min(330, table - V.T - (under ? 62 / V.s : 10)); if (h * V.s > 72) friend(who(), x, table + 14, h * (who() === 'omar' ? .86 : 1), t);
+}
+
+let prev = 0;
+function frame(now) {
+  const dt = clamp((now - prev) / 1000 || 0, 0, .05); prev = now; G.T += dt; enter += dt; if (!PTR.down) idle += dt;
+  const k = 1 - Math.pow(.002, dt); table = lerp(table, tableTo, k); blur = lerp(blur, ['cook', 'spell', 'gather'].includes(G.stage) ? 1 : 0, k); jolt = max(0, jolt - dt * 30); for (const h in hop) hop[h] = max(0, hop[h] - dt * 1.1);
+  c.setTransform(V.d * V.s, 0, 0, V.d * V.s, V.d * V.ox, V.d * V.oy + sin(now) * jolt * V.d); SCENE[G.stage](G.T, dt); stepParts(dt); drawParts(); stepAmb(); requestAnimationFrame(frame);
+}
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown', e => { audio(); if (PTR.down) return; const q = toWorld(e); Object.assign(PTR, { ...q, ox: q.x, oy: q.y, down: true, id: e.pointerId }); idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (G.stage === 'cook' && !mini.over) { helping = 0; mini.down?.(q); } if (G.stage === 'gather') { const s = shelf.find(s => !s.out && abs(s.x - q.x) < 115 && q.y > s.y - 110 && q.y < s.y + 135); if (s) grab(s); } if (G.stage === 'home' || G.stage === 'order') { cheer(G.stage === 'order' ? who() : pick(Object.values(ROW))); sfx.pop(); } });
+cv.addEventListener('pointermove', e => { const q = toWorld(e); if (PTR.down && e.pointerId !== PTR.id) return; if (PTR.down) { PTR.x = q.x; PTR.y = q.y; idle = 0; if (G.stage === 'cook' && !mini.over) mini.move?.(q); } else cv.style.cursor = G.stage === 'cook' || (G.stage === 'gather' && shelf.some(s => !s.out && abs(s.x - q.x) < 115 && abs(s.y - q.y) < 125)) ? 'pointer' : ''; });
+const lift = e => { if (!PTR.down || e.pointerId !== PTR.id) return; PTR.down = false; if (G.stage === 'cook' && !mini.over) mini.up?.(); };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+const help = () => { sfx.pop(); idle = 0; if (G.stage === 'cook' && !mini.over) helping = 1.6; if (G.stage === 'gather') { const s = shelf.find(s => s.good && !s.out); if (s) grab(s); } };
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('button,a,dialog') && ['cook', 'gather'].includes(G.stage)) { e.preventDefault(); audio(); if (!e.repeat) help(); } });
+document.querySelectorAll('.say').forEach(b => b.onclick = () => speak(line));
+const leave = () => Me.inTown ? parent.postMessage('town:back', '*') : location.assign('town.html');
+$('#bNext').onclick = () => { sfx.pop(); leave(); }; $('#bAgain').onclick = () => { sfx.pop(); home(); }; $('#bAgain').textContent = 'طَبَقٌ آخَرُ'; $('#bHome').onclick = () => { sfx.pop(); G.stage === 'home' ? leave() : home(); };
+$('#bSound').onclick = () => { S.on = !S.on; $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off'); S.on ? sfx.pop() : hush(); };
+
+/* ---------- the hoopoe helps here too ---------- */
+const onScreen = (x, y) => ({ x: x * V.s + V.ox, y: y * V.s + V.oy });
+Guide.home = () => { if (!G.ready || Me.busy) return null; const s = Guide.el?.offsetWidth || 92, r = $('#ribbon'); if (!r.hidden) { const q = r.getBoundingClientRect(); return { x: q.left - 6, y: q.bottom - s + 4, face: 'r' }; } return innerWidth > 900 && G.stage !== 'spell' ? { x: 14, y: innerHeight - s - 14, face: 'r' } : null; };
+Guide.line = speak;
+Guide.ask = asked => { if (G.stage === 'home') return { at: $('#menu .now'), text: line }; if (G.stage === 'gather') { const s = shelf.find(s => s.good && !s.out); return s && { at: onScreen(s.x, s.y - 40), text: asked ? line : '' }; } if (G.stage === 'order') return { at: $('#order .replies .btn'), text: line }; if (G.stage === 'serve') return { at: $('#bNext'), text: line }; return { text: line }; };
+Guide.tap = () => { if (G.stage === 'cook' && !mini.over) help(); Guide.nudge(true); };
+
+/* ---------- start ---------- */
+document.title = NAME; Me.mount($('#corner')); Guide.show(true);
+addEventListener('me:change', () => Me.st && setGender(Me.g)); Me.boot(() => setGender(Me.g)); home();
+loadAll(() => {}).then(async () => { try { await Promise.race([document.fonts.load('700 38px Marhey', 'جزر'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} G.ready = true; window.READY = true; requestAnimationFrame(frame); if (Me.inTown) requestAnimationFrame(() => parent.postMessage('town:ready', '*')); else Guide.open(); home(); });

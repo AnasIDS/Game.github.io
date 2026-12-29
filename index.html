@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <!-- المدينة هي بوّابة اللعبة كلها: هذه الصفحة تُفتح من داخلها، أو مباشرةً بإضافة ?stories -->
+    <script>if (self === top && !location.search) location.replace('town.html');</script>
     <meta charset="UTF-8">
+    <!-- the city is the front door; the story pages open inside it. index.html?all shows this page by itself -->
+    <script>if (!location.search && !location.hash && window.name[0] !== '?') location.replace('town.html');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>عالم القصص والألعاب العربية — تَعَلُّمٌ وَمَرَحٌ</title>
+    <title>الْأَشْبَالُ: الْقِصَصُ</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%9F%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- خطوط عربية واضحة ومحببة للأطفال -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Marhey:wght@600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Marhey:wght@600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -468,8 +472,16 @@
             box-shadow: 0 18px 34px rgba(124, 58, 237, 0.14);
         }
     </style>
+    <link rel="stylesheet" href="assets/me/me.css">
+    <script src="assets/me/voice-extra.js"></script>
+<script src="assets/me/avatar.js"></script>
+    <script src="assets/me/me.js"></script>
+<script src="assets/me/guide.js"></script>
+<style>.in-town #siteHeader a[href],.in-town #welcomeScreen a[href]{display:none!important}</style>
+    <link rel="stylesheet" href="assets/me/guide.css">
+    <link rel="stylesheet" href="assets/stories/look.css">
 </head>
-<body class="text-slate-800 flex flex-col">
+<body data-page="stories" class="text-slate-800 flex flex-col">
 
     <!-- كانفاس القصاصات الاحتفالية -->
     <canvas id="confettiCanvas"></canvas>
@@ -478,71 +490,12 @@
     <div id="dragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl"></div>
 
     <!-- الشريط العلوي المثبّت بتصميم مناسب للأولاد والبنات -->
-    <header id="siteHeader" class="sticky top-0 z-30 w-full backdrop-blur-md border-b transition-all duration-300 ease-in-out" style="background: var(--header-bg); border-color: var(--header-border);">
-        <div class="w-full max-w-7xl mx-auto px-3 sm:px-5 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <button id="backHomeBtn" onclick="showScreen('welcome')" class="hidden btn-bubbly bg-white text-slate-800 font-bold px-3.5 py-2 rounded-2xl border border-slate-200 text-sm sm:text-base flex items-center gap-1.5">
-                    <span>🏡</span>
-                    <span class="hidden sm:inline">الرئيسية</span>
-                </button>
-                <button onclick="showScreen('welcome')" class="flex items-center gap-2 bg-white/95 px-3.5 py-1.5 rounded-2xl border border-amber-200/90 shadow-sm text-right">
-                    <span id="headerStoryIcon" class="text-2xl">🌟</span>
-                    <h1 id="headerStoryTitle" class="font-title text-base sm:text-xl text-purple-900 leading-tight">عالم القصص والألعاب</h1>
-                </button>
-                <span id="siteVersionBadge" dir="ltr" title="نسخة الموقع" class="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-100/90 text-purple-800 border border-purple-200/80 whitespace-nowrap select-all">v1.1.5</span>
-            </div>
-
-            <!-- مبدّل ولد / بنت + الألعاب + الصوت -->
-            <div class="flex items-center gap-2 flex-wrap">
-                <!-- مبدّل الجنس: يغيّر الألوان والصوت والخطاب العربي -->
-                <div class="bg-white/90 border border-slate-200 p-1 rounded-2xl flex items-center gap-1 shadow-sm" role="group" aria-label="اختيار ولد أو بنت">
-                    <button id="genderBtnBoy" onclick="setChildGender('boy')" class="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1">
-                        <span>👦</span><span>ولد</span>
-                    </button>
-                    <button id="genderBtnGirl" onclick="setChildGender('girl')" class="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1">
-                        <span>👧</span><span>بنت</span>
-                    </button>
-                </div>
-
-                <!-- عداد القطع/الملصقات -->
-                <div class="hidden md:flex bg-amber-50 border border-amber-300/90 px-3 py-1.5 rounded-2xl items-center gap-1.5 text-amber-900 font-extrabold text-xs sm:text-sm shadow-sm">
-                    <span>🧩</span>
-                    <span id="totalPiecesCounter">0 / 50 قطعة</span>
-                </div>
-
-                <!-- تبويب القصص -->
-                <button id="navStoriesTabBtn" onclick="openStoriesLibrary()" class="btn-bubbly btn-pink text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
-                    <span>📚</span>
-                    <span>القصص</span>
-                </button>
-
-                <!-- لعبة حيّ الخير التفاعلية -->
-                <a href="town.html" class="btn-bubbly bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 no-underline">
-                    <span>🏡</span>
-                    <span class="hidden sm:inline">حيّ الخير</span>
-                    <span class="sm:hidden">الحيّ</span>
-                </a>
-
-                <!-- لعبة الطبخ ثلاثية الأبعاد -->
-                <a href="cooking.html" class="btn-bubbly btn-gold text-amber-950 font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 no-underline">
-                    <span>🍳</span>
-                    <span class="hidden sm:inline">مطبخ الحروف</span>
-                    <span class="sm:hidden">المطبخ</span>
-                </a>
-
-                <!-- زر تحدي أُحْجِيَة الـ 50 قطعة -->
-                <button onclick="openBigJigsawScreen()" class="btn-bubbly btn-purple text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
-                    <span>🧩</span>
-                    <span class="hidden sm:inline">أُحْجِيَة 50</span>
-                </button>
-
-                <!-- زر إعدادات الصوت العربي -->
-                <button onclick="openVoiceModal()" class="btn-bubbly bg-white border border-teal-200 px-3 py-2 rounded-2xl flex items-center gap-1.5 text-teal-800 font-bold text-xs sm:text-sm">
-                    <span id="voiceStatusIcon" class="text-base">🌟</span>
-                    <span id="voiceStatusText">صوت فصيح</span>
-                </button>
-            </div>
-        </div>
+    <header id="siteHeader">
+        <button id="wayOut" class="wayout" aria-label="الرُّجُوعُ"></button>
+        <div id="ticket"><h1 id="ticketName">الْقِصَصُ</h1><div id="pagesNavStrip"></div></div>
+        <div id="corner"></div>
+        <!-- old counters that the page's code still writes to -->
+        <div hidden><button id="backHomeBtn"></button><span id="headerStoryIcon"></span><span id="headerStoryTitle"></span><span id="siteVersionBadge"></span><span id="totalPiecesCounter"></span><span id="voiceStatusIcon"></span><span id="voiceStatusText"></span></div>
     </header>
 
     <!-- المحتوى الرئيسي -->
@@ -561,16 +514,6 @@
                 </div>
 
                 <div class="flex-1 flex flex-col items-center lg:items-start gap-3">
-                    <!-- اختيار ولد / بنت بوضوح (يغيّر الألوان والصوت والخطاب العربي) -->
-                    <div class="flex items-center gap-2 flex-wrap justify-center lg:justify-start">
-                        <span class="text-xs sm:text-sm font-extrabold text-slate-600">اختيار الشخصية:</span>
-                        <button id="welcomeGenderBoy" onclick="setChildGender('boy')" class="btn-bubbly bg-white border-2 border-sky-300 text-sky-900 font-black px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5">
-                            <span>👦</span><span>أنا ولد</span>
-                        </button>
-                        <button id="welcomeGenderGirl" onclick="setChildGender('girl')" class="btn-bubbly bg-white border-2 border-pink-300 text-pink-800 font-black px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5">
-                            <span>👧</span><span>أنا بنت</span>
-                        </button>
-                    </div>
 
                     <h2 id="welcomeTitleText" class="font-title text-3xl sm:text-4xl lg:text-5xl text-purple-900 leading-tight">
                         عالم القصص والألعاب العربية
@@ -632,7 +575,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-title text-xl sm:text-2xl text-emerald-950">حَيُّ الْخَيْرِ: مُغَامَرَاتُ الْأَصْدِقَاءِ</span>
+                            <span class="font-title text-xl sm:text-2xl text-emerald-950">الْأَشْبَالُ: مُغَامَرَاتُ الْأَصْدِقَاءِ</span>
                             <span class="bg-emerald-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">جديد ✨</span>
                         </div>
                         <p class="text-sm sm:text-base font-bold text-slate-600">
@@ -708,10 +651,7 @@
             <div class="storybook-card rounded-3xl p-3 sm:p-3.5 flex flex-col gap-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <button onclick="openStoriesLibrary()" class="btn-bubbly bg-pink-50 border border-pink-200 text-pink-700 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1">
-                            <span>📚</span>
-                            <span>القصص</span>
-                        </button>
+
                         <span id="pageNumberBadge" class="bg-pink-500 text-white font-title text-sm sm:text-base px-3.5 py-1 rounded-full shadow-sm">
                             الصفحة ١ من ١٠
                         </span>
@@ -720,7 +660,7 @@
 
                     <!-- مبدّل وضع اللعب (ملصقات / تلوين) + تعليمات الصوت -->
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                        <div class="bg-white/95 border-2 border-purple-200 p-0.5 rounded-2xl flex items-center gap-0.5 shadow-sm" role="group" aria-label="وضع الصفحة">
+                        <div class="mode2 bg-white/95 border-2 border-purple-200 p-0.5 rounded-2xl flex items-center gap-0.5 shadow-sm" role="group" aria-label="وضع الصفحة">
                             <button id="modeBtnStickers" onclick="setStoryMode('stickers')" class="px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 bg-pink-500 text-white shadow-sm">
                                 <span>🧩</span><span>ملصقات</span>
                             </button>
@@ -732,20 +672,14 @@
                             <span>✏️</span>
                             <span>كتابة تلقائية: نعم</span>
                         </button>
-                        <button onclick="repeatCurrentPrompt()" class="btn-bubbly btn-teal text-white font-bold px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
-                            <span>🔊</span>
-                            <span>اسمعي التعليمات</span>
-                        </button>
-                        <button onclick="resetCurrentPage()" title="إعادة تركيب الصفحة" class="btn-bubbly bg-white border border-amber-300 text-amber-800 font-bold px-3 py-1.5 rounded-2xl text-xs sm:text-sm">
+
+                        <button id="resetPageBtn" onclick="resetCurrentPage()" title="إعادة تركيب الصفحة" class="btn-bubbly bg-white border border-amber-300 text-amber-800 font-bold px-3 py-1.5 rounded-2xl text-xs sm:text-sm">
                             🔄 إعادة
                         </button>
                     </div>
                 </div>
 
-                <!-- أزرار القفز السريع بين صفحات القصة -->
-                <div id="pagesNavStrip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                    <!-- يتم ملؤها بأزرار الصفحات -->
-                </div>
+
             </div>
 
             <!-- شريط النداء الصوتي التفاعلي (يخبر الطفلة ماذا تضع الآن) -->
@@ -873,7 +807,7 @@
                     </div>
 
                     <!-- بطاقة كلمة الصفحة التعليمية -->
-                    <div class="hidden sm:flex mt-0.5 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-2.5 flex-col items-center text-center gap-2">
+                    <div id="wordOfPage" class="hidden sm:flex mt-0.5 bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 rounded-2xl p-2.5 flex-col items-center text-center gap-2">
                         <div>
                             <span class="text-[11px] font-extrabold text-amber-800 block">🌟 كلمة هذه الصفحة</span>
                             <span id="pageKeywordDisplay" class="text-2xl font-black text-purple-900">قَصْر</span>
@@ -2551,7 +2485,7 @@
 
             const avatar = document.getElementById('welcomeHeroAvatar');
             if (avatar) {
-                avatar.textContent = isBoy ? '👦' : '👧';
+                avatar.innerHTML = window.Me?.st ? Me.face() : (isBoy ? '👦' : '👧');
                 avatar.className = isBoy
                     ? 'w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-br from-sky-200 via-teal-100 to-amber-100 border-4 border-white shadow-xl flex items-center justify-center text-6xl sm:text-7xl animate-float'
                     : 'w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-br from-pink-200 via-purple-100 to-amber-100 border-4 border-white shadow-xl flex items-center justify-center text-6xl sm:text-7xl animate-float';
@@ -2802,74 +2736,11 @@
             if (!grid) return;
             grid.innerHTML = '';
 
-            const badgeStyles = {
-                sky: 'bg-sky-100 text-sky-800 border-sky-200',
-                blue: 'bg-blue-100 text-blue-800 border-blue-200',
-                pink: 'bg-pink-100 text-pink-800 border-pink-200',
-                emerald: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                purple: 'bg-purple-100 text-purple-800 border-purple-200'
-            };
-            const artStyleLabels = {
-                layla_patience: '🎨 أَلْوَانٌ مَائِيَّةٌ',
-                zayd_library: '🧸 صَلْصَالٌ 3D',
-                maryam_sharing: '✂️ وَرَقٌ مَقْصُوصٌ'
-            };
-            const isBoyMode = (localStorage.getItem('child_gender') || 'girl') === 'boy';
-
-            storiesCatalog.forEach(story => {
-                const stats = getStoryStats(story);
-                const pct = stats.total ? Math.round((stats.placed / stats.total) * 100) : 0;
-                const unit = story.mode === 'illustrated' ? 'ملصق' : 'قطعة';
-                const badgeCls = badgeStyles[story.valueColor] || badgeStyles.purple;
-                const artStyleTag = artStyleLabels[story.id] || '📖 رَسْمٌ قَصَصِيٌّ';
-                const isPartial = story.totalPlannedPages && stats.pageCount < story.totalPlannedPages;
-
-                const card = document.createElement('div');
-                card.className = 'story-library-card storybook-card rounded-3xl overflow-hidden flex flex-col group';
-
-                const coverHtml = story.coverImage
-                    ? `<img src="${story.coverImage}" alt="${story.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
-                    : `<div class="w-full h-full bg-gradient-to-br from-amber-100 via-pink-100 to-emerald-100 flex items-center justify-center p-4"><div class="w-36 h-36">${ART.princess}</div></div>`;
-
-                const ctaText = stats.placed > 0
-                    ? (isBoyMode ? 'تَابِعِ الْقِصَّةَ' : 'تَابِعِي الْقِصَّةَ')
-                    : (isBoyMode ? 'اِبْدَأِ الْقِصَّةَ' : 'اِبْدَئِي الْقِصَّةَ');
-
-                card.innerHTML = `
-                    <div class="relative aspect-[16/9] w-full overflow-hidden bg-amber-50">
-                        ${coverHtml}
-                        <span class="absolute top-3 right-3 ${badgeCls} border font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full shadow-sm">
-                            ${story.valueBadge || '📖 قصة'}
-                        </span>
-                        <span class="absolute top-3 left-3 bg-white/90 text-slate-800 border border-white/80 font-extrabold text-[11px] sm:text-xs px-2.5 py-1 rounded-full shadow-sm backdrop-blur-sm">
-                            ${artStyleTag}
-                        </span>
-                        <span class="absolute bottom-3 left-3 bg-slate-900/75 text-white font-bold text-xs px-3 py-1 rounded-full backdrop-blur-sm">
-                            ${stats.pageCount} صفحات${isPartial ? ` (قريباً ${story.totalPlannedPages})` : ''} · ${stats.total} ${unit}
-                        </span>
-                    </div>
-                    <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                            <h3 class="font-title text-xl sm:text-2xl text-purple-900 mb-1">${story.title}</h3>
-                            <p class="text-sm font-bold text-slate-600 leading-relaxed">${story.description || story.subtitle || ''}</p>
-                        </div>
-                        <div class="flex flex-col gap-2">
-                            <div class="flex items-center justify-between text-xs font-extrabold">
-                                <span class="text-purple-800">التقدّم: ${stats.pagesDone} / ${stats.pageCount} صفحات</span>
-                                <span class="text-pink-600">${stats.placed} / ${stats.total} ${unit}</span>
-                            </div>
-                            <div class="w-full h-3.5 bg-purple-100 rounded-full overflow-hidden border border-purple-200/80">
-                                <div class="magic-progress h-full rounded-full transition-all duration-500" style="width:${pct}%"></div>
-                            </div>
-                            <button onclick="startStoryAdventure('${story.id}')" class="btn-bubbly btn-pink text-white font-title text-lg sm:text-xl py-3.5 px-5 rounded-2xl mt-1 flex items-center justify-center gap-2">
-                                <span>${ctaText}</span>
-                                <span>📖</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
+            const next = storiesCatalog.find(st => { const q = getStoryStats(st); return q.placed < q.total; });
+            grid.innerHTML = storiesCatalog.map(story => {
+                const q = getStoryStats(story);
+                return `<button class="sbook${story === next ? ' now' : ''}" onclick="startStoryAdventure('${story.id}')"><span><em>${story.valueBadge || 'قِصَّةٌ'}</em><i>${story.coverImage ? `<img src="${story.coverImage}" alt="">` : ART.princess}</i><b>${story.title}</b><progress max="${q.pageCount}" value="${q.pagesDone}"></progress></span></button>`;
+            }).join('');
         }
 
         function startStoryAdventure(storyId = null) {
@@ -2989,6 +2860,7 @@
             } else {
                 playFanfare();
                 launchConfetti();
+                Me.earn(10, 'أَتْمَمْتُ قِصَّةً', 'story_' + story.id, 2);
                 const descEl = document.getElementById('storyFinishDesc');
                 if (descEl) {
                     const stats = getStoryStats(story);
@@ -3523,6 +3395,7 @@
 
             const runPostPlacementFlow = () => {
                 if (allDone) {
+                    Me.earn(4, 'قَرَأْتُ صَفْحَةً', `page_${story.id}_${pg.page}`);
                     playFanfare();
                     launchConfetti();
                     showToast(`🎉 أحسنتِ! استمعي الآن لقصة الصفحة ${getArabicPageNum(pg.page)}!`);
@@ -4163,6 +4036,7 @@
             showWriteFeedback('ok', `🌟 رائع! كتبتِ كلمة «${data.word}» بشكل صحيح!`, `${stars} ${res.score}%`);
             playFanfare();
             launchConfetti();
+            Me.earn(2, 'كَتَبْتُ كَلِمَةً', 'word_' + data.word, 1);
             showToast(`🌟 ما شاء الله! خطّكِ في كلمة «${data.word}» صحيح وجميل (${res.score}%)!`);
             const cb = pendingAfterPracticeClose;
             pendingAfterPracticeClose = null;
@@ -4631,6 +4505,7 @@
             if (done === total && total > 0) {
                 playFanfare();
                 launchConfetti();
+                Me.earn(15, 'رَكَّبْتُ الْأُحْجِيَةَ', 'jigsaw50', 5);
                 document.getElementById('bigJigsawWinOverlay').classList.remove('hidden');
                 speakArabic('مَا شَاءَ اللَّهُ! أَكْمَلْتِ أُحْجِيَةَ الْخَمْسِينَ قِطْعَةً بِكَامِلِهَا! أَنْتِ رَائِعَةٌ!');
             }
@@ -4720,6 +4595,14 @@
         });
 
         window.onload = function () {
+                        const go = new URLSearchParams(location.search || (window.name[0] === '?' ? window.name : ''));
+            addEventListener('me:change', () => Me.st && applyGenderTheme());
+            Me.boot(() => { applyGenderTheme(); renderStoriesLibrary(); LOOK.dress(document.body); });
+            /* opened from a building in the town: straight to its story */
+            const want = go.get('story'); let tries = 0;
+            if (go.get('view') === 'jigsaw') setTimeout(openBigJigsawScreen, 300);
+            else if (!want) showScreen('stories');
+            else if (want) (function wait() { if (storiesCatalog.some(x => x.id === want)) { startStoryAdventure(want); } else if (tries++ < 60) setTimeout(wait, 100); })();
             applyGenderTheme();
             updateGlobalCounters();
             loadStoriesCatalog();
@@ -4943,7 +4826,7 @@
             colState.savedArt[colState.pageKey] = url;
             try {
                 // Save compact version best-effort to localStorage
-                localStorage.setItem(`coloring_art_${colState.pageKey}`, url);
+                Me.keep(`coloring_art_${colState.pageKey}`, url);
             } catch (_) { /* ignore storage quota */ }
         }
 
@@ -5461,6 +5344,7 @@
             if (!pg) return;
             const pageKey = getColoringPageKey(pg);
             state.completedPages[pageKey] = true;
+            Me.earn(5, 'لَوَّنْتُ صَفْحَةً', 'color_' + pageKey, 1);
             persistColoringArt();
             saveState();
             playFanfare();
@@ -5491,5 +5375,6 @@
             }
         });
     </script>
+<script src="assets/stories/look.js"></script>
 </body>
 </html>

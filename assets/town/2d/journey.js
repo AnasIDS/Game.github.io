@@ -1,0 +1,69 @@
+/* The journey: a short path that strings the whole game together. Help a friend, cook, carry the dish to a neighbour,
+   read a story, then open the surprise chest at home. It only uses places the child has discovered, it never runs out
+   of time, and playing anywhere else is always allowed. The hoopoe and the big gold button both follow it. */
+'use strict';
+const inCity = id => { const p = LANDS.city.place[keyOf(id)]; return !!p && !p.gate && OPEN.has(p.z); };
+const KIND = { help: ['نُسَاعِدُ', 'i-heart'], cook: ['نَطْبُخُ', 'i-pot'], bake: ['نَخْبِزُ', 'i-pot'], give: ['نُوصِلُ', 'i-box'], read: ['نَقْرَأُ', 'i-book'], home: ['نَفْتَحُ الصُّنْدُوقَ', 'i-chest'] };
+const GIFTBOX = { k: 's/sz_9_4', n: 'عُلْبَةُ الْهَدِيَّةِ' };
+let JOY = 0; /* a step was just finished: the path on top celebrates it */
+function planTrip(n = 0) {
+  const all = [...ORDER()].filter(z => OPEN.has(z)).flatMap(zoneIds).filter(hasCh); let help = null; for (let i = 0; i < 3 && !help; i++) help = all.find(id => stars(id) === i); help ||= pick(all);
+  const turn = L => { L = L.filter(inCity); return L.length ? L[n % L.length] : null; }, oven = turn(['kitchen', 'bakery']), book = turn([...new Set(['garden', 'park', 'sara', ...Object.keys(STORY)])].filter(k => k !== help && k !== oven)) || (inCity('garden') ? 'garden' : inCity('park') ? 'park' : null);
+  const near = turn(['neigh', 'grandpa', 'sara', 'flowers', 'sport', 'build', 'mosque', 'hospital', 'fire', 'school'].filter(k => k !== help && k !== oven && k !== book)) || all.find(k => k !== help);
+  G.trip = { n, at: 0, carry: null, s: [{ t: 'help', k: help }, oven && { t: oven === 'bakery' ? 'bake' : 'cook', k: oven }, near && { t: 'give', k: near }, book && { t: 'read', k: book }, { t: 'home', k: 'home' }].filter(Boolean) }; save();
+}
+const step = () => { if (!G.trip) planTrip(); return G.trip.s[G.trip.at]; };
+/* where to go now: a parcel already on the car, then the journey; other lands have their own next place */
+function goal() {
+  if (ERR.now) return { t: 'give', k: ERR.now.to }; if (MAP.id !== 'city') { const k = nextPlace(); return k ? { t: 'help', k } : null; } return step();
+}
+const goalLine = g => ERR.now ? U.tripGift : !g ? '' : { help: U.tripHelp, cook: U.tripCook, bake: U.tripBake, give: G.trip.carry?.k.startsWith('c/') ? U.tripGive : U.tripGift, read: U.tripRead, home: U.tripHome }[g.t];
+/* anything of the right kind counts, wherever the child chose to do it */
+function didStep(t, carry) {
+  const s = step(); if (!s || !(s.t === t || t === 'cook' && s.t === 'bake')) return false; const T0 = G.trip; T0.at++; if (carry) T0.carry = carry; else if (t === 'give') T0.carry = null; else if (t === 'help' && step().t === 'give') T0.carry = GIFTBOX; if (T0.carry) im(T0.carry.k); JOY = performance.now(); save(); return true;
+}
+const load = () => ERR.now ? ERR.now.k : G.trip?.carry?.k; /* what the car carries */
+function pathHTML(cls = '') {
+  const q = G.trip; return `<span class="path ${cls}">${q.s.map((s, i) => `<i class="${i < q.at ? 'ok' : i === q.at ? 'now' : ''}${JOY && i === q.at - 1 ? ' joy' : ''}">${s.t === 'home' ? CHEST(0) : `<img src="${src(bpic(s.k))}" alt="${PLACE_NAMES[s.k]}">`}<em>${svg(i < q.at ? 'i-check' : KIND[s.t][1])}</em></i>`).join('<u></u>')}</span>`;
+}
+function nextHTML() { const g = goal(); return g ? `${g.t === 'home' ? CHEST(0) : `<img src="${src(bpic(g.k))}" alt="">`}<b>${KIND[g.t][0]}</b>${svg('i-go')}` : ''; }
+function goNext() { const g = goal(); if (!g) return; sfx.pop(); if (mode === 'home') return leaveHome(() => setTimeout(() => visit(goal().k), 500)); CAM.follow = true; visit(g.k); }
+/* arriving where the journey leads goes straight in: no menu in between */
+function arriveStep(k) {
+  if (MAP.id !== 'city') return false; const s = step(); if (!s || s.k !== k) return false;
+  if (s.t === 'give') { const q = BYPLACE[k], c0 = G.trip.carry || GIFTBOX, food = c0.k.startsWith('c/'); didStep('give'); befriend(k, food ? 'dish' : 'gift'); Me.earn(8, 'هَدِيَّةٌ لِلْجَارِ'); sfx.win(); confetti(); ticket(); nextBtn();
+    sheet(`<div class="given"><img class="hero" src="${src(q.who)}" alt=""><img class="dish" src="${src(c0.k)}" alt=""></div><div><h2>${PLACE_NAMES[k]}</h2>${heartsHTML(k)}<p class="talk">${food ? U.tripGiven : U.errandDone}</p>${pathHTML()}<div class="row"><button class="btn" id="jNext">${KIND[step().t][0]} ${svg('i-go')}</button></div></div>`, 'card give'); speak(food ? U.tripGiven : U.errandDone); return true; }
+  if (s.t === 'cook' || s.t === 'bake') { EXTRA[k][0][1](); return true; } if (s.t === 'read') { EXTRA[k].find(x => x[3])[1](); return true; } return false;
+}
+/* now and then a building has a parcel for somebody: a present floats over it */
+let GIFT = null;
+function offerGift() {
+  if (MAP.id !== 'city' || ERR.now || GIFT || !G.trip?.n || random() < .35) return; const free = id => inCity(id) && id !== G.at && id !== 'home' && !G.trip.s.some(s => s.k === id), L = ERRANDS.filter(e => free(e[1]) && inCity(e[2]) && e[2] !== 'home' && e[0] !== ERR.last); if (!L.length) return; const [k, from, to, name] = pick(L); GIFT = { k, from, to, name }; [k, bpic(from), bpic(to)].forEach(im);
+}
+function takeGift() { ERR.last = GIFT.k; ERR.now = GIFT; GIFT = null; me.pickup = false; sfx.serve(); ticket(); nextBtn(); line(U.errandStart); speak(U.errandStart); }
+
+/* ---------- the surprise chest ---------- */
+const CHEST = open => `<svg class="chest${open ? ' open' : ''}" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="cW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a45"/><stop offset="1" stop-color="#8f4c20"/></linearGradient><linearGradient id="cG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d98f1c"/></linearGradient></defs><g stroke="#4a2b1a" stroke-width="4" stroke-linejoin="round"><path class="in" d="M12 52h96v10H12z" fill="#3a1d10"/><path d="M10 54h100v36q0 8-8 8H18q-8 0-8-8z" fill="url(#cW)"/><path d="M26 54h14v44H26zM80 54h14v44H80z" fill="url(#cG)"/><g class="lid"><path d="M10 54V38Q12 10 40 10H80Q108 10 110 38V54z" fill="url(#cW)"/><path d="M26 54V34Q26 16 40 11h0Q40 20 40 54zM94 54V34Q94 16 80 11h0Q80 20 80 54z" fill="url(#cG)"/><path d="M20 34Q24 18 42 17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/></g><rect class="lock" x="50" y="46" width="20" height="24" rx="6" fill="url(#cG)"/><path class="lock" d="M60 56v6" stroke-linecap="round"/></g></svg>`;
+function showChest() { $('#chest')?.remove(); const e = document.createElement('section'); e.id = 'chest'; e.innerHTML = `<button id="jChest" aria-label="صُنْدُوقُ الْمُفَاجَآتِ">${CHEST(1).replace(' open', '')}</button>`; $('#ui').append(e); document.body.classList.add('dim', 'treat'); line(U.tripHome); }
+let taps = 0;
+function tapChest() {
+  const b = $('#jChest'); if (!b || b.disabled) return; taps++; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx.tick(taps * 2); if (taps < 3) return; taps = 0; b.disabled = true;
+  const L = SANDBOX_CATALOG.filter(q => q.price > 0 && q.price <= 70 && !q.only && !owned(q) && (!q.for || q.for === G.gender)), q = L.length ? pick(L) : null, n = q ? 10 : 30; if (q) G.own.push(q.id); const N = G.trip.n + 1; planTrip(N); JOY = 0;
+  setTimeout(() => { b.querySelector('.chest').classList.add('open'); sfx.win(); confetti(); Me.earn(n, 'صُنْدُوقُ الْمُفَاجَآتِ'); $('#chest').insertAdjacentHTML('beforeend', `<div class="prize">${q ? `<img src="${src(q.img)}" alt=""><b>${q.name}</b>` : `<b>+${ar(n)}</b>`}</div><p class="talk">${U.tripChest}</p><div class="row">${q ? `<button class="btn" id="jPut" data-id="${q.id}">أَضَعُهَا فِي غُرْفَتِي</button>` : ''}<button class="btn soft" id="jEnd">${q ? 'فِيمَا بَعْدُ' : 'شُكْرًا!'}</button></div>`); if ($('#bNext')) $('#bNext').innerHTML = nextHTML(); speak(U.tripChest); }, 420);
+}
+function endChest(id) { $('#chest')?.remove(); document.body.classList.remove('dim', 'treat'); hush(); if (id) { H.id = SPACES[H.id].out && CAT[id].cat !== 'out' ? 'bedroom' : H.id; deco(true); addThing(id); } else { sfx.pop(); setTimeout(() => { if (mode === 'home' && !H.open && !Me.busy && !$('#door')) homeNews(); }, 900); } }
+
+/* ---------- the hoopoe in the city ---------- */
+const screenOf = k => () => { const p = PL(k); if (!p || mode !== 'map') return null; const i = im(bpic(k)), h = i.width ? p.w * i.height / i.width : 260; return { x: (p.x - CAM.x) * CAM.z + V.w / 2, y: (p.y - h * .8 - CAM.y) * CAM.z + V.h / 2 }; };
+Guide.home = () => {
+  if (!Me.st || Me.busy || FRAME || !$('#sheet').hidden || !['map', 'home', 'task'].includes(mode) || $('#jChest')?.disabled || $('#guest .gsay:not([hidden])') && innerWidth < 700 || $('#door')) return null; const s = $('#hud')?.offsetWidth || 92, r = $('#ribbon'), dim = document.body.classList.contains('dim'); if (dim && !document.body.classList.contains('treat')) return null;
+  if (r && !r.hidden) { const q = r.getBoundingClientRect(); if (q.width) return { x: q.left - 6, y: q.bottom - s + 4, face: 'r' }; }
+  return { x: 14, y: innerHeight - s - 14 - (mode === 'home' && !$('#tray').hidden ? H.tray : 0), face: 'r' };
+};
+Guide.line = t => { line(t); speak(t); };
+Guide.ask = asked => {
+  if (mode === 'task') return T && !T.over ? { text: U['hint_' + T.q.place] } : null; if ($('#jChest')) return $('#jChest').disabled ? null : { at: $('#jChest'), text: U.tripHome };
+  if ($('#guest')) return { at: $('#gOpen:not([disabled])') || $('[data-treat]:not([disabled])') || $('#gPut') || $('#gEnd'), text: GUEST.say };
+  if (me.path) return null; const g = goal(), text = goalLine(g), b = $('#bNext'); if (!g || mode === 'home' && !b?.offsetParent) return null;
+  if (asked && mode === 'map') { const p = screenOf(g.k)(); if (p && p.x > 60 && p.x < V.w - 60 && p.y > 90 && p.y < V.h - 160) return { at: screenOf(g.k), text }; } return { at: b, text };
+};

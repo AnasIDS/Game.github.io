@@ -1,0 +1,39 @@
+/* The hoopoe who shows the way, the doorway between places, and the corner that always leads out. Shared by every page. */
+#hud{position:fixed;left:0;top:0;width:92px;height:92px;z-index:8600;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;will-change:transform;-webkit-tap-highlight-color:transparent}
+#hud[hidden]{display:none}
+#hud:focus-visible{outline:4px solid #f2ab2e;border-radius:40px}
+#hud svg{width:100%;height:100%;display:block;overflow:visible;stroke-width:initial;fill:initial;stroke:none;filter:drop-shadow(0 5px 3px rgba(50,24,8,.32))}
+#hud .flip{transition:transform .25s;transform-origin:50% 50%}#hud.r .flip{transform:scaleX(-1)}
+#hud .bob{animation:hud-bob 2.6s ease-in-out infinite;transform-origin:60px 104px}
+#hud .crest{transition:transform .3s;transform-origin:66px 38px;transform:scaleX(.62) rotate(16deg)}#hud.talk .crest,#hud.fly .crest,#hud.hi .crest{transform:none}
+#hud .wing{transform-origin:74px 62px}#hud.fly .wing{animation:hud-flap .2s ease-in-out infinite alternate}#hud .wing2{opacity:0;transform-origin:70px 60px}#hud.fly .wing2{opacity:1;animation:hud-flap2 .2s ease-in-out infinite alternate}
+#hud.fly .legs{opacity:0}
+#hud .lid{animation:hud-blink 4.4s infinite;transform-origin:47px 45px;transform:scaleY(0)}
+#hud.talk .jaw{animation:hud-jaw .26s ease-in-out infinite alternate;transform-origin:36px 51px}
+#hud.point .bob{animation:hud-point .55s ease-in-out infinite}
+#hud::after{content:'';position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:50%;border:2.5px solid #6b412a;background:#f2ab2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a2b1a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12.500 19V5L7.500 9.500ZM16 9c1.500 1.700 1.500 4.300 0 6M18.500 6.500c3 3.200 3 7.800 0 11'/%3E%3C/svg%3E") center/19px no-repeat;transition:scale .2s}
+#hud.fly::after,#hud.point::after{scale:0}
+@keyframes hud-bob{50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes hud-point{50%{transform:translateY(9px) rotate(-7deg)}}
+@keyframes hud-flap{from{transform:rotate(-58deg)}to{transform:rotate(26deg)}}
+@keyframes hud-flap2{from{transform:rotate(-40deg)}to{transform:rotate(34deg)}}
+@keyframes hud-blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+@keyframes hud-jaw{to{transform:rotate(-13deg)}}
+.hud-ring{outline:5px solid #ffd34a!important;outline-offset:5px;animation:hud-ring .7s ease-in-out infinite alternate}
+@keyframes hud-ring{to{outline-offset:10px}}
+
+/* going through a door: the picture closes to a circle, the name of the place waits, the circle opens */
+#door{position:fixed;inset:0;z-index:8500;overflow:hidden;direction:rtl}
+#door>i{position:absolute;width:20px;height:20px;border-radius:50%;translate:-50% -50%;box-shadow:0 0 0 300vmax #2c8780;transition:width .42s cubic-bezier(.5,0,.3,1),height .42s cubic-bezier(.5,0,.3,1)}
+#door>i::after{content:'';position:absolute;inset:-7px;border:7px solid #fff3d6;border-radius:50%}
+#door.shut>i{width:0;height:0}#door.shut>i::after{opacity:0}
+#door>div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:#fff3d6;font:700 clamp(30px,6vw,54px)/1.7 Marhey,'Baloo Bhaijaan 2',sans-serif;opacity:0;transition:opacity .2s}
+#door.shut>div{opacity:1}#door img{height:min(38vh,300px);max-width:80vw;object-fit:contain;animation:hud-bob 1s ease-in-out infinite;filter:drop-shadow(0 10px 6px rgba(10,50,46,.4))}
+
+/* one rule on every page: the upper right corner leads out */
+.wayout{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:60px;min-width:60px;padding:0 18px 0 16px;border-radius:32px;border:3px solid #17534e;background:#2c8780;color:#fffaf0;box-shadow:0 5px 0 #17534e;font:700 19px/1 Marhey,'Baloo Bhaijaan 2',sans-serif;cursor:pointer;white-space:nowrap;flex:none;transition:transform .12s}
+.wayout:active{transform:translateY(4px);box-shadow:0 1px 0 #17534e}
+.wayout img{width:46px;height:42px;object-fit:contain;display:block}.wayout svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+@media(max-width:700px){.wayout{height:52px;min-width:52px;padding:0 9px}.wayout b{display:none}#hud{width:76px;height:76px}}
+@media(max-height:520px){.wayout{height:48px}#hud{width:70px;height:70px}}
+@media(prefers-reduced-motion:reduce){#hud *,#door *{animation:none!important;transition-duration:.01s!important}}

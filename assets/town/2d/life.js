@@ -1,0 +1,79 @@
+/* A living city: weather, golden letters on the streets, hungry cats, a clean road, the days of the Islamic year,
+   birds and fireflies, a stamp for every land. Everything here is a small extra on the way; nothing has to be done. */
+'use strict';
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+/* what the child has gathered; players from before start with what they already did */
+const LF = () => G.life ||= { letters: [], traced: [], words: [...new Set(Object.entries(G.ch).filter(([k, n]) => n > 1 && LEARN[k]).flatMap(([k]) => LEARN[k][0].split(' ')))], cats: 0, clean: 0, tidy: 0, real: 0, leaves: Object.values(G.ch).reduce((s, n) => s + n, 0) + (G.errands || 0), stamps: [], grat: [], mail: [], fed: {}, time: {}, outs: 0, lv: null };
+/* every kind deed is a leaf on the tree of goodness */
+function deed(n = 1) { LF().leaves += n; badgeCheck(); save(); }
+
+/* ---------- things said on the way wait for a quiet moment ---------- */
+let MUR = [], murT = 0; const murmur = t => { if (!MUR.some(m => m.t === t)) MUR.push({ t, at: performance.now() }); };
+const quietNow = () => !talking() && $('#ribbon')?.hidden !== false && $('#sheet').hidden && !$('#door') && !$('#chest') && !$('#guest') && !$('#night') && !$('#rest') && !Me.busy && !FRAME && (mode === 'map' || mode === 'home');
+function stepMurmur() { const now = performance.now(); MUR = MUR.filter(m => now - m.at < 4e4); if (!quietNow()) { murT = now + 700; return; } if (MUR.length && now > murT) { const m = MUR.shift(); murT = now + 2500; line(m.t); speak(m.t); } }
+
+/* ---------- days of the Islamic year, by the Umm al-Qura calendar ---------- */
+function hijri(d = new Date()) { try { const p = Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric' }).formatToParts(d).map(q => [q.type, +q.value])); return p.month && p.day ? p : null; } catch (e) { return null; } }
+const season = d => { const h = hijri(d); return !h ? '' : h.month === 9 ? 'ramadan' : h.month === 10 && h.day <= 3 ? 'eid' : h.month === 12 && h.day >= 10 && h.day <= 13 ? 'eid' : ''; }; let SEASON = season();
+function dayHello() { const l = LF(), k = dayKey(); if (l.hi === k) return ''; const t = SEASON === 'eid' ? U.eidHello : SEASON === 'ramadan' ? U.ramadanHello : new Date().getDay() === 5 ? U.fridayHello : ''; if (t) { l.hi = k; save(); } return t; }
+function clockSky() { if (!Me.pref.clock) return; const h = new Date().getHours(); G.sky = h >= 20 || h < 5 ? 'night' : h >= 17 ? 'dusk' : 'day'; skyIcon(); }
+
+/* ---------- letters on the road, cats, things to pick up ---------- */
+const LNAME = Object.fromEntries('ا أَلِفٌ,ب بَاءٌ,ت تَاءٌ,ث ثَاءٌ,ج جِيمٌ,ح حَاءٌ,خ خَاءٌ,د دَالٌ,ذ ذَالٌ,ر رَاءٌ,ز زَايٌ,س سِينٌ,ش شِينٌ,ص صَادٌ,ض ضَادٌ,ط طَاءٌ,ظ ظَاءٌ,ع عَيْنٌ,غ غَيْنٌ,ف فَاءٌ,ق قَافٌ,ك كَافٌ,ل لَامٌ,م مِيمٌ,ن نُونٌ,ه هَاءٌ,و وَاوٌ,ي يَاءٌ'.split(',').map(q => q.split(' ')));
+let SPOT = [], CATS = [], MESS = [], RAIN = null, DUA = 0, flock = { x: -400, y: 900 };
+function newLife() {
+  const l = LF(), E = MAP.edges.filter(e => edgeOpen(e) && !e.gate && e.pts.length > 16), P = Object.values(MAP.place).filter(p => !p.gate && placeOpen(p) && BYPLACE[pid(p.k)]); SPOT = []; CATS = []; MESS = []; moreLife(); if (!E.length) return;
+  ABC.filter(q => !l.letters.includes(q)).slice(0, 6).forEach((q, i) => { const n = ABC.indexOf(q), e = E[(n * 5 + i * 3 + l.outs) % E.length], s = lane(e.pts, 6 + (n * 7) % (e.pts.length - 12), i % 2); SPOT.push({ l: q, x: s.x, y: s.y, t: i }); });
+  shuffle(P).slice(0, 2).forEach((p, i) => CATS.push({ x: p.x + p.w * .5 + 85, y: p.y + 56, n: i ? 's/ok_4_3' : 's/ok_10_1', fed: 0 }));
+  E.map(e => { const j = 5 + floor(random() * (e.pts.length - 10)), a = e.pts[j - 1], b = e.pts[j + 1], r = Math.atan2(b.y - a.y, b.x - a.x), s = random() < .5 ? -1 : 1, o = MAP.RW * .5 + 16; return { x: e.pts[j].x - sin(r) * o * s, y: e.pts[j].y + cos(r) * o * s, d: hypot(e.pts[j].x - me.x, e.pts[j].y - me.y) }; }).sort((a, b) => a.d - b.d).slice(1, 4).forEach((q, i) => MESS.push({ ...q, n: ['p_bottle', 'p_sheet', 'p_box'][i], r: [-.5, .3, .2][i] }));
+}
+function stamp(id) { const l = LF(); newLife(); if (l.stamps.includes(id)) return; l.stamps.push(id); save(); if (id !== 'city') setTimeout(() => { Me.earn(10, 'خَتْمٌ جَدِيدٌ فِي كِتَابِي'); badgeCheck(); }, 2600); }
+/* leaving the house: a new day outside, and now and then rain */
+function outside() { const l = LF(); l.outs++; RAIN = l.outs % 4 === 2 ? { t: 0 } : null; if (RAIN) murmur(U.duaRain); newLife(); save(); }
+const rainK = () => RAIN && MAP.id !== 'beach' ? clamp(min(RAIN.t / 4, (60 - RAIN.t) / 6)) : 0, bowK = () => RAIN && G.sky !== 'night' && MAP.id !== 'beach' ? clamp(min((RAIN.t - 56) / 5, (105 - RAIN.t) / 8)) : 0;
+function catchLetters() {
+  for (const s of SPOT) if (hypot(s.x - me.x, s.y - me.y) < 74) {
+    SPOT = SPOT.filter(q => q !== s); const l = LF(); if (l.letters.includes(s.l)) return; l.letters.push(s.l); mapBurst(s, '#ffc93c', 'star'); sfx.ding(); Me.earn(2, 'حَرْفٌ ذَهَبِيٌّ'); const t = LNAME[s.l]; line(t); if (!talking()) speak(t); if (l.letters.length === 28) { murmur(U.allLetters); Me.earn(50, 'كُلُّ الْحُرُوفِ!'); confetti(); } badgeCheck(); save(); return;
+  }
+}
+function lifeTap(p) {
+  const r = max(62, 30 / CAM.z), cat = CATS.find(q => hypot(q.x - p.x, q.y - 40 - p.y) < r + 12), m = MESS.find(q => hypot(q.x - p.x, q.y - 14 - p.y) < r);
+  if (cat) { if (cat.fed) { sfx.tick(5); cat.hop = 1; return true; } cat.fed = 1; cat.hop = 1; LF().cats++; sfx.serve(); for (let i = 0; i < 9; i++) mparts.push({ x: cat.x + rnd(-30, 30), y: cat.y - 50, vx: rnd(-90, 90), vy: rnd(-240, -120), t: 0, col: '#e2566a', k: 'star' }); Me.earn(2, 'أَطْعَمْنَا قِطَّةً'); deed(); line(U.catFed); speak(U.catFed); return true; }
+  if (m) { MESS = MESS.filter(q => q !== m); LF().clean++; sfx.whoosh(); mapBurst(m, '#7cb857', 'star'); if (!MESS.length) { Me.earn(5, 'طَرِيقٌ نَظِيفٌ'); sfx.win(); line(U.roadClean); speak(U.roadClean); } else sfx.tick(3 - MESS.length); deed(); return true; }
+  return false;
+}
+/* things that stand on the ground take their place among the houses and trees */
+function lifeList(list, vis, t) {
+  for (const q of CATS) if (vis(q.x, q.y, 120)) list.push([q.y, () => { if (q.hop) q.hop = max(0, q.hop - .02); const k = clamp(.6 / CAM.z, 1, 1.7); shadow(q.x, q.y, 34, 9); spr(q.n, q.x, q.y - abs(sin((q.hop || 0) * 9)) * 22 * (q.hop || 0), 0, { h: 74, ay: 1, rot: q.fed ? sin(t * 3) * .04 : 0 }); if (!q.fed) { spr('p_bubble', q.x + 34, q.y - 66, 74 * k, { ay: 1 }); spr('p_fish', q.x + 34, q.y - 66 - 38 * k, 40 * k); } else pinHeart(q.x, q.y - 92 - sin(t * 3) * 4, 10, '#e2566a'); }]);
+  if (SEASON) for (const p of Object.values(MAP.place)) if (!p.gate && placeOpen(p) && vis(p.x, p.y, p.w)) { const x = p.x + p.w * .5 + 14, y = p.y + 24; list.push([y, () => SEASON === 'eid' ? spr('s/sz_3_4', x, y + sin(t * 1.4 + p.x) * 5, 0, { h: 128, ay: 1, rot: sin(t + p.x) * .05 }) : (glow(x, y - 44, 70, '255,196,90', G.sky === 'day' ? .25 : .6), shadow(x, y, 24, 7), spr('s/ms_4_2', x, y, 0, { h: 82, ay: 1 }))]); }
+}
+function lifeOver(vis, t) {
+  const k = clamp(.55 / CAM.z, 1, 2.2);
+  for (const q of MESS) if (vis(q.x, q.y, 60)) { shadow(q.x, q.y + 8, 22 * k, 7 * k); spr(q.n, q.x, q.y - 8, 0, { h: 34 * k, rot: q.r }); const f = (t * .6 + q.x) % 1.5; if (f < 1) { c.save(); c.globalAlpha = sin(f * PI) * .9; c.strokeStyle = '#fff'; c.lineWidth = 4; ell(q.x, q.y - 6, (22 + f * 22) * k, (16 + f * 16) * k); c.stroke(); c.restore(); } }
+  for (const s of SPOT) if (vis(s.x, s.y, 80)) { const y = s.y - 34 * k - abs(sin(t * 2.2 + s.t)) * 9, w = .82 + .18 * abs(cos(t * 1.6 + s.t)); shadow(s.x, s.y, 20 * k, 7 * k); c.save(); c.translate(s.x, y); c.scale(k * w, k); c.drawImage(goldOf(s.l), -33, -33, 66, 66); c.restore(); }
+  if (G.sky === 'day' && !CALM && !rainK()) for (let i = 0; i < 7; i++) { const a = abs(i - 3), x = flock.x - a * 46, y = flock.y + (i - 3) * 34, f = sin(t * 7 + i) * 9; if (!vis(x, y, 60)) continue; ell(x + 40, y + 120, 13, 5); c.fillStyle = 'rgba(30,50,20,.16)'; c.fill(); c.strokeStyle = '#5b4636'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 6, y - 20 - f); c.quadraticCurveTo(x + 2, y - 6, x + 8, y); c.quadraticCurveTo(x + 2, y + 6, x - 6, y + 20 + f); c.stroke(); ell(x + 5, y, 10, 5); c.fillStyle = '#fff6e1'; c.fill(); }
+}
+const GOLD = {}; function goldOf(l) { if (GOLD[l]) return GOLD[l]; const e = document.createElement('canvas'); e.width = e.height = 198; swap(e, g => { g.scale(3, 3); g.translate(33, 33); ell(0, 0, 29, 29); c.fillStyle = '#f6b92c'; c.fill(); c.lineWidth = 4.5; c.strokeStyle = '#7a4306'; c.stroke(); ell(0, 0, 22, 22); c.fillStyle = '#ffe08a'; c.fill(); label(l, 0, -4, 34, '#7a3a06', null); }); if (!document.fonts || document.fonts.status === 'loaded') GOLD[l] = e; return e; }
+/* drawn over the finished view: fireflies, rain, the rainbow after it */
+function lifeSky(t, dt) {
+  flock.x += dt * 95; if (flock.x > MAP.W + 400) flock = { x: -400, y: rnd(500, MAP.H - 500) }; if (RAIN) { RAIN.t += dt; if (RAIN.t > 105) RAIN = null; }
+  c.save(); c.setTransform(V.d, 0, 0, V.d, 0, 0);
+  if (G.sky === 'night' && !CALM) { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const x = (i * 211 + sin(t * .5 + i) * 60 - CAM.x * CAM.z * .9) % V.w, y = (i * 137 + cos(t * .7 + i * 2) * 40 - CAM.y * CAM.z * .9) % V.h; glow(x < 0 ? x + V.w : x, y < 0 ? y + V.h : y, 11, '210,255,120', .55 * max(0, sin(t * 1.7 + i * 1.9))); } c.globalCompositeOperation = 'source-over'; }
+  const k = rainK(), b = bowK();
+  if (k) { c.fillStyle = `rgba(52,74,110,${.24 * k})`; c.fillRect(0, 0, V.w, V.h); c.strokeStyle = `rgba(225,240,255,${.6 * k})`; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); const n = CALM ? 26 : min(130, V.w * V.h / 6500); for (let i = 0; i < n; i++) { const s = 620 + (i % 5) * 90, y = (i * 97 + (CALM ? 0 : t * s)) % (V.h + 40) - 20, x = ((i * 173 - y * .16) % V.w + V.w) % V.w; c.moveTo(x, y); c.lineTo(x - 3, y + 17); } c.stroke(); for (let i = 0; i < n / 4; i++) { const f = (t * 1.6 + i * .37) % 1, q = floor(t * 1.6 + i * .37); ell((i * 191 + q * 83) % V.w, (i * 113 + q * 59) % V.h, 4 + f * 13, 2 + f * 6); c.strokeStyle = `rgba(235,246,255,${.6 * k * (1 - f)})`; c.stroke(); } amb('water', .1 * k, .8); }
+  if (b) { const R = max(V.w * .56, V.h * .6), w = R * .035; c.lineWidth = w + 1; ['#e2566a', '#f2863a', '#ffd34a', '#7cb857', '#5b9fd0', '#8a6db5'].forEach((q, i) => { c.globalAlpha = .42 * b; c.strokeStyle = q; c.beginPath(); c.arc(V.w / 2, V.h * .28 + R, R - i * w, PI * 1.02, PI * 1.98); c.stroke(); }); c.globalAlpha = 1; if (!RAIN.said && b > .5) { RAIN.said = 1; murmur(U.rainbow); } }
+  c.restore(); if (me.path) { catchLetters(); if (!DUA && me.v > 150) { DUA = 1; murmur(U.duaRide); } }
+}
+
+/* ---------- badges: three steps each ---------- */
+const BADGES = [
+  ['help', 'مُسَاعَدَةُ النَّاسِ', 'i-heart', [1, 10, 30], () => Object.values(G.ch).filter(Boolean).length], ['words', 'جَمْعُ الْكَلِمَاتِ', 'i-abc', [10, 50, 120], () => LF().words.length], ['letters', 'حُرُوفُ الذَّهَبِ', '#ب', [5, 15, 28], () => LF().letters.length], ['write', 'الْخَطُّ الْجَمِيلُ', 'p_qalam', [3, 12, 28], () => LF().traced.length],
+  ['cats', 'الرِّفْقُ بِالْحَيَوَانِ', 's/ok_10_1', [3, 10, 30], () => LF().cats], ['clean', 'نَظَافَةُ الطَّرِيقِ', 'p_basket', [3, 15, 40], () => LF().clean], ['pals', 'حُسْنُ الْجِوَارِ', 's/ok_1_1', [1, 5, 12], () => Object.values(palsOf()).filter(p => p.n >= 3).length], ['trips', 'رِحْلَاتُ الْخَيْرِ', 'i-map', [1, 5, 15], () => G.trip?.n || 0],
+  ['art', 'الرَّسْمُ وَالتَّلْوِينُ', 'f_easel', [1, 3, 8], () => artList().length], ['tidy', 'تَرْتِيبُ الْغُرْفَةِ', 'f_blocks', [1, 5, 15], () => LF().tidy], ['real', 'مَعْرُوفٌ فِي بَيْتِي', 'i-home', [1, 7, 30], () => LF().real], ['lands', 'اِكْتِشَافُ الْبِلَادِ', 'p_compass', [2, 3, 4], () => LF().stamps.length],
+];
+const badgeLv = b => { const n = b[4](); return b[3].filter(x => n >= x).length; }; let badgeQ = [];
+function badgeCheck() {
+  const l = LF(); if (!l.lv) { l.lv = Object.fromEntries(BADGES.map(b => [b[0], badgeLv(b)])); return; }
+  for (const b of BADGES) { const n = badgeLv(b); if (n > (l.lv[b[0]] || 0)) { l.lv[b[0]] = n; l.fresh = 1; badgeQ.push(b); if (badgeQ.length === 1) setTimeout(badgeShow, 3000); } }
+}
+function badgeShow() { const b = badgeQ[0]; if (!b) return; if (Me.busy || FRAME) return void setTimeout(badgeShow, 2500); badgeQ.shift(); sfx.win(); Me.earn(10, 'وِسَامٌ: ' + b[1]); sideUI(); if (badgeQ.length) setTimeout(badgeShow, 3200); }

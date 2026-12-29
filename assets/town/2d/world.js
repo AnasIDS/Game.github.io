@@ -1,0 +1,225 @@
+/* The road map: pan, zoom, drive anywhere on the streets, traffic, train, water, day and night, and the clouds over
+   the neighbourhoods that are still to be discovered. */
+const CAM = { x: 1900, y: 1500, z: .5 };
+const Z = () => { const fit = min(V.w / MAP.W, V.h / MAP.H), fill = max(V.w / MAP.W, V.h / MAP.H); return { lo: clamp(MAP.id === 'city' ? max(fit, fill * .8) : fill, .1, .9), hi: 1.5, go: clamp(min(V.w, V.h * 1.5) / 1450, .42, 1.1) }; };
+const toMap = e => ({ x: (e.clientX - V.w / 2) / CAM.z + CAM.x, y: (e.clientY - V.h / 2) / CAM.z + CAM.y });
+function clampCam() { const q = Z(); CAM.z = clamp(CAM.z, q.lo, q.hi); const hw = V.w / 2 / CAM.z, hh = V.h / 2 / CAM.z; CAM.x = hw * 2 > MAP.W ? MAP.W / 2 : clamp(CAM.x, hw, MAP.W - hw); CAM.y = hh * 2 > MAP.H ? MAP.H / 2 : clamp(CAM.y, hh, MAP.H - hh); }
+
+/* ---------- places: the child's house is in the west (girls) or the east (boys); the other one is the neighbours' ---------- */
+const homeKey = () => G.gender === 'boy' ? 'east' : 'west', nextKey = () => G.gender === 'boy' ? 'west' : 'east';
+const pid = k => k === homeKey() ? 'home' : k === nextKey() ? 'neigh' : k, keyOf = id => id === 'home' ? homeKey() : id === 'neigh' ? nextKey() : id;
+const PL = id => MAP.place[keyOf(id)], landOf = id => Object.keys(LANDS).find(l => LANDS[l].place[keyOf(id)]);
+const bpic = id => id === 'neigh' ? 'b_home' : 'b_' + id, bcol = id => id === 'home' ? G.roof : id === 'neigh' ? '#d39a3c' : null;
+
+/* ---------- discovery: a neighbourhood opens when every place before it has its first star ---------- */
+const ORDER = () => G.gender === 'boy' ? 'BKSMCTFLG' : 'GKSMFTLCB';
+const stars = id => G.ch[id] || 0, hasCh = id => !!BYPLACE[id];
+const zoneIds = z => Object.values(LANDS.city.place).filter(p => p.z === z && !p.gate).map(p => pid(p.k));
+const zoneDone = z => zoneIds(z).every(id => !hasCh(id) || stars(id) > 0);
+let OPEN = new Set(); function reckon() { const O = new Set(); for (const z of ORDER()) { O.add(z); if (!zoneDone(z)) break; } OPEN = O; for (const e of LANDS.city.edges) { const m = e.pts[14]; e.open = e.gate ? cityDone() : LANDS.city.zones.some(z => O.has(z.k) && m.x > z.x0 - 130 && m.x < z.x1 + 130 && m.y > z.y0 && m.y < z.y1); } return O.size; }
+const cityDone = () => [...ORDER()].every(zoneDone), placeOpen = p => MAP.id !== 'city' || (p.gate ? cityDone() : OPEN.has(p.z)), edgeOpen = e => MAP.id !== 'city' || e.open;
+const ids = land => Object.values(LANDS[land].place).filter(p => !p.gate).map(p => pid(p.k));
+/* where to go next: the first place without a star, then the one with the fewest */
+function nextPlace() { let L = MAP.id === 'city' ? [...ORDER()].filter(z => OPEN.has(z)).flatMap(zoneIds) : ids(MAP.id); L = L.filter(hasCh); for (let n = 0; n < 3; n++) { const id = L.find(id => stars(id) === n); if (id && (n === 0 || MAP.id !== 'city' || cityDone() || !L.some(id => stars(id) === 0))) return id; } return null; }
+
+/* ---------- driving ---------- */
+const me = { path: null, d: 0, x: 0, y: 0, a: 0, v: 0, roll: 0, lean: 0, st: 0, pit: 0, to: null, bump: 0 };
+const LANE = 27;
+const turn = (a, b, k) => a + Math.atan2(sin(b - a), cos(b - a)) * k;
+function putMe(id) { const p = PL(id) || MAP.place[Object.keys(MAP.place)[0]], s = p.stop; const q = lane(s.e.pts, s.i, 1); Object.assign(me, { x: q.x, y: q.y, path: null, stop: s, a: q.a, v: 0, st: 0, lean: 0 }); }
+/* a point on the right-hand lane of a street */
+function lane(P, i, f) { const a = P[max(0, i - 1)], b = P[min(P.length - 1, i + 1)], t = Math.atan2(b.y - a.y, b.x - a.x) + (f ? 0 : PI); return { x: P[i].x - sin(t) * LANE, y: P[i].y + cos(t) * LANE, a: t }; }
+/* distance from the start to every point of a line, measured once */
+const SUMS = new WeakMap(); function sums(p) { let S = SUMS.get(p); if (!S) { S = new Float64Array(p.length); for (let i = 1; i < p.length; i++) S[i] = S[i - 1] + hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y); SUMS.set(p, S); } return S; }
+const plen = p => sums(p)[p.length - 1] || 0;
+/* index of the first point farther than d */
+const reach = (S, d) => { let a = 1, b = S.length - 1; while (a < b) { const m = (a + b) >> 1; if (S[m] < d) a = m + 1; else b = m; } return a; };
+function along(p, d) { if (p.length < 2) return { ...p[0], a: 0 }; const S = sums(p), i = reach(S, d), L = S[i] - S[i - 1], t = L ? clamp((d - S[i - 1]) / L) : 0, u = p[i - 1], v = p[i]; return { x: lerp(u.x, v.x, t), y: lerp(u.y, v.y, t), a: Math.atan2(v.y - u.y, v.x - u.x) }; }
+/* street line -> smooth line on the right lane with round corners */
+function smoothPath(P) {
+  const L = plen(P), n = max(2, Math.round(L / 14)), Q = Array.from({ length: n + 1 }, (_, i) => along(P, L * i / n)), R = Q.map((q, i) => { const a = Q[max(0, i - 1)], b = Q[min(n, i + 1)], t = Math.atan2(b.y - a.y, b.x - a.x); return { x: q.x - sin(t) * LANE, y: q.y + cos(t) * LANE }; });
+  let S = R; for (let k = 0; k < 2; k++) S = S.map((q, i) => { const w = min(5, i, n - i); let x = 0, y = 0; for (let j = -w; j <= w; j++) { x += S[i + j].x; y += S[i + j].y; } return { x: x / (2 * w + 1), y: y / (2 * w + 1) }; });
+  return S;
+}
+function driveTo(to, id, done) {
+  const path = MAP.route(me.stop, to, edgeOpen) || [me.stop, to]; me.done = done; me.to = id; const raw = path.length > 1 ? path : [me.stop, to]; if (plen(raw) < 12) { me.path = null; me.to = null; me.v = 0; return done && done(); }
+  const S = smoothPath(raw); S[0] = { x: me.x, y: me.y }; for (let i = 1; i < min(9, S.length - 1); i++) { const k = i / 9; S[i] = { x: lerp(me.x + (S[i].x - S[1].x), S[i].x, k), y: lerp(me.y + (S[i].y - S[1].y), S[i].y, k) }; }
+  me.path = S; me.d = 0; me.len = plen(S); me.stop = to; me.boat = null; CAM.follow = true; CAM.want = max(CAM.z, Z().go * .9); sfx.whoosh();
+}
+const drive = (id, done) => driveTo(PL(id).stop, id, done);
+const nearStop = (p, ok = () => true) => { let b = null, d = 1e9; for (const e of MAP.edges) if (ok(e)) e.pts.forEach((q, i) => { const k = hypot(q.x - p.x, q.y - p.y); if (k < d && !(e.gate && i > 22)) { d = k; b = { e, i, x: q.x, y: q.y, d: k }; } }); return b; };
+
+/* ---------- the other drivers ---------- */
+let TRAFFIC = [];
+function newTraffic() { const E = MAP.edges.filter(e => edgeOpen(e) && !e.gate), n = MAP.id === 'jungle' || MAP.id === 'beach' ? 2 : min(9, 3 + E.length / 7 | 0); TRAFFIC = Array.from({ length: n }, (_, i) => { const e = E[(i * 7 + 3) % E.length], f = i % 2; const q = lane(e.pts, 4 + i % 20, f); return { k: MAP.id === 'jungle' ? 'van' : ['sedan', 'van', 'sedan', 'bus', 'sedan', 'van'][i % 6], col: ['#5b86c9', '#f3e2c0', '#7cb857', '#f2ab2e', '#e58aa5', '#8a6db5', '#c8d6da', '#2c8780', '#d3553c'][i % 9], e, f, d: i * 30, v: 0, top: 120 + i * 11, x: q.x, y: q.y, a: q.a, roll: 0 }; }); }
+function stepCar(q, dt) {
+  const L = plen(q.e.pts), P = q.f ? q.e.pts : (q.e.rev ??= [...q.e.pts].reverse()), p = along(P, q.d), tx = p.x - sin(p.a) * LANE, ty = p.y + cos(p.a) * LANE, fx = q.x + cos(q.a) * 95, fy = q.y + sin(q.a) * 95;
+  const stop = hypot(me.x - fx, me.y - fy) < 85 || TRAFFIC.some(o => o !== q && hypot(o.x - fx, o.y - fy) < 62 && cos(o.a - q.a) > .2); q.v = lerp(q.v, stop ? 0 : q.top * (abs(sin(p.a - q.a)) > .35 ? .6 : 1), 1 - Math.exp(-dt * (stop ? 6 : 1.6)));
+  q.stuck = stop ? (q.stuck || 0) + dt : 0; if (q.stuck > 6) { q.v = q.top; }
+  q.d += q.v * dt; const k = 1 - Math.exp(-dt * 5), ox = q.x, oy = q.y; q.x = lerp(q.x, tx, k); q.y = lerp(q.y, ty, k); const m = hypot(q.x - ox, q.y - oy); q.roll += m; if (m > .15) q.a = turn(q.a, Math.atan2(q.y - oy, q.x - ox), 1 - Math.exp(-dt * 8));
+  if (q.d >= L - 34) { const at = q.f ? q.e.b : q.e.a, N = MAP.edges.filter(e => e !== q.e && !e.gate && edgeOpen(e) && (e.a === at || e.b === at)); if (!N.length) { q.f = 1 - q.f; q.d = 34; } else { q.e = pick(N); q.f = q.e.a === at ? 1 : 0; q.d = 34; } }
+}
+
+/* ---------- clouds over what is still hidden ---------- */
+let PUFF; const puff = () => { if (PUFF) return PUFF; PUFF = document.createElement('canvas'); PUFF.width = 360; PUFF.height = 260; const g = PUFF.getContext('2d'), B = [[90, 160, 70], [180, 110, 92], [270, 160, 72], [180, 175, 80]]; g.fillStyle = '#c4dbe8'; for (const [x, y, r] of B) { g.beginPath(); g.ellipse(x, y + 12, r, r * .8, 0, 0, TAU); g.fill(); } g.fillStyle = '#f4fafd'; for (const [x, y, r] of B) { g.beginPath(); g.ellipse(x, y, r * .97, r * .77, 0, 0, TAU); g.fill(); } g.fillStyle = '#fff'; for (const [x, y, r] of B) { g.beginPath(); g.ellipse(x - r * .15, y - r * .2, r * .62, r * .42, 0, 0, TAU); g.fill(); } return PUFF; };
+const LIFT = {}; /* neighbourhood being uncovered: seconds since */
+function drawClouds(t, dt, L, R, T, B) {
+  if (MAP.id !== 'city') return; const next = [...ORDER()].find(z => !OPEN.has(z)), im2 = puff();
+  for (const z of MAP.zones) {
+    let f = 0; if (OPEN.has(z.k)) { if (LIFT[z.k] == null) continue; LIFT[z.k] += dt; f = LIFT[z.k] / 2.6; if (f >= 1) { delete LIFT[z.k]; continue; } }
+    if (z.x1 < L - 300 || z.x0 > R + 300 || z.y1 < T - 300 || z.y0 > B + 300) continue;
+    const has = (dx, dy) => MAP.zones.some(q => OPEN.has(q.k) && LIFT[q.k] == null && abs((q.x0 + q.x1) / 2 - (z.x0 + z.x1) / 2 - dx * 3000) < 700 && abs((q.y0 + q.y1) / 2 - (z.y0 + z.y1) / 2 - dy * 1600) < 500);
+    const m = 150, x0 = z.x0 + (has(-1, 0) ? m : -60), x1 = z.x1 - (has(1, 0) ? m : -60), y0 = z.y0 + (has(0, -1) ? 70 : -60), y1 = z.y1 - (has(0, 1) ? 170 : -60); c.save(); c.globalAlpha = 1 - ease(f * 1.4); c.fillStyle = '#eef6fa'; c.fillRect(x0 + 90, y0 + 70, x1 - x0 - 180, y1 - y0 - 130); c.restore();
+    c.save(); c.globalAlpha = clamp(2 - f * 2.2); const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, nx = Math.ceil((x1 - x0) / 300), ny = Math.ceil((y1 - y0) / 225);
+    for (let pass = 0; pass < 2; pass++) for (let r = 0; r < ny; r++) for (let q = 0; q < nx; q++) { const edge = !r || !q || r === ny - 1 || q === nx - 1; if (pass ? edge || (q * 5 + r * 3) % 7 : !edge) continue; let x = x0 + (q + .5) * (x1 - x0) / nx + (r % 2 ? 50 : -50), y = y0 + (r + .5) * (y1 - y0) / ny; const s = (pass ? 1.25 : 1.12) + ((q * 7 + r * 5) % 5) * .08, w = 430 * s; x += sin(t * .4 + q * 1.7 + r) * 14 + (x - cx) * f * 1.6; y += cos(t * .35 + q + r * 2.1) * 9 + (y - cy) * f * 1.3; if (x + w < L || x - w > R || y + w < T || y - w > B) continue; c.drawImage(im2, x - w / 2, y - w * .36, w, w * .72); }
+    c.restore();
+    if (!f && z.k === next) { const Q = zoneIds([...ORDER()].filter(q => OPEN.has(q)).pop()).filter(hasCh), n = Q.filter(id => stars(id) > 0).length, k = clamp(.55 / CAM.z, 1, 2.6), px = clamp(cx, L + 170 * k, R - 170 * k), py = clamp(cy, T + 130 * k, B - 130 * k); if (px > x0 && px < x1 && py > y0 && py < y1) { c.save(); c.translate(px, py); c.scale(k, k); rr(-150, -52, 300, 104, 30); c.fillStyle = '#fffdf6'; c.fill(); c.lineWidth = 5; c.strokeStyle = INK; c.stroke(); label('حَيٌّ جَدِيدٌ يَنْتَظِرُنَا', 0, -20, 25, INK, null); Q.forEach((_, i) => { star((i - (Q.length - 1) / 2) * 46, 22, 18); c.fillStyle = i < n ? '#f6c02f' : '#e8dcc4'; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); }); c.restore(); } }
+  }
+}
+/* the next neighbourhood opens: look at it, let the clouds go */
+function reveal() { const before = new Set(OPEN); reckon(); const fresh = [...OPEN].filter(z => !before.has(z)); if (!fresh.length) return false; const z = LANDS.city.zones.find(q => q.k === fresh[0]); for (const k of fresh) LIFT[k] = -.7; CAM.follow = false; CAM.goal = { x: (z.x0 + z.x1) / 2, y: (z.y0 + z.y1) / 2 }; CAM.want = clamp(min(V.w / 3300, V.h / 1700), Z().lo, .8); newTraffic(); newLife(); return true; }
+
+/* ---------- pictures of the ground: only the ones near the view stay in memory ---------- */
+const TILES = new Map(); function tile(n) { TILES.delete(n); TILES.set(n, 1); const i = im(n); if (TILES.size > (SMALL ? 30 : 48)) { const o = TILES.keys().next().value; TILES.delete(o); dropPic(o); } return i; }
+const covered = (x, y) => MAP.id === 'city' && MAP.zones.some(z => !OPEN.has(z.k) && x > z.x0 + 200 && x + 600 < z.x1 - 200 && y > z.y0 + 200 && y + 550 < z.y1 - 200);
+let trainX = -900, ducks = [0, 1, 2, 3].map(i => ({ a: i * .35 })), clouds = Array.from({ length: 9 }, (_, i) => ({ x: i * 1100, y: 300 + (i * 1731) % 4500, s: 260 + (i % 3) * 90 }));
+/* ---------- depth: the camera hangs over the middle of the view, so tall things lean away from it; the sun stands on the left ---------- */
+const LEAN = { a: 0, b: 0, k: 0 };
+const leanX = x => clamp((x - CAM.x) * LEAN.a, -1.25, 1.25) * .15 * LEAN.k, leanY = y => 1 - clamp((y - CAM.y) * LEAN.b, -1.2, 1.2) * .1 * LEAN.k;
+function stand(x, y, fn, sway = 0) { c.save(); c.translate(x, y); c.transform(1, 0, -leanX(x) - sway, leanY(y), 0, 0); c.translate(-x, -y); fn(); c.restore(); }
+/* the shadow a picture throws on the ground: its own outline, laid down to the right */
+const SHADES = new Map();
+function shadeOf(n) { let q = SHADES.get(n); if (q) return q; const i = im(n); if (!i.width || SPARE < 1) return null; SPARE--; q = document.createElement('canvas'); q.width = Math.ceil(i.width / 3); q.height = Math.ceil(i.height / 3); const g = q.getContext('2d'); g.drawImage(i, 0, 0, q.width, q.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1c3216'; g.fillRect(0, 0, q.width, q.height); SHADES.set(n, q); return q; }
+/* the matrix of the map, so that hundreds of small pictures need one step each */
+const WM = { k: 1, e: 0, f: 0, off: false }, home2 = () => { if (WM.off) { c.setTransform(WM.k, 0, 0, WM.k, WM.e, WM.f); WM.off = false; } };
+function castShade(n, x, y, l, t, w, h) { const q = shadeOf(n); if (!q) return; const k = WM.k; c.setTransform(k, 0, -.5 * k, .24 * k, WM.e + k * x, WM.f + k * y); c.drawImage(q, l, t, w, h); WM.off = true; }
+function standPic(g, b, x, y, k, sway) { const z = WM.k; c.setTransform(z, 0, (-leanX(x) - sway) * z, leanY(y) * z, WM.e + z * x, WM.f + z * y); c.drawImage(g, b[1] * k, b[2] * k, b[3] * k, b[4] * k); WM.off = true; }
+/* small creatures of each land */
+const WALK = Array.from({ length: 7 }, (_, i) => ({ i, t: i * 3.7 }));
+function drawWorld(t, dt) {
+  c.setTransform(V.d, 0, 0, V.d, 0, 0); c.fillStyle = { city: '#a9cf78', jungle: '#86b85c', works: '#b9cf90', beach: '#f1ddb0' }[MAP.id]; c.fillRect(0, 0, V.w, V.h);
+  c.save(); c.translate(V.w / 2, V.h / 2); c.scale(CAM.z, CAM.z); c.translate(-CAM.x, -CAM.y); WM.k = CAM.z * V.d; WM.e = V.d * (V.w / 2 - CAM.x * CAM.z); WM.f = V.d * (V.h / 2 - CAM.y * CAM.z); WM.off = false; const now = performance.now();
+  const L = CAM.x - V.w / 2 / CAM.z, R = CAM.x + V.w / 2 / CAM.z, T = CAM.y - V.h / 2 / CAM.z, B = CAM.y + V.h / 2 / CAM.z, s = im('t_' + MAP.id), vis = (x, y, m) => x > L - m && x < R + m && y > T - m && y < B + m * 1.6;
+  /* the soft picture of the whole land shows only where a sharp piece is not there yet */
+  let whole = CAM.z * V.d <= .42; const TL = []; if (!whole) for (let r = max(0, floor(T / 550)); r <= min(MAP.rows - 1, floor(B / 550)); r++) for (let q = max(0, floor(L / 600)); q <= min(MAP.cols - 1, floor(R / 600)); q++) { if (covered(q * 600, r * 550)) continue; const g = tile(`t_${MAP.id}_${r}_${q}`), f = g.width ? min(1, (now - g.at) / 260) : 0; if (f < 1) whole = true; if (f > 0) TL.push([g, q * 600, r * 550, f]); }
+  if (s.width && (whole || L < 0 || T < 0 || R > MAP.W || B > MAP.H)) c.drawImage(s, 0, 0, MAP.cols * 600, MAP.rows * 550); for (const [g, x, y, f] of TL) { c.globalAlpha = f; c.drawImage(g, x, y, 600.6, 550.6); } c.globalAlpha = 1;
+  /* water */
+  const lk = MAP.lake; if (vis(lk.x, lk.y, 400)) {
+    for (let i = 0; i < 9; i++) { const a = i * 2.4 + 1, x = lk.x + cos(a) * lk.rx * .7 * ((i % 3 + 1) / 3), y = lk.y + sin(a) * lk.ry * .65 * ((i % 4 + 1) / 4), k = sin(t * 1.6 + i * 2); if (k > .2) { c.strokeStyle = `rgba(255,255,255,${k * .7})`; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x + 12, y); c.stroke(); } }
+    if (MAP.id !== 'jungle') ducks.forEach((d, i) => { const a = t * .12 - d.a, x = lk.x + cos(a) * lk.rx * .6, y = lk.y - 10 + sin(a) * lk.ry * .5; spr(i ? 'p_ducky' : 'p_duck', x, y + sin(t * 3 + i) * 2, i ? 34 : 62, { flip: sin(a) > 0, ay: .9 }); });
+  }
+  if (MAP.sea) { const y = MAP.sea; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const f = ((t * .12 + i / 3) % 1); c.beginPath(); for (let x = L - 60; x <= R + 60; x += 40) { const w = y + 120 - f * 128 + sin(x / 230) * 26 + sin(x / 97 + t * .5) * 9; x <= L - 60 ? c.moveTo(x, w) : c.lineTo(x, w); } c.strokeStyle = `rgba(255,255,255,${sin(f * PI) * .75})`; c.lineWidth = 9; c.stroke(); } drawFinds(t); }
+  moreUnder(vis, t, dt); const list = [], near = CAM.z * V.d > .42 && CAM.z > .26, land = SCENERY[MAP.id];
+  LEAN.a = 2 * CAM.z / V.w; LEAN.b = 2 * CAM.z / V.h; LEAN.k = ease(clamp((CAM.z - .26) / .2));
+  const seen2 = []; if (near) { const A = land.at; let a = 0, b = A.length; while (a < b) { const m = (a + b) >> 1; if (A[m][1] < T - 20) a = m + 1; else b = m; } for (; a < A.length; a++) { const q = A[a]; if (q[1] > B + 170) break; if (q[0] > L - 130 && q[0] < R + 130) seen2.push(q); } }
+  c.save(); c.globalAlpha = G.sky === 'night' ? .12 : G.sky === 'day' ? .3 : .22;
+  for (const [x, y, i, k] of seen2) { const b = land.kinds[i]; if (b[4] < 60 || b[0] === 'n_lamp' && CAM.z < .5) continue; castShade(b[0], x, y, b[1] * k, b[2] * k, b[3] * k, b[4] * k); }
+  for (const p of Object.values(MAP.place)) if (!p.gate && vis(p.x, p.y, p.w) && placeOpen(p)) { const n = bpic(pid(p.k)), i = im(n); if (i.width) { const h = p.w * i.height / i.width; castShade(n, p.x, p.y + 4, -p.w / 2, 18 - h, p.w, h); } }
+  c.restore(); WM.off = false;
+  seen2.forEach(([x, y, i, k]) => { const b = land.kinds[i], g = im(b[0]); if (!g.width) return; const tall = b[4] > 130 && b[4] < 160; list.push([y, null, g, b, x, k, (tall && !CALM ? sin(t * 1.3 + x * .013 + y * .007) * .014 : 0) + shake(x, y)]); });
+  for (const p of Object.values(MAP.place)) if (vis(p.x, p.y - p.w * .4, p.w) && (placeOpen(p) || p.gate)) list.push([p.y, () => stand(p.x, p.y + 10, () => building(p, t))]);
+  /* what the child's charity built */
+  if (MAP.id === 'city') for (const [id, x, y, n, h] of GIFTS()) if (Me.built(id) && vis(x, y, 200)) list.push([y, () => { shadow(x, y, h * .3, h * .07); stand(x, y, () => { spr(n, x, y, 0, { h, ay: 1 }); pinHeart(x, y - h - 12 - abs(sin(t * 2 + x)) * 5, 13, '#e2566a'); }); }]);
+  for (const q of TRAFFIC) { stepCar(q, dt); if (vis(q.x, q.y, 140)) list.push([q.y + 20, () => CAM.z < .6 ? drawFar(q.k, q.col, q.x, q.y - (q.hop ? abs(sin(q.hop * 9)) * 14 * q.hop : 0), q.a) : drawRide(q.k, q.col, q.x, q.y, q.a, { roll: q.roll, bob: q.hop ? abs(sin(q.hop * 9)) * 14 * q.hop : 0 })]); if (q.hop) q.hop = max(0, q.hop - dt); }
+  list.push([me.y + 21, () => drawMe(t)]);
+  if (MAP.railY) { trainX += dt * 230; if (trainX > MAP.W + 1700) trainX = -1600 - rnd(0, 1500); if (vis(clamp(trainX - 500, L, R), MAP.railY, 900) && trainX > L - 300 && trainX - 1200 < R) list.push([MAP.railY + 10, () => { const q = (x, n, w, o) => spr(n, x, MAP.rail(x) + 16, w, { ay: .95, ...o }); [['#d3553c'], ['#f2ab2e'], ['#5b86c9'], ['#8a6db5']].forEach(([col], i) => q(trainX - 236 - i * 212, 'v_wagon', 214, { c: col })); q(trainX, 'v_loco', 250); if (!CALM) for (let i = 0; i < 5; i++) { const f = (t * .7 + i / 5) % 1; ell(trainX + 60 - f * 190, MAP.rail(trainX) - 128 - f * 80, 12 + f * 30, 10 + f * 24); c.fillStyle = `rgba(255,255,255,${.7 * (1 - f)})`; c.fill(); } }]); }
+  lifeList(list, vis, t); list.sort((a, b) => a[0] - b[0]); for (const q of list) { if (q[1]) { home2(); q[1](); } else standPic(q[2], q[3], q[4], q[0], q[5], q[6]); } home2(); lifeOver(vis, t); moreOver(vis, t, dt);
+  for (const p of dust) { p.t += dt; const f = p.t / .7; if (f >= 1) continue; ell(p.x, p.y - f * 14, 6 + f * 16, 4 + f * 11); c.fillStyle = `rgba(${MAP.id === 'works' || MAP.id === 'city' ? '235,235,232' : '222,190,140'},${.55 * (1 - f)})`; c.fill(); } dust = dust.filter(p => p.t < .7);
+  drawRoute(t);
+  if (!CALM && G.sky === 'day') for (const q of clouds) { q.x += dt * 16; if (q.x > MAP.W + 500) q.x = -500; if (!vis(q.x, q.y, 500)) continue; c.fillStyle = 'rgba(40,70,40,.07)'; ell(q.x, q.y, q.s, q.s * .36); c.fill(); ell(q.x + q.s * .5, q.y + 40, q.s * .7, q.s * .3); c.fill(); }
+  if (G.sky !== 'day') {
+    const n = G.sky === 'night'; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = n ? '#4a57a0' : '#ffc79a'; c.fillRect(L, T, R - L, B - T); c.restore();
+    c.save(); c.globalAlpha = n ? 1 : .55; for (const p of Object.values(MAP.place)) if (!p.gate && vis(p.x, p.y, p.w) && placeOpen(p)) { const i = im(bpic(pid(p.k)) + '_l', 1); if (i.width) { const h = p.w * i.height / i.width; stand(p.x, p.y + 10, () => c.drawImage(i, p.x - p.w / 2, p.y - h + 22, p.w, h)); } }
+    c.globalCompositeOperation = 'lighter'; const g = halo(); for (const [x0, y, r] of LAND_LIGHTS[MAP.id]) if (vis(x0, y, 90)) { const q = r * 1.7, x = x0 + leanX(x0) * (r > 40 ? 72 : 28); c.globalAlpha = (n ? .62 : .3); c.drawImage(g, x - q, y - q, q * 2, q * 2); }
+    if (n) for (const q of [me, ...TRAFFIC]) if (vis(q.x, q.y, 200) && !me.boat) { const x = q.x + cos(q.a) * 125, y = q.y + sin(q.a) * 85; c.globalAlpha = .55; c.drawImage(g, x - 95, y - 65, 190, 130); } c.globalAlpha = n ? .5 : .2; c.drawImage(g, me.x - 130, me.y - 110, 260, 220); c.restore();
+  }
+  drawClouds(t, dt, L, R, T, B); const nx = goal()?.k;
+  for (const p of Object.values(MAP.place)) if ((placeOpen(p) || p.gate) && vis(p.x, p.y - 200, 300)) marker({ ...p, x: p.x + leanX(p.x) * p.w * .8, foot: p.x }, t, pid(p.k) === nx); for (const q of HAIL) drawHail(...q); HAIL = []; c.restore();
+}
+let HAIL = []; let dust = []; let HALO; const halo = () => { if (HALO) return HALO; HALO = document.createElement('canvas'); HALO.width = HALO.height = 128; const g = HALO.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,214,120,.95)'); r.addColorStop(.35, 'rgba(255,170,60,.4)'); r.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return HALO; };
+const GIFTS = () => { const h = PL('home'), l = MAP.place.library, p = MAP.place.park, m = MAP.place.mosque; return [['bird', h.x + 330, h.y + 14, 'f_bird', 130], ['tree', p.x + 300, p.y + 8, 'f_tree', 250], ['books', l.x + 285, l.y + 14, 'f_books', 130], ['water', m.x - 390, m.y + 16, 'f_fount', 150]]; };
+function drawMe(t) {
+  const b = me.boat; if (b) { drawRide('boat', G.paint.boat || '#2c8780', b.x, b.y + sin(t * 2) * 3, b.a, { kid: true, t: b.go ? t : 0, lean: sin(t * 1.7) * .3 }); const s = me; drawRide(G.ride, G.paint[G.ride] || G.car, s.x, s.y, s.a, { roll: s.roll }); return; }
+  if (!me.path) { c.save(); c.globalAlpha = .5 + .3 * sin(t * 3); ell(me.x, me.y + 2, 88, 50); c.fillStyle = '#ffe08a'; c.fill(); c.restore(); }
+  const run = me.v > 20, r = me.jump ? abs(sin(me.jump * 9)) * 16 * me.jump : 0; if (me.jump) me.jump = max(0, me.jump - .03);
+  drawRide(G.ride, G.paint[G.ride] || G.car, me.x, me.y, me.a, { roll: me.roll, st: me.st, pit: me.pit, lean: me.lean, kid: true, bob: r + (run ? abs(sin(me.roll * .045)) * 1.6 : abs(sin(t * 5)) * .7), t });
+  if (load()) spr(load(), me.x + 6, me.y - 116 - abs(sin(t * 3)) * 6, 0, { h: 58 });
+}
+const jig = {};
+function building(p, t) {
+  const id = pid(p.k), n = bpic(id), i = im(n); if (!i.width) return; const j = jig[id] ? max(0, jig[id] - .035) : 0; jig[id] = j; const k = sin(j * 9) * j * .07;
+  if (p.gate) { const w = p.w * 1.25; spr(n, p.x, p.y + 66, w, { ay: 1, sx: 1 - k, sy: 1 + k }); if (!placeOpen(p)) { c.save(); c.translate(p.x, p.y + 52); for (const y of [-34, -4]) { rr(-w * .42, y, w * .84, 20, 6); c.fillStyle = '#fff6e2'; c.fill(); c.save(); c.clip(); c.fillStyle = '#d3553c'; for (let x = -w; x < w; x += 44) { c.beginPath(); c.moveTo(x, y + 20); c.lineTo(x + 20, y); c.lineTo(x + 40, y); c.lineTo(x + 20, y + 20); c.fill(); } c.restore(); c.lineWidth = 3.4; c.strokeStyle = INK; c.stroke(); } c.restore(); } return; }
+  spr(n, p.x, p.y + 22, p.w, { ay: 1, sx: 1 - k, sy: 1 + k, c: bcol(id) });
+  const q = BYPLACE[id]; if (q) { const h = 104, x = p.x - p.w * .5 + 6, y = p.y + 40; c.save(); if (q.bust) { ell(x, y - 44, 44, 44); c.fillStyle = '#fff3d6'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#6b412a'; c.stroke(); c.save(); ell(x, y - 44, 41, 41); c.clip(); spr(q.who, x, y + 2, 0, { h: 88, ay: 1 }); c.restore(); const f = wave(id, p, t); if (f >= 0) HAIL.push([x, y - 106, f]); } else { shadow(x, y, 34, 9); const f = wave(id, p, t), up = f >= 0 && !CALM; spr(q.who, x, y - abs(sin(t * (up ? 7 : 2.2) + p.x)) * (up ? 20 : 5), 0, { h, ay: 1, rot: up ? sin(f * 13) * .07 : 0 }); if (f >= 0) HAIL.push([x, y - h - 18, f]); } c.restore(); }
+}
+/* three stars over each place; the next place to go has a big arrow and a ring of light */
+function marker(p, t, next) {
+  const id = pid(p.k), q = BYPLACE[id], i = im(bpic(id)), h = i.width ? p.w * i.height / i.width : 300, k = clamp(.62 / CAM.z, 1, 2.3), b = abs(sin(t * 2.4 + p.x * .01)) * 10, y = p.y + 14 - h * .94 - b * k * (next ? 1.6 : .4);
+  const g = goal(), want = GIFT?.from === id && !ERR.now ? GIFT.k : next && g.t === 'give' ? load() || GIFTBOX.k : null; if (want) { if (next) ringAt(p, t); const s = GIFT?.from === id ? 1 + abs(sin(t * 4)) * .12 : 1; spr('p_bubble', p.x, y + 8, 128 * k * s, { ay: 1 }); spr(want, p.x, y - 66 * k * s, 0, { h: 62 * k * s }); return; }
+  if (p.gate) return; if (id === 'home' && !next) { pinHeart(p.x, y - 6, 24 * k, '#e2566a'); return; } if (!q && !next) return; const n = stars(id);
+  if (next) { ringAt(p, t); c.save(); c.translate(p.x, y - 40 * k); c.scale(k * 1.15, k * 1.15); c.beginPath(); c.moveTo(0, 14); c.lineTo(-34, -20); c.lineTo(-14, -20); c.lineTo(-14, -62); c.lineTo(14, -62); c.lineTo(14, -20); c.lineTo(34, -20); c.closePath(); c.fillStyle = '#ffd34a'; c.fill(); c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = '#6b412a'; c.stroke(); c.restore(); }
+  if (!q) return; const w = k * .9; c.drawImage(starRow(n), p.x - 62 * w, y - 4 - 30 * w, 124 * w, 54 * w);
+}
+const ROWS = []; function starRow(n) { if (ROWS[n]) return ROWS[n]; const e = ROWS[n] = document.createElement('canvas'); e.width = 372; e.height = 162; swap(e, g => { g.scale(3, 3); g.translate(62, 30); for (let j = 0; j < 3; j++) { star((j - 1) * 36, j === 1 ? -5 : 0, 18, 0); c.fillStyle = j < n ? '#f6c02f' : '#fff3da'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#6b412a'; c.lineJoin = 'round'; c.stroke(); } }); return e; }
+const ringAt = (p, t) => { c.save(); c.globalAlpha = .4 + .3 * sin(t * 4); c.lineWidth = 12; c.strokeStyle = '#ffd34a'; ell(p.foot ?? p.x, p.stop.y + 6, 120 + sin(t * 4) * 10, 44 + sin(t * 4) * 5); c.stroke(); c.restore(); };
+function pinHeart(x, y, r, f, st = 1) { c.beginPath(); c.moveTo(x, y + r * .95); c.bezierCurveTo(x - r * 1.6, y - r * .1, x - r * .75, y - r * 1.2, x, y - r * .35); c.bezierCurveTo(x + r * .75, y - r * 1.2, x + r * 1.6, y - r * .1, x, y + r * .95); c.fillStyle = f; c.fill(); if (st) { c.lineWidth = r * .2; c.strokeStyle = '#fff6e1'; c.stroke(); } }
+function drawRoute(t) { if (!me.path) return; c.save(); c.strokeStyle = 'rgba(255,214,90,.95)'; c.lineWidth = 11; c.lineCap = 'round'; c.setLineDash([4, 30]); c.lineDashOffset = -t * 60; c.beginPath(); const P = me.path, n = P.length - 1, i0 = reach(sums(P), me.d + 70); c.lineDashOffset += me.d % 34; c.moveTo(P[min(n, i0)].x, P[min(n, i0)].y); for (let i = i0 + 3; i < n; i += 3) c.lineTo(P[i].x, P[i].y); c.lineTo(P[n].x, P[n].y); c.stroke(); const e = me.path[me.path.length - 1]; if (!me.to) { c.setLineDash([]); ell(e.x, e.y, 26 + sin(t * 6) * 4, 17 + sin(t * 6) * 3); c.lineWidth = 7; c.stroke(); } c.restore(); }
+
+/* ---------- treasures on the sand ---------- */
+let FIND = [];
+/* what the sea brings: name, price at the buyer's, how often */
+const SEA = { shell1: ['صَدَفَةٌ', 3, 30], shell2: ['قَوْقَعَةٌ', 4, 24], starfish: ['نَجْمَةُ بَحْرٍ', 5, 18], glass: ['زُجَاجَةٌ مَصْقُولَةٌ', 6, 12], amber: ['كَهْرَمَانٌ', 25, 4], pearl: ['لُؤْلُؤَةٌ', 40, 3], ring: ['خَاتَمٌ ضَائِعٌ', 0, 5] };
+function newFinds() { FIND = []; if (!MAP.sea) return; const day = new Date().toDateString(); if (G.sand?.day !== day) G.sand = { day, left: 9 }; for (let i = 0; i < min(5, G.sand.left); i++) { let r = random() * 96, k; for (k in SEA) { r -= SEA[k][2]; if (r <= 0) break; } FIND.push({ k, x: 200 + i * 700 + rnd(-90, 90), y: MAP.sea - 45 - rnd(0, 90), t: rnd(0, 6) }); } }
+function drawFinds(t) { for (const f of FIND) { shadow(f.x, f.y + 13, 26, 8, .3); ell(f.x, f.y + 8, 30, 12); c.fillStyle = '#d9bd84'; c.fill(); const k = (t * .7 + f.t) % 1.6; spr('p_' + f.k, f.x, f.y - 3, 0, { h: 34 }); if (k < 1) { c.save(); c.globalAlpha = sin(k * PI); c.fillStyle = '#fff'; c.translate(f.x + 13, f.y - 18); c.rotate(k); c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = i % 2 ? 4 : 17; c.lineTo(cos(a) * r, sin(a) * r); } c.closePath(); c.fill(); c.restore(); } } }
+
+/* ---------- moving around ---------- */
+const fing = new Map(); let pan = null, vel = { x: 0, y: 0 };
+const W_IN = {
+  down(e) { fing.set(e.pointerId, { x: e.clientX, y: e.clientY }); vel = { x: 0, y: 0 }; if (fing.size === 1) pan = { x: e.clientX, y: e.clientY, far: 0 }; else { CAM.follow = false; const [a, b] = [...fing.values()]; pan = { two: hypot(a.x - b.x, a.y - b.y), z: CAM.z, far: 99 }; } },
+  move(e) { if (!fing.has(e.pointerId) || !pan) return; const f = fing.get(e.pointerId), dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; if (fing.size > 1) { const [a, b] = [...fing.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(mx, my, pan.z * hypot(a.x - b.x, a.y - b.y) / (pan.two || 1)); CAM.x -= dx / 2 / CAM.z; CAM.y -= dy / 2 / CAM.z; } else { pan.far = max(pan.far, hypot(e.clientX - pan.x, e.clientY - pan.y)); if (pan.far > 9) { CAM.follow = false; CAM.goal = null; CAM.x -= dx / CAM.z; CAM.y -= dy / CAM.z; vel = { x: -dx / CAM.z * 60, y: -dy / CAM.z * 60 }; } } clampCam(); },
+  up(e) { const p = pan; fing.delete(e.pointerId); if (!fing.size) { if (p && p.far <= 9 && !skyTap(e)) tapMap(toMap(e)); pan = null; } else pan = { x: e.clientX, y: e.clientY, far: 99 }; }
+};
+function zoomAt(px, py, z) { const x = (px - V.w / 2) / CAM.z + CAM.x, y = (py - V.h / 2) / CAM.z + CAM.y; CAM.want = null; CAM.z = z; const q = Z(); CAM.z = clamp(CAM.z, q.lo, q.hi); CAM.x = x - (px - V.w / 2) / CAM.z; CAM.y = y - (py - V.h / 2) / CAM.z; clampCam(); }
+const inLake = p => MAP.sea ? p.y > MAP.sea + 60 : ((p.x - MAP.lake.x) / (MAP.lake.rx * .82)) ** 2 + ((p.y - MAP.lake.y) / (MAP.lake.ry * .8)) ** 2 < 1;
+function tapMap(p) {
+  const hidden = MAP.id === 'city' && MAP.zones.find(z => p.x >= z.x0 && p.x < z.x1 && p.y > z.y0 && p.y <= z.y1 && !OPEN.has(z.k)), rd = nearStop(p, edgeOpen);
+  let best = null, bd = 1e9; if (!hidden) for (const q of Object.values(MAP.place)) { const h = q.w * ratio(bpic(pid(q.k))); if (p.x > q.x - q.w * .56 && p.x < q.x + q.w * .56 && p.y > q.y - h - 60 && p.y < q.y + 36) { const d = hypot(p.x - q.x, p.y - q.y + h / 2); if (d < bd) { bd = d; best = q; } } }
+  if (!hidden && (lifeTap(p) || moreTap(p))) return;
+  if (best) { const id = pid(best.k); jig[id] = 1; sfx.pop(); if (!placeOpen(best)) { line(U.gateShut); speak(U.gateShut); return; } return visit(id); }
+  if (hypot(p.x - me.x, p.y - me.y + 24) < 62 && !me.path) { me.jump = 1; horn(1.12); return; }
+  if (!hidden && rd && rd.d < MAP.RW * .72) { mapBurst(rd, '#ffe08a', 'star'); G.at = null; if (me.path) me.stop = nearStop(me, edgeOpen); return driveTo(rd, null, null); }
+  if (hidden) { sfx.no(); if (rd) { if (me.path) me.stop = nearStop(me, edgeOpen); driveTo(rd, null, () => { line(U.cloudy); speak(U.cloudy); }); } return; }
+  const f = FIND.find(f => hypot(f.x - p.x, f.y - p.y) < 60); if (f) return pickFind(f);
+  if (MAP.railY && abs(p.y - MAP.rail(p.x)) < 90 && p.x < trainX + 160 && p.x > trainX - 1000) return sfx.ding();
+  if (inLake(p)) { if (G.rides.includes('boat')) { if (!me.boat) me.boat = MAP.sea ? { x: clamp(p.x, 200, MAP.W - 200), y: MAP.sea + 90, a: .4 } : { x: MAP.lake.x, y: MAP.lake.y, a: .4 }; me.boat.go = p; CAM.follow = true; sfx.splash(); return; } sfx.splash(); mapBurst(p, '#bfe8f4', 'drop'); return; }
+  if (treeTap(p)) return; mapBurst(p, '#fff3b0', 'star'); sfx.pop();
+}
+let mparts = []; const mapBurst = (p, col, k) => { for (let i = 0; i < 9; i++) mparts.push({ x: p.x, y: p.y, vx: rnd(-160, 160), vy: rnd(-260, -60), t: 0, col, k }); };
+/* the drive itself: gather speed, slow for corners, brake before the stop, lean into the turn */
+function stepMe(dt) {
+  const top = (RIDES[G.ride]?.v || 560) * clamp(me.len / 2600, 1, 1.9), left = me.len - me.d, look = along(me.path, me.d + 60 + me.v * .28), bend = abs(Math.atan2(sin(look.a - me.a), cos(look.a - me.a))), want = min(top * (1 - clamp(bend / 1.5) * .62), sqrtv(left) + 26), old = me.v; me.v += clamp(want - me.v, -1500 * dt, 620 * dt); me.d += me.v * dt; me.roll += me.v * dt;
+  const p = along(me.path, me.d), a0 = me.a; me.x = p.x; me.y = p.y; me.a = turn(me.a, p.a, 1 - Math.exp(-dt * 13)); const w = Math.atan2(sin(me.a - a0), cos(me.a - a0)) / max(dt, .001); me.lean = lerp(me.lean, clamp(w * me.v / 2400, -.42, .42), 1 - Math.exp(-dt * 9)); me.st = lerp(me.st, clamp(w * .32, -.6, .6), 1 - Math.exp(-dt * 10)); me.pit = lerp(me.pit, clamp((me.v - old) / max(dt, .001) / 9000, -.09, .07), 1 - Math.exp(-dt * 7));
+  if (me.v > 120 && random() < dt * 14) dust.push({ x: me.x - cos(me.a) * 58, y: me.y - sin(me.a) * 40, t: 0 });
+  if (me.d >= me.len - 2.5) { me.path = null; me.v = 0; const k = me.to, f = me.done; me.to = null; if (k) G.at = k; save(); me.done = null; f && f(); }
+}
+const sqrtv = d => Math.sqrt(max(0, d) * 2 * 640);
+function stepWorld(t, dt) {
+  if (me.path) stepMe(dt); else { const k = Math.exp(-dt * 6); me.lean *= k; me.st *= k; me.pit *= k; }
+  stepMurmur(); const b = me.boat; if (b?.go) { const g = b.go, d = hypot(g.x - b.x, g.y - b.y); if (d < 14) b.go = null; else { b.a = turn(b.a, Math.atan2(g.y - b.y, g.x - b.x), 1 - Math.exp(-dt * 2.6)); const v = min(230, d * 1.6 + 30) * clamp(cos(b.a - Math.atan2(g.y - b.y, g.x - b.x)) * 1.2, .15, 1); b.x += cos(b.a) * v * dt; b.y += sin(b.a) * v * dt; if (!inLake(b)) { b.x = lerp(b.x, g.x, dt * 2); b.y = lerp(b.y, g.y, dt * 2); } } }
+  if (CAM.follow) { const k = 1 - Math.exp(-dt * 4.5), f = b || me, ah = b ? 0 : min(160, me.v * .25); CAM.x = lerp(CAM.x, f.x + cos(me.a) * ah, k); CAM.y = lerp(CAM.y, f.y - 90 / max(.6, CAM.z) + sin(me.a) * ah, k); }
+  if (CAM.want) { CAM.z = lerp(CAM.z, CAM.want, 1 - Math.exp(-dt * 4)); if (abs(CAM.z - CAM.want) < .003) CAM.want = null; }
+  if (CAM.goal) { const k = 1 - Math.exp(-dt * 5); CAM.x = lerp(CAM.x, CAM.goal.x, k); CAM.y = lerp(CAM.y, CAM.goal.y, k); if (hypot(CAM.x - CAM.goal.x, CAM.y - CAM.goal.y) < 4) CAM.goal = null; }
+  if (!pan && !CAM.follow) { CAM.x += vel.x * dt; CAM.y += vel.y * dt; const k = Math.exp(-dt * 5); vel.x *= k; vel.y *= k; }
+  clampCam(); lookAhead(t); drawWorld(t, dt);
+  c.save(); c.translate(V.w / 2, V.h / 2); c.scale(CAM.z, CAM.z); c.translate(-CAM.x, -CAM.y); for (const p of mparts) { p.t += dt; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = clamp(1.4 - p.t * 2); c.fillStyle = p.col; if (p.k === 'star') star(p.x, p.y, 11, p.t * 4); else ell(p.x, p.y, 5, 9); c.fill(); } mparts = mparts.filter(p => p.t < .7); c.restore(); lifeSky(t, dt); moreSky(t, dt);
+}
+/* ground and houses farther along the way are fetched before they come into view */
+let aheadT = 0; function lookAhead(t) {
+  if (t - aheadT < .3 && t >= aheadT) return; aheadT = t; const L = []; if (me.path) for (const d of [700, 1300]) L.push(along(me.path, min(me.len, me.d + d))); else if (hypot(vel.x, vel.y) > 200) L.push({ x: CAM.x + vel.x * .5, y: CAM.y + vel.y * .5 }); const w = V.w / 2 / CAM.z, h = V.h / 2 / CAM.z;
+  for (const p of L) { if (CAM.z * V.d > .42) for (let r = max(0, floor((p.y - h) / 550)); r <= min(MAP.rows - 1, floor((p.y + h) / 550)); r++) for (let q = max(0, floor((p.x - w) / 600)); q <= min(MAP.cols - 1, floor((p.x + w) / 600)); q++) if (!covered(q * 600, r * 550)) tile(`t_${MAP.id}_${r}_${q}`); for (const s of Object.values(MAP.place)) if (abs(s.x - p.x) < w + 300 && abs(s.y - p.y) < h + 400) { const id = pid(s.k), n = bpic(id); im(n); if (bcol(id)) im(n + '_t'); if (G.sky !== 'day' && !s.gate) im(n + '_l'); if (BYPLACE[id]) im(BYPLACE[id].who); } }
+}
+/* change to another land */
+function enterLand(id, at) { MAP = LANDS[id]; G.land = id; G.at = at; me.boat = null; me.path = null; reckon(); putMe(at); newTraffic(); newFinds(); trainX = -900; CAM.x = me.x; CAM.y = me.y - 90; CAM.z = Z().go; CAM.goal = CAM.want = null; if (Me.st) stamp(id); save(); }
+
+/* where to look when the whole map is asked for: over the streets that are open, not over the clouds */
+const middle = () => { const L = MAP.id === 'city' ? MAP.zones.filter(z => OPEN.has(z.k)) : [], av = f => L.reduce((t, z) => t + f(z), 0) / L.length; return L.length ? { x: av(z => (z.x0 + z.x1) / 2), y: av(z => (z.y0 + z.y1) / 2) } : { x: MAP.W / 2, y: MAP.H / 2 }; };

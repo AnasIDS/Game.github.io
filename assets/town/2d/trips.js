@@ -1,0 +1,80 @@
+/* Leaving the street: the garage, the train to the seaside and its shops, stories and the kitchens inside the city. */
+'use strict';
+/* ---------- the garage ---------- */
+let rideTurn = 0, rideT = 0;
+const FEEL = { boy: ['bicycle', 'sport', 'motor', 'jeep', 'quad', 'tractor', 'scooter', 'boat', 'car'], girl: ['scooter', 'bicycle', 'car', 'jeep', 'motor', 'quad', 'sport', 'boat', 'tractor'] };
+const ridePaint = k => G.paint[k] || (k === 'car' ? G.car : RIDES[k].col || '#2c8780');
+function garage(sel, hello) {
+  const beach = MAP.id === 'beach', L = Object.keys(RIDES).filter(k => !RIDES[k].npc).filter(k => beach ? RIDES[k].rare : !RIDES[k].rare).sort((a, b) => FEEL[G.gender].indexOf(a) - FEEL[G.gender].indexOf(b)); for (const k of G.rides) if (!L.includes(k)) L.push(k); sel = sel || (beach ? L[0] : G.ride); const r = RIDES[sel], has = G.rides.includes(sel);
+  sheet(`<h2>${PLACE_NAMES[beach ? 'kites' : 'garage']}</h2><div class="gar"><div class="stand"><canvas id="rideCv" width="640" height="440"></canvas><b>${r.name}</b><div class="cols">${COLORS.map(q => `<button data-paint="${q}" data-k="${sel}" style="--c:${q}" aria-label="لَوْنٌ" aria-pressed="${ridePaint(sel) === q}"></button>`).join('')}</div>${r.water ? (has ? '<p class="small">نُقْرَةٌ عَلَى الْمَاءِ فِي الْبُحَيْرَةِ تُحَرِّكُ الْقَارِبَ</p>' : `<button class="btn" data-ridebuy="${sel}">أَشْتَرِي ${Me.coin(1, 26)} ${ar(r.price)}</button>`) : has ? (G.ride === sel ? `<button class="btn" disabled>مَرْكَبَتِي الْآنَ</button>` : `<button class="btn" data-rideuse="${sel}">أَرْكَبُ</button>`) : `<button class="btn" data-ridebuy="${sel}">أَشْتَرِي ${Me.coin(1, 26)} ${ar(r.price)}</button>`}</div>
+    <div class="dir rides">${L.map(k => `<button data-ride="${k}" aria-pressed="${k === sel}"><canvas data-rk="${k}" width="220" height="150"></canvas><b>${RIDES[k].name}</b><em>${G.rides.includes(k) ? svg('i-check') : svg('i-coin') + ar(RIDES[k].price)}</em></button>`).join('')}</div></div>`, 'wide');
+  document.querySelectorAll('[data-rk]').forEach(e => { const k = e.dataset.rk; swap(e, () => { c.save(); c.translate(110, 104); c.scale(.95, .95); drawRide(k, ridePaint(k), 0, 0, .55, {}); c.restore(); }); }); showRide = sel; if (hello) { speak(U.garageHello); line(U.garageHello); }
+}
+const rideShot = k => ridePic(k, ridePaint(k), .55).toDataURL();
+let showRide = null; function stepGarage(dt) { const e = $('#rideCv'); if (!e) return; rideT += dt; const s = min(1, V.d); swap(e, g => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 640, 440); g.fillStyle = '#e6cf9f'; g.beginPath(); g.ellipse(320, 300, 270, 96, 0, 0, TAU); g.fill(); g.fillStyle = '#f7e8c4'; g.beginPath(); g.ellipse(320, 290, 262, 90, 0, 0, TAU); g.fill(); g.translate(320, 285); g.scale(2.7, 2.7); drawRide(showRide, ridePaint(showRide), 0, 0, rideT * .7, { roll: 0, kid: true, t: rideT }); }); }
+
+/* ---------- a page of the site opened inside the city: the restaurant, the bakery, stories, jigsaws ---------- */
+let FRAME = null; const STORY_PAGE = window.STORY_FILE || 'index.html';
+/* every door is the same door: the picture closes on the building, its name waits, and the inside opens */
+const through = (f, o = {}) => { sfx.whoosh(); Guide.wipe(f, o); };
+const doorOf = k => ({ label: PLACE_NAMES[k], pic: src(bpic(k)), at: mode === 'map' && PL(k) ? (p => ({ x: clamp(p.x, 0, V.w), y: clamp(p.y + 40, 0, V.h) }))(screenOf(k)()) : null });
+let inside = null; /* told when the page inside is painted */
+function openFrame(url, k) {
+  if (FRAME) return; closeSheet(); hush(); S.ctx?.suspend(); saveNow(); const s = step(); if (/cooking/.test(url) && MAP.id === 'city') { const nx = G.trip.s[G.trip.at + 1]; if ((s.t === 'cook' || s.t === 'bake') && nx?.t === 'give') url += '&give=1'; }
+  through(() => { const f = FRAME = document.createElement('div'); f.id = 'inside'; f.innerHTML = `<iframe title="${PLACE_NAMES[k]}" name="${url.slice(url.indexOf('?')).replace(/&/g, '&amp;')}" src="${url}" allow="autoplay; fullscreen"></iframe>`; document.body.append(f); return new Promise(r => { inside = r; setTimeout(r, 7000); }); }, doorOf(k));
+}
+function closeFrame() { if (!FRAME) return; through(() => { FRAME?.remove(); FRAME = null; Me.reload(); S.ctx?.resume(); toMapMode(); }, { label: 'حَيُّ الْخَيْرِ', pic: rideShot(G.ride) }); }
+addEventListener('message', e => {
+  if (!FRAME || e.source !== FRAME.firstChild.contentWindow || typeof e.data !== 'string') return; const [a, b, x] = e.data.split(':'); if (a !== 'town') return;
+  if (b === 'back') closeFrame(); else if (b === 'ready') inside?.(); else if (b === 'cooked' && /^\w+$/.test(x || '')) didStep('cook', { k: 'c/dish_' + x, n: '' }); else if (b === 'read') didStep('read'); else if (b === 'art' && /^\w+$/.test(x || '')) hangArt(x);
+});
+/* which story lives where */
+const STORY = { library: ['zayd_library'], park: ['yusuf_honesty'], garden: ['layla_patience'], lantern: ['maryam_sharing'], vet: ['omar_kindness'], lake: ['sama_hala_kindness'], bakery: ['sama_zeina'], sara: ['sara_parents'] };
+const EXTRA = {
+  kitchen: [['هَيَّا نَطْبُخْ!', () => openFrame('cooking.html?in=town', 'kitchen'), 'c/dish_soup']], bakery: [['هَيَّا نَخْبِزْ!', () => openFrame('cooking.html?in=town&place=bakery', 'bakery'), 'p_loaf']], art: [['لُعْبَةُ الصُّورِ', () => openFrame(STORY_PAGE + '?in=town&view=jigsaw', 'art'), 'f_blocks']],
+  shop: [['نَتَسَوَّقُ', () => shop('furn', true), 'f_sofa']], tailor: [['ثِيَابٌ لِي', () => { closeSheet(); Me.open('wear'); }, 'p_shirt']], garage: [['نَخْتَارُ مَرْكَبَةً', () => garage(null, true), 'v_car']], station: [['رِحْلَةٌ إِلَى الشَّاطِئِ', () => ticketSheet(), 'p_ticket']], market: [['دُكَّانِي الصَّغِيرُ', () => { closeSheet(); Me.open('learn'); }, 'p_oldcoin']],
+};
+for (const [k, [id]] of Object.entries(STORY)) (EXTRA[k] ||= []).push(['نَقْرَأُ قِصَّةً', () => openFrame(STORY_PAGE + '?in=town&story=' + id, k), 's/zl_1_2', 1]);
+
+EXTRA.library.push(['كُلُّ الْقِصَصِ', () => openFrame(STORY_PAGE + '?in=town&view=stories', 'library'), 'c/char_zayd']);
+
+/* ---------- the train to the seaside: seven days of saving ---------- */
+const DAYS = 7, DAY = 20, TICKET = DAYS * DAY;
+function ticketSheet() {
+  const have = Me.coins, saved = Me.st.save || 0, n = min(DAYS, floor(have / DAY)); closeSheet();
+  sheet(`<h2>تَذْكِرَةُ الشَّاطِئِ</h2><div class="tick"><img src="${src('p_ticket')}" alt=""><div><p class="talk">${U.ticket}</p><div class="week">${Array.from({ length: DAYS }, (_, i) => `<span class="${i < n ? 'ok' : ''}">${Me.coin(10, 34)}<b>${ar(DAY)}</b><small>${['السَّبْتُ', 'الْأَحَدُ', 'الِاثْنَيْنُ', 'الثُّلَاثَاءُ', 'الْأَرْبِعَاءُ', 'الْخَمِيسُ', 'الْجُمُعَةُ'][i]}</small></span>`).join('')}</div><p><b>${ar(DAYS)} × ${ar(DAY)} = ${ar(TICKET)}</b></p><div class="row">${have >= TICKET ? `<button class="btn" id="tkGo">أَشْتَرِي التَّذْكِرَةَ</button>` : `<span class="need">يَنْقُصُنِي ${ar(TICKET - have)} ${Me.coin(1, 28)}</span>`}<button class="btn soft" id="tkJar">أَدَّخِرُ فِي الْمَحْفَظَةِ${saved ? ` (${ar(saved)})` : ''}</button></div></div></div>`, 'wide'); speak(U.ticket);
+}
+CLICK_LATE.tkGo = () => Me.deal({ name: 'تَذْكِرَةُ الشَّاطِئِ', price: TICKET, src: src('p_ticket') }, () => ride('beach', 'bstation', U.toBeach)); CLICK_LATE.tkJar = () => { closeSheet(); Me.open('purse'); };
+/* the journey: the train crosses the screen, then the new land */
+function ride(land, at, say) { closeSheet(); hush(); mode = 'trip'; document.body.dataset.mode = 'trip'; $('#ui').innerHTML = ''; $('#tl').innerHTML = ''; $('#ticket').innerHTML = ''; TRIP = { t: 0, land, at, say }; ready(['v_loco', 'v_wagon', 'v_wagon_t', 't_' + land]); play('water', { v: .2 }); sfx.whoosh(); }
+let TRIP = null;
+function stepTrip(dt) {
+  const q = TRIP, t = q.t += dt, toSea = q.land === 'beach'; c.setTransform(V.d * V.s, 0, 0, V.d * V.s, V.d * V.ox, V.d * V.oy); const f = toSea ? t / 5.5 : 1 - t / 5.5, sea = clamp(f * 1.6 - .4);
+  paintSky(false, 430, V.L, V.R, V.T); const off = t * 240;
+  c.fillStyle = '#4fb3d4'; c.globalAlpha = sea; c.fillRect(V.L, 330, V.R - V.L, 200); c.globalAlpha = 1; for (let i = 0; i < 5; i++) { const w = V.R - V.L + 700, x = V.L - 350 + (((i * 420 - off * .3) % w) + w) % w; c.globalAlpha = 1 - sea; ell(x, 460, 330, 130); c.fillStyle = i % 2 ? '#9ccb7a' : '#8cc06c'; c.fill(); } c.globalAlpha = 1;
+  c.fillStyle = mix('#a9cf78', '#f1ddb0', sea); c.fillRect(V.L, 440, V.R - V.L, V.B - 440); for (let i = 0; i < 8; i++) { const w = V.R - V.L + 500, x = V.L - 250 + (((i * 230 - off) % w) + w) % w; spr(sea > .5 ? 'p_shell1' : 'f_tree', x, sea > .5 ? 700 : 480, 0, { h: sea > .5 ? 46 : 200 + (i % 3) * 40, ay: 1 }); }
+  c.fillStyle = '#8a7a63'; c.fillRect(V.L, 586, V.R - V.L, 34); c.fillStyle = '#6b5a45'; const o = off * 1.6 % 46; for (let x = V.L - o; x < V.R; x += 46) c.fillRect(x, 588, 22, 28); c.fillStyle = '#59646a'; c.fillRect(V.L, 588, V.R - V.L, 7); c.fillRect(V.L, 608, V.R - V.L, 7);
+  const x = 130 + sin(t * .8) * 24, b = abs(sin(t * 11)) * 3; ['#d3553c', '#f2ab2e', '#5b86c9', '#8a6db5'].forEach((col, i) => { const wx = x - 262 - i * 322; spr('v_wagon', wx, 612 - abs(sin(t * 11 + i)) * 3, 326, { ay: .97, c: col }); if (!i) { c.save(); ell(wx + 4, 498, 46, 42); c.clip(); spr('mebust', wx + 4, 540, 0, { h: 104, ay: 1 }); c.restore(); } }); spr('v_loco', x + 80, 612 - b, 380, { ay: .97 }); if (!CALM && random() < dt * 9) add({ k: 'steam', x: x + 170, y: 380, vx: -260, vy: -70, life: 1.4, s: 46 }); stepParts(dt); drawParts();
+  if (t > 5.5) { TRIP = null; parts = []; enterLand(q.land, q.at); toMapMode(q.say); }
+}
+/* driving through a gate */
+function gate(id) { const to = { toJungle: ['jungle', 'toCity', U.toJungle], toWorks: ['works', 'toCity', U.toWorks], toCity: ['city', MAP.id === 'jungle' ? 'toJungle' : 'toWorks', U.toCity] }[id]; curtain(() => { enterLand(to[0], to[1]); toMapMode(to[2]); }); }
+const curtain = f => through(f, { label: 'هَيَّا بِنَا!' });
+
+/* ---------- treasures of the sea ---------- */
+function pickFind(f) {
+  FIND.splice(FIND.indexOf(f), 1); G.sand.left--; const [n, v] = SEA[f.k]; mapBurst(f, '#ffe08a', 'star');
+  if (f.k === 'ring') { sfx.ding(); save(); G.finds.ring = 1; return askRing(); }
+  G.finds[f.k] = (G.finds[f.k] || 0) + 1; save(); sfx.serve(); if (v >= 20) { sfx.win(); sheet(`<img class="hero" src="${src('p_' + f.k)}" alt=""><h2>${n}</h2><p class="talk">مَا شَاءَ اللَّهُ! هَذِهِ قِطْعَةٌ نَادِرَةٌ، يَشْتَرِيهَا ${PLACE_NAMES.finds}.</p>`, 'card'); } line(n); speak(n); ticket();
+}
+function askRing() { sheet(`<img class="hero" src="${src('p_ring')}" alt=""><div><p class="talk">${U.ringAsk}</p><div class="row col"><button class="btn soft" data-ring="1">${U.ringGood}</button><button class="btn soft" data-ring="0">${U.ringBad}</button></div></div>`, 'card'); speak(U.ringAsk); }
+function ringAnswer(b) { if (b.dataset.ring === '0') { sfx.no(); b.disabled = true; $('#sheet .talk').textContent = U.ringNo; speak(U.ringNo); return; } G.finds.ring = 0; save(); closeSheet(); sfx.win(); Me.earn(15, 'الْأَمَانَةُ'); line(U.ringDone); speak(U.ringDone); }
+function sellFinds(hello) {
+  const L = Object.entries(G.finds).filter(([k, n]) => n && SEA[k]?.[1]), total = L.reduce((s, [k, n]) => s + n * SEA[k][1], 0);
+  sheet(`<h2>${PLACE_NAMES.finds}</h2>${L.length ? `<div class="dir">${L.map(([k, n]) => `<button data-sell="${k}"><img src="${src('p_' + k)}" alt=""><b>${SEA[k][0]}</b><em>${svg('i-coin')}${ar(SEA[k][1])}</em><i class="n">${ar(n)}</i></button>`).join('')}</div>` : `<p class="talk">${U.findNone}</p>`}`, 'wide'); if (hello) speak(L.length ? U.findHello : U.findNone);
+}
+function sell(k) { G.finds[k]--; save(); Me.earn(SEA[k][1], SEA[k][0]); sfx.serve(); sellFinds(); }
+function rareShop(only, hello) { const L = SANDBOX_CATALOG.filter(q => q.only === only); sheet(`<h2>${PLACE_NAMES[only]}</h2><div class="dir shop">${L.map(q => `<button data-buy="${q.id}" ${owned(q) ? 'disabled' : ''}>${thumb(q.img, shownCol(q))}<b>${q.name}</b><em>${owned(q) ? svg('i-check') : svg('i-coin') + ar(q.price)}</em></button>`).join('')}</div>${only === 'kites' ? `<div class="row"><button class="btn" data-ride="buggy">${RIDES.buggy.name}</button></div>` : ''}`, 'wide'); paintThumbs($('#sheet')); if (hello) speak(U.shopHello); }
+/* arriving at the places of the seaside */
+const SHORE = { coral: () => rareShop('coral', true), kites: () => rareShop('kites', true), finds: () => sellFinds(true), summer: () => { closeSheet(); Me.open('wear', 'rare'); }, bstation: () => sheet(`<h2>${PLACE_NAMES.bstation}</h2><img class="hero" src="${src('b_bstation')}" alt=""><div class="row"><button class="btn" id="tkBack">نَعُودُ إِلَى الْمَدِينَةِ</button><button class="btn soft" id="shX2">نَبْقَى قَلِيلًا</button></div>`, 'card') };
+CLICK_LATE.tkBack = () => ride('city', 'station', U.toCity); CLICK_LATE.shX2 = () => closeSheet();
