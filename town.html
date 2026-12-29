@@ -483,6 +483,55 @@
             border-color: #4ade80;
             background: rgba(240, 253, 244, 0.68);
         }
+        /* منطقة إسقاط طبيعية مدمجة مع الأثاث والبيئة (بدون دوائر بيضاء منقطة!) */
+        .env-target {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            border-radius: 1.2rem;
+            border: 3px solid transparent;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            z-index: 20;
+            cursor: pointer;
+        }
+        .env-target.guide-pulse {
+            border: 2.5px dashed rgba(250, 204, 21, 0.72);
+            background: rgba(254, 249, 195, 0.20);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.32);
+        }
+        .env-target.hot {
+            transform: translate(-50%, -50%) scale(1.06);
+            border: 3px solid #4ade80;
+            background: rgba(74, 222, 128, 0.24);
+            box-shadow: 0 0 0 8px rgba(74, 222, 128, 0.28), 0 0 28px rgba(74, 222, 128, 0.55);
+        }
+        .env-target.satisfied {
+            border-color: transparent !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        .env-drag {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease, opacity 0.25s ease;
+            z-index: 32;
+            filter: drop-shadow(0 8px 12px rgba(15, 23, 42, 0.26));
+        }
+        .env-drag.selected-tap {
+            filter: drop-shadow(0 0 12px #facc15) drop-shadow(0 10px 14px rgba(15,23,42,0.3)) !important;
+            transform: translate(-50%, -56%) scale(1.12);
+        }
+        .env-drag.dragging {
+            cursor: grabbing;
+            z-index: 65;
+            filter: drop-shadow(0 18px 24px rgba(15, 23, 42, 0.38));
+            transition: none;
+        }
         .drag-item {
             position: absolute;
             transform: translate(-50%, -50%);
@@ -1471,16 +1520,16 @@
                 bg: 'assets/stories/sara_parents/page_02.webp',
                 intro: 'أَهْلًا بِأَصْدِقَائِي! أَنَا سَارَةُ، أُرِيدُ أَنْ أُرَتِّبَ غُرْفَتِي وَأُقَدِّمَ لَوْحَةً جَمِيلَةً لِأُمِّي وَأَبِي!',
                 taskHint: 'رَتِّبِ الْغُرْفَةَ بِسَحْبِ الدُّبِّ وَالْكِتَابِ وَاللَّوْحَةِ إِلَى مَكَانِهَا الْمُنَاسِبِ!',
-                tactileType: 'match',
+                tactileType: 'env_bedroom',
                 targets: [
-                    { id: 'bed', label: 'السَّرِيرُ', emoji: '🛏️', x: 24, y: 68 },
-                    { id: 'shelf', label: 'الرَّفُّ', emoji: '📚', x: 52, y: 64 },
-                    { id: 'wall', label: 'هَدِيَّةُ الْوَالِدَيْنِ', img: 'assets/stickers/sp_1_2.webp', x: 78, y: 64 }
+                    { id: 'bed', label: 'السَّرِيرُ', x: 20, y: 60, w: 28, h: 25, snapX: 19, snapY: 57, snapSize: 'w-16 h-16 sm:w-20 sm:h-20' },
+                    { id: 'shelf', label: 'الرَّفُّ', x: 52, y: 47, w: 14, h: 17, snapX: 52, snapY: 47, snapSize: 'w-11 h-14 sm:w-12 sm:h-16' },
+                    { id: 'wall', label: 'هَدِيَّةُ الْوَالِدَيْنِ', x: 80, y: 37, w: 16, h: 25, snapX: 80, snapY: 37, snapSize: 'w-20 h-20 sm:w-24 sm:h-24' }
                 ],
                 draggables: [
-                    { id: 'h1', targetId: 'bed', label: 'الدُّبُّ', img: 'assets/stickers/sp_2_3.webp', x: 22, y: 22, foley: 'drop', rewardOffset: [0, -18], doneSay: 'مَا أَجْمَلَ النِّظَامَ! وَضَعْنَا الدُّبَّ فَوْقَ السَّرِيرِ.' },
-                    { id: 'h2', targetId: 'shelf', label: 'الْكِتَابُ', img: 'assets/stickers/sp_2_2.webp', x: 50, y: 19, foley: 'drop', rewardOffset: [0, -24], doneSay: 'أَحْسَنْتُمْ! رَتَّبْنَا الْكِتَابَ عَلَى الرَّفِّ بِنِظَامٍ.' },
-                    { id: 'h3', targetId: 'wall', label: 'اللَّوْحَةُ', img: 'assets/stickers/sp_7_4.webp', x: 78, y: 22, foley: 'chime', rewardOffset: [-28, -22], doneSay: 'مُفَاجَأَةٌ سَعِيدَةٌ! فَرِحَتْ أُمِّي وَأَبِي بِاللَّوْحَةِ الْجَمِيلَةِ!' }
+                    { id: 'h1', targetId: 'bed', label: 'الدُّبُّ', img: 'assets/stickers/sp_2_3.webp', x: 28, y: 84, foley: 'drop', doneSay: 'مَا أَجْمَلَ النِّظَامَ! وَضَعْنَا الدُّبَّ فَوْقَ السَّرِيرِ.' },
+                    { id: 'h2', targetId: 'shelf', label: 'الْكِتَابُ', img: 'assets/stickers/sp_2_2.webp', x: 52, y: 84, foley: 'drop', doneSay: 'أَحْسَنْتُمْ! رَتَّبْنَا الْكِتَابَ عَلَى الرَّفِّ بِنِظَامٍ.' },
+                    { id: 'h3', targetId: 'wall', label: 'اللَّوْحَةُ', img: 'assets/stickers/sp_7_4.webp', x: 76, y: 84, foley: 'chime', doneSay: 'مُفَاجَأَةٌ سَعِيدَةٌ! فَرِحَتْ أُمِّي وَأَبِي بِاللَّوْحَةِ الْجَمِيلَةِ!' }
                 ],
                 choicePrompt: 'كَيْفَ نُدْخِلُ السُّرُورَ عَلَى قَلْبِ أُمِّنَا وَأَبِينَا كُلَّ يَوْمٍ؟',
                 choices: [
@@ -2092,9 +2141,211 @@
             `;
 
             if (q.tactileType === 'match') buildMatchStage(q, stage);
+            else if (q.tactileType === 'env_bedroom') buildBedroomEnvStage(q, stage);
             else if (q.tactileType === 'grow') buildGrowStage(q, stage);
             else if (q.tactileType === 'detective') buildDetectiveStage(q, stage);
             else if (q.tactileType === 'lantern') buildLanternStage(q, stage);
+        }
+
+        // --- نوع خاص: غرفة سارة المرسومة بالكامل (الأشياء تتفاعل مع السرير والرف والإطار الحقيقي!) ---
+        function buildBedroomEnvStage(q, stage) {
+            updateDots(q.draggables.length, 0);
+            stage.style.backgroundImage = 'none';
+            stage.style.background = 'linear-gradient(180deg, #fdf2f8 0%, #fce7f3 58%, #fde68a 59%, #d97706 100%)';
+
+            // خلفية الغرفة المرسومة بدقة (سرير + مكتبة برفوف + إطار لوحة ذهبي + سجادة)
+            const envSvg = document.createElement('div');
+            envSvg.className = 'absolute inset-0 pointer-events-none z-0';
+            envSvg.innerHTML = `
+                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="none">
+                    <defs>
+                        <pattern id="roomWallPat" width="44" height="44" patternUnits="userSpaceOnUse">
+                            <rect x="0" y="0" width="22" height="44" fill="rgba(244,114,182,0.08)"/>
+                        </pattern>
+                    </defs>
+                    <!-- جدار مخطط دافئ -->
+                    <rect x="0" y="0" width="1000" height="292" fill="url(#roomWallPat)"/>
+                    <!-- شريط أسفل الجدار (Baseboard) -->
+                    <rect x="0" y="278" width="1000" height="16" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+                    <!-- نافذة صغيرة لطيفة على الجدار الأيسر -->
+                    <rect x="115" y="42" width="150" height="106" rx="16" fill="#7dd3fc" stroke="#fff" stroke-width="8"/>
+                    <line x1="190" y1="42" x2="190" y2="148" stroke="#fff" stroke-width="6"/>
+                    <line x1="115" y1="95" x2="265" y2="95" stroke="#fff" stroke-width="6"/>
+                    <circle cx="152" cy="74" r="14" fill="#fde047"/>
+                    <rect x="104" y="146" width="172" height="12" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                    <!-- أرضية خشبية بألواح -->
+                    ${[332,382,434].map(y => `<line x1="0" y1="${y}" x2="1000" y2="${y}" stroke="rgba(120,53,15,0.22)" stroke-width="3"/>`).join('')}
+                    <!-- سجادة دائرية دافئة (مكان الألعاب المبعثرة قبل الترتيب) -->
+                    <ellipse cx="520" cy="408" rx="330" ry="52" fill="#a78bfa" stroke="#6d28d9" stroke-width="3.5" opacity="0.82"/>
+                    <ellipse cx="520" cy="408" rx="285" ry="40" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 8" opacity="0.92"/>
+
+                    <!-- 1. السرير الخشبي الحقيقي (يسار) -->
+                    <g>
+                        <!-- ظل أسفل السرير -->
+                        <ellipse cx="195" cy="368" rx="158" ry="18" fill="rgba(15,23,42,0.22)"/>
+                        <!-- ظهر السرير (Headboard) -->
+                        <rect x="46" y="218" width="22" height="148" rx="9" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+                        <rect x="64" y="232" width="18" height="122" rx="6" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+                        <!-- مرتبة ووسادة بيضاء منتفخة -->
+                        <rect x="68" y="274" width="268" height="58" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="3"/>
+                        <ellipse cx="132" cy="268" rx="52" ry="22" fill="#fff" stroke="#e2e8f0" stroke-width="3"/>
+                        <!-- لحاف وردي ولافندر دافئ -->
+                        <path d="M160,268 Q245,258 336,274 L336,336 L158,336 Z" fill="#f472b6" stroke="#be185d" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M160,282 Q245,274 336,288" fill="none" stroke="#fbcfe8" stroke-width="6"/>
+                        <!-- قاعدة السرير وأرجله -->
+                        <rect x="58" y="328" width="286" height="24" rx="8" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+                        <rect x="330" y="294" width="20" height="72" rx="7" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+                    </g>
+
+                    <!-- 2. خزانة الكتب الخشبية بـ 3 رفوف وفراغ واضح للكتاب! (وسط) -->
+                    <g>
+                        <ellipse cx="520" cy="368" rx="112" ry="15" fill="rgba(15,23,42,0.18)"/>
+                        <rect x="424" y="88" width="192" height="278" rx="14" fill="#d97706" stroke="#78350f" stroke-width="4"/>
+                        <!-- تجاويف الرفوف الـ 3 -->
+                        <rect x="438" y="106" width="164" height="74" rx="6" fill="#78350f"/>
+                        <rect x="438" y="192" width="164" height="76" rx="6" fill="#78350f"/>
+                        <rect x="438" y="280" width="164" height="72" rx="6" fill="#78350f"/>
+                        <!-- كتب الرف العلوي -->
+                        <rect x="448" y="122" width="20" height="58" rx="3" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+                        <rect x="470" y="114" width="22" height="66" rx="3" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+                        <rect x="494" y="126" width="18" height="54" rx="3" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+                        <rect x="556" y="122" width="20" height="58" rx="3" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+                        <rect x="578" y="116" width="18" height="64" rx="3" fill="#a78bfa" stroke="#6d28d9" stroke-width="2"/>
+                        <!-- الرف الأوسط: كتب على الجوانب + فراغ واضح في المنتصف! -->
+                        <rect x="448" y="206" width="22" height="62" rx="3" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+                        <rect x="472" y="214" width="18" height="54" rx="3" fill="#2dd4bf" stroke="#0f766e" stroke-width="2"/>
+                        <rect x="496" y="204" width="48" height="60" rx="5" fill="rgba(254,240,138,0.16)" stroke="#fde047" stroke-width="2.5" stroke-dasharray="6 6"/>
+                        <rect x="552" y="210" width="20" height="58" rx="3" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+                        <rect x="574" y="202" width="22" height="66" rx="3" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+                        <!-- ألعاب صغيرة بالرف السفلي -->
+                        <rect x="454" y="312" width="38" height="40" rx="6" fill="#ec4899" stroke="#9d174d" stroke-width="2"/>
+                        <circle cx="566" cy="332" r="20" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+                    </g>
+
+                    <!-- 3. إطار لوحة ذهبي فارغ على الجدار (يمين) -->
+                    <g>
+                        <!-- مسمار وخيط -->
+                        <circle cx="800" cy="96" r="5" fill="#78350f"/>
+                        <line x1="800" y1="96" x2="740" y2="120" stroke="#78350f" stroke-width="2.5"/>
+                        <line x1="800" y1="96" x2="860" y2="120" stroke="#78350f" stroke-width="2.5"/>
+                        <!-- الإطار الذهبي -->
+                        <rect x="724" y="118" width="152" height="118" rx="12" fill="#f59e0b" stroke="#92400e" stroke-width="4"/>
+                        <rect x="738" y="132" width="124" height="90" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 6"/>
+                        <text x="800" y="185" text-anchor="middle" font-size="28" opacity="0.35">🖼️</text>
+                        <!-- طاولة صغيرة أسفل اللوحة مع هدية الوالدين -->
+                        <rect x="738" y="290" width="124" height="18" rx="6" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
+                        <rect x="752" y="308" width="14" height="58" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+                        <rect x="834" y="308" width="14" height="58" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+                    </g>
+                </svg>
+            `;
+            stage.appendChild(envSvg);
+
+            const targetEls = {};
+            const dragEls = {};
+
+            const completeEnvMatch = (d, el, tgt) => {
+                if (questProgress.doneIds.has(d.id)) return;
+                playFoley(d.foley || 'drop');
+                burstSparkles(stage, tgt.data.snapX, tgt.data.snapY, '💖', 8);
+
+                // وضع العنصر فعليًا داخل الأثاث (فوق الوسادة / داخل الرف / داخل الإطار الذهبي)!
+                const placed = document.createElement('div');
+                placed.className = 'placed-reward pop-in';
+                placed.style.left = `${tgt.data.snapX}%`;
+                placed.style.top = `${tgt.data.snapY}%`;
+                placed.innerHTML = `<img src="${d.img}" class="${tgt.data.snapSize} object-contain drop-shadow-md">`;
+                stage.appendChild(placed);
+
+                tgt.el.classList.remove('guide-pulse', 'hot');
+                tgt.el.classList.add('satisfied');
+
+                el.style.transition = 'all 0.25s ease';
+                el.style.opacity = '0';
+                el.style.transform = 'translate(-50%, -50%) scale(0.45)';
+                el.style.pointerEvents = 'none';
+
+                questProgress.selectedDragId = null;
+                questProgress.doneIds.add(d.id);
+                updateDots(q.draggables.length, questProgress.doneIds.size);
+                speakArabic(d.doneSay, q.avatar);
+                if (questProgress.doneIds.size >= q.draggables.length) {
+                    spawnConfetti(stage);
+                    setTimeout(() => renderChoiceBeat(q), 1400);
+                }
+            };
+
+            // مناطق الإسقاط الطبيعية فوق السرير والرف والإطار (شفافة بدون دوائر بيضاء!)
+            q.targets.forEach(t => {
+                const el = document.createElement('div');
+                el.className = 'env-target';
+                el.style.left = `${t.x}%`;
+                el.style.top = `${t.y}%`;
+                el.style.width = `${t.w}%`;
+                el.style.height = `${t.h}%`;
+                el.setAttribute('aria-label', t.label);
+                el.onclick = () => {
+                    if (!questProgress.selectedDragId) return;
+                    const chosen = q.draggables.find(x => x.id === questProgress.selectedDragId);
+                    if (chosen && chosen.targetId === t.id) {
+                        completeEnvMatch(chosen, dragEls[chosen.id], targetEls[t.id]);
+                    } else if (chosen) {
+                        playFoley('nudge');
+                        el.classList.remove('wiggle-no'); void el.offsetWidth; el.classList.add('wiggle-no');
+                    }
+                };
+                stage.appendChild(el);
+                targetEls[t.id] = { el, data: t };
+            });
+
+            // العناصر المبعثرة على السجادة في الأسفل (تبدو وكأنها حقيقية في الغرفة!)
+            q.draggables.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'env-drag flex flex-col items-center';
+                el.style.left = `${d.x}%`;
+                el.style.top = `${d.y}%`;
+                el.innerHTML = `<img src="${d.img}" alt="${d.label}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">`;
+                stage.appendChild(el);
+                dragEls[d.id] = el;
+
+                const clearGuides = () => Object.values(targetEls).forEach(t => t.el.classList.remove('guide-pulse', 'hot'));
+                const showTargetGuide = () => {
+                    clearGuides();
+                    const tgt = targetEls[d.targetId];
+                    if (tgt && !questProgress.doneIds.has(d.id)) tgt.el.classList.add('guide-pulse');
+                };
+
+                attachStageDrag(el, stage, {
+                    onTap: () => {
+                        Object.values(dragEls).forEach(n => n.classList.remove('selected-tap'));
+                        questProgress.selectedDragId = d.id;
+                        el.classList.add('selected-tap');
+                        showTargetGuide();
+                        playFoley('pop');
+                    },
+                    onMove: (xPct, yPct) => {
+                        const tgt = targetEls[d.targetId];
+                        if (!tgt) return;
+                        tgt.el.classList.add('guide-pulse');
+                        const isNear = Math.abs(xPct - tgt.data.x) < (tgt.data.w / 2 + 8) && Math.abs(yPct - tgt.data.y) < (tgt.data.h / 2 + 9);
+                        tgt.el.classList.toggle('hot', isNear);
+                    },
+                    onDrop: (xPct, yPct) => {
+                        const tgt = targetEls[d.targetId];
+                        clearGuides();
+                        const isNear = tgt && Math.abs(xPct - tgt.data.x) < (tgt.data.w / 2 + 9) && Math.abs(yPct - tgt.data.y) < (tgt.data.h / 2 + 10);
+                        if (isNear) {
+                            completeEnvMatch(d, el, tgt);
+                        } else {
+                            playFoley('nudge');
+                            el.style.transition = 'left 0.28s cubic-bezier(0.34,1.56,0.64,1), top 0.28s cubic-bezier(0.34,1.56,0.64,1), transform 0.2s ease';
+                            el.style.left = `${d.x}%`;
+                            el.style.top = `${d.y}%`;
+                            el.style.transform = 'translate(-50%, -50%)';
+                        }
+                    }
+                });
+            });
         }
 
         function updateDots(total, done) {
@@ -2147,13 +2398,13 @@
 
             q.targets.forEach(t => {
                 const el = document.createElement('div');
-                el.className = 'drop-target w-28 h-28 sm:w-32 sm:h-32 flex-col';
+                el.className = 'env-target w-28 h-28 sm:w-32 sm:h-32 flex-col';
                 el.style.left = `${t.x}%`;
                 el.style.top = `${t.y}%`;
                 el.innerHTML = `
                     <div class="contact-shadow"></div>
-                    ${t.img ? `<img src="${t.img}" class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow breathe-soft">` : `<span class="text-5xl breathe-soft">${t.emoji}</span>`}
-                    <span class="bg-white/95 text-purple-950 text-xs font-black px-2.5 py-0.5 rounded-full shadow -mt-1">${t.label}</span>
+                    ${t.img ? `<img src="${t.img}" class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-lg breathe-soft">` : `<span class="text-5xl breathe-soft">${t.emoji}</span>`}
+                    <span class="bg-white/92 text-purple-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow -mt-1">${t.label}</span>
                 `;
                 el.onclick = () => {
                     if (!questProgress.selectedDragId) return;
@@ -2171,12 +2422,12 @@
 
             q.draggables.forEach(d => {
                 const el = document.createElement('div');
-                el.className = 'drag-item bg-white/95 border-3 border-amber-300 rounded-3xl p-2 flex flex-col items-center shadow-xl';
+                el.className = 'env-drag flex flex-col items-center';
                 el.style.left = `${d.x}%`;
                 el.style.top = `${d.y}%`;
                 el.innerHTML = `
                     ${d.img ? `<img src="${d.img}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">` : `<span class="text-4xl sm:text-5xl">${d.emoji}</span>`}
-                    <span class="text-xs font-black text-purple-900 mt-0.5">${d.label}</span>
+                    <span class="bg-amber-100/95 border border-amber-300 text-purple-950 text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm mt-0.5">${d.label}</span>
                 `;
                 stage.appendChild(el);
                 dragEls[d.id] = el;
@@ -2210,24 +2461,53 @@
             });
         }
 
-        // --- نوع 2: حديقة الصبر والنماء (إمالة المرش + قطرات ماء + أشعة شمس + فراشة) ---
+        // --- نوع 2: حديقة الصبر والنماء (حوض زراعة خشبي حقيقي + تربة + ماء + شمس + فراشة!) ---
         function buildGrowStage(q, stage) {
             updateDots(3, 0);
+            stage.style.backgroundImage = 'none';
+            stage.style.background = 'linear-gradient(180deg, #7dd3fc 0%, #bae6fd 52%, #86efac 53%, #22c55e 100%)';
+
+            const gardenSvg = document.createElement('div');
+            gardenSvg.className = 'absolute inset-0 pointer-events-none z-0';
+            gardenSvg.innerHTML = `
+                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="none">
+                    <!-- سياج خشبي بالخلف -->
+                    <rect x="0" y="216" width="1000" height="12" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+                    ${Array.from({length: 18}, (_, i) => `<path d="M${i*58 + 12},200 L${i*58 + 21},186 L${i*58 + 30},200 L${i*58 + 30},262 L${i*58 + 12},262 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>`).join('')}
+                    <!-- سحب لطيفة -->
+                    <ellipse cx="180" cy="84" rx="54" ry="22" fill="#fff" opacity="0.9"/>
+                    <ellipse cx="218" cy="76" rx="40" ry="18" fill="#fff" opacity="0.92"/>
+                    <ellipse cx="810" cy="108" rx="48" ry="20" fill="#fff" opacity="0.88"/>
+                    <!-- حوض الزراعة الخشبي الحقيقي في الوسط -->
+                    <ellipse cx="500" cy="414" rx="190" ry="20" fill="rgba(15,23,42,0.22)"/>
+                    <polygon points="348,320 652,320 630,412 370,412" fill="#b45309" stroke="#78350f" stroke-width="4" stroke-linejoin="round"/>
+                    <rect x="336" y="308" width="328" height="24" rx="8" fill="#d97706" stroke="#78350f" stroke-width="4"/>
+                    <line x1="362" y1="364" x2="638" y2="364" stroke="#78350f" stroke-width="3" opacity="0.55"/>
+                    <!-- التربة الغنية داخل الحوض -->
+                    <ellipse cx="500" cy="316" rx="146" ry="24" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                    <ellipse cx="500" cy="314" rx="124" ry="16" fill="#92400e" opacity="0.65"/>
+                </svg>
+            `;
+            stage.appendChild(gardenSvg);
+
+            // منطقة التربة التفاعلية (بدون دائرة بيضاء منقطة!)
             const plantSpot = document.createElement('div');
-            plantSpot.className = 'drop-target w-40 h-40 sm:w-48 sm:h-48 flex-col';
+            plantSpot.className = 'env-target flex-col';
             plantSpot.style.left = '50%';
-            plantSpot.style.top = '67%';
-            plantSpot.innerHTML = `<div class="text-5xl">🪴</div><span class="bg-white/95 text-emerald-900 text-xs font-black px-3 py-0.5 rounded-full shadow mt-1">التُّرْبَةُ</span>`;
+            plantSpot.style.top = '64%';
+            plantSpot.style.width = '30%';
+            plantSpot.style.height = '24%';
+            plantSpot.innerHTML = `<span id="plantVisual"></span>`;
             stage.appendChild(plantSpot);
 
             const spawnCurrentTool = () => {
-                stage.querySelectorAll('.drag-item').forEach(n => n.remove());
+                stage.querySelectorAll('.env-drag').forEach(n => n.remove());
                 const step = q.steps[questProgress.growStep];
                 if (!step) return;
                 const tool = document.createElement('div');
-                tool.className = 'drag-item bg-white/95 border-3 border-amber-300 rounded-3xl p-2.5 flex flex-col items-center shadow-2xl pop-in';
+                tool.className = 'env-drag bg-white/95 border-3 border-amber-300 rounded-3xl p-2.5 flex flex-col items-center shadow-2xl pop-in';
                 tool.style.left = '50%';
-                tool.style.top = '22%';
+                tool.style.top = '20%';
                 tool.innerHTML = `
                     ${step.img ? `<img src="${step.img}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">` : `<span class="text-5xl">${step.emoji}</span>`}
                     <span class="text-xs font-black text-purple-900 mt-0.5">${step.label}</span>
@@ -2237,29 +2517,29 @@
                 const advanceGrow = () => {
                     playFoley(step.foley);
                     if (questProgress.growStep === 1) {
-                        spawnRainShower(stage, 50, 42);
+                        spawnRainShower(stage, 50, 38);
                     }
                     burstSparkles(stage, 50, 62, questProgress.growStep === 2 ? '🌻' : '💧', 8);
                     questProgress.growStep++;
                     updateDots(3, questProgress.growStep);
                     speakArabic(step.doneSay, q.avatar);
-                    plantSpot.classList.add('settle-bounce');
-                    setTimeout(() => plantSpot.classList.remove('settle-bounce'), 450);
+                    plantSpot.classList.remove('hot', 'guide-pulse');
+                    const pv = document.getElementById('plantVisual');
 
                     if (questProgress.growStep === 1) {
-                        plantSpot.innerHTML = `<span class="text-6xl pop-in">🌱</span><span class="bg-white/95 text-emerald-900 text-xs font-black px-3 py-0.5 rounded-full shadow">بَذْرَةٌ مَزْرُوعَةٌ</span>`;
+                        if (pv) pv.innerHTML = `<span class="text-5xl pop-in inline-block -translate-y-4">🌱</span>`;
                         spawnCurrentTool();
                     } else if (questProgress.growStep === 2) {
-                        plantSpot.innerHTML = `<img src="assets/stickers/lp_3_1.webp" class="w-28 h-28 object-contain pop-in"><span class="bg-white/95 text-emerald-900 text-xs font-black px-3 py-0.5 rounded-full shadow">بُرْعُمٌ جَمِيلٌ</span>`;
+                        if (pv) pv.innerHTML = `<img src="assets/stickers/lp_3_1.webp" class="w-28 h-28 object-contain pop-in -translate-y-8 drop-shadow-md">`;
                         spawnCurrentTool();
                     } else {
                         tool.remove();
                         plantSpot.classList.add('satisfied');
-                        plantSpot.innerHTML = `<img src="assets/stickers/lp_4_1.webp" class="w-36 h-36 object-contain pop-in"><span class="bg-white/95 text-amber-900 text-xs font-black px-3 py-0.5 rounded-full shadow">زَهْرَةُ الشَّمْسِ 🌻</span>`;
+                        if (pv) pv.innerHTML = `<img src="assets/stickers/lp_4_1.webp" class="w-40 h-40 object-contain pop-in -translate-y-14 drop-shadow-xl">`;
                         const bf = document.createElement('div');
                         bf.className = 'absolute text-4xl pointer-events-none z-40';
                         bf.textContent = '🦋';
-                        bf.style.left = '56%'; bf.style.top = '48%';
+                        bf.style.left = '58%'; bf.style.top = '40%';
                         bf.style.animation = 'butterflyFlutter 3.2s ease-in-out infinite';
                         stage.appendChild(bf);
                         spawnConfetti(stage);
@@ -2270,15 +2550,16 @@
                 attachStageDrag(tool, stage, {
                     onTap: () => advanceGrow(),
                     onMove: (xPct, yPct) => {
-                        plantSpot.classList.toggle('hot', Math.hypot(xPct - 50, yPct - 67) < 22);
+                        plantSpot.classList.add('guide-pulse');
+                        plantSpot.classList.toggle('hot', Math.hypot(xPct - 50, yPct - 64) < 22);
                     },
                     onDrop: (xPct, yPct) => {
-                        plantSpot.classList.remove('hot');
-                        if (Math.hypot(xPct - 50, yPct - 67) < 23) advanceGrow();
+                        plantSpot.classList.remove('hot', 'guide-pulse');
+                        if (Math.hypot(xPct - 50, yPct - 64) < 24) advanceGrow();
                         else {
                             playFoley('nudge');
                             tool.style.transition = 'left 0.25s ease, top 0.25s ease, transform 0.2s ease';
-                            tool.style.left = '50%'; tool.style.top = '22%';
+                            tool.style.left = '50%'; tool.style.top = '20%';
                             tool.style.transform = 'translate(-50%, -50%)';
                         }
                     }
@@ -2296,7 +2577,7 @@
 
             q.clues.forEach(c => {
                 const ow = document.createElement('div');
-                ow.className = 'drop-target w-28 h-28 sm:w-32 sm:h-32 flex-col';
+                ow.className = 'env-target w-28 h-28 sm:w-32 sm:h-32 flex-col';
                 ow.style.left = `${c.ownerX}%`;
                 ow.style.top = `${c.ownerY}%`;
                 ow.innerHTML = `<img src="${c.ownerImg}" class="w-20 h-20 sm:w-24 sm:h-24 object-contain breathe-soft"><span class="bg-white/95 text-purple-950 text-[11px] font-black px-2 py-0.5 rounded-full shadow">${c.ownerName}</span>`;
@@ -2397,21 +2678,54 @@
             });
         }
 
-        // --- نوع 4: فانوس الجيران (إضاءة ليلية سحرية + يراعات) ---
+        // --- نوع 4: فانوس الجيران (شارع ليلي مرسوم وأعمدة مصابيح حقيقية!) ---
         function buildLanternStage(q, stage) {
             updateDots(q.lamps.length, 0);
+            stage.style.backgroundImage = 'none';
+            stage.style.background = 'linear-gradient(180deg, #090d24 0%, #1e1b4b 52%, #1e293b 53%, #0f172a 100%)';
+
+            const streetSvg = document.createElement('div');
+            streetSvg.className = 'absolute inset-0 pointer-events-none z-0';
+            streetSvg.innerHTML = `
+                <svg class="w-full h-full" viewBox="0 0 1000 480" preserveAspectRatio="none">
+                    <!-- قمر ونجوم -->
+                    <circle cx="150" cy="78" r="32" fill="#fef08a"/>
+                    <circle cx="164" cy="68" r="27" fill="#090d24"/>
+                    ${[[310,60],[440,92],[580,54],[720,88],[860,62],[920,120]].map(([sx,sy]) => `<circle cx="${sx}" cy="${sy}" r="3" fill="#fef08a" opacity="0.85"/>`).join('')}
+                    <!-- منازل الجيران الدافئة بالخلفية -->
+                    <rect x="650" y="185" width="140" height="145" rx="8" fill="#312e81" stroke="#475569" stroke-width="3"/>
+                    <path d="M636,192 L720,126 L804,192 Z" fill="#7c3aed" stroke="#4c1d95" stroke-width="3"/>
+                    <rect x="688" y="256" width="44" height="74" rx="16" fill="#f59e0b"/>
+                    <rect x="810" y="205" width="130" height="125" rx="8" fill="#334155" stroke="#475569" stroke-width="3"/>
+                    <path d="M798,212 L875,152 L952,212 Z" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+                    <!-- طريق حجري ليلي -->
+                    <rect x="0" y="330" width="1000" height="150" fill="#334155"/>
+                    <rect x="0" y="324" width="1000" height="12" fill="#64748b"/>
+                    <!-- أعمدة الإنارة الـ 3 الحقيقية -->
+                    ${q.lamps.map(l => {
+                        const px = l.x * 10;
+                        const py = (l.y / 100) * 480;
+                        return `<rect x="${px-6}" y="${py}" width="12" height="${415-py}" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                                <ellipse cx="${px}" cy="415" rx="22" ry="8" fill="#0f172a"/>`;
+                    }).join('')}
+                </svg>
+            `;
+            stage.appendChild(streetSvg);
+
             const veil = document.createElement('div');
-            veil.className = 'absolute inset-0 pointer-events-none transition-opacity duration-700';
-            veil.style.background = 'radial-gradient(circle 125px at 18% 72%, rgba(254,240,138,0.16) 0%, rgba(9,13,36,0.78) 100%)';
+            veil.className = 'absolute inset-0 pointer-events-none transition-opacity duration-700 z-10';
+            veil.style.background = 'radial-gradient(circle 125px at 18% 72%, rgba(254,240,138,0.16) 0%, rgba(9,13,36,0.72) 100%)';
             stage.appendChild(veil);
 
             const lampEls = {};
             q.lamps.forEach(l => {
                 const el = document.createElement('div');
-                el.className = 'drop-target w-24 h-24 flex-col';
+                el.className = 'env-target w-20 h-20 rounded-full z-20';
                 el.style.left = `${l.x}%`;
                 el.style.top = `${l.y}%`;
-                el.innerHTML = `<span class="text-4xl opacity-65">🏮</span>`;
+                el.style.background = 'radial-gradient(circle, rgba(148,163,184,0.65), rgba(30,41,59,0.92))';
+                el.style.border = '3px solid #64748b';
+                el.innerHTML = `<span class="text-3xl opacity-75">🏮</span>`;
                 el.onclick = () => lightLamp(l);
                 stage.appendChild(el);
                 lampEls[l.id] = el;
@@ -2422,28 +2736,30 @@
                 questProgress.litLamps.add(l.id);
                 playFoley('chime');
                 burstSparkles(stage, l.x, l.y, '✨', 9);
-                lampEls[l.id].innerHTML = `<span class="text-5xl pop-in" style="filter:drop-shadow(0 0 22px #fde047)">🏮</span>`;
-                lampEls[l.id].classList.add('satisfied');
-                lampEls[l.id].style.boxShadow = '0 0 60px 26px rgba(250,204,21,0.52)';
+                const el = lampEls[l.id];
+                el.style.background = 'radial-gradient(circle, #fef08a 20%, #f59e0b 90%)';
+                el.style.border = '3px solid #fef08a';
+                el.style.boxShadow = '0 0 65px 28px rgba(250,204,21,0.58)';
+                el.innerHTML = `<span class="text-4xl pop-in" style="filter:drop-shadow(0 0 18px #fff)">🏮</span>`;
                 updateDots(q.lamps.length, questProgress.litLamps.size);
                 speakArabic(l.doneSay, q.avatar);
                 if (questProgress.litLamps.size >= q.lamps.length) {
-                    veil.style.opacity = '0.08';
+                    veil.style.opacity = '0.06';
                     spawnConfetti(stage);
                     setTimeout(() => renderChoiceBeat(q), 1500);
                 }
             };
 
             const lantern = document.createElement('div');
-            lantern.className = 'drag-item p-2 rounded-full lantern-glow';
-            lantern.style.left = '16%';
+            lantern.className = 'env-drag p-2 rounded-full lantern-glow z-30';
+            lantern.style.left = '14%';
             lantern.style.top = '72%';
-            lantern.innerHTML = `<img src="assets/stickers/ms_2_1.webp" class="w-24 h-24 object-contain">`;
+            lantern.innerHTML = `<img src="assets/stickers/ms_2_1.webp" class="w-20 h-20 sm:w-24 sm:h-24 object-contain">`;
             stage.appendChild(lantern);
 
             attachStageDrag(lantern, stage, {
                 onMove: (xPct, yPct) => {
-                    veil.style.background = `radial-gradient(circle 135px at ${xPct}% ${yPct}%, rgba(254,240,138,0.22) 0%, rgba(9,13,36,0.72) 100%)`;
+                    veil.style.background = `radial-gradient(circle 135px at ${xPct}% ${yPct}%, rgba(254,240,138,0.22) 0%, rgba(9,13,36,0.68) 100%)`;
                     q.lamps.forEach(l => {
                         if (Math.hypot(xPct - l.x, yPct - l.y) < 14) lightLamp(l);
                     });
