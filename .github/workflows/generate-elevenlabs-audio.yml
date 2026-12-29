@@ -86,6 +86,43 @@ jobs:
             "${{ inputs.scope || 'all' }}" \
             "${{ inputs.max_chars || '30000' }}"
 
+      - name: Listen-verify new audio clips with Gemini & auto-retry flagged takes
+        if: env.GEMINI_API_KEY != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python3 scripts/audit_audio_quality.py --llm-audio --limit 120 --batch-size 15 --delay 2 --report-only
+          if [ -s audio/audio_qa_failures.json ] && [ "$(python3 -c 'import json;print(len(json.load(open("audio/audio_qa_failures.json"))))')" -gt 0 ]; then
+            echo "Found mispronounced clip(s) — deleting and re-recording once..."
+            python3 -c '
+          import json, pathlib
+          mpath = pathlib.Path("audio/manifest.json")
+          m = json.loads(mpath.read_text(encoding="utf-8"))
+          fails = json.loads(pathlib.Path("audio/audio_qa_failures.json").read_text(encoding="utf-8"))
+          for f in fails:
+              g, txt, rel = f.get("gender"), f.get("expected"), f.get("file")
+              print("RETRY:", g, rel, f.get("issue"))
+              if g in m.get("clipsByGender", {}):
+                  m["clipsByGender"][g].pop(txt, None)
+              if m.get("clips", {}).get(txt, {}).get("file") == rel:
+                  m["clips"].pop(txt, None)
+              if rel:
+                  pathlib.Path(rel).unlink(missing_ok=True)
+          m["count"] = len(m["clips"])
+          mpath.write_text(json.dumps(m, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+          pathlib.Path("audio/audio_qa_failures.json").write_text("[]\n", encoding="utf-8")
+          '
+            python3 scripts/generate_elevenlabs_audio.py \
+              --cast-mode "${{ inputs.cast_mode || 'multi' }}" \
+              --gender "${{ inputs.gender || 'both' }}" \
+              "${{ inputs.voice_id || 'rPNcQ53R703tTmtue1AT' }}" \
+              "${{ inputs.model_id || 'eleven_v3' }}" \
+              "${{ inputs.scope || 'all' }}" \
+              "5000"
+            python3 scripts/audit_audio_quality.py --llm-audio --limit 45 --batch-size 15 --delay 2 --report-only
+          fi
+
       - name: Commit ElevenLabs studio audio clips
         id: commit_audio
         run: |

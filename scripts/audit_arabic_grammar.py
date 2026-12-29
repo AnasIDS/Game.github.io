@@ -261,8 +261,8 @@ def save_approved(data: dict[str, str]) -> None:
     )
 
 
-def llm_review_batch(phrases: list[str], api_key: str, model: str = "gemini-2.5-flash-lite") -> list[dict]:
-    """Review a compact batch of Arabic phrases with Gemini Flash-Lite (~0.0003$/100 phrases)."""
+def llm_review_batch(phrases: list[str], api_key: str, model: str = "gemini-3.5-flash-lite") -> list[dict]:
+    """Review a compact batch of Arabic phrases with Gemini 3.5 Flash-Lite."""
     numbered = "\n".join(f"{i+1}. {p}" for i, p in enumerate(phrases))
     prompt = (
         "You are an expert Classical/MSA Arabic linguist reviewing children's educational game scripts.\n"
@@ -272,7 +272,7 @@ def llm_review_batch(phrases: list[str], api_key: str, model: str = "gemini-2.5-
         '[{"index": 1, "issue": "brief Arabic explanation", "suggestion": "corrected diacritized phrase"}]\n\n'
         f"Phrases:\n{numbered}"
     )
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
@@ -280,7 +280,7 @@ def llm_review_batch(phrases: list[str], api_key: str, model: str = "gemini-2.5-
     req = urllib.request.Request(
         url,
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=60) as resp:
@@ -304,10 +304,10 @@ def build_irab_prompt(phrases: list[str]) -> str:
     )
 
 
-def llm_irab_batch(phrases: list[str], api_key: str, model: str = "gemini-2.5-flash") -> list[dict]:
-    """Check final-letter i'rab diacritics on a batch of phrases via Gemini."""
+def llm_irab_batch(phrases: list[str], api_key: str, model: str = "gemini-3.5-flash-lite") -> list[dict]:
+    """Check final-letter i'rab diacritics on a batch of phrases via Gemini 3.5 Flash-Lite."""
     prompt = build_irab_prompt(phrases)
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.05, "responseMimeType": "application/json"},
@@ -315,7 +315,7 @@ def llm_irab_batch(phrases: list[str], api_key: str, model: str = "gemini-2.5-fl
     req = urllib.request.Request(
         url,
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=90) as resp:

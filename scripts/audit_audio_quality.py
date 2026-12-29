@@ -196,19 +196,32 @@ def analyze_clip(gender: str, text: str, entry: dict) -> tuple[list[str], list[s
     return errors, warnings, metrics
 
 
-def llm_audit_clip(mp3_path: pathlib.Path, expected_text: str, api_key: str, model: str = "gemini-2.5-flash-lite") -> dict:
-    """Use Gemini native audio (~$0.0005/min) to verify Arabic diacritics, pronunciation & pauses."""
+QA_FAILURES_PATH = ROOT / "audio" / "audio_qa_failures.json"
+
+
+def llm_audit_clip(
+    mp3_path: pathlib.Path,
+    expected_text: str,
+    api_key: str,
+    model: str = "gemini-3.5-flash-lite",
+    retries: int = 4,
+) -> dict:
+    """Use Gemini native audio to verify Arabic letters, diacritics, pronunciation & pauses."""
+    import time
+    import urllib.error
+
     audio_b64 = base64.b64encode(mp3_path.read_bytes()).decode("ascii")
     prompt = (
-        "Listen carefully to this Arabic children's voice clip and compare it to the EXACT diacritized script:\n"
+        "Listen carefully to this Arabic children's voice clip and compare it WORD BY WORD to the expected script:\n"
         f"SCRIPT: {expected_text}\n\n"
-        "Check:\n"
-        "1. Did the speaker pronounce every Arabic word and its tashkeel/harakat accurately (Fusha)?\n"
-        "2. Are pauses placed naturally at punctuation (، . ؟ !) with no awkward mid-word stops or cut-off endings?\n"
-        "3. Did the speaker accidentally read any English tag like [warmly] aloud?\n"
-        'Return STRICT JSON: {"pass": true/false, "pronunciation_score": 1-5, "pause_score": 1-5, "issue": ""}'
+        "Strict rules:\n"
+        "1. Verify EVERY spoken Arabic word matches the exact letters in SCRIPT (e.g., flag if نجمع sounds like نجمن, or any letter/word is substituted, dropped, or garbled).\n"
+        "2. Verify critical harakat/tashkeel and Fusha pronunciation are correct and child-friendly.\n"
+        "3. Verify no English audio tag like [warmly], [excited], [happily], [softly] is read aloud.\n"
+        "4. Ignore minor natural trailing sukoon at sentence end (الوقف على السكون).\n"
+        "Write Arabic directly in UTF-8 (do not use \\u escapes)."
     )
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "contents": [
             {
@@ -218,28 +231,170 @@ def llm_audit_clip(mp3_path: pathlib.Path, expected_text: str, api_key: str, mod
                 ]
             }
         ],
-        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+        "generationConfig": {
+            "temperature": 0.0,
+            "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "OBJECT",
+                "properties": {
+                    "pass": {"type": "BOOLEAN"},
+                    "heard": {"type": "STRING"},
+                    "pronunciation_score": {"type": "INTEGER"},
+                    "pause_score": {"type": "INTEGER"},
+                    "issue": {"type": "STRING"},
+                },
+                "required": ["pass", "heard", "pronunciation_score", "pause_score", "issue"],
+            },
+        },
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    return json.loads(data["candidates"][0]["content"]["parts"][0]["text"])
+    encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    for attempt in range(retries):
+        req = urllib.request.Request(
+            url,
+            data=encoded,
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            txt = data["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(txt)
+            if isinstance(parsed, list):
+                parsed = parsed[0] if parsed and isinstance(parsed[0], dict) else {}
+            return parsed if isinstance(parsed, dict) else {"pass": False, "issue": "unexpected json"}
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise
+        except json.JSONDecodeError:
+            if attempt < retries - 1:
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            raise
+        except Exception:
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
+    return {"pass": False, "issue": "max retries exceeded"}
+
+
+def llm_audit_batch(
+    items: list[tuple[str, str, str]],
+    api_key: str,
+    model: str = "gemini-3.5-flash-lite",
+    retries: int = 5,
+) -> list[dict]:
+    """Audit multiple (gender, rel_file, expected_text) clips in ONE Gemini request (12x fewer RPM hits!)."""
+    import time
+    import urllib.error
+
+    parts: list[dict] = [
+        {
+            "text": (
+                "You are an expert Arabic phonetic & MSA linguist auditing children's TTS voice clips.\n"
+                "Below are numbered audio clips, each preceded by its expected Arabic script.\n"
+                "For EACH clip, listen carefully and compare WORD BY WORD against its SCRIPT:\n"
+                "1. Flag pass=false if ANY word has a wrong letter, dropped/garbled sound (e.g. نجمع pronounced like نجمن), or wrong critical haraka.\n"
+                "2. Flag pass=false if any English tag like [warmly], [excited], [happily], [softly] is spoken aloud.\n"
+                "3. Ignore natural trailing sukoon at sentence end (الوقف على السكون).\n"
+                "Return one JSON entry per clip using index 1..N. Write Arabic directly in UTF-8 (no \\u escapes)."
+            )
+        }
+    ]
+    for i, (g, rel_file, expected_text) in enumerate(items, 1):
+        mp3_bytes = (ROOT / rel_file).read_bytes()
+        parts.append({"text": f"CLIP {i} ({g}) SCRIPT: {expected_text}"})
+        parts.append({"inline_data": {"mime_type": "audio/mpeg", "data": base64.b64encode(mp3_bytes).decode("ascii")}})
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    body = {
+        "contents": [{"parts": parts}],
+        "generationConfig": {
+            "temperature": 0.0,
+            "responseMimeType": "application/json",
+            "responseSchema": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "index": {"type": "INTEGER"},
+                        "pass": {"type": "BOOLEAN"},
+                        "heard": {"type": "STRING"},
+                        "pronunciation_score": {"type": "INTEGER"},
+                        "pause_score": {"type": "INTEGER"},
+                        "issue": {"type": "STRING"},
+                    },
+                    "required": ["index", "pass", "heard", "pronunciation_score", "pause_score", "issue"],
+                },
+            },
+        },
+    }
+    encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    for attempt in range(retries):
+        req = urllib.request.Request(
+            url,
+            data=encoded,
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            txt = data["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = json.loads(txt)
+            return parsed if isinstance(parsed, list) else []
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
+                retry_after = 0
+                try:
+                    retry_after = int(e.headers.get("Retry-After") or 0)
+                except Exception:
+                    pass
+                wait = max(retry_after, 6 * (attempt + 1))
+                print(f"  HTTP {e.code} on batch (attempt {attempt + 1}/{retries}), waiting {wait}s...", flush=True)
+                time.sleep(wait)
+                continue
+            raise
+        except json.JSONDecodeError:
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
+    return []
 
 
 def main() -> int:
+    import concurrent.futures
+    import threading
+
     args = sys.argv[1:]
     report_only = "--report-only" in args
     run_llm_audio = "--llm-audio" in args
-    limit = 20
+    check_all = "--all" in args
+    require_approved = "--require-approved" in args
+    limit = 0 if check_all else 25
     if "--limit" in args:
         idx = args.index("--limit")
         if idx + 1 < len(args):
             limit = int(args[idx + 1])
+    workers = 1
+    if "--workers" in args:
+        idx = args.index("--workers")
+        if idx + 1 < len(args):
+            workers = max(1, min(16, int(args[idx + 1])))
+    batch_size = 12
+    if "--batch-size" in args:
+        idx = args.index("--batch-size")
+        if idx + 1 < len(args):
+            batch_size = max(1, min(25, int(args[idx + 1])))
+    delay_sec = 4.2
+    if "--delay" in args:
+        idx = args.index("--delay")
+        if idx + 1 < len(args):
+            delay_sec = max(0.0, float(args[idx + 1]))
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     clips_by_gender = manifest.get("clipsByGender") or {}
@@ -260,38 +415,116 @@ def main() -> int:
             if warns:
                 warnings.append((gender, entry.get("file", ""), txt, warns))
 
+    approved = {}
+    if QA_APPROVED_PATH.exists():
+        try:
+            approved = json.loads(QA_APPROVED_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            approved = {}
+
+    if require_approved:
+        unverified = []
+        for g in ("boy", "girl"):
+            for t, entry in (clips_by_gender.get(g) or {}).items():
+                f = entry.get("file", "")
+                if f and f not in approved:
+                    unverified.append(f"[{g}] {f} — {t[:60]}")
+        if unverified:
+            hard_errors.append(f"{len(unverified)} clips missing audio listening approval in {QA_APPROVED_PATH.name}")
+
     llm_checked = 0
     llm_failed: list[str] = []
+    failure_records: list[dict] = []
+    if QA_FAILURES_PATH.exists():
+        try:
+            prev_fails = json.loads(QA_FAILURES_PATH.read_text(encoding="utf-8"))
+            if isinstance(prev_fails, list):
+                failure_records = prev_fails
+        except Exception:
+            pass
+
     if run_llm_audio:
+        import time
+
         api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not api_key:
             print("SKIP --llm-audio: GEMINI_API_KEY not set.")
         else:
-            approved = {}
-            if QA_APPROVED_PATH.exists():
-                try:
-                    approved = json.loads(QA_APPROVED_PATH.read_text(encoding="utf-8"))
-                except Exception:
-                    approved = {}
-            # Prioritize flagged clips first, then unapproved long clips
+            # Prioritize flagged clips first, then all remaining unapproved clips (sentences before single letters)
             candidates = [(g, f, t) for g, f, t, _ in warnings]
+            all_rest = []
             for g in ("boy", "girl"):
                 for t, entry in (clips_by_gender.get(g) or {}).items():
                     f = entry.get("file", "")
-                    if f and f not in approved and len(t) >= 40:
-                        candidates.append((g, f, t))
+                    if f and f not in approved:
+                        all_rest.append((g, f, t))
+            all_rest.sort(key=lambda x: (-len(x[2]), x[1]))
+            candidates.extend(all_rest)
+
             seen_f = set()
+            queue = []
             for g, f, t in candidates:
-                if f in seen_f or f in approved or llm_checked >= limit:
+                if f in seen_f or f in approved:
                     continue
                 seen_f.add(f)
-                res = llm_audit_clip(ROOT / f, t, api_key)
-                llm_checked += 1
-                if res.get("pass", True):
-                    approved[f] = {"p": res.get("pronunciation_score", 5), "pause": res.get("pause_score", 5)}
-                else:
-                    llm_failed.append(f"[{g}] ({f}) {res.get('issue', 'failed')} — {t[:70]}")
-            QA_APPROVED_PATH.write_text(json.dumps(approved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                queue.append((g, f, t))
+                if limit > 0 and len(queue) >= limit:
+                    break
+
+            print(
+                f"LLM Audio QA: checking {len(queue)} unapproved clips in batches of {batch_size} "
+                f"(cached: {len(approved)}, delay: {delay_sec}s)...",
+                flush=True,
+            )
+            batches = [queue[i : i + batch_size] for i in range(0, len(queue), batch_size)]
+            for b_idx, batch in enumerate(batches, 1):
+                try:
+                    results = llm_audit_batch(batch, api_key)
+                except Exception as e:
+                    print(f"  WARN batch {b_idx}/{len(batches)} failed: {e}", flush=True)
+                    if delay_sec > 0:
+                        time.sleep(delay_sec * 2)
+                    continue
+                res_by_idx = {int(r.get("index", 0)): r for r in results if isinstance(r, dict)}
+                for pos, (g, f, t) in enumerate(batch, 1):
+                    res = res_by_idx.get(pos)
+                    if not res:
+                        continue
+                    llm_checked += 1
+                    p_score = int(res.get("pronunciation_score", 5))
+                    # Accept either 1..5 (>=4) or 1..100 (>=80) scoring
+                    score_ok = (p_score >= 4) if p_score <= 5 else (p_score >= 80)
+                    if res.get("pass", True) and score_ok:
+                        approved[f] = {"p": p_score, "pause": int(res.get("pause_score", 5))}
+                    else:
+                        rec = {
+                            "gender": g,
+                            "file": f,
+                            "expected": t,
+                            "heard": res.get("heard", ""),
+                            "pronunciation_score": p_score,
+                            "pause_score": int(res.get("pause_score", 0)),
+                            "issue": res.get("issue", "mispronunciation"),
+                        }
+                        failure_records.append(rec)
+                        llm_failed.append(
+                            f"[{g}] ({f}) score={p_score} {rec['issue']} | heard=«{rec['heard'][:60]}» — {t[:60]}"
+                        )
+                QA_APPROVED_PATH.write_text(
+                    json.dumps(approved, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
+                QA_FAILURES_PATH.write_text(
+                    json.dumps(failure_records, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                print(
+                    f"  Batch {b_idx}/{len(batches)}: checked={llm_checked}/{len(queue)} | "
+                    f"approved={len(approved)} | flagged={len(failure_records)}",
+                    flush=True,
+                )
+                if b_idx < len(batches) and delay_sec > 0:
+                    time.sleep(delay_sec)
 
     # Breakdown of warning categories
     cat_counts = {"tag_aloud": 0, "mid_pause": 0, "rushed_break": 0, "rate": 0, "leading_silence": 0}
