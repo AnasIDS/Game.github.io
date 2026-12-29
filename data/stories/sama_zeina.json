@@ -297,10 +297,10 @@
           ],
           "cutoutImage": "assets/stickers/sz_2_4.webp",
           "cutoutBox": [
-            51.26,
-            24.59,
-            63.57,
-            39.54
+            51.38,
+            24.86,
+            61.93,
+            40.35
           ]
         }
       ]
@@ -594,9 +594,9 @@
           ],
           "cutoutImage": "assets/stickers/sz_4_3.webp",
           "cutoutBox": [
-            63.94,
-            37.23,
-            95.1,
+            52.64,
+            37.91,
+            94.97,
             95.11
           ]
         },
@@ -686,10 +686,10 @@
           ],
           "cutoutImage": "assets/stickers/sz_5_1.webp",
           "cutoutBox": [
-            6.66,
-            26.9,
-            42.59,
-            97.69
+            10.55,
+            27.04,
+            44.1,
+            97.55
           ]
         },
         {
@@ -758,9 +758,9 @@
           ],
           "cutoutImage": "assets/stickers/sz_5_3.webp",
           "cutoutBox": [
-            51.76,
-            38.86,
-            80.28,
+            50.0,
+            38.99,
+            80.03,
             96.88
           ]
         },
@@ -1051,10 +1051,10 @@
           ],
           "cutoutImage": "assets/stickers/sz_7_2.webp",
           "cutoutBox": [
-            37.94,
-            28.53,
-            61.81,
-            98.91
+            35.93,
+            33.7,
+            61.68,
+            98.78
           ]
         },
         {
@@ -1088,8 +1088,8 @@
           ],
           "cutoutImage": "assets/stickers/sz_7_3.webp",
           "cutoutBox": [
-            55.65,
-            8.29,
+            55.9,
+            8.42,
             92.71,
             41.44
           ]
@@ -1123,10 +1123,10 @@
           ],
           "cutoutImage": "assets/stickers/sz_7_4.webp",
           "cutoutBox": [
-            65.7,
-            43.07,
-            76.13,
-            52.17
+            65.83,
+            43.48,
+            76.01,
+            51.49
           ]
         }
       ]
@@ -1387,10 +1387,10 @@
           ],
           "cutoutImage": "assets/stickers/sz_9_2.webp",
           "cutoutBox": [
-            55.4,
-            27.31,
-            85.43,
-            99.32
+            55.53,
+            27.45,
+            86.93,
+            99.46
           ]
         },
         {
@@ -1426,10 +1426,10 @@
           ],
           "cutoutImage": "assets/stickers/sz_9_3.webp",
           "cutoutBox": [
-            70.98,
-            7.74,
-            95.85,
-            98.91
+            68.97,
+            6.93,
+            95.6,
+            99.59
           ]
         },
         {
@@ -1555,10 +1555,10 @@
           ],
           "cutoutImage": "assets/stickers/sz_10_2.webp",
           "cutoutBox": [
-            46.11,
-            23.78,
-            85.93,
-            94.84
+            44.97,
+            23.91,
+            83.04,
+            99.05
           ]
         },
         {
@@ -1592,10 +1592,10 @@
           ],
           "cutoutImage": "assets/stickers/sz_10_3.webp",
           "cutoutBox": [
-            12.31,
-            58.56,
-            24.62,
-            73.78
+            12.19,
+            60.05,
+            27.26,
+            74.46
           ]
         },
         {
