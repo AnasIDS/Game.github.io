@@ -96,6 +96,8 @@ def adapt_arabic_gender_boy(text: str) -> str:
     out = text
     for f, m in pairs:
         out = out.replace(f, m)
+    # Prevent التقاء الساكنين before همزة الوصل (e.g., ضَعْ الْـ -> ضَعِ الْـ)
+    out = re.sub(r"([\u0621-\u064A])\u0652(\s+(?:ال|اسْم|ابْن))", "\\1\u0650\\2", out)
     return out
 
 

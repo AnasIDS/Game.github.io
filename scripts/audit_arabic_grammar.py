@@ -6,7 +6,9 @@ for all current and future scripts in the repository.
 Tier 1 (Default — 0 LLM tokens, <1s, runs in GitHub Actions):
   - Pure Fusha check (blocks foreign loanwords & stray Latin chars in Arabic speech)
   - Full Tashkeel / Harakat hygiene (flags undiacritized content words, double harakat,
-    invalid shadda order, sukoon on sun-lam after ال, wasl sukoon-before-ال clashes)
+    sukoon on sun-lam after ال, wasl sukoon-before-ال clashes)
+  - Deterministic i'rab rules (prepositions فِي/عَلَى/إِلَى/مِنْ/عَنْ + الـ nouns,
+    subjunctive أَنْ/لَنْ + present verb, jussive لَمْ + present verb)
   - Gender consistency check (catches mixed boy/girl pronouns in the same line)
   - Punctuation & pause readiness (Arabic comma/question mark instead of English,
     flags long run-on lines without pause punctuation)
@@ -14,15 +16,19 @@ Tier 1 (Default — 0 LLM tokens, <1s, runs in GitHub Actions):
 Tier 2 (Optional diff-only LLM review — optimum token cost):
   - Tracks reviewed phrase SHA-1 hashes in audio/grammar_approved.json
   - `--export-unreviewed` prints ONLY new/edited phrases not yet approved
+  - `--irab-prompt` prints a compact i'rab review prompt for unreviewed phrases
   - `--llm` sends ONLY unreviewed phrases in batches of 40 to Gemini Flash-Lite
-    (GEMINI_API_KEY env var; ~$0.0003 per 100 phrases)
+  - `--llm-irab` performs dedicated word-ending i'rab verification with a Markdown table
+    (GEMINI_API_KEY env var; never auto-overwrites scripts)
   - `--approve-clean` stamps all clean phrases into audio/grammar_approved.json
 
 Usage:
   python3 scripts/audit_arabic_grammar.py                 # strict Tier 1 check (exit 1 on errors)
   python3 scripts/audit_arabic_grammar.py --report-only   # exit 0, print full Markdown report
   python3 scripts/audit_arabic_grammar.py --export-unreviewed
+  python3 scripts/audit_arabic_grammar.py --irab-prompt   # print ready-to-use i'rab prompt
   python3 scripts/audit_arabic_grammar.py --llm           # review only unreviewed delta via Gemini
+  python3 scripts/audit_arabic_grammar.py --llm-irab      # verify word-ending i'rab via Gemini
   python3 scripts/audit_arabic_grammar.py --approve-clean # record clean phrases in lockfile
 """
 
@@ -148,7 +154,92 @@ def audit_phrase(text: str) -> tuple[list[str], list[str]]:
     if len(words) >= 18 and not re.search(r"[،؛.!؟:]", text):
         warnings.append(f"جملة طويلة ({len(words)} كلمة) بلا علامات ترقيم للوقف الصوتي")
 
+    # 9. Deterministic i'rab (word-ending case marker) checks
+    irab_warns = check_deterministic_irab(text)
+    warnings.extend(irab_warns)
+
     return errors, warnings
+
+
+PREPOSITIONS_PLAIN = {"في", "من", "على", "إلى", "عن"}
+SUBJUNCTIVE_PARTICLES = {"أَنْ", "لَنْ"}
+JUSSIVE_PARTICLES = {"لَمْ"}
+# Words that are invariant or commonly exempt from simple singular kasra checks
+IRAB_INVARIANT_PLAIN = {
+    "الذي", "التي", "الذين", "اللواتي", "اللائي", "اللذين", "اللتين", "الآن",
+    "الأمس", "هناك", "هنا", "هذا", "هذه", "ذلك", "تلك", "أولئك",
+}
+HARAKA_NAME = {
+    "\u064E": "فتحة (ـَ)",
+    "\u064F": "ضمة (ـُ)",
+    "\u0650": "كسرة (ـِ)",
+    "\u0652": "سكون (ـْ)",
+    "\u064B": "تنوين فتح (ـً)",
+    "\u064C": "تنوين ضم (ـٌ)",
+    "\u064D": "تنوين كسر (ـٍ)",
+}
+
+
+def _last_haraka(word_clean: str) -> str:
+    """Return the final haraka attached to the last Arabic letter (ignoring trailing shadda alone)."""
+    if not word_clean:
+        return ""
+    # Strip trailing punctuation already handled by caller
+    i = len(word_clean) - 1
+    found = ""
+    while i >= 0 and word_clean[i] in DIACRITIC_SET:
+        if word_clean[i] in HARAKA_NAME:
+            found = word_clean[i]
+            break
+        i -= 1
+    return found
+
+
+DIACRITIC_SET = set("\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0653\u0654\u0655\u0670")
+
+
+def check_deterministic_irab(text: str) -> list[str]:
+    """Check high-precision local 2-word Arabic i'rab rules (0 LLM tokens)."""
+    warns: list[str] = []
+    tokens = re.split(r"\s+", text.strip())
+    for i in range(len(tokens) - 1):
+        raw_prev, raw_nxt = tokens[i], tokens[i + 1]
+        # Skip across sentence/clause punctuation
+        if re.search(r"[،؛.!؟:«»]", raw_prev):
+            continue
+        prev = re.sub(r"[^\u0621-\u064A\u064B-\u065F\u0670]", "", raw_prev)
+        nxt = re.sub(r"[^\u0621-\u064A\u064B-\u065F\u0670]", "", raw_nxt)
+        if not prev or not nxt:
+            continue
+        prev_plain = strip_tashkeel(prev)
+        nxt_plain = strip_tashkeel(nxt)
+        end_h = _last_haraka(nxt)
+
+        # Rule A: Preposition + definite noun (الـ...) -> should be majroor (kasra ـِ, not fatha/damma)
+        if prev_plain in PREPOSITIONS_PLAIN and nxt_plain.startswith("ال") and nxt_plain not in IRAB_INVARIANT_PLAIN:
+            # Exclude dual/sound masculine plural endings (ين/ون/ان) and alif/yaa maqsura endings
+            if not nxt_plain.endswith(("ين", "ون", "ان", "ى", "ا", "ي", "و")):
+                if end_h in ("\u064E", "\u064F", "\u064B", "\u064C"):
+                    warns.append(
+                        f"إعراب (مجرور بعد «{raw_prev}»): «{raw_nxt}» آخره {HARAKA_NAME[end_h]} والمتوقع كسرة (ـِ)"
+                    )
+
+        # Rule B: Subjunctive particle (أَنْ / لَنْ) + present verb (ي/ت/ن/أ...) -> not damma ـُ
+        if prev in SUBJUNCTIVE_PARTICLES and nxt_plain[0] in ("ي", "ت", "ن", "أ"):
+            if not nxt_plain.endswith(("وا", "ون", "ين", "ان", "ى", "ا", "ي", "و")):
+                if end_h == "\u064F":
+                    warns.append(
+                        f"إعراب (مضارع منصوب بعد «{raw_prev}»): «{raw_nxt}» آخره ضمة (ـُ) والمتوقع فتحة (ـَ)"
+                    )
+
+        # Rule C: Jussive particle (لَمْ) + present verb -> not damma ـُ or fatha ـَ
+        if prev in JUSSIVE_PARTICLES and nxt_plain[0] in ("ي", "ت", "ن", "أ"):
+            if not nxt_plain.endswith(("وا", "ون", "ين", "ان", "ى", "ا", "ي", "و")):
+                if end_h in ("\u064F", "\u064E"):
+                    warns.append(
+                        f"إعراب (مضارع مجزوم بعد «{raw_prev}»): «{raw_nxt}» آخره {HARAKA_NAME[end_h]} والمتوقع سكون (ـْ)"
+                    )
+    return warns
 
 
 def load_approved() -> dict[str, str]:
@@ -199,11 +290,48 @@ def llm_review_batch(phrases: list[str], api_key: str, model: str = "gemini-2.5-
     return parsed if isinstance(parsed, list) else []
 
 
+def build_irab_prompt(phrases: list[str]) -> str:
+    numbered = "\n".join(f"{i+1}. {p}" for i, p in enumerate(phrases))
+    return (
+        "You are an expert Arabic grammarian (عالم نحو وإعراب) auditing children's MSA (الفصحى) scripts.\n"
+        "Focus STRICTLY on final-letter diacritics (حركات الإعراب على أواخر الكلمات): "
+        "مبتدأ، خبر، فاعل، مفعول به، مضاف إليه، مجرور، صفة، مضارع منصوب/مجزوم، نداء، والتقاء الساكنين قبل همزة الوصل.\n"
+        "Ignore optional stylistic preferences (like stopping on sukoon at sentence end) and invariant names.\n"
+        "Return a STRICT JSON array of ONLY real i'rab errors (empty array [] if all endings are valid):\n"
+        '[{"index": 1, "word": "الكلمة كما وردت", "written": "الحركة المكتوبة", "expected": "الحركة الصحيحة", '
+        '"irab_reason": "سبب إعرابي موجز", "suggestion": "الجملة كاملة بعد التصحيح"}]\n\n'
+        f"Phrases:\n{numbered}"
+    )
+
+
+def llm_irab_batch(phrases: list[str], api_key: str, model: str = "gemini-2.5-flash") -> list[dict]:
+    """Check final-letter i'rab diacritics on a batch of phrases via Gemini."""
+    prompt = build_irab_prompt(phrases)
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.05, "responseMimeType": "application/json"},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    txt = data["candidates"][0]["content"]["parts"][0]["text"]
+    parsed = json.loads(txt)
+    return parsed if isinstance(parsed, list) else []
+
+
 def main() -> int:
     args = set(sys.argv[1:])
     report_only = "--report-only" in args
     export_unreviewed = "--export-unreviewed" in args
+    irab_prompt_only = "--irab-prompt" in args
     run_llm = "--llm" in args
+    run_llm_irab = "--llm-irab" in args
     approve_clean = "--approve-clean" in args
 
     phrases = edge_gen.collect_phrases()
@@ -228,6 +356,11 @@ def main() -> int:
             print(f"{idx}. {p}")
         return 0
 
+    if irab_prompt_only:
+        target = unreviewed if unreviewed else phrases[:40]
+        print(build_irab_prompt(target[:40]))
+        return 0
+
     llm_findings: list[dict] = []
     if run_llm:
         api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -247,8 +380,31 @@ def main() -> int:
                         item["original"] = batch[idx]
                         llm_findings.append(item)
 
+    irab_findings: list[dict] = []
+    if run_llm_irab:
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            print("SKIP --llm-irab: GEMINI_API_KEY not set (Tier 1 deterministic i'rab rules still active).")
+        elif not unreviewed:
+            print("LLM I'rab Review: 0 unreviewed phrases (100% cached, 0 tokens spent).")
+        else:
+            batch_size = 30
+            print(f"LLM I'rab Review: checking {len(unreviewed)} unreviewed phrases in batches of {batch_size}...")
+            for start in range(0, len(unreviewed), batch_size):
+                batch = unreviewed[start : start + batch_size]
+                res = llm_irab_batch(batch, api_key)
+                for item in res:
+                    idx = int(item.get("index", 0)) - 1
+                    if 0 <= idx < len(batch):
+                        item["original"] = batch[idx]
+                        irab_findings.append(item)
+
     if approve_clean:
-        errored_set = {p for p, _ in err_rows} | {f.get("original", "") for f in llm_findings}
+        errored_set = (
+            {p for p, _ in err_rows}
+            | {f.get("original", "") for f in llm_findings}
+            | {f.get("original", "") for f in irab_findings}
+        )
         added = 0
         for p in phrases:
             if p not in errored_set:
@@ -260,7 +416,7 @@ def main() -> int:
         print(f"Stamped {added} clean phrases into {APPROVED_PATH.relative_to(ROOT)} (total approved: {len(approved)}).")
 
     lines = [
-        "### Arabic Grammar & Tashkeel Audit (Tier 1 Deterministic — 0 Tokens)",
+        "### Arabic Grammar, Tashkeel & I'rab Audit (Tier 1 Deterministic — 0 Tokens)",
         "",
         f"- **Total spoken phrases scanned:** `{len(phrases)}`",
         f"- **Blocking errors:** `{len(err_rows)}`",
@@ -268,7 +424,9 @@ def main() -> int:
         f"- **Unreviewed delta vs lockfile:** `{len(unreviewed)}`",
     ]
     if run_llm:
-        lines.append(f"- **Tier 2 LLM findings (on delta):** `{len(llm_findings)}`")
+        lines.append(f"- **Tier 2 LLM grammar findings (on delta):** `{len(llm_findings)}`")
+    if run_llm_irab:
+        lines.append(f"- **Tier 2 LLM i'rab findings (on delta):** `{len(irab_findings)}`")
 
     if err_rows:
         lines.append("")
@@ -288,6 +446,17 @@ def main() -> int:
         for f in llm_findings[:25]:
             lines.append(f"- **{f.get('issue', '')}**\n  - Original: {f.get('original', '')}\n  - Suggested: {f.get('suggestion', '')}")
 
+    if irab_findings:
+        lines.append("")
+        lines.append("#### Tier 2 LLM I'rab Case-Ending Findings")
+        lines.append("| Word | Written | Expected | I'rab Reason |")
+        lines.append("| --- | --- | --- | --- |")
+        for f in irab_findings[:40]:
+            lines.append(
+                f"| {f.get('word', '')} | {f.get('written', '')} | "
+                f"{f.get('expected', '')} | {f.get('irab_reason', '')} |"
+            )
+
     report = "\n".join(lines) + "\n"
     print(report)
 
@@ -299,7 +468,7 @@ def main() -> int:
         except Exception:
             pass
 
-    if (err_rows or llm_findings) and not report_only:
+    if (err_rows or llm_findings or irab_findings) and not report_only:
         return 1
     return 0
 
