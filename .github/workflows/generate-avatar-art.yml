@@ -1,0 +1,27 @@
+name: Generate Avatar Test Art (Nano Banana)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Paint test pieces
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/generate_avatar_art.py . avatar-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avatar-test
+          path: avatar-test/
+          if-no-files-found: error
