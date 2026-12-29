@@ -5075,27 +5075,39 @@
                     if (lum[i] < 95) barrier[i] = 1;
                 }
             } else {
+                // Gentle 3x3 blur on luminance to eliminate watercolor paper speckle before ink extraction
+                const sLum = new Float32Array(n);
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const i = y * w + x;
+                        sLum[i] = (
+                            lum[i - w - 1] + 2 * lum[i - w] + lum[i - w + 1] +
+                            2 * lum[i - 1] + 4 * lum[i]     + 2 * lum[i + 1] +
+                            lum[i + w - 1] + 2 * lum[i + w] + lum[i + w + 1]
+                        ) / 16;
+                    }
+                }
                 // Crisp Sobel + subtle adaptive contrast coloring-book ink extraction
                 for (let y = 1; y < h - 1; y++) {
                     for (let x = 1; x < w - 1; x++) {
                         const i = y * w + x;
-                        const tl = lum[i - w - 1], tc = lum[i - w], tr = lum[i - w + 1];
-                        const ml = lum[i - 1],                       mr = lum[i + 1];
-                        const bl = lum[i + w - 1], bc = lum[i + w], br = lum[i + w + 1];
+                        const tl = sLum[i - w - 1], tc = sLum[i - w], tr = sLum[i - w + 1];
+                        const ml = sLum[i - 1],                        mr = sLum[i + 1];
+                        const bl = sLum[i + w - 1], bc = sLum[i + w], br = sLum[i + w + 1];
 
                         const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
                         const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
                         const grad = Math.sqrt(gx * gx + gy * gy);
 
-                        const mean = (tl + tc + tr + ml + lum[i] + mr + bl + bc + br) / 9;
-                        const darkDrop = Math.max(0, mean - lum[i]);
+                        const mean = (tl + tc + tr + ml + sLum[i] + mr + bl + bc + br) / 9;
+                        const darkDrop = Math.max(0, mean - sLum[i]);
 
-                        // Combine strong edges + dark original ink strokes
-                        const edgeStrength = grad * 1.15 + darkDrop * 4.2 + (lum[i] < 65 ? (65 - lum[i]) * 2.2 : 0);
+                        // Combine strong edges + dark original ink strokes (clean, airy coloring book feel)
+                        const edgeStrength = grad * 1.1 + darkDrop * 3.8 + (sLum[i] < 55 ? (55 - sLum[i]) * 2.0 : 0);
 
                         let ink = 0;
-                        if (edgeStrength > 56) {
-                            ink = Math.min(1, (edgeStrength - 56) / 68);
+                        if (edgeStrength > 72) {
+                            ink = Math.min(1, (edgeStrength - 72) / 76);
                         }
                         if (ink > 0.35) barrier[i] = 1;
 
