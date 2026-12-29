@@ -393,6 +393,13 @@ async def main():
         to_generate.append((txt, h, rel_file, abs_file))
 
     print(f"Skipping {len(phrases) - len(to_generate)} cached clips; generating {len(to_generate)} new clips...")
+
+    # house rule: nothing is recorded before it passed every grammar check (docs/ARABIC_QA_PROCESS.md)
+    import audit_arabic_grammar as audit
+    approved = audit.load_approved()
+    cleared = [x for x in to_generate if audit.phrase_hash(x[0]) in approved and not audit.audit_phrase(x[0])[0]]
+    print(f"{len(to_generate) - len(cleared)} clips held back until the grammar checks pass")
+    to_generate = cleared
     sem = asyncio.Semaphore(CONCURRENCY)
 
     async def run_item(item):
@@ -412,7 +419,7 @@ async def main():
     pruned_clips = {k: v for k, v in clips_map.items() if k in active_set}
     active_files = {pathlib.Path(v["file"]).name for v in pruned_clips.values()}
     for mp3 in CLIPS_DIR.glob("*.mp3"):
-        if mp3.name not in active_files:
+        if mp3.name not in active_files and not mp3.name.startswith("new_"):
             mp3.unlink(missing_ok=True)
 
     has_elevenlabs = any(v.get("engine") == "elevenlabs" for v in pruned_clips.values())

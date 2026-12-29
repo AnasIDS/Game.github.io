@@ -189,6 +189,13 @@ def main():
 
     print(f"Skipping {len(target_phrases) - len(to_gen)} cached Gemini clips; generating {len(to_gen)} new clips...")
 
+    # house rule: nothing is recorded before it passed every grammar check (docs/ARABIC_QA_PROCESS.md)
+    import audit_arabic_grammar as audit
+    approved = audit.load_approved()
+    cleared = [x for x in to_gen if audit.phrase_hash(x[0]) in approved and not audit.audit_phrase(x[0])[0]]
+    print(f"{len(to_gen) - len(cleared)} clips held back until the grammar checks pass")
+    to_gen = cleared
+
     done = 0
     for txt, rel_file, abs_file in to_gen:
         pcm, sr = synthesize_gemini_pcm(api_key, txt, model, voice)
@@ -224,7 +231,7 @@ def main():
     pruned = {k: v for k, v in existing_clips.items() if k in active_set}
     active_files = {pathlib.Path(v["file"]).name for v in pruned.values()}
     for mp3 in CLIPS_DIR.glob("*.mp3"):
-        if mp3.name not in active_files:
+        if mp3.name not in active_files and not mp3.name.startswith("new_"):
             mp3.unlink(missing_ok=True)
 
     MANIFEST_PATH.write_text(

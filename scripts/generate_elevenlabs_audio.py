@@ -578,6 +578,13 @@ def main():
                 if idx < len(bucket[gender]):
                     to_generate.append(bucket[gender][idx])
 
+    # house rule: nothing is recorded before it passed every grammar check (docs/ARABIC_QA_PROCESS.md)
+    import audit_arabic_grammar as audit
+    approved = audit.load_approved()
+    cleared = [x for x in to_generate if audit.phrase_hash(x[1]) in approved and not audit.audit_phrase(x[1])[0]]
+    print(f"{len(to_generate) - len(cleared)} clips held back until the grammar checks pass")
+    to_generate = cleared
+
     total_pending_chars = sum(len(x[5]) for x in to_generate)
     print(f"Pending multi-voice clips: {len(to_generate)} ({total_pending_chars} chars incl. audio tags)")
     print("Role distribution:", dict(sorted(role_counts.items())))
@@ -679,7 +686,7 @@ def main():
     for g in ("boy", "girl"):
         active_files.update(pathlib.Path(v["file"]).name for v in pruned_by_gender[g].values())
     for mp3 in CLIPS_DIR.glob("*.mp3"):
-        if mp3.name not in active_files:
+        if mp3.name not in active_files and not mp3.name.startswith("new_"):
             mp3.unlink(missing_ok=True)
 
     save_manifest(pruned_clips, voice_id, voice_name, model_id, pruned_by_gender, cast_mode)
