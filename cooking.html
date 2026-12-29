@@ -3070,21 +3070,92 @@
             scene.add(ingredientsTrayGroup);
         }
 
+        function createCeramicFloralTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#faf3e6';
+            ctx.fillRect(0, 0, 512, 256);
+            // subtle glaze gradient
+            const g = ctx.createLinearGradient(0, 0, 0, 256);
+            g.addColorStop(0, 'rgba(255,255,255,0.45)');
+            g.addColorStop(0.5, 'rgba(240,226,204,0.0)');
+            g.addColorStop(1, 'rgba(195,172,140,0.32)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 512, 256);
+            // teal rim stripes
+            ctx.fillStyle = '#6da7ac';
+            ctx.fillRect(0, 18, 512, 9);
+            ctx.fillStyle = '#c89b6e';
+            ctx.fillRect(0, 32, 512, 3);
+            ctx.fillStyle = '#6da7ac';
+            ctx.fillRect(0, 212, 512, 7);
+            // repeating teal & coral floral band
+            for (let i = 0; i < 8; i++) {
+                const cx = 32 + i * 64;
+                const cy = 112;
+                ctx.fillStyle = '#dc8a68';
+                ctx.beginPath(); ctx.ellipse(cx, cy, 8, 13, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#6da7ac';
+                ctx.beginPath(); ctx.ellipse(cx - 14, cy + 4, 10, 5, -0.45, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(cx + 14, cy + 4, 10, 5, 0.45, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#e7b96b';
+                ctx.beginPath(); ctx.arc(cx, cy + 20, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#7ea9a1';
+                ctx.beginPath(); ctx.ellipse(cx - 24, cy + 16, 6, 3, -0.25, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(cx + 24, cy + 16, 6, 3, 0.25, 0, Math.PI * 2); ctx.fill();
+            }
+            const t = new THREE.CanvasTexture(c);
+            t.wrapS = THREE.RepeatWrapping;
+            t.wrapT = THREE.ClampToEdgeWrapping;
+            t.encoding = THREE.sRGBEncoding;
+            return t;
+        }
+
+        function createHammeredCopperTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 256;
+            const ctx = c.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 0, 256);
+            g.addColorStop(0, '#dc8f62');
+            g.addColorStop(0.45, '#c67046');
+            g.addColorStop(1, '#9d4f2c');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 512, 256);
+            // soft hammered dimples
+            for (let y = 14; y < 248; y += 22) {
+                for (let x = (y % 44 === 14 ? 12 : 24); x < 512; x += 26) {
+                    const r = 9 + ((x * 7 + y * 3) % 4);
+                    const dg = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, r);
+                    dg.addColorStop(0, 'rgba(255,212,175,0.28)');
+                    dg.addColorStop(0.65, 'rgba(180,90,48,0.12)');
+                    dg.addColorStop(1, 'rgba(90,38,16,0.22)');
+                    ctx.fillStyle = dg;
+                    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            const t = new THREE.CanvasTexture(c);
+            t.wrapS = THREE.RepeatWrapping;
+            t.wrapT = THREE.ClampToEdgeWrapping;
+            t.encoding = THREE.sRGBEncoding;
+            return t;
+        }
+
         function buildCuttingBoardAndKnife() {
             boardGroup = new THREE.Group();
             boardGroup.position.set(0, 1.09, 0.12);
 
             addContactShadow(boardGroup, 1.12, 0.72, 0.002, 0.58, 0.08, 0.02);
 
-            const boardWood = createPainterlyWoodTexture('#9b653c', '#5e361a', '#b98253', 1.2, 1.0);
+            const boardWood = createPainterlyWoodTexture('#c89968', '#8a5832', '#e4bf92', 1.2, 1.0);
             const board = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.BoxGeometry(1.78, 0.085, 1.18),
+                    createRoundedBoxGeometry(1.78, 0.085, 1.18, 0.032, 3),
                     storyMat({
                         map: boardWood,
                         bumpMap: createWoodBumpTexture(1.2, 1.0),
-                        bumpScale: 0.036,
-                        roughness: 0.66
+                        bumpScale: 0.032,
+                        roughness: 0.62
                     })
                 ),
                 1.022
@@ -3096,8 +3167,8 @@
 
             const handle = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.BoxGeometry(0.34, 0.08, 0.34),
-                    storyMat({ color: 0x8d5832, roughness: 0.68 })
+                    createRoundedBoxGeometry(0.36, 0.08, 0.38, 0.028, 3),
+                    storyMat({ color: 0xb98552, roughness: 0.64 })
                 ),
                 1.028
             );
@@ -3105,11 +3176,18 @@
             handle.castShadow = true;
             boardGroup.add(handle);
 
+            const holeRing = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.085, 0.085, 0.09, 14),
+                storyMat({ color: 0x5c3820, roughness: 0.9 })
+            );
+            holeRing.position.set(1.04, 0.042, 0);
+            boardGroup.add(holeRing);
+
             chopFoodGroup = new THREE.Group();
             chopFoodGroup.position.set(0, 0.09, 0);
             boardGroup.add(chopFoodGroup);
 
-            // السكين ثلاثية الأبعاد بنصل معدني مشطوف ومقبض خشبي بمسامير نحاسية
+            // السكين الآمنة للأطفال بمقبض فيروزي ناعم وتفاصيل نحاسية (مطابقة لورقة الأدوات)
             knifeGroup = new THREE.Group();
             knifeGroup.position.set(0.75, 0.56, 0.1);
 
@@ -3131,17 +3209,18 @@
             bladeEdge.position.set(-0.22, -0.092, 0);
             knifeGroup.add(bladeEdge);
 
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xe4b956, metalness: 0.72, roughness: 0.28 });
             const bolster = new THREE.Mesh(
-                new THREE.BoxGeometry(0.06, 0.18, 0.085),
-                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.82, roughness: 0.20 })
+                createRoundedBoxGeometry(0.075, 0.19, 0.095, 0.02, 2),
+                brassMat
             );
             bolster.position.set(0.18, 0.01, 0);
             knifeGroup.add(bolster);
 
             const kHandle = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.060, 0.068, 0.44, 14),
-                    storyMat({ color: 0x5c3317, roughness: 0.58 })
+                    new THREE.CylinderGeometry(0.062, 0.076, 0.44, 16),
+                    storyMat({ color: 0x7dc1be, roughness: 0.42 })
                 ),
                 1.032
             );
@@ -3150,13 +3229,13 @@
             kHandle.castShadow = true;
             knifeGroup.add(kHandle);
 
-            const rivetMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.85, roughness: 0.25 });
-            [0.29, 0.40, 0.51].forEach(rx => {
-                const rv = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.142, 8), rivetMat);
-                rv.rotation.x = Math.PI / 2;
-                rv.position.set(rx, 0.02, 0);
-                knifeGroup.add(rv);
-            });
+            const pommel = addInkOutline(
+                new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 12), brassMat),
+                1.05
+            );
+            pommel.scale.set(0.75, 1.0, 0.9);
+            pommel.position.set(0.63, 0.02, 0);
+            knifeGroup.add(pommel);
 
             knifeGroup.visible = false;
             boardGroup.add(knifeGroup);
@@ -3167,7 +3246,8 @@
             bowlGroup = new THREE.Group();
             bowlGroup.position.set(0, 1.09, 0.12);
 
-            bowlMat = storyMat({ color: 0xe8799e, side: THREE.DoubleSide });
+            bowlMat = storyMat({ color: 0xffffff, map: createCeramicFloralTexture(), side: THREE.DoubleSide, roughness: 0.32, metalness: 0.04 });
+            bowlMat.userData.useCustomTex = true;
             const outerBowl = addInkOutline(
                 new THREE.Mesh(
                     new THREE.SphereGeometry(0.68, 26, 20, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58),
@@ -3181,7 +3261,7 @@
             bowlGroup.add(outerBowl);
 
             const rim = addInkOutline(
-                new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.048, 12, 32), storyMat({ color: 0xfffaf2 })),
+                new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.048, 12, 32), storyMat({ color: 0xfaf3e6, roughness: 0.28 })),
                 1.04
             );
             rim.rotation.x = Math.PI / 2;
@@ -3263,7 +3343,8 @@
             potGroup.position.set(0, 0.17, 0);
             addContactShadow(potGroup, 0.76, 0.76, 0.008, 0.65);
 
-            potMat = storyMat({ color: 0xdf6790, side: THREE.DoubleSide, roughness: 0.30, metalness: 0.12 });
+            potMat = storyMat({ color: 0xffffff, map: createHammeredCopperTexture(), side: THREE.DoubleSide, roughness: 0.30, metalness: 0.52 });
+            potMat.userData.useCustomTex = true;
             const potBody = addInkOutline(
                 new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.60, 0.68, 28, 1, true), potMat),
                 1.028
@@ -3276,10 +3357,11 @@
             potBottom.position.y = 0.03;
             potGroup.add(potBottom);
 
+            const potBrassMat = new THREE.MeshStandardMaterial({ color: 0xdcb354, metalness: 0.78, roughness: 0.28 });
             const potRim = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.TorusGeometry(0.68, 0.044, 12, 32),
-                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.75, roughness: 0.24 })
+                    new THREE.TorusGeometry(0.68, 0.046, 12, 32),
+                    potBrassMat
                 ),
                 1.024
             );
@@ -3289,7 +3371,7 @@
 
             [-0.75, 0.75].forEach(x => {
                 const h = addInkOutline(
-                    new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.034, 10, 18), storyMat({ color: 0xf4b942 })),
+                    new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.036, 10, 18), potBrassMat),
                     1.08
                 );
                 h.position.set(x, 0.52, 0);
@@ -3383,11 +3465,12 @@
             ovenInteriorLight.position.set(0, 0.78, 0.38);
             ovenGroup.add(ovenInteriorLight);
 
-            [-0.48, 0, 0.48].forEach((x, idx) => {
+            const ovenBrassMat = new THREE.MeshStandardMaterial({ color: 0xdcb354, metalness: 0.78, roughness: 0.28 });
+            [-0.56, -0.28, 0, 0.28, 0.56].forEach((x) => {
                 const knob = addInkOutline(
                     new THREE.Mesh(
-                        new THREE.CylinderGeometry(0.085, 0.095, 0.09, 16),
-                        storyMat({ color: idx === 1 ? 0xf4b942 : 0xf1f5f9 })
+                        new THREE.CylinderGeometry(0.068, 0.078, 0.085, 16),
+                        ovenBrassMat
                     ),
                     1.07
                 );
@@ -3396,11 +3479,18 @@
                 ovenGroup.add(knob);
             });
 
+            // أقدام نحاسية قصيرة للفرن الكلاسيكي
+            [[-0.74, -0.54], [0.74, -0.54], [-0.74, 0.54], [0.74, 0.54]].forEach(([fx, fz]) => {
+                const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.06, 12), ovenBrassMat);
+                foot.position.set(fx, 0.01, fz);
+                ovenGroup.add(foot);
+            });
+
             ovenTrayGroup = new THREE.Group();
             ovenTrayGroup.position.set(0, 0.32, 0.25);
             const tray = new THREE.Mesh(
                 new THREE.BoxGeometry(1.12, 0.05, 0.85),
-                storyMat({ color: 0x64748b })
+                new THREE.MeshStandardMaterial({ color: 0xc2764a, metalness: 0.55, roughness: 0.32 })
             );
             ovenTrayGroup.add(tray);
 
@@ -3412,39 +3502,51 @@
             ovenDoorPivot = new THREE.Group();
             ovenDoorPivot.position.set(0, 0.14, 0.71);
 
-            const frameDark = storyMat({ color: 0x526071 });
-            const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.14, 0.06), frameDark);
+            const frameCream = storyMat({ color: 0xf4e7d2, roughness: 0.38, metalness: 0.06 });
+            const topBar = new THREE.Mesh(createRoundedBoxGeometry(1.50, 0.14, 0.07, 0.02, 2), frameCream);
             topBar.position.set(0, 0.85, 0);
             ovenDoorPivot.add(topBar);
-            const botBar = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.14, 0.06), frameDark);
+            const botBar = new THREE.Mesh(createRoundedBoxGeometry(1.50, 0.14, 0.07, 0.02, 2), frameCream);
             botBar.position.set(0, 0.07, 0);
             ovenDoorPivot.add(botBar);
-            [-0.67, 0.67].forEach(sx => {
-                const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 0.06), frameDark);
+            [-0.68, 0.68].forEach(sx => {
+                const sideBar = new THREE.Mesh(createRoundedBoxGeometry(0.14, 0.92, 0.07, 0.02, 2), frameCream);
                 sideBar.position.set(sx, 0.46, 0);
                 ovenDoorPivot.add(sideBar);
             });
 
+            const glassTrim = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.032, 0.065), ovenBrassMat);
+            glassTrim.position.set(0, 0.79, 0.01);
+            ovenDoorPivot.add(glassTrim);
+
             const glass = new THREE.Mesh(
                 new THREE.PlaneGeometry(1.20, 0.66),
                 new THREE.MeshStandardMaterial({
-                    color: 0x853b16,
+                    color: 0xa4541c,
+                    emissive: 0xff8c24,
+                    emissiveIntensity: 0.22,
                     transparent: true,
-                    opacity: 0.34,
+                    opacity: 0.42,
                     roughness: 0.12,
-                    metalness: 0.28
+                    metalness: 0.25
                 })
             );
             glass.position.set(0, 0.46, 0.02);
             ovenDoorPivot.add(glass);
 
             const dHandle = addInkOutline(
-                new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.96, 12), storyMat({ color: 0xf4b942 })),
+                new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1.04, 14), ovenBrassMat),
                 1.06
             );
             dHandle.rotation.z = Math.PI / 2;
-            dHandle.position.set(0, 0.85, 0.11);
+            dHandle.position.set(0, 0.85, 0.12);
             ovenDoorPivot.add(dHandle);
+            [-0.46, 0.46].forEach(hx => {
+                const br = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.09, 10), ovenBrassMat);
+                br.rotation.x = Math.PI / 2;
+                br.position.set(hx, 0.85, 0.07);
+                ovenDoorPivot.add(br);
+            });
 
             ovenGroup.add(ovenDoorPivot);
             scene.add(ovenGroup);
@@ -3482,7 +3584,8 @@
             washGroup = new THREE.Group();
             washGroup.position.set(0, 1.09, 0.12);
 
-            washBasinMat = storyMat({ color: 0xe8799e, side: THREE.DoubleSide });
+            washBasinMat = storyMat({ color: 0xffffff, map: createCeramicFloralTexture(), side: THREE.DoubleSide, roughness: 0.32, metalness: 0.04 });
+            washBasinMat.userData.useCustomTex = true;
             const basin = addInkOutline(
                 new THREE.Mesh(
                     new THREE.CylinderGeometry(0.84, 0.66, 0.42, 28, 1, true),
@@ -3494,6 +3597,15 @@
             basin.castShadow = true;
             basin.receiveShadow = true;
             washGroup.add(basin);
+
+            [-0.86, 0.86].forEach(hx => {
+                const cHandle = addInkOutline(
+                    new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.032, 10, 16), storyMat({ color: 0xfaf3e6 })),
+                    1.06
+                );
+                cHandle.position.set(hx, 0.34, 0);
+                washGroup.add(cHandle);
+            });
 
             const basinFloor = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.66, 0.66, 0.05, 24),
@@ -3590,7 +3702,7 @@
             pitcherGroup = new THREE.Group();
             pitcherGroup.position.set(0.42, 0.34, 0);
 
-            const jugMat = storyMat({ color: 0xfff8ed, side: THREE.DoubleSide });
+            const jugMat = storyMat({ color: 0xffffff, map: createCeramicFloralTexture(), side: THREE.DoubleSide, roughness: 0.30, metalness: 0.04 });
             const jugBody = addInkOutline(
                 new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 0.50, 20), jugMat),
                 1.04
@@ -3599,7 +3711,7 @@
             pitcherGroup.add(jugBody);
 
             const spout = addInkOutline(
-                new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 12), jugMat),
+                new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 12), storyMat({ color: 0xfaf3e6, roughness: 0.30 })),
                 1.05
             );
             spout.rotation.z = Math.PI / 2.2;
@@ -3607,7 +3719,7 @@
             pitcherGroup.add(spout);
 
             const pHandle = addInkOutline(
-                new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 8, 16, Math.PI * 1.25), storyMat({ color: 0xd99e56 })),
+                new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 8, 16, Math.PI * 1.25), storyMat({ color: 0xfaf3e6, roughness: 0.32 })),
                 1.07
             );
             pHandle.rotation.z = -Math.PI * 0.65;
@@ -3640,21 +3752,21 @@
             shakerGroup.position.set(0, 1.04, 0);
 
             const spiceFill = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.118, 0.128, 0.24, 16),
-                storyMat({ color: 0xf7eed7, roughness: 0.92 })
+                new THREE.CylinderGeometry(0.118, 0.128, 0.22, 16),
+                storyMat({ color: 0xb67f4c, roughness: 0.92 })
             );
-            spiceFill.position.y = -0.05;
+            spiceFill.position.y = -0.06;
             shakerGroup.add(spiceFill);
 
             const jar = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.14, 0.15, 0.36, 18),
+                    new THREE.CylinderGeometry(0.14, 0.15, 0.36, 8),
                     new THREE.MeshStandardMaterial({
                         color: 0xeef6fb,
                         transparent: true,
-                        opacity: 0.56,
-                        roughness: 0.12,
-                        metalness: 0.15
+                        opacity: 0.48,
+                        roughness: 0.10,
+                        metalness: 0.18
                     })
                 ),
                 1.032
@@ -3662,17 +3774,10 @@
             jar.castShadow = true;
             shakerGroup.add(jar);
 
-            const band = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.152, 0.152, 0.10, 18),
-                storyMat({ color: 0xf4b942, roughness: 0.42, metalness: 0.18 })
-            );
-            band.position.y = -0.02;
-            shakerGroup.add(band);
-
             const cap = addInkOutline(
                 new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.115, 0.145, 0.10, 18),
-                    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.78, roughness: 0.22 })
+                    new THREE.CylinderGeometry(0.138, 0.145, 0.10, 18),
+                    storyMat({ color: 0xb9804a, roughness: 0.58 })
                 ),
                 1.032
             );
@@ -3782,6 +3887,56 @@
             torso.castShadow = true;
             customerTorso.add(torso);
 
+            // تفاصيل ملابس ثلاثية الأبعاد مطابقة لأوراق الدوران (عمر، يوسف، زيد، سارة، ليلى)
+            if (cust.outfitStyle === 'overalls') {
+                const denimMat = storyMat({ color: 0x4b79a8, roughness: 0.85 });
+                const btnMat = new THREE.MeshStandardMaterial({ color: 0xe6be63, metalness: 0.65, roughness: 0.3 });
+                [-0.17, 0.17].forEach(sx => {
+                    const strap = addInkOutline(new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.50, 0.06), denimMat), 1.05);
+                    strap.position.set(sx, 0.58, 0.28);
+                    strap.rotation.x = -0.18;
+                    customerTorso.add(strap);
+                    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.03, 12), btnMat);
+                    btn.rotation.x = Math.PI / 2;
+                    btn.position.set(sx, 0.44, 0.36);
+                    customerTorso.add(btn);
+                });
+                const bibPocket = new THREE.Mesh(createRoundedBoxGeometry(0.22, 0.16, 0.04, 0.015, 2), denimMat);
+                bibPocket.position.set(0, 0.30, 0.39);
+                customerTorso.add(bibPocket);
+            } else if (cust.outfitStyle === 'hoodie_star') {
+                const vestMat = storyMat({ color: 0xd6c4a0, roughness: 0.88 });
+                [-0.22, 0.22].forEach(vx => {
+                    const panel = addInkOutline(new THREE.Mesh(createRoundedBoxGeometry(0.26, 0.66, 0.14, 0.03, 2), vestMat), 1.04);
+                    panel.position.set(vx, 0.44, 0.29);
+                    panel.rotation.y = vx < 0 ? -0.35 : 0.35;
+                    customerTorso.add(panel);
+                    const pkt = new THREE.Mesh(createRoundedBoxGeometry(0.14, 0.11, 0.035, 0.01, 2), storyMat({ color: 0xc2af88 }));
+                    pkt.position.set(vx * 1.02, 0.28, 0.36);
+                    customerTorso.add(pkt);
+                });
+            } else if (cust.outfitStyle === 'knit_cardigan') {
+                const cardTrim = storyMat({ color: 0x7a8a4f, roughness: 0.92 });
+                const btnMat = storyMat({ color: 0x5c3e26, roughness: 0.7 });
+                const placket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.04), cardTrim);
+                placket.position.set(0, 0.36, 0.37);
+                customerTorso.add(placket);
+                [0.48, 0.36, 0.24].forEach(by => {
+                    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.025, 10), btnMat);
+                    btn.rotation.x = Math.PI / 2;
+                    btn.position.set(0, by, 0.395);
+                    customerTorso.add(btn);
+                });
+            } else if (cust.outfitStyle === 'cardigan_floral') {
+                const lavMat = storyMat({ color: 0xbba0db, roughness: 0.9 });
+                [-0.20, 0.20].forEach(vx => {
+                    const panel = addInkOutline(new THREE.Mesh(createRoundedBoxGeometry(0.24, 0.56, 0.12, 0.03, 2), lavMat), 1.04);
+                    panel.position.set(vx, 0.48, 0.29);
+                    panel.rotation.y = vx < 0 ? -0.35 : 0.35;
+                    customerTorso.add(panel);
+                });
+            }
+
             const collar = addInkOutline(
                 new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.052, 10, 20), storyMat({ color: 0xfffaf2 })),
                 1.06
@@ -3794,12 +3949,12 @@
             neck.position.y = 0.89;
             customerTorso.add(neck);
 
-            // الرأس المرسوم بأسلوب القصص
+            // الرأس المرسوم بأسلوب القصص (نسب بيكسار لطيفة مطابقة لأوراق الدوران)
             customerHead = new THREE.Group();
-            customerHead.position.y = 1.24;
+            customerHead.position.y = 1.26;
 
             const headMesh = addInkOutline(new THREE.Mesh(new THREE.SphereGeometry(0.40, 28, 24), skinMat), 1.042);
-            headMesh.scale.set(1.03, 0.98, 0.96);
+            headMesh.scale.set(1.09, 1.04, 1.01);
             headMesh.castShadow = true;
             customerHead.add(headMesh);
 
@@ -3984,7 +4139,7 @@
                     customerHead.add(puff);
                 });
             } else if (cust.hairStyle === 'cap_boy') {
-                // شعر بني دافئ مع طاقية محبوكة كريمية (زيد!)
+                // شعر بني دافئ مع قبعة مسطحة محبوكة بزِرّ وحافة أمامية (زيد!)
                 const baseHair = addInkOutline(
                     new THREE.Mesh(new THREE.SphereGeometry(0.415, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat),
                     1.04
@@ -3992,16 +4147,30 @@
                 baseHair.rotation.x = -0.42;
                 baseHair.position.set(0, 0.06, -0.03);
                 customerHead.add(baseHair);
-                const cap = addInkOutline(
-                    new THREE.Mesh(new THREE.SphereGeometry(0.39, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.44), storyMat({ color: cust.hatColor || 0xeee1c6 })),
+                const capMainMat = storyMat({ color: 0xa7a588, roughness: 0.90 });
+                const capTrimMat = storyMat({ color: 0x8a8c6c, roughness: 0.92 });
+                const capCrown = addInkOutline(
+                    new THREE.Mesh(new THREE.SphereGeometry(0.43, 24, 16), capMainMat),
+                    1.035
+                );
+                capCrown.scale.set(1.06, 0.44, 1.08);
+                capCrown.position.set(0, 0.27, -0.03);
+                capCrown.rotation.x = -0.08;
+                customerHead.add(capCrown);
+                const rimBand = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.032, 8, 24), capTrimMat);
+                rimBand.rotation.x = Math.PI / 2;
+                rimBand.position.set(0, 0.19, -0.01);
+                customerHead.add(rimBand);
+                const brim = addInkOutline(
+                    new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.036, 18, 1, false, -Math.PI * 0.42, Math.PI * 0.84), capTrimMat),
                     1.04
                 );
-                cap.position.set(0, 0.13, -0.02);
-                customerHead.add(cap);
-                const rimBand = new THREE.Mesh(new THREE.TorusGeometry(0.365, 0.028, 8, 24), storyMat({ color: 0xd6c098 }));
-                rimBand.rotation.x = Math.PI / 2;
-                rimBand.position.set(0, 0.22, -0.02);
-                customerHead.add(rimBand);
+                brim.position.set(0, 0.18, 0.18);
+                brim.rotation.x = 0.22;
+                customerHead.add(brim);
+                const topBtn = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), capTrimMat);
+                topBtn.position.set(0, 0.46, -0.04);
+                customerHead.add(topBtn);
             } else {
                 // خصلات شعر بني ناعمة مع غرة جانبية (عمر!)
                 const baseHair = addInkOutline(
@@ -4406,9 +4575,9 @@
                 counterAccentMat.map = createCabinetFrontTexture(boy);
                 counterAccentMat.needsUpdate = true;
             }
-            if (bowlMat) bowlMat.color.copy(srgbColor(boy ? 0x3b8ec4 : 0xe0608a));
-            if (potMat) potMat.color.copy(srgbColor(boy ? 0x2f7eb0 : 0xd6547f));
-            if (washBasinMat) washBasinMat.color.copy(srgbColor(boy ? 0x4298cc : 0xe8799e));
+            if (bowlMat && !bowlMat.userData.useCustomTex) bowlMat.color.copy(srgbColor(boy ? 0x3b8ec4 : 0xe0608a));
+            if (potMat && !potMat.userData.useCustomTex) potMat.color.copy(srgbColor(boy ? 0x2f7eb0 : 0xd6547f));
+            if (washBasinMat && !washBasinMat.userData.useCustomTex) washBasinMat.color.copy(srgbColor(boy ? 0x4298cc : 0xe8799e));
         }
 
         function setCameraPreset(preset, step = null) {
