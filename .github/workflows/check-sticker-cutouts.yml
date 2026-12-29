@@ -1,0 +1,43 @@
+name: Check Sticker Cutout Quality
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'assets/stickers/**'
+      - 'data/stories/**'
+      - 'scripts/audit_sticker_cutouts.py'
+      - 'scripts/extract_sticker_cutouts.py'
+      - '.github/workflows/check-sticker-cutouts.yml'
+  pull_request:
+    paths:
+      - 'assets/stickers/**'
+      - 'data/stories/**'
+      - 'scripts/audit_sticker_cutouts.py'
+      - 'scripts/extract_sticker_cutouts.py'
+      - '.github/workflows/check-sticker-cutouts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-sticker-cutouts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      - name: Audit sticker cutouts for sharp contour cutting
+        run: python3 scripts/audit_sticker_cutouts.py

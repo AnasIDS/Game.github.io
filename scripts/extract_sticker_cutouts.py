@@ -11,9 +11,11 @@ Outputs:
       "cutoutBox": [tx1, ty1, tx2, ty2]   (% of full 16:9 image, pixel-aligned!)
 """
 
+import argparse
 import json
 import pathlib
 import sys
+import tempfile
 import cv2
 import numpy as np
 from PIL import Image
@@ -22,9 +24,7 @@ from rembg import new_session, remove
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STORIES_DIR = ROOT / "data" / "stories"
 OUT_DIR = ROOT / "assets" / "stickers"
-SCRATCH_DIR = pathlib.Path(
-    "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/ad1505ed-b189-44d8-87f2-d657ed66beb9/scratch"
-)
+SCRATCH_DIR = pathlib.Path(tempfile.gettempdir()) / "sticker_cutouts_preview"
 
 
 def refine_mask_components(alpha: np.ndarray, ix1: int, iy1: int, ix2: int, iy2: int) -> np.ndarray:
@@ -216,8 +216,9 @@ def extract_one(img_rgb: np.ndarray, box: list[float], session_isnet, session_u2
     tx2_c = min(crop_rgb.shape[1], int(xs.max()) + 3)
     ty2_c = min(crop_rgb.shape[0], int(ys.max()) + 3)
 
-    # Smooth feathering on outer edge only
-    alpha_tight = best_mask[ty1_c:ty2_c, tx1_c:tx2_c]
+    # Tighten alpha edges sharply to the subject border (crisp anti-aliased edge, no soft halo)
+    alpha_tight = best_mask[ty1_c:ty2_c, tx1_c:tx2_c].astype(np.float32)
+    alpha_tight = np.clip((alpha_tight - 110.0) * (255.0 / 55.0), 0.0, 255.0).astype(np.uint8)
     rgb_tight = crop_rgb[ty1_c:ty2_c, tx1_c:tx2_c]
 
     rgba = np.dstack([rgb_tight, alpha_tight])
@@ -278,6 +279,15 @@ def make_contact_sheet(items: list[tuple[str, Image.Image]], out_path: pathlib.P
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Extract sharp contour die-cut sticker cutouts.")
+    parser.add_argument("--stories", nargs="+", help="Story JSON stems to process (e.g. layla_patience maryam_sharing)")
+    parser.add_argument("--ids", nargs="+", help="Specific sticker IDs to re-extract (e.g. lp_1_1 sz_5_4)")
+    parser.add_argument("--preview-dir", type=pathlib.Path, default=SCRATCH_DIR, help="Directory for contact sheet previews")
+    args = parser.parse_args()
+
+    story_filter = set(args.stories) if args.stories else None
+    id_filter = set(args.ids) if args.ids else None
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     print("Loading rembg sessions (isnet-general-use + u2net)...")
     session_isnet = new_session("isnet-general-use")
@@ -289,17 +299,24 @@ def main():
     for jf in sorted(STORIES_DIR.glob("*.json")):
         if jf.name == "index.json":
             continue
+        if story_filter and jf.stem not in story_filter:
+            continue
         data = json.loads(jf.read_text(encoding="utf-8"))
         changed = False
         for pg in data.get("pages", []):
+            stickers = pg.get("stickers", [])
+            if id_filter and not any(st["id"] in id_filter for st in stickers):
+                continue
             img_path = ROOT / pg["image"]
             img_rgb = np.array(Image.open(img_path).convert("RGB"))
-            for st in pg.get("stickers", []):
+            for st in stickers:
                 sid = st["id"]
+                if id_filter and sid not in id_filter:
+                    continue
                 box = st["box"]
                 cutout_pil, cutout_box, info = extract_one(img_rgb, box, session_isnet, session_u2net)
                 out_file = OUT_DIR / f"{sid}.webp"
-                cutout_pil.save(out_file, format="WEBP", quality=88, method=6)
+                cutout_pil.save(out_file, format="WEBP", quality=90, method=6)
                 st["cutoutImage"] = f"assets/stickers/{sid}.webp"
                 st["cutoutBox"] = cutout_box
                 st["x"] = round((cutout_box[0] + cutout_box[2]) / 2, 1)
@@ -311,10 +328,13 @@ def main():
         if changed:
             jf.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # Save contact sheets for visual inspection
-    make_contact_sheet(all_previews[:24], SCRATCH_DIR / "cutouts_sheet_1.jpg", cols=6)
-    make_contact_sheet(all_previews[24:], SCRATCH_DIR / "cutouts_sheet_2.jpg", cols=5)
-    print(f"Extracted {total} contour die-cut stickers! Contact sheets saved to {SCRATCH_DIR}")
+    if all_previews:
+        args.preview_dir.mkdir(parents=True, exist_ok=True)
+        chunk = 25
+        for i in range(0, len(all_previews), chunk):
+            idx = i // chunk + 1
+            make_contact_sheet(all_previews[i:i + chunk], args.preview_dir / f"cutouts_sheet_{idx}.png", cols=5)
+    print(f"Extracted {total} contour die-cut stickers! Contact sheets saved to {args.preview_dir}")
 
 
 if __name__ == "__main__":
