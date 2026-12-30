@@ -19,3 +19,5 @@
   P.play = function () { playing.add(this); this.addEventListener('ended', () => playing.delete(this), { once: true }); return play.apply(this, arguments); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; playing.forEach(a => a.pause()); playing.clear(); window.speechSynthesis?.cancel(); });
 })();
+addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });

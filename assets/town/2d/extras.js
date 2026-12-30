@@ -33,6 +33,7 @@ document.addEventListener('click', e => {
   if (at('.page.place .hero')) return heard($('#qSay')?.parentNode.firstChild.data);
   const h = at('#win h2'); if (h) return heard(h.textContent);
   const g = at('.gifts figure'); if (g) return heard(g.textContent);
+  if (at('#sheet .qa')) return heard(BOOK.game?.q?.said); if (at('#sheet .bq > b')) return heard(LNAME[BOOK.game?.l]); if (at('.lp .shapes')) return heard(LNAME[BOOK.l]);
   const r = at('#ribbon p'); if (r && recorded(r.textContent)) { const s = r.textContent; line(s); speak(s); }
 });
 

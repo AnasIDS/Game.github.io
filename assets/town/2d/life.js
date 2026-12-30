@@ -21,6 +21,7 @@ function clockSky() { if (!Me.pref.clock) return; const h = new Date().getHours(
 /* ---------- letters on the road, cats, things to pick up ---------- */
 const LNAME = Object.fromEntries('ا أَلِفٌ,ب بَاءٌ,ت تَاءٌ,ث ثَاءٌ,ج جِيمٌ,ح حَاءٌ,خ خَاءٌ,د دَالٌ,ذ ذَالٌ,ر رَاءٌ,ز زَايٌ,س سِينٌ,ش شِينٌ,ص صَادٌ,ض ضَادٌ,ط طَاءٌ,ظ ظَاءٌ,ع عَيْنٌ,غ غَيْنٌ,ف فَاءٌ,ق قَافٌ,ك كَافٌ,ل لَامٌ,م مِيمٌ,ن نُونٌ,ه هَاءٌ,و وَاوٌ,ي يَاءٌ'.split(',').map(q => q.split(' ')));
 let SPOT = [], CATS = [], MESS = [], RAIN = null, DUA = 0, flock = { x: -400, y: 900 };
+let FLOATS = []; const floatUp = (x, y, draw) => FLOATS.push({ x, y, draw, at: performance.now() });
 const LETTER_GAP = 1400;
 function newLife() {
   const l = LF(), E = MAP.edges.filter(e => edgeOpen(e) && !e.gate && e.pts.length > 16), P = Object.values(MAP.place).filter(p => !p.gate && placeOpen(p) && BYPLACE[pid(p.k)]); SPOT = []; CATS = []; MESS = []; moreLife(); if (!E.length) return;
@@ -36,13 +37,13 @@ function outside() { const l = LF(); l.outs++; RAIN = l.outs % 4 === 2 ? { t: 0 
 const rainK = () => RAIN && MAP.id !== 'beach' ? clamp(min(RAIN.t / 4, (60 - RAIN.t) / 6)) : 0, bowK = () => RAIN && G.sky !== 'night' && MAP.id !== 'beach' ? clamp(min((RAIN.t - 56) / 5, (105 - RAIN.t) / 8)) : 0;
 function catchLetters() {
   for (const s of SPOT) if (hypot(s.x - me.x, s.y - me.y) < 74) {
-    SPOT = SPOT.filter(q => q !== s); const l = LF(); if (l.letters.includes(s.l)) return; l.letters.push(s.l); mapBurst(s, '#ffc93c', 'star'); sfx.ding(); Me.earn(2, 'حَرْفٌ ذَهَبِيٌّ'); const t = LNAME[s.l]; line(t); if (!talking()) speak(t); if (l.letters.length === 28) { murmur(U.allLetters); Me.earn(50, 'كُلُّ الْحُرُوفِ!'); confetti(); } badgeCheck(); save(); return;
+    SPOT = SPOT.filter(q => q !== s); const l = LF(); if (l.letters.includes(s.l)) return; l.letters.push(s.l); mapBurst(s, '#ffc93c', 'star'); floatUp(s.x, s.y, () => c.drawImage(goldOf(s.l), -33, -33, 66, 66)); sfx.ding(); Me.earn(2, 'حَرْفٌ ذَهَبِيٌّ'); const t = LNAME[s.l]; line(t); if (!talking()) speak(t); if (l.letters.length === 28) { murmur(U.allLetters); Me.earn(50, 'كُلُّ الْحُرُوفِ!'); confetti(); } badgeCheck(); save(); return;
   }
 }
 function lifeTap(p) {
   const r = max(62, 30 / CAM.z), cat = CATS.find(q => hypot(q.x - p.x, q.y - 40 - p.y) < r + 12 || (!q.fed && hypot(q.x + 34 - p.x, q.y - 66 - 38 * clamp(.6 / CAM.z, 1, 1.7) - p.y) < r)), m = MESS.find(q => hypot(q.x - p.x, q.y - 14 - p.y) < r);
   if (cat) { if (cat.fed) { sfx.tick(5); cat.hop = 1; return true; } cat.fed = 1; cat.hop = 1; LF().cats++; sfx.serve(); for (let i = 0; i < 9; i++) mparts.push({ x: cat.x + rnd(-30, 30), y: cat.y - 50, vx: rnd(-90, 90), vy: rnd(-240, -120), t: 0, col: '#e2566a', k: 'star' }); Me.earn(2, 'أَطْعَمْنَا قِطَّةً'); deed(); line(U.catFed); speak(U.catFed); return true; }
-  if (m) { MESS = MESS.filter(q => q !== m); LF().clean++; sfx.whoosh(); mapBurst(m, '#7cb857', 'star'); if (!MESS.length) { Me.earn(5, 'طَرِيقٌ نَظِيفٌ'); sfx.win(); line(U.roadClean); speak(U.roadClean); } else sfx.tick(3 - MESS.length); deed(); return true; }
+  if (m) { MESS = MESS.filter(q => q !== m); LF().clean++; sfx.whoosh(); mapBurst(m, '#7cb857', 'star'); floatUp(m.x, m.y, () => spr(m.n, 0, 0, 0, { h: 34 })); if (!MESS.length) { Me.earn(5, 'طَرِيقٌ نَظِيفٌ'); sfx.win(); line(U.roadClean); speak(U.roadClean); } else sfx.tick(3 - MESS.length); deed(); return true; }
   return false;
 }
 /* things that stand on the ground take their place among the houses and trees */
@@ -51,6 +52,7 @@ function lifeList(list, vis, t) {
   if (SEASON) for (const p of Object.values(MAP.place)) if (!p.gate && placeOpen(p) && vis(p.x, p.y, p.w)) { const x = p.x + p.w * .5 + 14, y = p.y + 24; list.push([y, () => SEASON === 'eid' ? spr('s/sz_3_4', x, y + sin(t * 1.4 + p.x) * 5, 0, { h: 128, ay: 1, rot: sin(t + p.x) * .05 }) : (glow(x, y - 44, 70, '255,196,90', G.sky === 'day' ? .25 : .6), shadow(x, y, 24, 7), spr('s/ms_4_2', x, y, 0, { h: 82, ay: 1 }))]); }
 }
 function lifeOver(vis, t) {
+  FLOATS = FLOATS.filter(f => performance.now() - f.at < 1100); for (const f of FLOATS) { const q = (performance.now() - f.at) / 1100; c.save(); c.globalAlpha = 1 - q * q; c.translate(f.x, f.y - 60 - q * 150); c.scale(1.2 + q, 1.2 + q); f.draw(); c.restore(); }
   const k = clamp(.55 / CAM.z, 1, 2.2);
   for (const q of MESS) if (vis(q.x, q.y, 60)) { shadow(q.x, q.y + 8, 22 * k, 7 * k); spr(q.n, q.x, q.y - 8, 0, { h: 34 * k, rot: q.r }); const f = (t * .6 + q.x) % 1.5; if (f < 1) { c.save(); c.globalAlpha = sin(f * PI) * .9; c.strokeStyle = '#fff'; c.lineWidth = 4; ell(q.x, q.y - 6, (22 + f * 22) * k, (16 + f * 16) * k); c.stroke(); c.restore(); } }
   for (const s of SPOT) if (vis(s.x, s.y, 80)) { const y = s.y - 34 * k - abs(sin(t * 2.2 + s.t)) * 9, w = .82 + .18 * abs(cos(t * 1.6 + s.t)); shadow(s.x, s.y, 20 * k, 7 * k); c.save(); c.translate(s.x, y); c.scale(k * w, k); c.drawImage(goldOf(s.l), -33, -33, 66, 66); c.restore(); }

@@ -39,7 +39,7 @@ function roadTell(t) { line(t); speak(t); }
 function roadEnd() { RULE = null; roadBtn.hidden = true; }
 function roadPay() {
   const l = LF(), k = dayKey(); if (l.road?.day !== k) l.road = { day: k, n: 0 };
-  if (l.road.n < ROAD_PAID_A_DAY) { l.road.n++; Me.earn(ROAD_PAY, ROAD_WHY); save(); }
+  if (l.road.n < ROAD_PAID_A_DAY) { l.road.n++; Me.earn(ROAD_PAY, ROAD_WHY); save(); } mapBurst({ x: me.x, y: me.y - 40 }, '#ffe08a', 'star'); mapBurst({ x: me.x, y: me.y - 70 }, '#7cb857', 'star');
 }
 /* the fastest the car may go right now; the drive asks this every frame */
 function roadLimit(dt) {
@@ -70,7 +70,7 @@ function drawRoad(t) {
   if (RULE && !me.path) { if (RULE.s.kind === 'school' && RULE.pressed) roadPay();   /* the drive ended at the school gate */ roadEnd(); }
   for (const s of roadSpots()) {
     if (abs(s.x - CAM.x) > V.w / CAM.z / 2 + 300 || abs(s.y - CAM.y) > V.h / CAM.z / 2 + 300) continue;
-    const red = redNow(s);
+    const red = redNow(s); const go = s.greenAt && performance.now() - s.greenAt < 2500; if (s.kind !== 'school' && (red || go)) { c.save(); c.globalAlpha = .55 + .35 * sin(t * 6); c.lineWidth = 8; c.strokeStyle = red ? '#ff5a3c' : '#5fd14f'; ell(s.x + (s.kind === 'light' ? 96 : 0), s.y - (s.kind === 'light' ? 58 : 0), 58 + sin(t * 6) * 6, 24); c.stroke(); c.restore(); }
     if (s.kind === 'light') {
       shadow(s.x + 96, s.y - 58, 30, 9, .3); spr(red ? 'road_red' : 'road_green', s.x + 96, s.y - 58, 80, { ay: 209 / 216 });
     } else if (s.kind === 'cross') {

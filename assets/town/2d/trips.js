@@ -1,17 +1,17 @@
 /* Leaving the street: the garage, the train to the seaside and its shops, stories and the kitchens inside the city. */
 'use strict';
 /* ---------- the garage ---------- */
-let rideTurn = 0, rideT = 0;
+let rideTurn = 0, rideT = 0, rideHop = 0, rideSeen = '';
 const FEEL = { boy: ['bicycle', 'sport', 'motor', 'jeep', 'quad', 'tractor', 'scooter', 'boat', 'car'], girl: ['scooter', 'bicycle', 'car', 'jeep', 'motor', 'quad', 'sport', 'boat', 'tractor'] };
 const ridePaint = k => G.paint[k] || (k === 'car' ? G.car : RIDES[k].col || '#2c8780');
 function garage(sel, hello) {
   const beach = MAP.id === 'beach', L = Object.keys(RIDES).filter(k => !RIDES[k].npc).filter(k => beach ? RIDES[k].rare : !RIDES[k].rare).sort((a, b) => FEEL[G.gender].indexOf(a) - FEEL[G.gender].indexOf(b)); for (const k of G.rides) if (!L.includes(k)) L.push(k); sel = sel || (beach ? L[0] : G.ride); const r = RIDES[sel], has = G.rides.includes(sel);
   sheet(`<h2>${PLACE_NAMES[beach ? 'kites' : 'garage']}</h2><div class="gar"><div class="stand"><canvas id="rideCv" width="640" height="440"></canvas><b>${r.name}</b><div class="cols">${COLORS.map(q => `<button data-paint="${q}" data-k="${sel}" style="--c:${q}" aria-label="لَوْنٌ" aria-pressed="${ridePaint(sel) === q}"></button>`).join('')}</div>${r.water ? (has ? '<p class="small">نُقْرَةٌ عَلَى الْمَاءِ فِي الْبُحَيْرَةِ تُحَرِّكُ الْقَارِبَ</p>' : `<button class="btn" data-ridebuy="${sel}">أَشْتَرِي ${Me.coin(1, 26)} ${ar(r.price)}</button>`) : has ? (G.ride === sel ? `<button class="btn" disabled>مَرْكَبَتِي الْآنَ</button>` : `<button class="btn" data-rideuse="${sel}">أَرْكَبُ</button>`) : `<button class="btn" data-ridebuy="${sel}">أَشْتَرِي ${Me.coin(1, 26)} ${ar(r.price)}</button>`}</div>
     <div class="dir rides">${L.map(k => `<button data-ride="${k}" aria-pressed="${k === sel}"><canvas data-rk="${k}" width="220" height="150"></canvas><b>${RIDES[k].name}</b><em>${G.rides.includes(k) ? svg('i-check') : svg('i-coin') + ar(RIDES[k].price)}</em></button>`).join('')}</div></div>`, 'wide');
-  document.querySelectorAll('[data-rk]').forEach(e => { const k = e.dataset.rk; swap(e, () => { c.save(); c.translate(110, 104); c.scale(.95, .95); drawRide(k, ridePaint(k), 0, 0, .55, {}); c.restore(); }); }); showRide = sel; if (hello) { speak(U.garageHello); line(U.garageHello); }
+  document.querySelectorAll('[data-rk]').forEach(e => { const k = e.dataset.rk; swap(e, () => { c.save(); c.translate(110, 104); c.scale(.95, .95); drawRide(k, ridePaint(k), 0, 0, .55, {}); c.restore(); }); }); showRide = sel; if (rideSeen !== sel + ridePaint(sel)) { rideSeen = sel + ridePaint(sel); rideHop = .7; } if (hello) { speak(U.garageHello); line(U.garageHello); }
 }
 const rideShot = k => ridePic(k, ridePaint(k), .55).toDataURL();
-let showRide = null; function stepGarage(dt) { const e = $('#rideCv'); if (!e) return; rideT += dt; const s = min(1, V.d); swap(e, g => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 640, 440); g.fillStyle = '#e6cf9f'; g.beginPath(); g.ellipse(320, 300, 270, 96, 0, 0, TAU); g.fill(); g.fillStyle = '#f7e8c4'; g.beginPath(); g.ellipse(320, 290, 262, 90, 0, 0, TAU); g.fill(); g.translate(320, 285); g.scale(2.7, 2.7); drawRide(showRide, ridePaint(showRide), 0, 0, rideT * .7, { roll: 0, kid: true, t: rideT }); }); }
+let showRide = null; function stepGarage(dt) { const e = $('#rideCv'); if (!e) return; rideT += dt; rideHop = max(0, rideHop - dt * 1.6); const s = min(1, V.d); swap(e, g => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 640, 440); g.fillStyle = '#e6cf9f'; g.beginPath(); g.ellipse(320, 300, 270, 96, 0, 0, TAU); g.fill(); g.fillStyle = '#f7e8c4'; g.beginPath(); g.ellipse(320, 290, 262, 90, 0, 0, TAU); g.fill(); g.translate(320, 285); g.scale(2.7, 2.7); drawRide(showRide, ridePaint(showRide), 0, 0, rideT * .7, { roll: rideT * 40, kid: true, t: rideT, bob: abs(sin(rideHop * 9)) * 12 * rideHop }); }); }
 
 /* ---------- a page of the site opened inside the city: the restaurant, the bakery, stories, jigsaws ---------- */
 let FRAME = null; const STORY_PAGE = window.STORY_FILE || 'index.html';
@@ -63,7 +63,7 @@ const curtain = f => through(f, { label: 'هَيَّا بِنَا!' });
 
 /* ---------- treasures of the sea ---------- */
 function pickFind(f) {
-  FIND.splice(FIND.indexOf(f), 1); G.sand.left--; const [n, v] = SEA[f.k]; mapBurst(f, '#ffe08a', 'star');
+  FIND.splice(FIND.indexOf(f), 1); G.sand.left--; const [n, v] = SEA[f.k]; mapBurst(f, '#ffe08a', 'star'); floatUp(f.x, f.y, () => spr('p_' + f.k, 0, 0, 0, { h: 40 }));
   if (f.k === 'ring') { sfx.ding(); save(); G.finds.ring = 1; return askRing(); }
   G.finds[f.k] = (G.finds[f.k] || 0) + 1; save(); sfx.serve(); if (v >= 20) { sfx.win(); sheet(`<img class="hero" src="${src('p_' + f.k)}" alt=""><h2>${n}</h2><p class="talk">مَا شَاءَ اللَّهُ! هَذِهِ قِطْعَةٌ نَادِرَةٌ، يَشْتَرِيهَا ${PLACE_NAMES.finds}.</p>`, 'card'); } line(n); speak(n); ticket();
 }
@@ -79,3 +79,5 @@ function rareShop(only, hello) { const L = SANDBOX_CATALOG.filter(q => q.only ==
 /* arriving at the places of the seaside */
 const SHORE = { coral: () => rareShop('coral', true), kites: () => rareShop('kites', true), finds: () => sellFinds(true), summer: () => { closeSheet(); Me.open('wear', 'rare'); }, bstation: () => sheet(`<h2>${PLACE_NAMES.bstation}</h2><img class="hero" src="${src('b_bstation')}" alt=""><div class="row"><button class="btn" id="tkBack">نَعُودُ إِلَى الْمَدِينَةِ</button><button class="btn soft" id="shX2">نَبْقَى قَلِيلًا</button></div>`, 'card') };
 CLICK_LATE.tkBack = () => ride('city', 'station', U.toCity); CLICK_LATE.shX2 = () => closeSheet();
+document.addEventListener('pointerdown', e => { if (e.target.id === 'rideCv') { rideHop = 1; horn(showRide === 'bus' ? .7 : 1); } });
+document.addEventListener('pointerdown', () => { if (mode !== 'trip' || !TRIP) return; horn(.55); for (let i = 0; i < 5; i++) add({ k: 'steam', x: 300 + rnd(-40, 40), y: 380, vx: rnd(-240, -120), vy: rnd(-160, -80), life: 1.4, s: 55 }); });

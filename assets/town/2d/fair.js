@@ -75,13 +75,13 @@ function fairRound() {
 function fairMove(dt) {
   const stage = $('#quiz .stage'); if (!stage) return;
   const k = RIDE.k, w = stage.clientWidth, h = stage.clientHeight;
-  RIDE.a = (RIDE.a + dt * (CALM ? .012 : k === 'ducks' ? .09 : .06)) % 1;
+  RIDE.a = (RIDE.a + dt * (CALM ? .012 : k === 'ducks' ? .09 : .06) * (RIDE.lock && k === 'wheel' && !CALM ? 6 : RIDE.miss > 1 && !RIDE.lock ? .4 : 1)) % 1;
   for (const b of stage.querySelectorAll('[data-a]')) {
     const f = (RIDE.a + +b.dataset.a) % 1, q = f * TAU; let x, y, s = 1;
     if (k === 'wheel') { const r = Math.min(w, h) / 2 - b.offsetHeight / 2; x = w / 2 + cos(q) * r; y = h / 2 + sin(q) * r; }
     else if (k === 'carousel') { x = w / 2 + cos(q) * (w / 2 - b.offsetWidth / 2 - 6); y = h / 2 + sin(q) * (h / 2 - b.offsetHeight / 2 - 8) + sin(q * 4) * 7; s = .86 + .14 * (sin(q) + 1) / 2; b.style.zIndex = Math.round(y); }
     else { x = w - 52 - f * (w - 104); y = h / 2 + sin(q * 3) * 12; s = Math.min(1, f * 8, (1 - f) * 8); if (w - 104 < 330) { y = h * (.22 + .28 * Math.round(+b.dataset.a * 3)) + sin(q * 3) * 6; s *= .8; }   /* a narrow pond: each duck has its own lane */ }
-    b.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s})`;
+    b.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s}) rotate(${k === 'ducks' && !CALM ? sin(q * 9) * 4 : 0}deg)`;
   }
   const wheel = $('#quiz .stage.wheel>img'); if (wheel) wheel.style.transform = `rotate(${RIDE.a}turn)`;
 }
@@ -92,7 +92,7 @@ function spin(now) {
 
 function fairTap(b) {
   if (!RIDE || RIDE.lock || b.disabled) return;
-  const d = RIDE.d, ls = lettersOf(d.w), want = RIDE.k === 'ducks' ? d.id : RIDE.k === 'wheel' ? ls[0] : ls[RIDE.at];
+  const d = RIDE.d, ls = lettersOf(d.w), want = RIDE.k === 'ducks' ? d.id : RIDE.k === 'wheel' ? ls[0] : ls[RIDE.at]; if (RIDE.k === 'ducks') sfx.splash();
   if (b.dataset.fr !== want) {
     b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.no(); const r0 = RIDE; speak(G2('gentleRetry'), () => RIDE === r0 && !r0.lock && speak(r0.d.w));
     if (++RIDE.miss > 1) document.querySelector(`#quiz [data-fr="${want}"]:not(:disabled)`)?.classList.add('hint');
@@ -102,7 +102,7 @@ function fairTap(b) {
   b.classList.add('yes');
   if (RIDE.k === 'carousel') {
     const boxes = document.querySelectorAll('#quiz .letters i'); b.disabled = true; boxes[RIDE.at].textContent = ls[RIDE.at]; boxes[RIDE.at].className = 'ok'; sfx.tick(RIDE.at + 1); RIDE.at++; RIDE.miss = 0;
-    if (RIDE.at < ls.length) { boxes[RIDE.at].classList.add('next'); return; }
+    if (RIDE.at < ls.length) { boxes[RIDE.at].classList.add('next'); const nm = LNAME[ls[RIDE.at - 1]]; if (nm && recorded(nm)) speak(nm); return; }
   }
   RIDE.lock = true; sfx.win(); $('#quiz .ghost')?.classList.remove('ghost');
   if (!LF().words.includes(d.id)) { LF().words.push(d.id); badgeCheck(); save(); }

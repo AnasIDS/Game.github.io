@@ -326,3 +326,16 @@ body:has(#sheet:not([hidden]) .page:is(.wide,.book,.adult,.giftp)) #hud{z-index:
 @media(max-height:520px){#quiz.ride .stage{height:54vh}#quiz.ride .target .pic{height:44px;width:56px}#quiz.ride .stage .cab{width:46px;height:46px;font-size:24px}#quiz.ride .horse{width:76px;height:76px}#quiz.ride .horse>img,#quiz.ride .horse>canvas{height:50px}#quiz.ride .duck{width:80px;height:104px}#quiz.ride .duck>img{height:44px}#quiz.ride .duck .pic{width:64px;height:50px}}
 #tools.up{bottom:auto;top:128px}
 @media(max-height:520px){#tools.up{top:64px}}
+#pins button:active{scale:.88}#ticket button:active,.stabs button:active,.ch3 button:active,.zbar i[data-go]:active,#roadBtn:active{scale:.93}
+.dir button.poor em{filter:grayscale(1);opacity:.6}
+#win .st3 .on svg{animation:pop .6s .15s backwards}#win .st3 i:nth-child(2) svg{animation-delay:.4s}#win .st3 i:nth-child(3) svg{animation-delay:.65s}
+@media(max-height:520px){body #roadBtn{bottom:90px;min-height:70px;min-width:150px;font-size:30px;padding:6px 26px}}
+.replies .btn.hint{animation:breathe .8s infinite;border-color:var(--main);box-shadow:0 0 0 6px rgba(242,171,46,.6)}
+.tiles button:active{transform:translateY(4px);box-shadow:0 2px 0 #a5662c}.qo button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.mem button:active,.abcg button:active,.mails button:active,.wday:active{transform:scale(.95)}
+#quiz.missing .letters i.gap:not(.ok){animation:breathe 1.4s infinite;border-color:var(--main)}
+.mem .ok{animation:pop .45s}.mem .no{animation:no .45s}
+body.drop #bin svg{animation:no .45s infinite}
+.th:active,.sw:active,#tabs button:active,#rooms button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+@media(min-width:700px) and (min-height:521px){#tools .cols button{width:42px;height:42px}}
+#quiz.ride [data-fr].yes>*{animation:pop .5s}#quiz.ride [data-fr]:active:not(:disabled)>*{transform:scale(.9)}
+.treats .yes{background:#ffe29a;animation:pop .5s}.treats button:disabled:not(.yes){opacity:.45}.treats button:active:not(:disabled),.bless button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.bless .yes{animation:pop .5s}

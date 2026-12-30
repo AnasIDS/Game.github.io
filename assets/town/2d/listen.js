@@ -22,7 +22,7 @@
     const b = e.target.closest?.(ANSWERS); if (!b || !b.closest('.lwait')) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const s = [...document.querySelectorAll('#aSay, #quiz .say, .qz ~ * .say, #sheet .say')].find(x => x.offsetParent);
-    if (s) { s.classList.remove('nudge'); void s.offsetWidth; s.classList.add('nudge'); }
+    if (s) { s.classList.remove('nudge'); void s.offsetWidth; s.classList.add('nudge'); } if (e.type === 'pointerdown') sfx.pop();
   };
   addEventListener('pointerdown', hold, true); addEventListener('click', hold, true);
 }

@@ -114,9 +114,9 @@ const Me = (() => {
   }
   function spend(n, why) { if (!st || st.coins < n) return false; st.coins -= n; note(-n, why); save(); tell(); return true; }
   function fly(n, why) {
-    const chip = [...document.querySelectorAll('.me-chip')].find(q => q.offsetParent) || null, t = document.createElement('div'); t.className = 'me-toast'; t.innerHTML = `${coin(n >= 10 ? 10 : n >= 5 ? 5 : 1, 34)}<b>+${AR(n)}</b><span>${why}</span>`; document.body.append(t); setTimeout(() => t.remove(), 2600);
+    const chip = [...document.querySelectorAll('.me-chip')].find(q => q.offsetParent) || null, t = document.createElement('div'); document.querySelector('.me-toast.pay')?.remove(); t.className = 'me-toast pay'; t.innerHTML = `${coin(n >= 10 ? 10 : n >= 5 ? 5 : 1, 34)}<b>+${AR(n)}</b><span>${why}</span>`; document.body.append(t); setTimeout(() => t.remove(), 2600);
     if (!chip || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const r = chip.getBoundingClientRect(), k = Math.min(n, 8);
-    for (let i = 0; i < k; i++) { const q = document.createElement('div'); q.className = 'me-fly'; q.innerHTML = coin(1, 34); document.body.append(q); const x = innerWidth / 2 + (rnd(200) - 100), y = innerHeight * .55 + rnd(80); q.animate([{ transform: `translate(${x}px,${y}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x}px,${y - 60}px) scale(1.2)`, opacity: 1, offset: .3 }, { transform: `translate(${r.left + r.width / 2 - 17}px,${r.top + 4}px) scale(.6)`, opacity: 1 }], { duration: 900 + i * 90, delay: i * 60, easing: 'ease-in', fill: 'both' }).onfinish = () => { q.remove(); if (i % 2 === 0) fx('coin'); }; }
+    for (let i = 0; i < k; i++) { const q = document.createElement('div'); q.className = 'me-fly'; q.innerHTML = coin(1, 34); document.body.append(q); const x = innerWidth / 2 + (rnd(200) - 100), y = innerHeight * .55 + rnd(80); q.animate([{ transform: `translate(${x}px,${y}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x}px,${y - 60}px) scale(1.2)`, opacity: 1, offset: .3 }, { transform: `translate(${r.left + r.width / 2 - 17}px,${r.top + 4}px) scale(.6)`, opacity: 1 }], { duration: 900 + i * 90, delay: i * 60, easing: 'ease-in', fill: 'both' }).onfinish = () => { q.remove(); if (i % 2 === 0) fx('coin'); if (i === k - 1) { chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } }; }
   }
 
   /* ---------- the chip and the exit button in every page's header ---------- */
@@ -133,7 +133,7 @@ const Me = (() => {
   addEventListener('pointerdown', e => { if (!e.target.closest?.('.me-menu')) fold(null); }, true);
   let chipKey = '';
   function paintChips() { if (!st) return; const k = JSON.stringify([st.look, st.wear, st.dye]); document.querySelectorAll('.me-chip').forEach(b => { if (b.dataset.k !== '1' || k !== chipKey) { b.innerHTML = `<i>${face()}</i><em></em>${coin(1, 24)}<b></b>`; b.dataset.k = '1'; } const em = $('em', b); if (em && em.textContent !== nick()) em.textContent = nick(); const t = AR(st.coins), q = $('b', b); if (q.textContent !== t) { q.textContent = t; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }); chipKey = k; }
-  addEventListener('click', e => { if (e.target.closest?.('.me-chip')) { fx('pop'); open('me'); } else if (e.target.closest?.('.me-more')) { fx('pop'); fold(e.target.closest('.me-menu')); } else if (e.target.closest?.('.me-out')) { fx('pop'); fold(null); exit(); } else if (e.target.closest?.('.me-map')) { fx('pop'); parent.postMessage('town:back', '*'); } });
+  addEventListener('click', e => { if (e.target.closest?.('.me-chip')) { fx('pop'); open('me'); } else if (e.target.closest?.('.me-more')) { fx('pop'); fold(e.target.closest('.me-menu')); } else if (e.target.closest?.('.me-out')) { fx('pop'); fold(null); exit(); } else if (e.target.closest?.('#bBookM, #bAdult')) fold(null); else if (e.target.closest?.('.me-map')) { fx('pop'); parent.postMessage('town:back', '*'); } });
 
   /* ================= the overlay ================= */
   let root = null, tab = 'me', act = {};
@@ -168,7 +168,7 @@ const Me = (() => {
     if (keep) $('.pane', root).scrollTop = keep;
   }
   const oldCoins = () => { let n = 0; try { const t = JSON.parse(localStorage.getItem('friends_town_v2')); if (t && t.coins > 20) n += t.coins - 20; const o = !t && JSON.parse(localStorage.getItem('goodness_town_state_v1')); if (o && Array.isArray(o.completed)) n += o.completed.length * 10; n += Math.min(60, +localStorage.getItem('cooking_stars') || 0); } catch (e) {} return n; };
-  function toast(t) { const q = document.createElement('div'); q.className = 'me-toast wide'; q.textContent = t; document.body.append(q); setTimeout(() => q.remove(), 4200); }
+  function toast(t) { document.querySelector('.me-toast.wide')?.remove(); const q = document.createElement('div'); q.className = 'me-toast wide'; q.textContent = t; document.body.append(q); setTimeout(() => q.remove(), 4200); }
 
   /* ================= clothes ================= */
   let slot = 'top', tryOn = null, sea = false; const has = id => WEAR[id].price === 0 || st.own.includes(id);

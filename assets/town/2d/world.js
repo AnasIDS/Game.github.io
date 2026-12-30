@@ -133,30 +133,30 @@ function drawWorld(t, dt) {
     c.globalCompositeOperation = 'lighter'; const g = halo(); for (const [x0, y, r] of LAND_LIGHTS[MAP.id]) if (vis(x0, y, 90)) { const q = r * 1.7, x = x0 + leanX(x0) * (r > 40 ? 72 : 28); c.globalAlpha = (n ? .62 : .3); c.drawImage(g, x - q, y - q, q * 2, q * 2); }
     if (n) for (const q of [me, ...TRAFFIC]) if (vis(q.x, q.y, 200) && !me.boat) { const x = q.x + cos(q.a) * 125, y = q.y + sin(q.a) * 85; c.globalAlpha = .55; c.drawImage(g, x - 95, y - 65, 190, 130); } c.globalAlpha = n ? .5 : .2; c.drawImage(g, me.x - 130, me.y - 110, 260, 220); c.restore();
   }
-  drawClouds(t, dt, L, R, T, B); const nx = goal()?.k;
-  for (const p of Object.values(MAP.place)) if ((placeOpen(p) || p.gate) && vis(p.x, p.y - 200, 300)) marker({ ...p, x: p.x + leanX(p.x) * p.w * .8, foot: p.x }, t, pid(p.k) === nx); for (const q of HAIL) drawHail(...q); HAIL = []; c.restore();
+  drawClouds(t, dt, L, R, T, B); const G0 = goal(), nx = G0?.k;
+  for (const p of Object.values(MAP.place)) if ((placeOpen(p) || p.gate) && vis(p.x, p.y - 200, 300)) marker({ ...p, x: p.x + leanX(p.x) * p.w * .8, foot: p.x }, t, pid(p.k) === nx, G0); for (const q of HAIL) drawHail(...q); HAIL = []; c.restore();
 }
 let HAIL = []; let dust = []; let HALO; const halo = () => { if (HALO) return HALO; HALO = document.createElement('canvas'); HALO.width = HALO.height = 128; const g = HALO.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,214,120,.95)'); r.addColorStop(.35, 'rgba(255,170,60,.4)'); r.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return HALO; };
 const GIFTS = () => { const h = PL('home'), l = MAP.place.library, p = MAP.place.park, m = MAP.place.mosque; return [['bird', h.x + 330, h.y + 14, 'f_bird', 130], ['tree', p.x + 300, p.y + 8, 'f_tree', 250], ['books', l.x + 285, l.y + 14, 'f_books', 130], ['water', m.x - 390, m.y + 16, 'f_fount', 150]]; };
 function drawMe(t) {
   const b = me.boat; if (b) { drawRide('boat', G.paint.boat || '#2c8780', b.x, b.y + sin(t * 2) * 3, b.a, { kid: true, t: b.go ? t : 0, lean: sin(t * 1.7) * .3 }); const s = me; drawRide(G.ride, G.paint[G.ride] || G.car, s.x, s.y, s.a, { roll: s.roll }); return; }
-  if (!me.path) { c.save(); c.globalAlpha = .5 + .3 * sin(t * 3); ell(me.x, me.y + 2, 88, 50); c.fillStyle = '#ffe08a'; c.fill(); c.restore(); }
-  const run = me.v > 20, r = me.jump ? abs(sin(me.jump * 9)) * 16 * me.jump : 0; if (me.jump) me.jump = max(0, me.jump - .03);
+  if (!me.path || CAM.z < .35) { const s = clamp(.45 / CAM.z, 1, 2.2); c.save(); c.globalAlpha = .5 + .3 * sin(t * 3); ell(me.x, me.y + 2, 88 * s, 50 * s); c.fillStyle = '#ffe08a'; c.fill(); c.restore(); }
+  const run = me.v > 20, r = me.jump ? abs(sin(me.jump * 9)) * 16 * me.jump : 0;
   drawRide(G.ride, G.paint[G.ride] || G.car, me.x, me.y, me.a, { roll: me.roll, st: me.st, pit: me.pit, lean: me.lean, kid: true, bob: r + (run ? abs(sin(me.roll * .045)) * 1.6 : abs(sin(t * 5)) * .7), t });
   if (load()) spr(load(), me.x + 6, me.y - 116 - abs(sin(t * 3)) * 6, 0, { h: 58 });
 }
 const jig = {};
 function building(p, t) {
-  const id = pid(p.k), n = bpic(id), i = im(n); if (!i.width) return; const j = jig[id] ? max(0, jig[id] - .035) : 0; jig[id] = j; const k = sin(j * 9) * j * .07;
+  const id = pid(p.k), n = bpic(id), i = im(n); if (!i.width) return; const j = jig[id] ? max(0, jig[id] - FDT * 2.1) : 0; jig[id] = j; const k = sin(j * 9) * j * .07;
   if (p.gate) { const w = p.w * 1.25; spr(n, p.x, p.y + 66, w, { ay: 1, sx: 1 - k, sy: 1 + k }); if (!placeOpen(p)) { c.save(); c.translate(p.x, p.y + 52); for (const y of [-34, -4]) { rr(-w * .42, y, w * .84, 20, 6); c.fillStyle = '#fff6e2'; c.fill(); c.save(); c.clip(); c.fillStyle = '#d3553c'; for (let x = -w; x < w; x += 44) { c.beginPath(); c.moveTo(x, y + 20); c.lineTo(x + 20, y); c.lineTo(x + 40, y); c.lineTo(x + 20, y + 20); c.fill(); } c.restore(); c.lineWidth = 3.4; c.strokeStyle = INK; c.stroke(); } c.restore(); } return; }
   spr(n, p.x, p.y + 22, p.w, { ay: 1, sx: 1 - k, sy: 1 + k, c: bcol(id) });
   if (id === 'fair') fairLive(p, t);
   const q = BYPLACE[id]; if (q) { const h = 104, x = p.x - p.w * .5 + 6, y = p.y + 40; c.save(); if (q.bust) { ell(x, y - 44, 44, 44); c.fillStyle = '#fff3d6'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#6b412a'; c.stroke(); c.save(); ell(x, y - 44, 41, 41); c.clip(); spr(q.who, x, y + 2, 0, { h: 88, ay: 1 }); c.restore(); const f = wave(id, p, t); if (f >= 0) HAIL.push([x, y - 106, f]); } else { shadow(x, y, 34, 9); const f = wave(id, p, t), up = f >= 0 && !CALM; spr(q.who, x, y - abs(sin(t * (up ? 7 : 2.2) + p.x)) * (up ? 20 : 5), 0, { h, ay: 1, rot: up ? sin(f * 13) * .07 : 0 }); if (f >= 0) HAIL.push([x, y - h - 18, f]); } c.restore(); }
 }
 /* three stars over each place; the next place to go has a big arrow and a ring of light */
-function marker(p, t, next) {
+function marker(p, t, next, g) {
   const id = pid(p.k), q = BYPLACE[id], i = im(bpic(id)), h = i.width ? p.w * i.height / i.width : 300, k = clamp(.62 / CAM.z, 1, 2.3), b = abs(sin(t * 2.4 + p.x * .01)) * 10, y = p.y + 14 - h * .94 - b * k * (next ? 1.6 : .4);
-  const g = goal(), want = GIFT?.from === id && !ERR.now ? GIFT.k : next && g.t === 'give' ? load() || GIFTBOX.k : null; if (want) { if (next) ringAt(p, t); const s = GIFT?.from === id ? 1 + abs(sin(t * 4)) * .12 : 1; spr('p_bubble', p.x, y + 8, 128 * k * s, { ay: 1 }); spr(want, p.x, y - 66 * k * s, 0, { h: 62 * k * s }); return; }
+  const want = GIFT?.from === id && !ERR.now ? GIFT.k : next && g.t === 'give' ? load() || GIFTBOX.k : null; if (want) { if (next) ringAt(p, t); const s = GIFT?.from === id ? 1 + abs(sin(t * 4)) * .12 : 1; spr('p_bubble', p.x, y + 8, 128 * k * s, { ay: 1 }); spr(want, p.x, y - 66 * k * s, 0, { h: 62 * k * s }); return; }
   if (p.gate) return; if (id === 'home' && !next) { pinHeart(p.x, y - 6, 24 * k, '#e2566a'); return; } if (!q && !next) return; const n = stars(id);
   if (next) { ringAt(p, t); c.save(); c.translate(p.x, y - 40 * k); c.scale(k * 1.15, k * 1.15); c.beginPath(); c.moveTo(0, 14); c.lineTo(-34, -20); c.lineTo(-14, -20); c.lineTo(-14, -62); c.lineTo(14, -62); c.lineTo(14, -20); c.lineTo(34, -20); c.closePath(); c.fillStyle = '#ffd34a'; c.fill(); c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = '#6b412a'; c.stroke(); c.restore(); }
   if (!q) return; const w = k * .9; c.drawImage(starRow(n), p.x - 62 * w, y - 4 - 30 * w, 124 * w, 54 * w);
@@ -164,7 +164,7 @@ function marker(p, t, next) {
 const ROWS = []; function starRow(n) { if (ROWS[n]) return ROWS[n]; const e = ROWS[n] = document.createElement('canvas'); e.width = 372; e.height = 162; swap(e, g => { g.scale(3, 3); g.translate(62, 30); for (let j = 0; j < 3; j++) { star((j - 1) * 36, j === 1 ? -5 : 0, 18, 0); c.fillStyle = j < n ? '#f6c02f' : '#fff3da'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#6b412a'; c.lineJoin = 'round'; c.stroke(); } }); return e; }
 const ringAt = (p, t) => { c.save(); c.globalAlpha = .4 + .3 * sin(t * 4); c.lineWidth = 12; c.strokeStyle = '#ffd34a'; ell(p.foot ?? p.x, p.stop.y + 6, 120 + sin(t * 4) * 10, 44 + sin(t * 4) * 5); c.stroke(); c.restore(); };
 function pinHeart(x, y, r, f, st = 1) { c.beginPath(); c.moveTo(x, y + r * .95); c.bezierCurveTo(x - r * 1.6, y - r * .1, x - r * .75, y - r * 1.2, x, y - r * .35); c.bezierCurveTo(x + r * .75, y - r * 1.2, x + r * 1.6, y - r * .1, x, y + r * .95); c.fillStyle = f; c.fill(); if (st) { c.lineWidth = r * .2; c.strokeStyle = '#fff6e1'; c.stroke(); } }
-function drawRoute(t) { if (!me.path) return; c.save(); c.strokeStyle = 'rgba(255,214,90,.95)'; c.lineWidth = 11; c.lineCap = 'round'; c.setLineDash([4, 30]); c.lineDashOffset = -t * 60; c.beginPath(); const P = me.path, n = P.length - 1, i0 = reach(sums(P), me.d + 70); c.lineDashOffset += me.d % 34; c.moveTo(P[min(n, i0)].x, P[min(n, i0)].y); for (let i = i0 + 3; i < n; i += 3) c.lineTo(P[i].x, P[i].y); c.lineTo(P[n].x, P[n].y); c.stroke(); const e = me.path[me.path.length - 1]; if (!me.to) { c.setLineDash([]); ell(e.x, e.y, 26 + sin(t * 6) * 4, 17 + sin(t * 6) * 3); c.lineWidth = 7; c.stroke(); } c.restore(); }
+function drawRoute(t) { if (!me.path) return; c.save(); c.strokeStyle = 'rgba(255,214,90,.95)'; c.lineWidth = 11; c.lineCap = 'round'; c.setLineDash([4, 30]); c.lineDashOffset = -t * 60; c.beginPath(); const P = me.path, n = P.length - 1, i0 = reach(sums(P), me.d + 70); c.lineDashOffset += me.d % 34; c.moveTo(P[min(n, i0)].x, P[min(n, i0)].y); for (let i = i0 + 3; i < n; i += 3) c.lineTo(P[i].x, P[i].y); c.lineTo(P[n].x, P[n].y); c.stroke(); const e = me.path[me.path.length - 1]; if (me.to && PL(me.to)) { c.setLineDash([]); ringAt(PL(me.to), t); } if (!me.to) { c.setLineDash([]); ell(e.x, e.y, 26 + sin(t * 6) * 4, 17 + sin(t * 6) * 3); c.lineWidth = 7; c.stroke(); } c.restore(); }
 
 /* ---------- treasures on the sand ---------- */
 let FIND = [];
@@ -178,7 +178,7 @@ const fing = new Map(); let pan = null, vel = { x: 0, y: 0 };
 const W_IN = {
   down(e) { fing.set(e.pointerId, { x: e.clientX, y: e.clientY }); vel = { x: 0, y: 0 }; if (fing.size === 1) pan = { x: e.clientX, y: e.clientY, far: 0, slop: e.pointerType === 'touch' ? 18 : 9, at: 0 }; else { CAM.follow = false; const [a, b] = [...fing.values()]; pan = { two: hypot(a.x - b.x, a.y - b.y), z: CAM.z, far: 99 }; } },
   move(e) { if (!fing.has(e.pointerId) || !pan) return; const f = fing.get(e.pointerId), dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; if (fing.size > 1) { const [a, b] = [...fing.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(mx, my, pan.z * hypot(a.x - b.x, a.y - b.y) / (pan.two || 1)); CAM.x -= dx / 2 / CAM.z; CAM.y -= dy / 2 / CAM.z; } else { pan.far = max(pan.far, hypot(e.clientX - pan.x, e.clientY - pan.y)); pan.at = performance.now(); if (pan.far > (pan.slop || 9)) { CAM.follow = false; CAM.goal = null; CAM.x -= dx / CAM.z; CAM.y -= dy / CAM.z; vel = { x: -dx / CAM.z * 60, y: -dy / CAM.z * 60 }; } } clampCam(); },
-  up(e) { const p = pan; fing.delete(e.pointerId); if (!fing.size) { if (p && p.at && performance.now() - p.at > 80) vel = { x: 0, y: 0 };   /* held still before lifting: no fling */ if (p && p.far <= (p.slop || 9) && !skyTap(e)) tapMap(toMap(e)); pan = null; } else pan = { x: e.clientX, y: e.clientY, far: 99 }; }
+  up(e) { const p = pan; fing.delete(e.pointerId); if (!fing.size) { if (p && p.at && performance.now() - p.at > 80) vel = { x: 0, y: 0 };   /* held still before lifting: no fling */ if (p && e.type !== 'pointercancel' && p.far <= (p.slop || 9) && !skyTap(e)) tapMap(toMap(e)); pan = null; } else pan = { x: e.clientX, y: e.clientY, far: 99 }; }
 };
 function zoomAt(px, py, z) { const x = (px - V.w / 2) / CAM.z + CAM.x, y = (py - V.h / 2) / CAM.z + CAM.y; CAM.want = null; CAM.z = z; const q = Z(); CAM.z = clamp(CAM.z, q.lo, q.hi); CAM.x = x - (px - V.w / 2) / CAM.z; CAM.y = y - (py - V.h / 2) / CAM.z; clampCam(); }
 const inLake = p => MAP.sea ? p.y > MAP.sea + 60 : ((p.x - MAP.lake.x) / (MAP.lake.rx * .82)) ** 2 + ((p.y - MAP.lake.y) / (MAP.lake.ry * .8)) ** 2 < 1;
@@ -187,7 +187,7 @@ function tapMap(p) {
   let best = null, bd = 1e9; if (!hidden) for (const q of Object.values(MAP.place)) { const h = q.w * ratio(bpic(pid(q.k))); if (p.x > q.x - q.w * .56 && p.x < q.x + q.w * .56 && p.y > q.y - h - 60 && p.y < q.y + 36) { const d = hypot(p.x - q.x, p.y - q.y + h / 2); if (d < bd) { bd = d; best = q; } } }
   if (!hidden && (lifeTap(p) || moreTap(p))) return;
   if (best) { const id = pid(best.k); jig[id] = 1; sfx.pop(); if (!placeOpen(best)) { line(U.gateShut); speak(U.gateShut); return; } return visit(id); }
-  if (hypot(p.x - me.x, p.y - me.y + 24) < 62) { me.jump = 1; horn(1.12); return; }
+  if (hypot(p.x - me.x, p.y - me.y + 24) < max(62, 36 / CAM.z)) { me.jump = 1; horn(1.12); return; }
   if (!hidden && rd && rd.d < MAP.RW * .72) { mapBurst(rd, '#ffe08a', 'star'); G.at = null; if (me.path) me.stop = nearStop(me, edgeOpen); return driveTo(rd, null, null); }
   if (hidden) { sfx.no(); if (rd) { if (me.path) me.stop = nearStop(me, edgeOpen); driveTo(rd, null, () => { line(U.cloudy); speak(U.cloudy); }); } return; }
   const f = FIND.find(f => hypot(f.x - p.x, f.y - p.y) < max(60, 34 / CAM.z)); if (f) return pickFind(f);
@@ -201,10 +201,10 @@ function stepMe(dt) {
   const top = (RIDES[G.ride]?.v || 560) * clamp(me.len / 2600, 1, 1.9), left = me.len - me.d, look = along(me.path, me.d + 60 + me.v * .28), bend = abs(Math.atan2(sin(look.a - me.a), cos(look.a - me.a))), want = min(top * (1 - clamp(bend / 1.5) * .62), sqrtv(left) + 26, roadLimit(dt)), old = me.v; me.v += clamp(want - me.v, -1500 * dt, 620 * dt); me.d += me.v * dt; me.roll += me.v * dt;
   const p = along(me.path, me.d), a0 = me.a; me.x = p.x; me.y = p.y; me.a = turn(me.a, p.a, 1 - Math.exp(-dt * 13)); const w = Math.atan2(sin(me.a - a0), cos(me.a - a0)) / max(dt, .001); me.lean = lerp(me.lean, clamp(w * me.v / 2400, -.42, .42), 1 - Math.exp(-dt * 9)); me.st = lerp(me.st, clamp(w * .32, -.6, .6), 1 - Math.exp(-dt * 10)); me.pit = lerp(me.pit, clamp((me.v - old) / max(dt, .001) / 9000, -.09, .07), 1 - Math.exp(-dt * 7));
   if (me.v > 120 && random() < dt * 14) dust.push({ x: me.x - cos(me.a) * 58, y: me.y - sin(me.a) * 40, t: 0 });
-  if (me.d >= me.len - 2.5) { me.path = null; me.v = 0; const k = me.to, f = me.done; me.to = null; if (k) G.at = k; save(); me.done = null; f && f(); }
+  if (me.d >= me.len - 2.5) { me.path = null; me.v = 0; me.jump = .5; mapBurst(me, '#ffe08a', 'star'); if (!pan && (abs(me.x - CAM.x) > V.w / 2 / CAM.z || abs(me.y - CAM.y) > V.h / 2 / CAM.z)) { CAM.follow = true; CAM.goal = null; } const k = me.to, f = me.done; me.to = null; if (k) G.at = k; save(); me.done = null; f && f(); }
 }
 const sqrtv = d => Math.sqrt(max(0, d) * 2 * 640);
-function stepWorld(t, dt) {
+let FDT = 1 / 60; function stepWorld(t, dt) { FDT = dt; if (me.jump) me.jump = max(0, me.jump - dt * 1.8);
   if (me.path) stepMe(dt); else { const k = Math.exp(-dt * 6); me.lean *= k; me.st *= k; me.pit *= k; }
   stepMurmur(); const b = me.boat; if (b?.go) { const g = b.go, d = hypot(g.x - b.x, g.y - b.y); if (d < 14) b.go = null; else { b.a = turn(b.a, Math.atan2(g.y - b.y, g.x - b.x), 1 - Math.exp(-dt * 2.6)); const v = min(230, d * 1.6 + 30) * clamp(cos(b.a - Math.atan2(g.y - b.y, g.x - b.x)) * 1.2, .15, 1); b.x += cos(b.a) * v * dt; b.y += sin(b.a) * v * dt; if (!inLake(b)) { b.x = lerp(b.x, g.x, dt * 2); b.y = lerp(b.y, g.y, dt * 2); } } }
   if (CAM.follow) { const k = 1 - Math.exp(-dt * 4.5), f = b || me, ah = b ? 0 : min(160, me.v * .25); CAM.x = lerp(CAM.x, f.x + cos(me.a) * ah, k); CAM.y = lerp(CAM.y, f.y - 90 / max(.6, CAM.z) + sin(me.a) * ah, k); }

@@ -40,7 +40,7 @@ let GIFT = null;
 function offerGift() {
   if (MAP.id !== 'city' || ERR.now || GIFT || !G.trip?.n || random() < .35) return; const free = id => inCity(id) && id !== G.at && id !== 'home' && !G.trip.s.some(s => s.k === id), L = ERRANDS.filter(e => free(e[1]) && inCity(e[2]) && e[2] !== 'home' && e[0] !== ERR.last); if (!L.length) return; const [k, from, to, name] = pick(L); GIFT = { k, from, to, name }; [k, bpic(from), bpic(to)].forEach(im);
 }
-function takeGift() { ERR.last = GIFT.k; ERR.now = G.parcel = GIFT; save(); GIFT = null; me.pickup = false; sfx.serve(); ticket(); nextBtn(); line(U.errandStart); speak(U.errandStart); }
+function takeGift() { ERR.last = GIFT.k; ERR.now = G.parcel = GIFT; save(); GIFT = null; me.pickup = false; sfx.serve(); mapBurst(me, '#e2566a', 'star'); me.jump = 1; ticket(); nextBtn(); line(U.errandStart); speak(U.errandStart); }
 
 /* ---------- the surprise chest ---------- */
 const CHEST = open => `<svg class="chest${open ? ' open' : ''}" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="cW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a45"/><stop offset="1" stop-color="#8f4c20"/></linearGradient><linearGradient id="cG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d98f1c"/></linearGradient></defs><g stroke="#4a2b1a" stroke-width="4" stroke-linejoin="round"><path class="in" d="M12 52h96v10H12z" fill="#3a1d10"/><path d="M10 54h100v36q0 8-8 8H18q-8 0-8-8z" fill="url(#cW)"/><path d="M26 54h14v44H26zM80 54h14v44H80z" fill="url(#cG)"/><g class="lid"><path d="M10 54V38Q12 10 40 10H80Q108 10 110 38V54z" fill="url(#cW)"/><path d="M26 54V34Q26 16 40 11h0Q40 20 40 54zM94 54V34Q94 16 80 11h0Q80 20 80 54z" fill="url(#cG)"/><path d="M20 34Q24 18 42 17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/></g><rect class="lock" x="50" y="46" width="20" height="24" rx="6" fill="url(#cG)"/><path class="lock" d="M60 56v6" stroke-linecap="round"/></g></svg>`;
@@ -64,6 +64,6 @@ Guide.line = t => { line(t); speak(t); };
 Guide.ask = asked => {
   if (mode === 'task') return T && !T.over ? { text: U['hint_' + T.q.place] } : null; if ($('#jChest')) return $('#jChest').disabled ? null : { at: $('#jChest'), text: U.tripHome };
   if ($('#guest')) return { at: $('#gOpen:not([disabled])') || $('[data-treat]:not([disabled])') || $('#gPut') || $('#gEnd'), text: GUEST.say };
-  if (me.path) return null; const g = goal(), text = goalLine(g), b = $('#bNext'); if (!g || mode === 'home' && !b?.offsetParent) return null;
+  if (me.path) return asked && mode === 'map' && me.to ? { at: screenOf(me.to) } : null; const g = goal(), text = goalLine(g), b = $('#bNext'); if (!g || mode === 'home' && !b?.offsetParent) return null;
   if (asked && mode === 'map') { const p = screenOf(g.k)(); if (p && p.x > 60 && p.x < V.w - 60 && p.y > 90 && p.y < V.h - 160) return { at: screenOf(g.k), text }; } return { at: b, text };
 };

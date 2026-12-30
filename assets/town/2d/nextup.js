@@ -14,28 +14,32 @@ function zoneHTML(cls = '', zone) {
 /* the rest waits until the game's own scripts are in */
 addEventListener('DOMContentLoaded', () => {
   const layer = document.createElement('div'); layer.id = 'pins'; document.body.append(layer);
-  let made = '';
+  let made = '', was = [], listAt = 0, near = null;
   layer.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audio(); sfx.pop(); CAM.follow = true; visit(b.dataset.k); };
   document.addEventListener('click', e => { const i = e.target.closest('.zbar i[data-go]'); if (!i || mode !== 'map') return; e.stopPropagation(); audio(); sfx.pop(); CAM.follow = true; visit(i.dataset.go); }, true);
   const clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
   (function tick() {
     requestAnimationFrame(tick);
     const on = typeof mode === 'string' && mode === 'map' && MAP.id === 'city' && !FRAME && !Me.busy && $('#sheet').hidden && !$('#door');
-    const list = on ? waiting() : [], key = list.join();
+    const now = performance.now(); if (!on || now - listAt > 250) { listAt = on ? now : 0; was = on ? waiting() : []; near = on ? goal()?.k : null; } const list = was, key = list.join();
     if (key !== made) { made = key; layer.innerHTML = list.map(k => `<button data-k="${k}" aria-label="${PLACE_NAMES[k]}">${svg('i-heart')}<img src="${src(bpic(k))}" alt=""></button>`).join(''); }
     list.forEach((k, n) => {
+      
       const b = layer.children[n], p = PL(k), i = im(bpic(k)), h = i.width ? p.w * i.height / i.width : 260;
       const x = (p.x - CAM.x) * CAM.z + V.w / 2, y = (p.y - h * .85 - CAM.y) * CAM.z + V.h / 2, cx = clamp2(x, 40, V.w - 40), cy = clamp2(y, Math.min(190, V.h * .35), Math.max(Math.min(190, V.h * .35), V.h - Math.min(200, V.h * .35))), far = Math.hypot(x - cx, y - cy) > 30;
-      const at = `translate(${cx.toFixed(0)}px,${cy.toFixed(0)}px)`; b.classList.toggle('far', far); if (b.dataset.at !== at) b.style.transform = b.dataset.at = at;
+      const at = `translate(${cx.toFixed(0)}px,${cy.toFixed(0)}px)`; b.classList.toggle('far', far); b.classList.toggle('near', k === near); if (b.dataset.at !== at) b.style.transform = b.dataset.at = at;
     });
   })();
   /* asking for a neighbourhood still under cloud: show who to help to open it */
   const say = line; line = function (t) { say(t); if (t === U.cloudy) { layer.classList.remove('shake'); void layer.offsetWidth; layer.classList.add('shake'); setTimeout(() => { if (mode === 'map' && layer.firstChild) Guide.point(layer.firstChild, 4); }, 300); } };
+  /* the list of places marks the one to go to next */
+  const dir = directory; directory = function () { dir(); const g = goal(), b = g && $(`#sheet [data-go="${g.k}"]`); if (b) { b.classList.add('dome'); b.scrollIntoView({ block: 'nearest' }); } };
   /* on a place that still needs help, that button stands out */
   const card = placeCard; placeCard = function (k) { const r = card(k); if (!stars(k)) $('#sheet [data-ch="0"]')?.classList.add('dome'); return r; };
   const css = document.createElement('style'); css.textContent = `
 #pins{position:fixed;left:0;top:0;z-index:3;width:0;height:0}
 #pins button{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:3px solid var(--line);background:var(--gold);box-shadow:0 4px 0 var(--line);padding:0;cursor:pointer;display:grid;place-items:center;transition:opacity .2s}
+#pins button.near{scale:1.22;z-index:1}
 #pins button svg{width:32px;height:32px;fill:#c8385a;animation:pinhop 1s ease-in-out infinite}
 #pins button img{display:none;width:46px;height:40px;object-fit:contain}
 #pins button.far img{display:block}#pins button.far svg{position:absolute;right:-6px;top:-8px;width:24px;height:24px}

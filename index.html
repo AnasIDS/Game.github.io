@@ -1666,7 +1666,9 @@
             return playBufferWithWords(buf, null, null);
         }
 
+        const lightLetter = i => [...document.getElementById('modalWordLetters').children].forEach((b, n) => b.classList.toggle('spelling', n === i));
         function stopAllSpeech() {
+            document.querySelectorAll('.spelling').forEach(el => el.classList.remove('spelling'));
             state.activeAudioEl?.pause(); state.activeAudioEl = null;
             speechToken++;
             state.activeReadingToken++;
@@ -1922,13 +1924,14 @@
             await speakOneInternal(adaptArabicGender(text), rate, myToken, text);
         }
 
-        async function speakSequence(items, pauseMs = 240) {
+        async function speakSequence(items, pauseMs = 240, onItem = null) {
             stopAllSpeech();
             const myToken = speechToken;
             const rate = state.speechRate || 0.92;
-            for (const txt of items) {
+            for (const [i, txt] of items.entries()) {
                 if (myToken !== speechToken) return;
                 if (!txt) continue;
+                onItem?.(i);
                 await speakOneInternal(adaptArabicGender(txt), rate, myToken, txt);
                 if (myToken !== speechToken) return;
                 await new Promise(r => setTimeout(r, pauseMs));
@@ -2120,7 +2123,8 @@
             if (!grid) return;
             grid.innerHTML = '';
 
-            const next = storiesCatalog.find(st => { const q = getStoryStats(st); return q.placed < q.total; });
+            const left = st => { const q = getStoryStats(st); return q.placed < q.total; };
+            const next = storiesCatalog.find(st => st.id === state.activeStoryId && left(st)) || storiesCatalog.find(left);
             grid.innerHTML = storiesCatalog.map(story => {
                 const q = getStoryStats(story);
                 return `<button class="sbook${story === next ? ' now' : ''}${(q.pageCount && q.pagesDone >= q.pageCount) || state.completedPages['story_' + story.id] ? ' finished' : ''}" onclick="startStoryAdventure('${story.id}')"><span><em>${story.valueBadge || 'قِصَّةٌ'}</em><i>${story.coverImage ? `<img src="${story.coverImage}" alt="">` : ART.princess}</i><b>${story.title}</b><progress max="${q.pageCount}" value="${q.pagesDone}"></progress></span></button>`;
@@ -2166,7 +2170,7 @@
 
         function getNextUnplacedPiece(pageObj) {
             const items = getPageItems(pageObj);
-            return items.find(pc => !state.placedPieces[pc.id]) || null;
+            return items.find(pc => pc.id === state.selectedTapPieceId && !state.placedPieces[pc.id]) || items.find(pc => !state.placedPieces[pc.id]) || null;
         }
 
         function getStickerBox(pc) {
@@ -2231,6 +2235,8 @@
             state.selectedTapPieceId = null;
             saveState();
             renderCurrentPage(true);
+            const f = document.getElementById('storyFrame'); f.classList.remove('animate-snap-box'); void f.offsetWidth; f.classList.add('animate-snap-box');
+            scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         /* reading again starts with empty pictures; the gold ribbon stays */
@@ -2242,7 +2248,9 @@
             goToPage(0);
         }
 
+        let nextAt = 0;
         function goNextPageOrCelebrate() {
+            if (Date.now() - nextAt < 700) return; nextAt = Date.now();
             playPopSound();
             const story = getActiveStory();
             const pages = getActivePages();
@@ -2254,6 +2262,7 @@
                 if (waiting >= 0) { goToPage(waiting); return; }
                 playFanfare();
                 launchConfetti();
+                setTimeout(() => { if (!document.getElementById('storyFinishModal').classList.contains('hidden')) { launchConfetti(); playPopSound(); } }, 1600);
                 Me.earn(10, 'أَتْمَمْتُ قِصَّةً', 'story_' + story.id, 2);
                 const descEl = document.getElementById('storyFinishDesc');
                 if (descEl) {
@@ -2371,10 +2380,13 @@
 
             // رسم خلفية المشهد (صورة مرسومة للقصص الجديدة أو SVG للأميرة ليلى)
             const bgEl = document.getElementById('sceneBackground');
-            if (isIllustrated && pg.image) {
-                bgEl.innerHTML = `<img src="${pg.image}" alt="${pg.title}" class="w-full h-full object-fill select-none pointer-events-none" draggable="false">`;
-            } else {
-                bgEl.innerHTML = buildSceneBackdrop(pg.theme);
+            const bgKey = isIllustrated && pg.image ? pg.image : 'svg:' + pg.theme;
+            if (bgEl.dataset.key !== bgKey) {   /* placing a sticker must not reload the picture */
+                bgEl.dataset.key = bgKey;
+                bgEl.innerHTML = isIllustrated && pg.image
+                    ? `<img src="${pg.image}" alt="${pg.title}" class="w-full h-full object-fill select-none pointer-events-none" draggable="false" onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>this.src=this.getAttribute('src'),2000)}">`
+                    : buildSceneBackdrop(pg.theme);
+                const nx = getActivePages()[state.currentPageIdx + 1]; if (nx && nx.image) new Image().src = nx.image;
             }
             document.getElementById('sceneCompleteBadge').classList.toggle('hidden', !allPlaced);
 
@@ -2432,6 +2444,7 @@
                                 attemptPlacePiece(state.selectedTapPieceId, pc.id);
                             } else {
                                 playPopSound();
+                                wiggle(trayCard(pc.id));
                                 speakArabic(pc.prompt);
                             }
                         };
@@ -2460,6 +2473,7 @@
                                 attemptPlacePiece(state.selectedTapPieceId, pc.id);
                             } else {
                                 playPopSound();
+                                wiggle(trayCard(pc.id));
                                 speakArabic(pc.prompt);
                             }
                         };
@@ -2583,6 +2597,7 @@
             container.innerHTML = words
                 .map((w, idx) => `<span class="story-word" data-word-idx="${idx}">${w}</span>`)
                 .join(' ');
+            container.onclick = () => { if (container.querySelector('.story-word')) { playPopSound(); readCurrentPageStory(); } };
         }
 
         // قراءة القصة مع تظليل تفاعلي دقيق للكلمات (Edge-TTS WordBoundary -> Nutuq -> iPadOS)
@@ -2669,14 +2684,21 @@
             return Math.hypot(relX - target.x, relY - target.y) <= 18;
         }
 
+        function wiggle(el) { if (!el) return; el.classList.remove('animate-wiggle'); void el.offsetWidth; el.classList.add('animate-wiggle'); setTimeout(() => el.classList.remove('animate-wiggle'), 380); }
+        const trayCard = id => document.querySelector(`#piecesTray [data-piece-id="${id}"]`);
+        function flashPlace(id) { const s = document.querySelector(`[data-slot-id="${id}"]`); if (!s) return; s.classList.add('hover-near'); setTimeout(() => s.classList.remove('hover-near'), 1200); }
+
         function attachPieceDragHandlers(cardEl, pieceObj, pg, isIllustrated = false) {
             cardEl.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
                 initAudio();
+                if (performance.now() - (activeDrag?.at || -1e9) < 4000) return;
+                cardEl.style.scale = '.94';
 
                 const startX = e.clientX;
                 const startY = e.clientY;
                 let moved = false;
+                const lift = e.pointerType === 'touch' ? 46 : 0;   /* the sticker rides above the finger */
 
                 const ghost = document.getElementById('dragGhost');
                 ghost.innerHTML = isIllustrated
@@ -2691,7 +2713,7 @@
                 const onMove = (ev) => {
                     if (!activeDrag || ev.pointerId !== myId) return;
                     const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-                    if (!moved && dist > 6) {
+                    if (!moved && dist > (e.pointerType === 'mouse' ? 6 : 14)) {
                         moved = true;
                         ghost.classList.remove('hidden');
                         cardEl.classList.add('opacity-35', 'scale-95');
@@ -2699,8 +2721,9 @@
                     if (moved) {
                         ev.preventDefault();
                         ghost.style.left = `${ev.clientX}px`;
-                        ghost.style.top = `${ev.clientY}px`;
-                        highlightNearestSlot(ev.clientX, ev.clientY, pieceObj.id);
+                        ghost.style.top = `${ev.clientY - lift}px`;
+                        highlightNearestSlot(ev.clientX, ev.clientY - lift, pieceObj.id);
+                        if (activeDrag) activeDrag.at = performance.now();
                     }
                 };
 
@@ -2710,9 +2733,9 @@
                     window.removeEventListener('pointerup', onUp);
                     window.removeEventListener('pointercancel', onUp);
                     clearSlotHoverHighlights();
-                    ghost.classList.add('hidden');
                     cardEl.classList.remove('opacity-35', 'scale-95');
-                    activeDrag = null;
+                    cardEl.style.scale = '';
+                    if (!activeDrag || activeDrag.pointerId === myId) { ghost.classList.add('hidden'); activeDrag = null; }
                     if (ev.type === 'pointercancel') return;
 
                     if (!moved) {
@@ -2725,24 +2748,23 @@
                     if (getActivePages()[state.currentPageIdx] !== pg) return;   /* the page was turned while dragging */
 
                     const frame = document.getElementById('storyFrame');
-                    const rect = frame.getBoundingClientRect();
+                    const rect = frame.getBoundingClientRect(), dropY = ev.clientY - lift;
                     if (
                         ev.clientX >= rect.left - 30 && ev.clientX <= rect.right + 30 &&
-                        ev.clientY >= rect.top - 30 && ev.clientY <= rect.bottom + 30
+                        dropY >= rect.top - 30 && dropY <= rect.bottom + 30
                     ) {
                         const relX = ((ev.clientX - rect.left) / rect.width) * 100;
-                        const relY = ((ev.clientY - rect.top) / rect.height) * 100;
+                        const relY = ((dropY - rect.top) / rect.height) * 100;
 
                         if (isPointInStickerTarget(relX, relY, pieceObj)) {
                             placePieceSuccess(pieceObj);
                         } else {
                             playWrongSound();
-                            cardEl.classList.add('animate-wiggle');
-                            setTimeout(() => cardEl.classList.remove('animate-wiggle'), 380);
+                            wiggle(cardEl); flashPlace(pieceObj.id);
                             showToast(`اقتربتِ! ضعي «${pieceObj.name}» في مكانها الفارغ المضيء ✨`);
                             speakArabic(pieceObj.prompt);
                         }
-                    }
+                    } else { playPopSound(); wiggle(cardEl); }
                 };
 
                 window.addEventListener('pointermove', onMove, { passive: false });
@@ -2812,6 +2834,7 @@
                     launchConfetti();
                     showToast(`🎉 أحسنتِ! استمعي الآن لقصة الصفحة ${getArabicPageNum(pg.page)}!`);
                     readSoon(550);
+                    setTimeout(() => document.getElementById('storyReaderCard')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 300);
                 } else {
                     const nextPiece = getNextUnplacedPiece(pg);
                     if (nextPiece) {
@@ -2871,7 +2894,7 @@
 
         function speakModalWordSlow() {
             const data = getCurrentPracticeData();
-            speakSequence([...(data.phonetics || []), data.wordSpoken], 250);
+            speakSequence([...(data.phonetics || []), data.wordSpoken], 250, lightLetter);
         }
 
         function openStickerWriteModal(pieceObj, pg, afterClose = null) {
@@ -2913,6 +2936,8 @@
             }
 
             document.getElementById('modalWordBig').textContent = data.word;
+            document.getElementById('modalWordBig').onclick = speakModalWord;
+            { const pv = document.getElementById('modalStickerPreview'); if (pv) pv.onclick = speakModalWord; }
 
             const lBox = document.getElementById('modalWordLetters');
             lBox.innerHTML = '';
@@ -2945,7 +2970,7 @@
             modalSayT = setTimeout(() => {
                 if (document.getElementById('wordPracticeModal').classList.contains('hidden')) return;
                 if (data.autoSpell && data.phonetics && data.phonetics.length) {
-                    speakSequence([nextPraisePhrase(), data.wordSpoken, ...data.phonetics, `اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِالْقَلَمِ!`], 210);
+                    speakSequence([nextPraisePhrase(), data.wordSpoken, ...data.phonetics, `اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِالْقَلَمِ!`], 210, i => lightLetter(i - 2));
                 } else {
                     speakArabic(`اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِقَلَمِكِ السِّحْرِيِّ!`);
                 }
@@ -3069,15 +3094,22 @@
                 if (!evs || !evs.length) evs = [e];
                 // Safari/iPadOS guard: ignore malformed (0, 0) coalesced points
                 const validEvs = evs.filter(ev => !(ev.clientX === 0 && ev.clientY === 0 && (e.clientX !== 0 || e.clientY !== 0)));
+                const st = state.currentWriteStroke, from = st.pts.length;
                 for (const ev of (validEvs.length ? validEvs : [e])) {
                     const { nx, ny, p } = getWritePointFromEvent(ev, r);
                     if (state.currentWriteStroke.rainbow) state.writeHue = (state.writeHue + 4) % 360;
                     state.currentWriteStroke.pts.push({ nx, ny, p, h: state.writeHue });
                 }
-                redrawWriteCanvas();
+                wCtx.lineCap = 'round';   /* draw only the new ink: redrawing everything lags behind the finger */
+                for (let i = from; i < st.pts.length; i++) {
+                    const a = st.pts[i - 1], b = st.pts[i];
+                    wCtx.beginPath(); wCtx.moveTo(a.nx * wWidth, a.ny * wHeight); wCtx.lineTo(b.nx * wWidth, b.ny * wHeight);
+                    wCtx.lineWidth = getWriteStrokeWidth((a.p + b.p) / 2, false);
+                    wCtx.strokeStyle = st.rainbow ? `hsl(${b.h}, 92%, 55%)` : st.color; wCtx.stroke();
+                }
             }, { passive: false });
 
-            const endW = (e) => { if (e.pointerId !== wPid) return; state.isWriting = false; state.currentWriteStroke = null; };
+            const endW = (e) => { if (e.pointerId !== wPid) return; state.isWriting = false; state.currentWriteStroke = null; document.getElementById('checkWriteBtn').classList.toggle('ready', state.writeStrokes.reduce((n, s) => n + s.pts.length, 0) > 40); };
             wCanvas.addEventListener('pointerup', endW);
             wCanvas.addEventListener('pointercancel', endW);
             wCanvas.addEventListener('lostpointercapture', endW);
@@ -3195,6 +3227,7 @@
         function clearWriteCanvas() {
             playPopSound();
             state.writeStrokes = [];
+            document.getElementById('checkWriteBtn')?.classList.remove('ready');
             writeHintCanvas = null;
             hideWriteFeedback();
             redrawWriteCanvas();
@@ -3538,6 +3571,7 @@
                         state.wordRecordings[data.recKey] = URL.createObjectURL(blob);
                         playSnapSound();
                         showToast('🎙️ تم تسجيل صوتكِ! اضغطي «اسمعي صوتكِ»');
+                        setTimeout(() => { if (!document.getElementById('wordPracticeModal').classList.contains('hidden') && getCurrentPracticeData().recKey === data.recKey) playWordRecording(); }, 500);
                     }
                     updateWordRecButtons();
                 };
@@ -3735,6 +3769,9 @@
             const box = document.getElementById('coloringPalette');
             if (!box) return;
             colState.paletteReady = true;
+            try { const [br, col, z] = JSON.parse(localStorage.getItem('coloring_tool')) || []; if (br && br !== 'eraser') colState.brush = br; if (/^#/.test(col)) colState.color = col; if (z) colState.size = z; } catch (_) {}
+            document.querySelectorAll('#coloringToolsPanel .col-tool-btn').forEach(e => e.classList.toggle('active', e.dataset.brush === colState.brush));
+            document.querySelectorAll('#coloringToolsPanel .col-size-btn').forEach(e => e.classList.toggle('active', +e.dataset.size === colState.size));
             box.innerHTML = '';
 
             COLORING_PALETTE.forEach((hex) => {
@@ -3751,6 +3788,7 @@
                     }
                     box.querySelectorAll('.col-swatch').forEach(s => s.classList.remove('active'));
                     b.classList.add('active');
+                    saveColTool();
                     playPopSound();
                 };
                 box.appendChild(b);
@@ -3792,11 +3830,13 @@
             renderCurrentPage(false);
         }
 
+        function saveColTool() { try { localStorage.setItem('coloring_tool', JSON.stringify([colState.brush, colState.color, colState.size])); } catch (_) {} }
         function setColoringBrush(brush, btnEl) {
             colState.brush = brush;
             document.querySelectorAll('#coloringToolsPanel .col-tool-btn').forEach(b => b.classList.remove('active'));
             const target = btnEl || document.querySelector(`#coloringToolsPanel [data-brush="${brush}"]`);
             if (target) target.classList.add('active');
+            saveColTool();
             playPopSound();
         }
 
@@ -3804,6 +3844,7 @@
             colState.size = sz;
             document.querySelectorAll('#coloringToolsPanel .col-size-btn').forEach(b => b.classList.remove('active'));
             if (btnEl) btnEl.classList.add('active');
+            saveColTool();
             playPopSound();
         }
 
@@ -3838,7 +3879,7 @@
             if (!paintCanvas || !colState.pageKey) return;
             const k = colState.pageKey;
             if (!colState.history[k]) colState.history[k] = [];
-            const snap = paintCanvas.toDataURL('image/png');
+            const snap = (!colState.drawing && colState.savedArt[k]) || paintCanvas.toDataURL('image/png');
             colState.history[k].push(snap);
             if (colState.history[k].length > COL_MAX_UNDO) colState.history[k].shift();
             colState.redoStack[k] = [];
@@ -3854,13 +3895,16 @@
                 // Save compact version best-effort to localStorage
                 Me.keep(`coloring_art_${colState.pageKey}`, url);
             } catch (_) { /* ignore storage quota */ }
+            readyColour();
         }
+        function readyColour() { document.getElementById('colCompleteBtn')?.classList.toggle('ready', hasColouring()); }
 
         function restoreColoringArt(pageKey) {
             const paintCanvas = document.getElementById('coloringPaintCanvas');
             if (!paintCanvas) return;
             const ctx = paintCanvas.getContext('2d');
             ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+            readyColour();
 
             let url = colState.savedArt[pageKey];
             if (!url) {
@@ -3874,6 +3918,7 @@
                 ctx.save(); ctx.globalCompositeOperation = 'destination-over';
                 ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
                 ctx.restore();
+                readyColour();
             };
             im.src = url;
         }
@@ -4392,7 +4437,7 @@
             if (!pg) return;
             const pageKey = getColoringPageKey(pg);
             if (Date.now() - (colState.doneAt || 0) < 4000) return;
-            if (!hasColouring()) { playWrongSound(); return; }
+            if (!hasColouring()) { playWrongSound(); wiggle(document.getElementById('storyFrame')); wiggle(document.getElementById('colCompleteBtn')); return; }
             colState.doneAt = Date.now();
             state.completedPages['color_' + pageKey] = true;
             Me.earn(5, 'لَوَّنْتُ صَفْحَةً', 'color_' + pageKey, 1);
