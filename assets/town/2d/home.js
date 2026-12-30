@@ -25,15 +25,15 @@ const USE = { tramp: ['jump', .72] };   /* sitting and sleeping wait for drawing
 const moodOf = k => k.cat === 'pet' ? '❤️' : k.act === 'ball' ? '⚽' : k.cat === 'plant' || k.id === 'wash' ? '💧' : ['teaset', 'cake', 'tray', 'basket', 'table', 'cloth', 'picnic'].includes(k.id) ? '🍵' : ['book', 'books', 'desk', 'easel', 'globe', 'scope', 'prayer'].includes(k.id) ? '✨' : k.cat === 'toy' ? '😄' : null;
 const MOOD = {};
 /* characters with painted poses (assets/drawings/pose_<name>_<pose>.webp): the number is their standing height on the sheet, in pixels */
-const POSES = { omar: 500, me: 1 };   /* the child's own character is built from pieces: it only sleeps, head on the pillow */
+const POSES = { omar: 500, me: 520 };   /* the child's own character: see mePose in core.js; in bed it is the head on the pillow */
 const poseFor = k => ['sofa', 'chair', 'bean', 'stool', 'cushion', 'deskchair', 'swing'].includes(k.id) ? 'sit' : ['bed', 'bunk'].includes(k.id) ? 'sleep' : ['teaset', 'cake', 'tray', 'basket', 'table', 'cloth', 'picnic'].includes(k.id) ? 'tea' : ['book', 'books', 'desk'].includes(k.id) ? 'read' : k.cat === 'pet' && k.act !== 'fish' ? 'pet' : k.act === 'ball' ? 'kick' : k.cat === 'plant' || k.id === 'wash' ? 'water' : k.cat === 'toy' ? 'play' : null;
 const SEATED = { sit: .74, sleep: .82 };   /* how far down the pose picture the part that rests on the seat is */
 const SEAT_AT = { cushion: .5, deskchair: .55, swing: .68 };   /* seat height, from the top of things that hold nothing on top */
 function poseWith(q, near, rank) {
   const fy = SPACES[H.id].fy, busy = t => room().items.some(o => o !== q && o.at === t.u && o.pose);
-  const o = near.map(o => ({ ...o, p: poseFor(CAT[o.t.k]) })).filter(o => o.p && (q.k !== 'me' || o.p === 'sleep') && !(SEATED[o.p] && busy(o.t))).sort((a, b) => !!SEATED[b.p] - !!SEATED[a.p] || rank(a) - rank(b))[0];
+  const o = near.map(o => ({ ...o, p: poseFor(CAT[o.t.k]) })).filter(o => o.p && (q.k !== 'me' || o.p === 'sleep' || mePoses()) && !(SEATED[o.p] && busy(o.t))).sort((a, b) => !!SEATED[b.p] - !!SEATED[a.p] || rank(a) - rank(b))[0];
   if (!o) return false;
-  if (q.k === 'me') im('mesleep'); else for (const n of Object.keys(SEATED).concat('tea', 'read', 'pet', 'kick', 'water', 'play')) im(`s/pose_${q.k}_${n}`);
+  if (q.k === 'me') { im('mesleep'); if (mePoses()) for (const n in MEBODY[Me.st.g]) im('mepose_' + n); } else for (const n of Object.keys(SEATED).concat('tea', 'read', 'pet', 'kick', 'water', 'play')) im(`s/pose_${q.k}_${n}`);
   const t = o.t; q.pose = o.p; q.at = t.u; q.use = 0;
   if (SEATED[o.p]) { q.on = t.u; q.dx = 0; q.y = t.y; q.f = 0; }
   else { const right = q.x >= o.b.x; q.on = null; q.x = clamp(o.b.x + (right ? 1 : -1) * (o.b.w / 2 + 34), -HS + 40, HS - 40); q.y = clamp(t.y + 8, fy + 14, 752); q.f = o.p === 'kick' || o.p === 'water' ? +right : +!right; }
@@ -50,14 +50,14 @@ function drawAbed(b) {
   c.beginPath(); c.moveTo(x0 + 16 * z, b.seat - 30 * z); c.quadraticCurveTo(x0 + 6 * z, b.seat - 6 * z, x0 + 14 * z, b.seat + 12 * z); c.lineWidth = 9 * z; c.lineCap = 'round'; c.strokeStyle = '#fff6e2'; c.stroke(); c.restore();
 }
 function poseGeo(q) {
-  const t = byU(q.at), name = q.k === 'me' ? 'mesleep' : `s/pose_${q.k}_${q.pose}`; if (!t) { if (q.on === q.at) q.on = null; delete q.pose; return null; }
+  const t = byU(q.at), abed = q.k === 'me' && q.pose === 'sleep', name = abed ? 'mesleep' : q.k === 'me' ? `mepose_${q.pose}` : `s/pose_${q.k}_${q.pose}`; if (!t || q.k === 'me' && !abed && !mePoses()) { if (q.on === q.at) q.on = null; delete q.pose; return null; }
   const i = im(name), k = CAT[q.k], fy = SPACES[H.id].fy; if (!i.width) return null;
   const seated = q.pose in SEATED; if (seated ? q.on !== t.u : abs(t.x - q.x) > 420 || abs(t.y - q.y) > 240) return null;
   const tg = seated ? geo(t) : null, z = lerp(.84, 1.14, clamp(((seated ? t.y : q.y) - fy) / (750 - fy))) * q.s, h = k.h * z * i.height / POSES[q.k], w = h * i.width / i.height;
-  if (q.k === 'me') { const at = CAT[t.k].top ?? .55, seat = tg.y - tg.h * tg.base + tg.h * at; return { x: tg.x - tg.w * .06, y: seat + 16 * z, h: 100 * z, w: tg.w * .7, z, base: 1, img: name, abed: { x: tg.x - tg.w * .2, y: seat - 26 * z, to: tg.x + tg.w * .36, seat, z } }; }
+  if (abed) { const at = CAT[t.k].top ?? .55, seat = tg.y - tg.h * tg.base + tg.h * at; return { x: tg.x - tg.w * .06, y: seat + 16 * z, h: 100 * z, w: tg.w * .7, z, base: 1, img: name, abed: { x: tg.x - tg.w * .2, y: seat - 26 * z, to: tg.x + tg.w * .36, seat, z } }; }
   if (!seated) return { x: q.x, y: q.y, h, w, z, base: 1, img: name };
   const at = CAT[t.k].top ?? SEAT_AT[t.k] ?? .55, seat = tg.y - tg.h * tg.base + tg.h * at;
-  return { x: tg.x, y: seat + h * (1 - SEATED[q.pose]), h, w, z, base: 1, img: name };
+  return { x: tg.x, y: seat + h * (1 - SEATED[q.pose]) * (i.bodyH || i.height) / i.height, h, w, z, base: 1, img: name };
 }
 /* a person let go by a thing, or tapped beside it, uses it: sits, sleeps, jumps, or plays with it */
 function interact(q) {

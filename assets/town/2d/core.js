@@ -40,11 +40,45 @@ const NONE = { width: 0, height: 0, complete: false }; let SPARE = 1e9; /* how m
 const bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
 const meURL = (n, fresh) => { if (fresh || !URLS[n]) { const o = n === 'mesleep' ? { crop: '56 20 208 208', eyes: 'happy' } : { crop: n === 'me' ? '' : 'bust' }; URLS[n] = 'data:image/svg+xml,' + encodeURIComponent(Me.st ? Me.svg(o) : avatarSVG({ g: 'girl', ...AVATAR_START.girl }, n === 'mesleep' ? o : {})); } return URLS[n]; };
 const IMG = {}, URLS = {}; let loading = 0;
+/* the child's character in a pose: a painted body with a blank head (assets/drawings/pose_boy_*), its shirt, trousers and shoes
+   given the colours of what the child is wearing, and the child's own head on top. For each body: head middle, chin, head height. */
+const MEBODY = { boy: { sit: [102, 139, 133], tea: [89, 144, 139], read: [103, 146, 140], pet: [114, 146, 140], kick: [114, 138, 132], water: [121, 145, 139], play: [145, 146, 140] } };
+const mePoses = () => !!(Me.st && MEBODY[Me.st.g]);
+const picture = u => new Promise((r, no) => { const i = new Image(); i.onload = () => r(i); i.onerror = no; i.src = u; });
+const paper = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
+/* the main colour of one piece of clothing: the middle one of its pixels that are not outline */
+async function clothCol(name) {
+  const a = window.AVATAR_ART[Me.st.g][name]; if (!a) return null;
+  const q = paper(48, 48), g = q.getContext('2d', { willReadFrequently: true }); g.drawImage(await picture(a[4]), 0, 0, 48, 48);
+  const d = g.getImageData(0, 0, 48, 48).data, L = [];
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] > 150) L.push([d[i], d[i + 1], d[i + 2]]);
+  return L.length ? L.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2])[L.length >> 1] : null;
+}
+async function mePoseInto(q, pose) {
+  const g = Me.st.g, w = Me.st.wear, [hx, chin, hh] = MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
+  const [body, head, top, low, shoe] = await Promise.all([picture(`assets/drawings/pose_${g}_${pose}.webp`), picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ head: 1, crop: '60 0 200 240' }))), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
+  const px = 60, py = 70; q.width = body.width + px * 2; q.height = body.height + py; q.bodyH = body.height;
+  const o = paper(body.width, body.height), og = o.getContext('2d', { willReadFrequently: true }); og.drawImage(body, 0, 0);
+  const id = og.getImageData(0, 0, o.width, o.height), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], gr = d[i + 1], b = d[i + 2]; let col, f;
+    if (b > r * 1.6 && b > gr * 1.4) { col = top; f = b / 175; } else if (r > gr * 1.8 && b > gr * 1.8) { col = low; f = max(r, b) / 215; } else if (max(r, gr, b) - min(r, gr, b) < 22 && r > 45 && r < 150) { col = shoe; f = r / 90; }
+    if (col) for (let k = 0; k < 3; k++) d[i + k] = min(255, col[k] * f);
+  }
+  og.putImageData(id, 0, 0);
+  const c2 = q.getContext('2d'); c2.drawImage(o, px, py); c2.drawImage(head, px + hx - 100 * s, py + chin - 1 - 172 * s, 200 * s, 240 * s);
+}
+function mePose(n) {
+  const q = IMG[n] = paper(0, 0); q.use = NOWT; loading++;
+  const end = () => { q.fin = 1; loading--; q.dispatchEvent(new Event('fin')); };
+  mePoseInto(q, n.slice(7)).then(() => { q.ok = 1; q.at = performance.now(); end(); }, () => { end(); setTimeout(() => { if (IMG[n] === q) delete IMG[n]; }, 5000); });
+  return NONE;
+}
 const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('coloring_art_wall_' + n.slice(4)) || '' : /^me(bust|sleep)?$/.test(n) ? meURL(n) : window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/drawings/${n.slice(2)}.webp` : n.startsWith('c/') ? `assets/cooking/2d/${n.slice(2)}.webp` : `${DIR}${n}.webp`;
 /* a picture counts as there only when it is unpacked, so drawing it never holds up a frame */
 const WEB = location.protocol.startsWith('http') && !!window.createImageBitmap, SMALL = min(innerWidth, innerHeight) * min(devicePixelRatio || 1, 2) < 1000; const BIGB = /^b_/; let HELD = 0;
 function im(n) {
-  let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : NONE); } i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
+  let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : NONE); } if (n.startsWith('mepose_')) return mePose(n); i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
   const end = () => { if (i.fin) return; i.fin = 1; loading--; i.dispatchEvent(new Event('fin')); }, plain = () => { const u = src(n); if (u) i.src = u; else end(); };
   /* online a picture is unpacked beside the game into a bitmap that is ready to draw */
   const go = async () => { if (!WEB || n.startsWith('art:') || /^me(bust|sleep)?$/.test(n)) return plain(); try {
@@ -200,7 +234,7 @@ addEventListener('pagehide', () => { if (saveT) saveNow(); }); document.addEvent
 /* the child's character is a picture like any other: 'me' (whole) and 'mebust' (in the car) */
 const HERO = () => 'me';
 { const old = G.coins; delete G.coins; delete G.gender; Object.defineProperty(G, 'coins', { get: () => Me.coins, set: v => { Me.coins = v; } }); Object.defineProperty(G, 'gender', { get: () => Me.g }); }
-function redrawMe() { for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
+function redrawMe() { for (const n in IMG) if (n.startsWith('mepose_')) delete IMG[n]; for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
 addEventListener('me:change', redrawMe);
 /* like speak, but the game still moves on when another line cuts this one off */
 function speakThen(text, done) { let ran = false, w; const go = () => { if (ran) return; ran = true; clearInterval(w); done(); }; speak(text, go); const tok = voTok; w = setInterval(() => { if (tok !== voTok && !document.hidden && (!vo || vo.paused || vo.ended)) go(); }, 700); }
