@@ -15,7 +15,7 @@ function planTrip(n = 0) {
 const step = () => { if (!G.trip) planTrip(); return G.trip.s[G.trip.at]; };
 /* where to go now: a parcel already on the car, then the journey; other lands have their own next place */
 function goal() {
-  if (ERR.now) return { t: 'give', k: ERR.now.to }; if (MAP.id !== 'city') { const k = nextPlace(); return k ? { t: 'help', k } : null; } return step();
+  if (ERR.now) return { t: 'give', k: ERR.now.to }; if (MAP.id !== 'city') { const k = nextPlace(); return k ? { t: 'help', k } : null; } return helping() ? { t: 'help', k: nearest() } : step();
 }
 const goalLine = g => ERR.now ? U.tripGift : !g ? '' : { help: U.tripHelp, cook: U.tripCook, bake: U.tripBake, give: G.trip.carry?.k.startsWith('c/') ? U.tripGive : U.tripGift, read: U.tripRead, home: U.tripHome }[g.t];
 /* anything of the right kind counts, wherever the child chose to do it */
@@ -48,7 +48,7 @@ function showChest() { $('#chest')?.remove(); const e = document.createElement('
 let taps = 0;
 function tapChest() {
   const b = $('#jChest'); if (!b || b.disabled) return; taps++; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx.tick(taps * 2); if (taps < 3) return; taps = 0; b.disabled = true;
-  const L = SANDBOX_CATALOG.filter(q => q.price > 0 && q.price <= 70 && !q.only && !owned(q) && (!q.for || q.for === G.gender)), q = L.length ? pick(L) : null, n = q ? 10 : 30; if (q) G.own.push(q.id); const N = G.trip.n + 1; planTrip(N); JOY = 0;
+  const L = SANDBOX_CATALOG.filter(q => q.price > 0 && q.price <= 70 && !q.only && !owned(q) && (!q.for || q.for === G.gender)), q = L.length ? pick(L) : null, n = q ? 10 : 30; if (q) G.own.push(q.id); const N = G.trip.n + 1; G.tour = false; planTrip(N); JOY = 0;
   setTimeout(() => { b.querySelector('.chest').classList.add('open'); sfx.win(); confetti(); Me.earn(n, 'صُنْدُوقُ الْمُفَاجَآتِ'); $('#chest').insertAdjacentHTML('beforeend', `<div class="prize">${q ? `<img src="${src(q.img)}" alt=""><b>${q.name}</b>` : `<b>+${ar(n)}</b>`}</div><p class="talk">${U.tripChest}</p><div class="row">${q ? `<button class="btn" id="jPut" data-id="${q.id}">أَضَعُهَا فِي غُرْفَتِي</button>` : ''}<button class="btn soft" id="jEnd">${q ? 'فِيمَا بَعْدُ' : 'شُكْرًا!'}</button></div>`); if ($('#bNext')) $('#bNext').innerHTML = nextHTML(); speak(U.tripChest); }, 420);
 }
 function endChest(id) { $('#chest')?.remove(); document.body.classList.remove('dim', 'treat'); hush(); if (id) { H.id = SPACES[H.id].out && CAT[id].cat !== 'out' ? 'bedroom' : H.id; deco(true); addThing(id); } else { sfx.pop(); setTimeout(() => { if (mode === 'home' && !H.open && !Me.busy && !$('#door')) homeNews(); }, 900); } }

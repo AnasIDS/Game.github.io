@@ -49,6 +49,7 @@
     let version = ''; fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => { version = v.version; }).catch(() => {});
     const css = document.createElement('style'); css.textContent = `
 #rpFlag{position:fixed;left:0;top:44%;z-index:2147483000;width:34px;height:40px;border:2px solid #4a2a1a;border-left:0;border-radius:0 14px 14px 0;background:#fff8e8;font-size:18px;opacity:.75;cursor:pointer;padding:0}
+body[data-mode=start] #rpFlag{display:none}
 #rpBox{position:fixed;inset:0;z-index:2147483001;background:rgba(40,20,8,.55);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:Marhey,'Tajawal',sans-serif}
 #rpBox>div{background:#fff8e8;color:#4a2a1a;border:3px solid #4a2a1a;border-radius:22px;width:min(460px,100%);max-height:100%;overflow:auto;padding:16px;text-align:center}
 #rpBox h2{margin:2px 0 10px;font-size:20px}

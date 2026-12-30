@@ -1,0 +1,53 @@
+/* What to do next, in pictures. A new neighbourhood opens when everyone in this one has been helped, so the
+   top bar shows those places (done or still waiting) and the cloud they open; a heart marks each waiting place
+   on the map, at the edge of the screen when it is out of sight. Nothing here adds words to be read. */
+'use strict';
+const frontier = () => [...ORDER()].find(z => !zoneDone(z));
+const zonePlaces = () => { const z = frontier(); return z ? zoneIds(z).filter(hasCh) : []; };
+const waiting = () => zonePlaces().filter(id => !stars(id));
+/* after a neighbourhood opens, the journey (cook, carry, read, chest) has its turn before the next one */
+const helping = () => MAP.id === 'city' && !G.tour && waiting().length > 0;
+const nearest = () => waiting().map(k => [hypot(PL(k).x - me.x, PL(k).y - me.y), k]).sort((a, b) => a[0] - b[0])[0]?.[1];
+function zoneHTML(cls = '') {
+  return `<span class="zbar ${cls}">${zonePlaces().map(k => `<i data-go="${k}" class="${stars(k) ? 'ok' : 'want'}" role="button" aria-label="${PLACE_NAMES[k]}"><img src="${src(bpic(k))}" alt=""><em>${svg(stars(k) ? 'i-check' : 'i-heart')}</em></i>`).join('')}${svg('i-go')}<i class="shut">${CLOUD}</i></span>`;
+}
+/* the rest waits until the game's own scripts are in */
+addEventListener('DOMContentLoaded', () => {
+  const layer = document.createElement('div'); layer.id = 'pins'; document.body.append(layer);
+  let made = '';
+  layer.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audio(); sfx.pop(); CAM.follow = true; visit(b.dataset.k); };
+  document.addEventListener('click', e => { const i = e.target.closest('.zbar i[data-go]'); if (!i || mode !== 'map') return; e.stopPropagation(); audio(); sfx.pop(); CAM.follow = true; visit(i.dataset.go); }, true);
+  const clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
+  (function tick() {
+    requestAnimationFrame(tick);
+    const on = typeof mode === 'string' && mode === 'map' && MAP.id === 'city' && !FRAME && !Me.busy && $('#sheet').hidden && !$('#door');
+    const list = on ? waiting() : [], key = list.join();
+    if (key !== made) { made = key; layer.innerHTML = list.map(k => `<button data-k="${k}" aria-label="${PLACE_NAMES[k]}">${svg('i-heart')}<img src="${src(bpic(k))}" alt=""></button>`).join(''); }
+    list.forEach((k, n) => {
+      const b = layer.children[n], p = PL(k), i = im(bpic(k)), h = i.width ? p.w * i.height / i.width : 260;
+      const x = (p.x - CAM.x) * CAM.z + V.w / 2, y = (p.y - h * .85 - CAM.y) * CAM.z + V.h / 2, cx = clamp2(x, 40, V.w - 40), cy = clamp2(y, 190, V.h - 200), far = Math.hypot(x - cx, y - cy) > 30;
+      b.classList.toggle('far', far); b.style.transform = `translate(${cx.toFixed(0)}px,${cy.toFixed(0)}px)`;
+    });
+  })();
+  /* asking for a neighbourhood still under cloud: show who to help to open it */
+  const say = line; line = function (t) { say(t); if (t === U.cloudy) { layer.classList.remove('shake'); void layer.offsetWidth; layer.classList.add('shake'); setTimeout(() => { if (mode === 'map' && layer.firstChild) Guide.point(layer.firstChild, 4); }, 300); } };
+  /* on a place that still needs help, that button stands out */
+  const card = placeCard; placeCard = function (k) { const r = card(k); if (!stars(k)) $('#sheet [data-ch="0"]')?.classList.add('dome'); return r; };
+  const css = document.createElement('style'); css.textContent = `
+#pins{position:fixed;left:0;top:0;z-index:3;width:0;height:0}
+#pins button{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:3px solid var(--line);background:var(--gold);box-shadow:0 4px 0 var(--line);padding:0;cursor:pointer;display:grid;place-items:center;transition:opacity .2s}
+#pins button svg{width:32px;height:32px;fill:#c8385a;animation:pinhop 1s ease-in-out infinite}
+#pins button img{display:none;width:46px;height:40px;object-fit:contain}
+#pins button.far img{display:block}#pins button.far svg{position:absolute;right:-6px;top:-8px;width:24px;height:24px}
+#pins.shake button{animation:pinshake .5s 3}
+@keyframes pinhop{50%{transform:translateY(-6px) scale(1.15)}}@keyframes pinshake{25%{margin-left:-7px}75%{margin-left:7px}}
+.zbar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+.zbar i{position:relative;display:grid;place-items:center;width:46px;height:44px;cursor:pointer;font-style:normal}
+.zbar img{width:44px!important;height:40px!important;object-fit:contain}
+.zbar i.ok img{opacity:.5}.zbar em{position:absolute;right:-3px;bottom:-4px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center}
+.zbar em svg{width:13px;height:13px}.zbar .want em{background:var(--gold);animation:pinhop 1s ease-in-out infinite}.zbar .want em svg{fill:#c8385a}
+.zbar>svg{width:22px;height:22px;flex:none}.zbar .shut{cursor:default}.zbar .shut .cloud{width:46px;height:34px;fill:#cfd8e6;stroke:var(--line);stroke-width:2}
+#win .zbar{margin:6px 0}
+#sheet button.dome{animation:doMe 1.1s ease-in-out infinite;outline:5px solid var(--gold);outline-offset:2px}@keyframes doMe{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#pins button svg,.zbar .want em,#sheet button.dome{animation:none}}`; document.head.append(css);
+});

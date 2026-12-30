@@ -27,7 +27,7 @@ const Guide = (() => {
     if (goal && now > until) rest(); const s = size || 92, p = goal && spotted(now), at = p ? { x: clampX(p.x + s * .36, s), y: Math.max(4, p.y - s * (p.w && p.w < 260 ? 1.02 : .9)) } : h; if (goal && !p) rest();
     const dx = at.x - x, dy = at.y - y, d = Math.hypot(dx, dy), k = CALM ? 1 : 1 - Math.exp(-dt * 5.2); x += dx * k; y += dy * k; vx = dx; const fly = d > 26; el.classList.toggle('fly', fly); el.classList.toggle('point', !!p && !fly); if (fly && Math.abs(dx) > 14) el.classList.toggle('r', dx > 0); else if (!fly) el.classList.toggle('r', p ? false : h.face !== 'l');
     const tr = `translate(${x.toFixed(1)}px,${(y - (fly ? Math.min(26, d * .12) : 0)).toFixed(1)}px)`; if (tr !== put) el.style.transform = put = tr;
-    quiet += dt; if (quiet > api.wait * (nudges + 1) && nudges < 2 && !goal && !document.hidden) { nudges++; quiet = 0; nudge(false); }
+    quiet += dt; if (quiet > api.wait * (nudges + 1) && nudges < 6 && !goal && !document.hidden) { nudges++; quiet = 0; nudge(false); }
   }
   const clampX = (v, s) => Math.max(4, Math.min(innerWidth - s - 4, v));
   function show(v) { make(); shown = v; }
