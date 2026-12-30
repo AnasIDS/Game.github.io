@@ -28,7 +28,7 @@ function show(stage) {
 function ticket() {
   const t = $('#ticket'); t.replaceChildren(); if (G.stage === 'home') { t.append(el('b', '', NAME)); return; }
   const im = new Image(); im.src = DIR + `dish_${D().id}.webp`; im.alt = ''; t.append(im);
-  if (G.stage === 'gather') { const u = el('ul'); for (const g of D().ingredients) { const got = food.got.includes(bare(g.id)), li = el('li', got ? 'ok' : ''); li.innerHTML = got ? ico('check') : ''; li.append(g.name); u.append(li); } t.append(u); return; }
+  if (G.stage === 'gather') { const u = el('ul'); for (const g of D().ingredients) { const got = food.got.includes(bare(g.id)), li = el('li', got ? 'ok' : ''); li.innerHTML = got ? ico('check') : `<img src="${IMG['ing_' + bare(g.id)]?.src || ''}" alt="">`; li.append(g.name); li.onclick = () => speak(g.name); u.append(li); } t.append(u); return; }
   t.append(el('b', '', D().title)); const o = el('ol'), at = { order: 0, cook: 1 + G.si, spell: 5, serve: 6 }[G.stage];
   for (let i = 0; i < 6; i++) o.append(el('li', i < at ? 'ok' : i === at ? 'on' : '')); t.append(o);
 }
@@ -46,7 +46,7 @@ function order(i) {
   G.di = i; const d = D(), cu = d.customer; food = { dish: d, tops: [], got: [], q: [], broth: '#f59e0b' }; show('order'); parts = []; cheer(who());
   const t = tx(cu.orderBoy, cu.orderGirl); line = t; $('#order h2').textContent = cu.name; const p = $('#order p'); p.replaceChildren(); t.split(/[«»]/).forEach((s, i) => p.append(i % 2 ? el('mark', '', s) : s));
   const r = $('#order .replies'); r.replaceChildren(); cu.replies.forEach(a => { const s = tx(a.boy, a.girl), b = el('button', 'btn', s); b.onclick = () => { if (r.dataset.t == tok) return; r.dataset.t = tok; sfx.pop(); cheer(who()); [...r.children].forEach(x => x !== b && (x.style.visibility = 'hidden')); sayThen(s, gather, 8500); }; r.append(b); });
-  later(() => { if (r.dataset.t != tok) speak(t); }, 650);
+  later(() => { if (r.dataset.t != tok) speak(t, () => r.firstChild?.classList.add('call')); }, 650);
 }
 /* ---------- gather: three right items among six ---------- */
 /* 0 the first time a dish is cooked, 1 after that, 2 once it has earned three stars */
@@ -63,8 +63,8 @@ function placeShelf() { const n = shelf.length, five = V.wide && n > 6; shelf.fo
 addEventListener('resize', () => setTimeout(() => G.stage === 'gather' && placeShelf(), 150));
 function grab(s) {
   if (s.out || food.got.length === 3) return; idle = 0; s.j = 1; if (!s.good && ++wrongs >= 2) idle = 9;
-  if (s.good) { s.out = .001; food.got.push(s.id); sfx.tick(food.got.length * 2); burst(s.x, s.y, 10); ticket(); const all = food.got.length === 3; if (all) tok++; all ? sayThen(POOL[s.id], () => { const t = tx('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!'); cheer(who()); sfx.win(); sayThen(t, () => cook(0), 3500); }, 2500) : speak(POOL[s.id]); }
-  else { s.no = 1; sfx.no(); speak(POOL[s.id]); }
+  if (s.good) { s.out = .001; food.got.push(s.id); cheer(who()); sfx.tick(food.got.length * 2); burst(s.x, s.y, 10); ticket(); const li = $('#ticket ul')?.children[D().ingredients.findIndex(g => bare(g.id) === s.id)]; if (li) { const q = li.getBoundingClientRect(); s.to = toWorld({ clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 }); li.classList.add('new'); } const all = food.got.length === 3; if (all) tok++; all ? sayThen(POOL[s.id], () => { const t = tx('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!'); cheer(who()); sfx.win(); sayThen(t, () => cook(0), 3500); }, 2500) : speak(POOL[s.id]); }
+  else { s.tried = true; s.no = 1; sfx.no(); speak(POOL[s.id]); }
 }
 /* ---------- cook ---------- */
 function cook(i) {
@@ -84,6 +84,7 @@ function spell() {
   /* a dish already cooked well gets one or two more look-alike tiles to choose from */
   const extra = []; for (const q of DISHES.flatMap(x => [...x.letters, ...x.distractors]).sort(() => random() - .5)) { if (extra.length >= Math.min(2, (G.best[d.id] || 0) - 1)) break; if (![...d.letters, ...d.distractors, ...extra].some(z => z.ch === q.ch)) extra.push(q); }
   const mixd = [...d.letters, ...d.distractors, ...extra].map(l => ({ l, r: random() })).sort((a, b) => a.r - b.r);
+  sl.onclick = e => { if (e.target.classList.contains('next')) speak(d.letters[sp.at].speak); };   /* the empty place says which sound it waits for */
   ti.replaceChildren(...mixd.map(({ l }) => { const b = el('button', '', l.ch); tile(b, l); return b; }));
   line = tx(`رَائِعٌ! الْآنَ رَكِّبِ اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`, `رَائِعَةٌ! الْآنَ رَكِّبِي اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`); later(() => { if (!sp.at && !sp.miss) speak(line); }, 400);
 }
@@ -99,14 +100,16 @@ function tile(b, l) {
 function put(b, l) {
   const d = D(), sl = $('.slots').children; if (G.stage !== 'spell' || sp.at >= d.letters.length || b.classList.contains('used')) return; idle = 0; $('.tiles .hint')?.classList.remove('hint');
   if (l.ch === d.letters[sp.at].ch) {
-    b.classList.add('used'); sl[sp.at].className = 'ok'; sfx.tick(sp.at * 2); sp.at++; sp.miss = 0; $('.word').textContent = d.letters.slice(0, sp.at).map(q => q.ch).join('');
+    flyTile(b, sl[sp.at]); b.classList.add('used'); sl[sp.at].className = 'ok'; sfx.tick(sp.at * 2); sp.at++; sp.miss = 0; $('.word').textContent = d.letters.slice(0, sp.at).map(q => q.ch).join('');
     if (sp.at < d.letters.length) { sl[sp.at].classList.add('next'); speak(l.speak); }
     else { tok++; sayThen(l.speak, () => { $('#spell').classList.add('won'); $('.word').textContent = d.word; sfx.win(); cheer(who()); sayThen(d.word, () => sayThen(tx('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!'), serve, 3000), 2600, 1300); }, 3000); }
   } else {
-    wrongs++; sp.miss++; sfx.no(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); if (sp.miss > 1) sl[sp.at].classList.add('show');
+    wrongs++; sp.miss++; sfx.no(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); if (sp.miss > 1) sl[sp.at].classList.add('show'); if (sp.miss >= 3) [...$('.tiles').children].find(t => !t.classList.contains('used') && t.textContent === d.letters[sp.at].ch)?.classList.add('hint');
     speak(l.speak, () => G.stage === 'spell' && speak(tx('حَاوِلْ مَرَّةً أُخْرَى يَا بَطَلُ!', 'حَاوِلِي مَرَّةً أُخْرَى يَا بَطَلَةُ!')));
   }
 }
+/* the chosen letter is seen going to its place */
+function flyTile(b, to) { if (CALM) return; const a = b.getBoundingClientRect(), z = to.getBoundingClientRect(), k = b.cloneNode(true); Object.assign(k.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: 0, zIndex: 20, pointerEvents: 'none', transform: '' }); k.className = ''; b.parentNode.append(k); k.animate([{ transform: 'none' }, { transform: `translate(${z.left + z.width / 2 - a.left - a.width / 2}px,${z.top + z.height / 2 - a.top - a.height / 2}px) scale(${z.height / a.height})` }], { duration: 300, easing: 'ease-in' }).onfinish = () => k.remove(); }
 /* ---------- serve ---------- */
 function serve() {
   show('serve'); const d = D(), cu = d.customer, q = [...food.q, clamp(1 - wrongs * .12, .5, 1)], avg = q.reduce((a, b) => a + b) / q.length, n = avg > .93 ? 3 : avg > .75 ? 2 : 1;
@@ -119,7 +122,7 @@ function serve() {
 /* ---------- scene painting ---------- */
 function room() {
   const vw = V.R - V.L, k = max(vw / 1792, (table + 30 - V.T) / (1008 * .8)), w = 1792 * k, y0 = table + 30 - 1008 * .8 * k, spare = w - vw, x = V.L - spare * (V.wide ? .5 : .12);
-  c.drawImage(IMG.bg, x, y0, w, 1008 * k); if (blur > .01) { c.globalAlpha = blur; c.drawImage(IMG.bg_blur, x, y0, w, 1008 * k); c.globalAlpha = 1; }
+  if (blur < .99) c.drawImage(IMG.bg, x, y0, w, 1008 * k); if (blur > .01) { c.globalAlpha = blur < .99 ? blur : 1; c.drawImage(IMG.bg_blur, x, y0, w, 1008 * k); c.globalAlpha = 1; }
   const g = c.createLinearGradient(0, V.T, 0, table); g.addColorStop(0, 'rgba(255,236,190,0)'); g.addColorStop(1, 'rgba(120,66,24,.22)'); c.fillStyle = g; c.fillRect(V.L, V.T, vw, table - V.T);
   if (!CALM) for (let i = 0; i < 14; i++) { const f = (G.T * .035 + i * .137) % 1; ell(V.L + vw * ((i * .371 + .06 * sin(G.T * .3 + i)) % 1), lerp(table, V.T, f), 2.2 + i % 3, 2.2 + i % 3); c.fillStyle = `rgba(255,246,205,${sin(f * PI) * .6})`; c.fill(); }
 }
@@ -127,24 +130,27 @@ function counter() {
   const vw = V.R - V.L, hh = V.B - table + 4, w = max(vw, 1500), h = max(hh, 420); c.fillStyle = 'rgba(70,34,12,.3)'; c.fillRect(V.L, table - 7, vw, 8);
   c.drawImage(IMG.table, -w / 2, table, w, h); c.fillStyle = 'rgba(255,240,205,.55)'; c.fillRect(V.L, table, vw, 5); const g = c.createLinearGradient(0, table, 0, V.B); g.addColorStop(0, 'rgba(90,45,15,.16)'); g.addColorStop(.25, 'rgba(90,45,15,0)'); g.addColorStop(1, 'rgba(90,45,15,.22)'); c.fillStyle = g; c.fillRect(V.L, table, vw, hh);
 }
+let homeAt = [];
+/* the friend who is touched is the one that hops, and its dish shows itself */
+function greet(x) { const f = homeAt.slice().sort((a, b) => abs(a.x - x) - abs(b.x - x))[0]; if (!f) return; cheer(f.k); sfx.pop(); [...$('#menu').children].forEach((b, i) => { if (ROW[DISHES[i].id] === f.k) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 450, iterations: 2 }); }); }
 const SCENE = {
   home(t) {
-    const all = ['zayd', 'layla', 'omar', 'sara', 'yusuf'], vw = V.R - V.L, n = vw > 1080 ? 5 : 3, ks = n === 5 ? all : ['omar', 'layla', 'sara'], gap = min(vw / n, 330), h = min(gap * 1.42, 430); room();
-    ks.forEach((k, i) => friend(k, (i - (n - 1) / 2) * gap * .97, table + 22 + (k === 'omar' ? 8 : 0), h * (i % 2 ? 1 : .92) * (k === 'omar' ? .8 : 1), t)); counter();
+    homeAt = []; const all = ['zayd', 'layla', 'omar', 'sara', 'yusuf'], vw = V.R - V.L, n = vw > 1080 ? 5 : 3, ks = n === 5 ? all : ['omar', 'layla', 'sara'], gap = min(vw / n, 330), h = min(gap * 1.42, 430); room();
+    ks.forEach((k, i) => homeAt.push({ k, x: (i - (n - 1) / 2) * gap * .97 })); ks.forEach((k, i) => friend(k, (i - (n - 1) / 2) * gap * .97, table + 22 + (k === 'omar' ? 8 : 0), h * (i % 2 ? 1 : .92) * (k === 'omar' ? .8 : 1), t)); counter();
   },
   order(t) {
-    room(); const e = back(enter * 1.5), x = V.wide ? (V.R * .56) : 0, h = V.wide ? 620 : 520; friend(who(), lerp(V.R + 260, x, e), table + 24, h * (who() === 'omar' ? .8 : 1), t, { lean: (1 - e) * .15 }); counter();
+    room(); const e = back(enter * 1.5), x = V.wide ? (V.R * .56) : 0, h = V.wide ? 620 : 520; friend(who(), lerp(V.R + 260, x, e), table + 24, h * (who() === 'omar' ? .8 : 1), t, { lean: (1 - e) * .15 + (talking() ? sin(t * 9) * .012 : 0) }); counter();
     if (V.wide) { shadow(x + 10, table + 110, 180, 34); spr('tool_board', x, table + 78, 250); }
   },
   gather(t, dt) {
     room(); side(t); counter();
     for (const s of shelf) { s.t += dt; s.no = max(0, s.no - dt * 2); s.j = max(0, s.j - dt * 3); if (s.out) s.out += dt * 1.5; const a = back(s.t * 2.4); if (s.t < 0 || s.out > 1) continue;
-      const i = IMG['ing_' + s.id], w = 185 * min(1, 1.1 * i.width / i.height), f = ease(s.out), x = lerp(s.x, 0, f) + sin(s.no * 26) * s.no * 14, y = lerp(s.y, V.T, f) - sin(s.out * PI) * 60, k = a * (1 - f * .7) * (1 + sin(s.j * PI) * .12); if (!s.out) shadow(x, s.y + 62, w * .55 * a, 22);
-      if (s.out && random() < .5) add({ x, y, k: 'star', col: '#ffd84a', s: 8, life: .5, vx: rnd(-60, 60), vy: rnd(-20, 60) }); spr('ing_' + s.id, x, y + 74, w * k, { ay: 1 }); if (!s.out) { c.save(); c.globalAlpha = clamp(s.t * 3); label(POOL[s.id], x, s.y + 108, 38); c.restore(); } }
+      const i = IMG['ing_' + s.id], w = 185 * min(1, 1.1 * i.width / i.height), f = ease(s.out), x = lerp(s.x, s.to?.x || 0, f) + sin(s.no * 26) * s.no * 14, y = lerp(s.y, s.to?.y ?? V.T, f) - sin(s.out * PI) * 60, k = a * (1 - f * .7) * (1 + sin(s.j * PI) * .12); if (!s.out) shadow(x, s.y + 62, w * .55 * a, 22);
+      if (s.out && random() < .5) add({ x, y, k: 'star', col: '#ffd84a', s: 8, life: .5, vx: rnd(-60, 60), vy: rnd(-20, 60) }); spr('ing_' + s.id, x, y + 74, w * k, { ay: 1, a: s.tried ? .55 : 1 }); if (!s.out) { c.save(); c.globalAlpha = clamp(s.t * 3) * (s.tried ? .6 : 1); label(POOL[s.id], x, s.y + 108, 38); c.restore(); } }
     /* stuck: the hand shows a right one */
     if (idle > 7) { const s = shelf.find(s => s.good && !s.out); if (s) hand(s.x + 30, s.y + 40, sin(G.T * 6) > 0); }
   },
-  cook(t, dt) { room(); side(t); counter(); c.save(); const e = back(enter * 2); c.translate(0, (1 - e) * 60); c.globalAlpha = clamp(enter * 4); if (!mini.over) { mini.update(dt); if (mini.p !== mini.was) { mini.was = mini.p; idle = 0; } if (helping > 0) { helping -= dt; mini.auto(dt); if (helping <= 0 && !PTR.down) mini.up?.(); } } mini.draw(t); c.restore(); if (mini.p >= 1 && !mini.over) cooked(); if (!mini.over && idle > 2.6 && helping <= 0) { const h = mini.hint(t); if (h) { c.globalAlpha = clamp((idle - 2.6) * 3); hand(h.x, h.y, h.down); c.globalAlpha = 1; } } },
+  cook(t, dt) { room(); side(t); counter(); c.save(); const e = back(enter * 2); c.translate(0, (1 - e) * 60); c.globalAlpha = clamp(enter * 4); if (!mini.over) { mini.update(dt); if (mini.p !== mini.was) { mini.was = mini.p; idle = 0; if (mini.p > .5 && !mini.cheered) { mini.cheered = 1; cheer(who()); if (V.R - V.L > 1180) for (let i = 0; i < 3; i++) add({ k: 'heart', x: V.R * .74 + rnd(-60, 60), y: table - rnd(180, 300), vy: -90, life: 1.4, s: rnd(14, 22), col: '#e4574b' }); } } if (helping > 0) { helping -= dt; mini.auto(dt); if (helping <= 0 && !PTR.down) mini.up?.(); } } else if (/stir|bake/.test(D().steps[G.si].action) && random() < dt * 6) steam(rnd(-150, 150), 380, 50); mini.draw(t); c.restore(); if (mini.p >= 1 && !mini.over) cooked(); if (!mini.over && (mini.now || idle > 2.6) && helping <= 0) { const h = mini.hint(t); if (h) { c.globalAlpha = mini.now ? 1 : clamp((idle - 2.6) * 3); hand(h.x, h.y, h.down); c.globalAlpha = 1; } } },
   spell(t) { room(); counter(); const x = V.short ? V.R * .66 : 0, y = V.short ? 380 : V.wide ? 195 : 290, w = V.short ? 480 : V.wide ? 430 : 560, k = back(enter * 1.6); rays(x, y, w * .85 * k, t); shadow(x, y + w * .3, w * .5, w * .1); spr('dish_' + D().id, x, y, w * k); if (random() < .12) steam(x + rnd(-60, 60), y - w * .2, 46); },
   serve(t) {
     room(); const f = enter > 1.2, x = V.wide ? V.R * .5 : 0, h = V.wide ? 560 : 430, ty = V.wide ? 0 : -150; tableTo = V.wide ? TABLE.serve : 360; friend(who(), x, table + 24, h * (who() === 'omar' ? .8 : 1), t, { happy: f && t % 5 > 1.6 }); counter();
@@ -165,13 +171,15 @@ function frame(now) {
 }
 
 /* ---------- input ---------- */
-cv.addEventListener('pointerdown', e => { audio(); const q = toWorld(e); if (G.stage === 'gather') { const s = shelf.find(s => s.t > 0 && !s.out && abs(s.x - q.x) < 115 && q.y > s.y - 110 && q.y < s.y + 135); if (s) return void grab(s); } if (PTR.down) return; Object.assign(PTR, { ...q, ox: q.x, oy: q.y, down: true, id: e.pointerId }); if (G.stage !== 'cook') idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (G.stage === 'cook' && !mini.over) { helping = 0; mini.down?.(q); } if (G.stage === 'home' || G.stage === 'order') { cheer(G.stage === 'order' ? who() : pick(Object.values(ROW))); sfx.pop(); } });
-cv.addEventListener('pointermove', e => { const q = toWorld(e); if (PTR.down && e.pointerId !== PTR.id) return; if (PTR.down) { PTR.x = q.x; PTR.y = q.y; if (G.stage !== 'cook' || abs(PTR.x - PTR.ox) + abs(PTR.y - PTR.oy) > 60) idle = 0; if (G.stage === 'cook' && !mini.over) mini.move?.(q); } else cv.style.cursor = G.stage === 'cook' || (G.stage === 'gather' && shelf.some(s => !s.out && abs(s.x - q.x) < 115 && abs(s.y - q.y) < 125)) ? 'pointer' : ''; });
+cv.addEventListener('pointerdown', e => { audio(); const q = toWorld(e); if (G.stage === 'gather') { const s = shelf.filter(s => s.t > 0 && !s.out && abs(s.x - q.x) < 115 && q.y > s.y - 110 && q.y < s.y + 135).sort((a, b) => hypot(a.x - q.x, a.y - q.y) - hypot(b.x - q.x, b.y - q.y))[0]; if (s) return void grab(s); } if (PTR.down) return; Object.assign(PTR, { ...q, ox: q.x, oy: q.y, down: true, id: e.pointerId }); if (G.stage !== 'cook' && G.stage !== 'gather') idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (G.stage === 'cook' && !mini.over) { helping = 0; mini.down?.(q); } if (G.stage === 'home' && q.y < table) greet(q.x); if (G.stage === 'order') { cheer(who()); sfx.pop(); if (!talking() && $('#order .replies').dataset.t != tok) speak(line); } if (G.stage === 'serve') { cheer(who()); sfx.pop(); burst(q.x, q.y, 9, { col: ['#e4574b', '#f08a9b', '#ffd84a'] }); } if (G.stage === 'cook' && mini.over) { burst(q.x, q.y, 6, { s: 11 }); sfx.pop(); } });
+cv.addEventListener('pointermove', e => { const q = toWorld(e); if (PTR.down && e.pointerId !== PTR.id) return; if (PTR.down) { PTR.x = q.x; PTR.y = q.y; if (G.stage !== 'gather' && (G.stage !== 'cook' || abs(PTR.x - PTR.ox) + abs(PTR.y - PTR.oy) > 60)) idle = 0; if (G.stage === 'cook' && !mini.over) mini.move?.(q); } else cv.style.cursor = G.stage === 'cook' || (G.stage === 'gather' && shelf.some(s => !s.out && abs(s.x - q.x) < 115 && abs(s.y - q.y) < 125)) ? 'pointer' : ''; });
 const lift = e => { if (!PTR.down || e.pointerId !== PTR.id) return; PTR.down = false; if (G.stage === 'cook' && !mini.over) mini.up?.(); };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 const help = () => { sfx.pop(); idle = 0; if (G.stage === 'cook' && !mini.over) helping = 1.6; if (G.stage === 'gather') { const s = shelf.find(s => s.good && !s.out); if (s) grab(s); } };
 addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('button,a,dialog') && ['cook', 'gather'].includes(G.stage)) { e.preventDefault(); audio(); if (!e.repeat) help(); } });
 document.querySelectorAll('.say').forEach(b => b.onclick = () => speak(line));
+/* the words themselves repeat the instruction too */
+document.querySelectorAll('#ribbon, .bubble').forEach(q => q.addEventListener('click', e => { if (G.ready && line && !e.target.closest('.say')) speak(line); }));
 const leave = () => Me.inTown ? parent.postMessage('town:back', '*') : location.assign('town.html');
 $('#bNext').onclick = () => { sfx.pop(); leave(); }; $('#bAgain').onclick = () => { sfx.pop(); home(); }; $('#bAgain').textContent = 'طَبَقٌ آخَرُ'; /* half a dish is not thrown away by one stray tap: the button asks to be pressed again */
 let askedAt = 0; $('#bHome').onclick = e => { sfx.pop(); if (G.stage === 'home') return leave(); if (['gather', 'cook', 'spell'].includes(G.stage) && Date.now() - askedAt > 3000) { askedAt = Date.now(); e.currentTarget.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 4 }); return; } askedAt = 0; home(); };
@@ -188,4 +196,4 @@ Guide.tap = () => { if (G.stage === 'cook' && !mini.over) help(); Guide.nudge(tr
 /* ---------- start ---------- */
 document.title = NAME; Me.mount($('#corner')); Guide.show(true);
 addEventListener('me:change', () => Me.st && setGender(Me.g)); Me.boot(() => setGender(Me.g)); home();
-loadAll(() => {}).then(async () => { try { await Promise.race([document.fonts.load('700 38px Marhey', 'جزر'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} G.ready = true; window.READY = true; requestAnimationFrame(frame); if (Me.inTown) requestAnimationFrame(() => parent.postMessage('town:ready', '*')); else Guide.open(); home(); });
+loadAll(() => {}).then(async () => { try { await Promise.race([document.fonts.load('700 38px Marhey', 'جزر'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} G.ready = true; window.READY = true; $('#menu').classList.add('ready'); requestAnimationFrame(frame); if (Me.inTown) requestAnimationFrame(() => parent.postMessage('town:ready', '*')); else Guide.open(); if (G.stage === 'home') { $('#menu').classList.add('ready'); speak(line); } });

@@ -23,7 +23,7 @@ function layout() {
   const short = h < 520 && w > h, top = short ? 56 : 78, bot = short ? 52 : w < 700 ? 96 : 92;
   const s = min((h - top - bot) / 760, w / 760);
   Object.assign(V, { w, h, d, s, short, wide: w > h, ox: w / 2, oy: top + (h - top - bot - 760 * s) / 2 });
-  V.L = -w / 2 / s; V.R = -V.L; V.T = -V.oy / s; V.B = (h - V.oy) / s;
+  c.imageSmoothingQuality = 'high'; V.L = -w / 2 / s; V.R = -V.L; V.T = -V.oy / s; V.B = (h - V.oy) / s;
 }
 addEventListener('resize', layout); layout();
 const toWorld = e => ({ x: (e.clientX - V.ox) / V.s, y: (e.clientY - V.oy) / V.s });

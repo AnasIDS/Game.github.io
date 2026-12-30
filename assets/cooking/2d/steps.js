@@ -33,8 +33,9 @@ const STEP = {
     const veg = food.dish.ingredients.map((g, i) => ({ id: bare(g.id), x: [-138, 0, 140][i], y: [290, 312, 292][i], w: [215, 185, 180][i], rot: [-.1, 0, .12][i], j: 0 }));
     const mud = veg.flatMap((g, i) => [[-.2, -.12], [.18, -.2], [-.02, .12], [.23, .1], [0, -.3], [-.18, .24]].slice(0, 4 + (food.lvl || 0)).map(([a, b]) => ({ g, x: g.x + a * g.w + (i ? 0 : 6), y: g.y + b * g.w, r: rnd(19, 27), a: 1, seed: rnd(0, 6) })));
     let noz = null; const m = { p: 0, q: 1,
-      rub(x, y, dt) { for (const s of mud) if (s.a > 0 && hypot(s.x - x, s.y - y) < 74) { s.a -= dt * 2.6; s.g.j = 1; if (s.a <= 0) { sfx.tick(mud.filter(q => q.a <= 0).length - 1); burst(s.x, s.y, 6, { col: ['#fff', '#bfeaff'], s: 13, v: 230 }); } } m.p = 1 - mud.reduce((n, s) => n + max(0, s.a), 0) / mud.length; if (mud.every(s => s.a <= 0)) m.p = 1; },
+      rub(x, y, dt) { for (const s of mud) if (s.a > 0 && hypot(s.x - x, s.y - y) < 74) { s.a -= dt * 2.6; s.g.j = 1; if (s.a <= 0) { sfx.tick(mud.filter(q => q.a <= 0).length - 1); burst(s.x, s.y, 6, { col: ['#fff', '#bfeaff'], s: 13, v: 230 }); if (mud.every(q => q.g !== s.g || q.a <= 0)) { burst(s.g.x, s.g.y, 14); s.g.j = 2.5; } } } m.p = 1 - mud.reduce((n, s) => n + max(0, s.a), 0) / mud.length; if (mud.every(s => s.a <= 0)) m.p = 1; },
       spray(x, y, dt) { noz = { x, y, t: .12 }; amb('water', .75); for (let i = 0; i < 3; i++) add({ k: 'drop', x: x + rnd(-30, 30), y: y - rnd(60, 95), vx: rnd(-30, 30), vy: rnd(300, 480), life: .24, s: rnd(5, 9), col: 'rgba(170,225,245,.95)' }); if (random() < .35) add({ k: 'bub', x: x + rnd(-45, 45), y: y + rnd(-10, 30), vx: rnd(-40, 40), vy: rnd(-90, -30), life: rnd(.6, 1.3), s: rnd(6, 17) }); m.rub(x, y, dt); },
+      down(q) { m.spray(q.x, q.y, .15); },
       update(dt) { for (const g of veg) g.j = max(0, g.j - dt * 4); if (noz && (noz.t -= dt) < 0) noz = null; if (PTR.down) m.spray(PTR.x, PTR.y, dt); },
       draw(t) {
         shadow(0, 640, 300, 60); spr(v.n, v.x, v.y, v.w);
@@ -54,7 +55,7 @@ const STEP = {
   /* chop: tap or slice on the dotted lines */
   chop(st, food) {
     const ROT = { carrot: .84, scallion: .5 }, W = { carrot: 460, tomato: 300, pepper: 270, cheese: 350, olive: 350, scallion: 420, date: 350 };
-    const ids = st.chopIds.map(bare); let n = 0, cur, knife = { x: 60, y: 0, rest: 1 }, wait = .35, bowl = []; const Y = 395;
+    const ids = st.chopIds.map(bare); let n = 0, cur, knife = { x: 60, y: 0, rest: 1 }, wait = .35, bowl = [], flash = 0; const Y = 395;
     const load = () => {
       const id = ids[n], i = IMG['ing_' + id], w = W[id], h = w * i.height / i.width, r = ROT[id] || 0, bw = abs(cos(r)) * w + abs(sin(r)) * h, bh = abs(sin(r)) * w + abs(cos(r)) * h;
       const o = document.createElement('canvas'); o.width = bw * 2.4; o.height = bh * 2.4; const p = o.getContext('2d'); p.scale(2.4, 2.4); p.translate(bw / 2, bh / 2); p.rotate(r); p.drawImage(i, -w / 2, -h / 2, w, h);
@@ -65,10 +66,10 @@ const STEP = {
     const near = x => cur.cuts.filter(k => !k.done).sort((a, b) => abs(a.x - x) - abs(b.x - x))[0];
     const m = { p: 0, q: 1,
       cut(k, d) { k.done = true; knife = { x: k.x, y: 1, rest: 0 }; sfx.chop(); shake(6); const good = d < 22; acc.push(good ? 1 : d < 48 ? .85 : .6); if (good) { sfx.tick(acc.length); say2(pick(['مُمْتَازٌ!', 'رَائِعٌ!']), k.x, Y - 170, '#2c8780'); } burst(k.x, Y, 8, { k: 'pc', col: CUTK[cur.id], s: 26, v: 260 }); if (cur.cuts.every(q => q.done)) { cur.out = .001; } m.q = acc.reduce((a, b) => a + b) / acc.length; },
-      down(q) { if (wait > 0 || cur.out) return; const k = near(q.x); if (k && abs(k.x - q.x) < 62 && abs(q.y - Y) < 240) m.cut(k, abs(k.x - q.x)); },
+      down(q) { if (wait > 0 || cur.out) return; const k = near(q.x); if (k && abs(k.x - q.x) < 62 && abs(q.y - Y) < 240) m.cut(k, abs(k.x - q.x)); else { knife = { x: q.x, y: 1, rest: 0 }; sfx.pop(); flash = .5; } },
       move(q) { if (!PTR.down || wait > 0 || cur.out) return; for (const k of cur.cuts) if (!k.done && abs(q.x - k.x) < 40 && abs(q.y - PTR.oy) > 70 && abs(q.y - Y) < 210) { m.cut(k, abs(q.x - k.x)); PTR.oy = q.y; break; } },
       update(dt) {
-        wait -= dt; cur.t += dt; knife.y = max(0, knife.y - dt * 6); if (PTR.down && !cur.out) knife.x = lerp(knife.x, PTR.x, .4);
+        wait -= dt; flash = max(0, flash - dt); cur.t += dt; knife.y = max(0, knife.y - dt * 6); if (PTR.down && !cur.out) knife.x = lerp(knife.x, PTR.x, .4);
         for (const k of cur.cuts) k.gap = lerp(k.gap, k.done ? 1 : 0, min(1, dt * 12));
         if (cur.out) { const was = cur.out; cur.out += dt; if (was < .5 && cur.out >= .5) { for (let i = 0; i < 9; i++) bowl.push({ k: CUTK[cur.id], x: rnd(-.7, .7), y: rnd(-.6, .5), r: rnd(0, 6), s: rnd(38, 50), t: -i * .05 }); sfx.tumble(); } if (cur.out > 1.1) { if (n < ids.length - 1) { n++; load(); wait = .3; } else m.p = 1; } }
         for (const b of bowl) b.t += dt * 2.6;
@@ -81,9 +82,9 @@ const STEP = {
         const a = back(cur.t * 2.6) , fade = 1 - clamp((cur.out - .35) * 5); shadow(0, Y + cur.h * .4, cur.w * .5 * a, 32, .3 * fade);
         const cuts = [-cur.w / 2, ...cur.cuts.map(k => k.x), cur.w / 2], open = cur.cuts.map(k => k.gap);
         c.save(); c.globalAlpha = fade; c.translate(0, Y - (1 - clamp(cur.t * 4)) * 160); c.scale(a, a);
-        for (let i = 0; i < 5; i++) { let dx = 0; for (let j = 0; j < 4; j++) dx += (j < i ? 1 : -1) * open[j] * 15; const x0 = cuts[i], x1 = cuts[i + 1], rot = (i - 2) * .05 * (open[min(i, 3)] || 0); c.save(); c.translate(dx + (x0 + x1) / 2, 0); c.rotate(rot); c.drawImage(cur.o, (x0 + cur.w / 2) * 2.4, 0, (x1 - x0) * 2.4, cur.o.height, -(x1 - x0) / 2, -cur.h / 2, x1 - x0, cur.h); c.restore(); }
+        for (let i = 0; i < cuts.length - 1; i++) { let dx = 0; for (let j = 0; j < open.length; j++) dx += (j < i ? 1 : -1) * open[j] * 15; const x0 = cuts[i], x1 = cuts[i + 1], rot = (i - (cuts.length - 2) / 2) * .05 * (open[min(i, open.length - 1)] || 0); c.save(); c.translate(dx + (x0 + x1) / 2, 0); c.rotate(rot); c.drawImage(cur.o, (x0 + cur.w / 2) * 2.4, 0, (x1 - x0) * 2.4, cur.o.height, -(x1 - x0) / 2, -cur.h / 2, x1 - x0, cur.h); c.restore(); }
         c.restore();
-        if (!cur.out && cur.t > .4) for (const k of cur.cuts) if (!k.done) { const nx = near(PTR.down ? PTR.x : -999) === k; c.save(); c.setLineDash([15, 13]); c.lineDashOffset = -t * 30; c.lineCap = 'round'; c.beginPath(); c.moveTo(k.x, Y - cur.h * .5 - 22); c.lineTo(k.x, Y + cur.h * .5 + 22); c.lineWidth = nx ? 14 : 10; c.strokeStyle = 'rgba(74,43,26,.55)'; c.stroke(); c.lineWidth = nx ? 8 : 5; c.strokeStyle = nx ? '#ffd84a' : '#fff'; c.stroke(); c.restore(); }
+        if (!cur.out && cur.t > .4) for (const k of cur.cuts) if (!k.done) { const nx = near(PTR.down ? PTR.x : -999) === k; c.save(); c.setLineDash([15, 13]); c.lineDashOffset = -t * 30; c.lineCap = 'round'; c.beginPath(); c.moveTo(k.x, Y - cur.h * .5 - 22); c.lineTo(k.x, Y + cur.h * .5 + 22); c.lineWidth = (nx ? 14 : 10) + (nx && flash > 0 ? 10 : 0); c.strokeStyle = 'rgba(74,43,26,.55)'; c.stroke(); c.lineWidth = nx ? 8 : 5; c.strokeStyle = nx ? '#ffd84a' : '#fff'; c.stroke(); c.restore(); }
         for (const b of bowl) if (b.t > 0 && b.t < 1) drawPiece(b.k, lerp(b.x * 180, v.cx, b.t), lerp(Y, v.cy, b.t) - sin(b.t * PI) * 170, b.s, b.r + b.t * 6);
         const dip = sin(knife.y * PI), idle = PTR.down || knife.y > 0; spr('tool_knife', idle ? knife.x : 300, idle ? Y + 118 - dip * 26 : 300, 330, { rot: -.81 + (idle ? 0 : .5), ax: .5, ay: .5 });
       },
@@ -94,11 +95,11 @@ const STEP = {
 
   /* roll: push the pin up and down until the dough is wide */
   roll(st, food) {
-    let y = 300, x = 0, wide = 0, spin = 0, dust = Array.from({ length: 60 }, () => [rnd(-1, 1), rnd(-1, 1), rnd(3, 11)]);
+    let lastX = null, y = 300, x = 0, wide = 0, spin = 0, dust = Array.from({ length: 60 }, () => [rnd(-1, 1), rnd(-1, 1), rnd(3, 11)]);
     const m = { p: 0, q: 1,
       push(dy) { if (y > 240 && y < 600) m.p = min(1, m.p + abs(dy) / (2600 + (food.lvl || 0) * 600)); spin += dy * .02; wide = dy > 0 ? 1 : -1; if (abs(dy) > 2) { amb('roll', clamp(abs(dy) / 14, .25, .9), clamp(.8 + abs(dy) / 60, .8, 1.25)); if (random() < .3) add({ x: x + rnd(-200, 200), y: y + 20, vx: rnd(-60, 60), vy: rnd(-90, -20), g: 200, life: .6, s: rnd(3, 7), col: 'rgba(255,250,235,.8)' }); } },
-      move(q) { if (!PTR.down) return; const ny = clamp(q.y, 230, 610), d = ny - y; y = ny; x = clamp(q.x, -90, 90) * .5; m.push(d); },
-      down(q) { y = clamp(q.y, 230, 610); },
+      move(q) { if (!PTR.down) return; const ny = clamp(q.y, 230, 610), d = ny - y; y = ny; x = clamp(q.x, -90, 90) * .5; m.push(d); if (lastX !== null && y > 240 && y < 600) m.p = min(1, m.p + abs(q.x - lastX) * .4 / (2600 + (food.lvl || 0) * 600)); lastX = q.x; },
+      down(q) { y = clamp(q.y, 230, 610); lastX = q.x; },
       update() {},
       draw(t) {
         c.fillStyle = 'rgba(255,250,238,.75)'; for (const d of dust) { ell(d[0] * 350, 420 + d[1] * 215, d[2], d[2] * .6); c.fill(); }
@@ -118,12 +119,13 @@ const STEP = {
   pour(st, food) {
     if (st.target === 'dough') return STEP.season(st, food, 'oil');
     const pot = st.target === 'pot', v = pot ? vessel('tool_tin', 30, 510, 610) : vessel('tool_bowl', 30, 500, 520), lo = .7 + (food.lvl || 0) * .02, hi = .88 - (food.lvl || 0) * .015;
-    let l = 0, tilt = 0, on = false, held = false, wob = 0, end = 0; const bits = floats(food.dish, 14), edge = mix(st.pour, '#fff0c0', .5);
+    let told = false, l = 0, tilt = 0, on = false, held = false, wob = 0, end = 0; const bits = floats(food.dish, 14), edge = mix(st.pour, '#fff0c0', .5);
     const m = { p: 0, q: 1,
       down() { held = true; }, up() { held = false; if (l >= lo) m.stop(); },
-      stop() { if (end) return; end = .001; m.q = l <= hi ? 1 : .7; if (l <= hi) { sfx.ding(); sfx.splash(); say2('مُمْتَازٌ!', v.cx, v.cy - 150, '#2c8780'); burst(v.cx, v.cy, 16); } },
+      stop() { if (end) return; end = .001; m.q = l <= hi ? 1 : .7; if (l <= hi) { sfx.ding(); sfx.splash(); say2('مُمْتَازٌ!', v.cx, v.cy - 150, '#2c8780'); burst(v.cx, v.cy, 16); } else { sfx.splash(); shake(5); for (let i = 0; i < 12; i++) add({ k: 'drop', x: v.cx + rnd(-v.rx, v.rx), y: v.cy - 20, vx: rnd(-140, 140), vy: rnd(-330, -160), g: 800, life: .6, s: rnd(5, 10), col: st.pour }); } },
       update(dt) {
         on = held && !end; tilt = lerp(tilt, on ? 1 : 0, min(1, dt * 7));
+        if (l >= lo && !told) { told = true; sfx.tick(4); sfx.tick(6); }   /* time to let go */
         if (tilt > .7 && !end) { l = min(1, l + dt * (.25 + (food.lvl || 0) * .025)); wob = 1; amb('pour', .8, .82 + l * .5); if (random() < .4) add({ k: 'drop', x: v.cx + rnd(-25, 25), y: v.cy + (1 - l) * v.ry * .6, vx: rnd(-90, 90), vy: rnd(-180, -70), g: 700, life: .35, s: rnd(4, 8), col: st.pour }); if (l >= 1) m.stop(); }
         wob = max(0, wob - dt * 1.4); if (end) end += dt; m.p = end > .8 ? 1 : min(.99, l / lo * .95);
       },
@@ -134,7 +136,7 @@ const STEP = {
         else if (pot) inVessel(v, () => drawBits(bits, { x: v.cx, y: v.cy + 45, rx: v.rx * .75, ry: v.ry * .55 }, t, 0));
         const px = 265, py = 150, rot = -tilt * .95; if (tilt > .7 && !end) { const sx = px - 118 * cos(rot) + 128 * sin(rot) , sy = py - 118 * sin(rot) - 128 * cos(rot) + 20, ey = v.cy + (1 - l) * v.ry * .6; c.beginPath(); c.moveTo(sx, sy); c.bezierCurveTo(sx - 60, sy + 20, v.cx, sy + 90, v.cx, ey); c.lineCap = 'round'; c.lineWidth = 30 + sin(t * 30) * 2; c.strokeStyle = mix(st.pour, '#5a2c08', .25); c.stroke(); c.lineWidth = 24; c.strokeStyle = st.pour; c.stroke(); c.lineWidth = 6; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke(); }
         spr('tool_pitcher', px, py, 290, { rot });
-        gauge(-335, 300, l, lo, hi, st.pour, t);
+        gauge(-335, 300, l, lo, hi, st.pour, t); if (l >= lo && l <= hi && !end) { c.save(); c.globalAlpha = .5 + .5 * sin(t * 8); rr(-376, 290, 82, 350, 41); c.lineWidth = 9; c.strokeStyle = '#ffd84a'; c.stroke(); c.restore(); }
       },
       hint(t) { return { x: 230, y: 190, down: t % 2 > .4 }; },
       auto() { held = l < (lo + hi) / 2; if (!held && l >= lo) m.stop(); } };
@@ -175,6 +177,7 @@ const STEP = {
     const m = { p: 0, q: 1,
       drop(x, y) { const a = rnd(0, TAU), d = rnd(0, oil ? 26 : 62), k = pick(kinds); let X = (x + cos(a) * d - F.x) / F.rx, Y = (y + sin(a) * d * .6 - F.y) / F.ry; const r = hypot(X, Y); if (r > 1.25) return; if (r > .96) { X *= .96 / r; Y *= .96 / r; } fall.push({ k, X, Y, t: 0, r: oil ? 0 : rnd(0, 6), s: S0 * rnd(.85, 1.2) }); },
       land(f) { if (tops.length < 190) tops.push({ k: f.k, x: f.X * .8, y: f.Y * .8, r: f.r, s: f.s }); for (const z of zones) if (hypot(z.x - f.X, z.y - f.Y) < (oil ? .36 : .3) && z.n < 2 && ++z.n === 2) sfx.tick(zones.filter(q => q.n > 1).length); m.p = zones.reduce((n, z) => n + z.n, 0) / (zones.length * 2); },
+      down(q) { jar = { x: q.x, y: q.y }; jig = 1; for (let i = 0; i < 4; i++) m.drop(q.x, q.y); sfx.pop(); },
       shakeAt(x, y, dt) { jar = { x: lerp(jar.x, x, .35), y: lerp(jar.y, y, .35) }; jig = 1; clock += dt * (oil ? 15 : 34); amb(oil ? 'oil' : 'sprinkle', oil ? .8 : .75); while (clock > 1) { clock--; m.drop(x, y); } },
       update(dt) { jig = max(0, jig - dt * 6); if (PTR.down) m.shakeAt(PTR.x, PTR.y, dt); fall = fall.filter(f => { f.t += dt * 4.5; if (f.t >= 1) { m.land(f); return false; } return true; }); },
       draw(t) {
@@ -198,7 +201,7 @@ const STEP = {
     const m = { p: 0, q: 1,
       hit() { got++; m.p = got / N; const b = bead(); sfx.tick(got); burst(b.x, b.y, 5, { s: 12, v: 220 }); a += .72; sp = min(2.4, sp + .9); },
       down(q) { last = q; m.move(q); }, up() { last = null; },
-      move(q) { if (!PTR.down) return; w = toRim(v, q, .74); const b = bead(); if (got < N && hypot(w.x - b.x, (w.y - b.y) * 1.4) < 62) m.hit(); },
+      move(q) { if (!PTR.down) return; w = toRim(v, q, .74); const b = bead(); if (got < N && hypot(w.x - b.x, (w.y - b.y) * 1.4) < 82 - (food.lvl || 0) * 10) m.hit(); },
       update(dt) { sp = max(.15, sp - dt * .9); flow += sp * dt; if (pan) amb('sizzle', .5 + sp * .14); else { amb('simmer', .6 + sp * .1); amb('sizzle', .1); }; if (random() < dt * (3 + m.p * 9)) steam(v.cx + rnd(-.6, .6) * v.rx, v.cy - 10, 46); if (random() < dt * 5) add({ k: 'bub', x: v.cx + rnd(-.6, .6) * v.rx, y: v.cy + rnd(-.4, .6) * v.ry, life: .4, s: rnd(4, 9) }); },
       draw(t) {
         stove(v.x, 650, 560, t); spr(v.n, v.x, v.y, v.w); stove(v.x, 650, 560, t, 1, true);
@@ -218,6 +221,7 @@ const STEP = {
   bake(st, food) {
     const id = food.dish.id, lo = .6 + (food.lvl || 0) * .02, hi = .84 - (food.lvl || 0) * .02; let h = 0, end = 0, early = 0, started = .6, told = false;
     const m = { p: 0, q: 1,
+      get now() { return h >= lo && !end; },   /* the hand must come while it is golden, not after */
       down(q) { if (started > 0 || end || abs(q.x) > 370) return; if (h < lo) { early = 1; sfx.no(); shake(5); say2('لَمْ يَنْضَجْ بَعْدُ!', 0, 210); } else m.out(); },
       out() { end = .001; m.q = h <= hi ? 1 : .65; sfx.ding(); shake(5); burst(0, 420, 20); if (h <= hi) say2('مُمْتَازٌ!', 0, 190, '#2c8780'); },
       update(dt) { started -= dt; early = max(0, early - dt * 3); if (started <= 0 && !end) { h = min(1, h + dt / (h > lo ? 9.5 - (food.lvl || 0) : 7 - (food.lvl || 0) * .6)); amb('oven', .6 + h * .3); if (h >= lo && !told) { told = true; sfx.tick(4); sfx.tick(6); } if (h >= 1) m.out(); if (random() < dt * (1 + h * 6)) steam(rnd(-180, 180), 160, 44); } if (end) { end += dt; if (random() < dt * 14) steam(rnd(-120, 120), 380, 60); } m.p = end > 1.5 ? 1 : min(.99, h / lo * .97); },

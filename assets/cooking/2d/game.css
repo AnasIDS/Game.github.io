@@ -145,3 +145,8 @@ dialog h2{font-size:30px}
 @media(max-width:700px){#ticket:has(ul){position:fixed;top:72px;left:50%;translate:-50%}#ticket ul{font-size:16px}}
 @media(max-width:700px){#ticket>b:only-child{display:block;font-size:17px}#menu button{flex:0 0 calc(33.3% - 9px)!important;border-radius:20px;padding:5px 3px}#menu b{font-size:15px;white-space:normal;line-height:1.45;min-height:2.9em;display:grid;place-items:center}#menu img{height:84px}#menu svg{width:20px;height:20px}}
 #rpFlag{top:30%!important}
+
+#menu:not(.ready) button{opacity:.6}
+.tiles button:not(.drag):active{transform:translateY(4px);box-shadow:0 2px 0 #a5662c;animation:none}#menu button.now:active{animation:none}
+.replies .btn.call{animation:breathe 1s infinite}
+#ticket li img{height:26px;vertical-align:middle;margin-inline-end:4px}#ticket li{cursor:pointer}#ticket li.new{animation:pop .45s}
