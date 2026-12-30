@@ -6,11 +6,11 @@
   const GROUPS = '.replies, #quiz, .qz .qo';
   const seen = new WeakSet();
   let shut = [], since = 0, quiet = 0, timer = 0;
-  const open = () => { clearInterval(timer); timer = 0; for (const g of shut) { g.classList.remove('lwait'); g.classList.add('lheard'); } shut = []; };
+  const open = () => { clearInterval(timer); timer = 0; const ready = shut.some(g => g.isConnected); for (const g of shut) { g.classList.remove('lwait'); g.classList.add('lheard'); } shut = []; if (ready) sfx.pop(); /* ready, go! */ };
   const tick = () => {
     const now = performance.now(); if (talking()) quiet = 0; else quiet ||= now;
     /* heard: some silence after the voice. Never shut for long, even if a recording fails */
-    const heard = !S.on ? now - since > 1200 : now - since > 1500 && quiet && now - quiet > 900;
+    const heard = !S.on ? now - since > 700 : now - since > 900 && quiet && now - quiet > 450;
     if (heard || now - since > 15000 || !shut.some(g => g.isConnected)) open();
   };
   new MutationObserver(() => {
