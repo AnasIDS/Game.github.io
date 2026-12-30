@@ -40,9 +40,13 @@ const NONE = { width: 0, height: 0, complete: false }; let SPARE = 1e9; /* how m
 const bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
 const meURL = (n, fresh) => { if (fresh || !URLS[n]) { const o = n === 'mesleep' ? { crop: '56 20 208 208', eyes: 'happy' } : { crop: n === 'me' ? '' : 'bust' }; URLS[n] = 'data:image/svg+xml,' + encodeURIComponent(Me.st ? Me.svg(o) : avatarSVG({ g: 'girl', ...AVATAR_START.girl }, n === 'mesleep' ? o : {})); } return URLS[n]; };
 const IMG = {}, URLS = {}; let loading = 0;
-/* the child's character in a pose: a painted body with a blank head (assets/drawings/pose_boy_*), its shirt, trousers and shoes
-   given the colours of what the child is wearing, and the child's own head on top. For each body: head middle, chin, head height. */
-const MEBODY = { boy: { sit: [102, 139, 133], tea: [89, 144, 139], read: [103, 146, 140], pet: [114, 146, 140], kick: [114, 138, 132], water: [121, 145, 139], play: [145, 146, 140] } };
+/* the child's character in a pose: a painted body with a blank head (assets/drawings/pose_boy_* and pose_girl_*), its shirt, trousers and shoes
+   given the colours of what the child is wearing, and the child's own head on top. For each body: the middle of its neck (not of the
+   painted head, which leans forward), the chin, the head height. */
+const MEBODY = {
+  boy: { sit: [107, 140, 135], tea: [86, 145, 140], read: [87, 146, 141], pet: [139, 146, 140], kick: [131, 138, 133], water: [91, 146, 140], play: [145, 147, 142] },
+  girl: { sit: [108, 140, 135], tea: [87, 147, 142], read: [85, 148, 143], pet: [138, 148, 143], kick: [128, 136, 131], water: [91, 143, 138], play: [144, 145, 140] },
+};
 const mePoses = () => !!(Me.st && MEBODY[Me.st.g]);
 const picture = u => new Promise((r, no) => { const i = new Image(); i.onload = () => r(i); i.onerror = no; i.src = u; });
 const paper = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
@@ -58,15 +62,29 @@ async function mePoseInto(q, pose) {
   const g = Me.st.g, w = Me.st.wear, [hx, chin, hh] = MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
   const [body, head, top, low, shoe] = await Promise.all([picture(`assets/drawings/pose_${g}_${pose}.webp`), picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ head: 1, crop: '60 0 200 240' }))), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
   const px = 60, py = 70; q.width = body.width + px * 2; q.height = body.height + py; q.bodyH = body.height;
+  /* the face's own skin colour, so that neck and hands match it */
+  const probe = paper(1, 1).getContext('2d', { willReadFrequently: true }); probe.drawImage(head, 100 * head.width / 200, 140 * head.height / 240, 1, 1, 0, 0, 1, 1);
+  const skin = [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)];
   const o = paper(body.width, body.height), og = o.getContext('2d', { willReadFrequently: true }); og.drawImage(body, 0, 0);
   const id = og.getImageData(0, 0, o.width, o.height), d = id.data;
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], gr = d[i + 1], b = d[i + 2]; let col, f;
-    if (b > r * 1.6 && b > gr * 1.4) { col = top; f = b / 175; } else if (r > gr * 1.8 && b > gr * 1.8) { col = low; f = max(r, b) / 215; } else if (max(r, gr, b) - min(r, gr, b) < 22 && r > 45 && r < 150) { col = shoe; f = r / 90; }
+    if (b > r * 1.6 && b > gr * 1.4) { col = top; f = b / 175; } else if (r > gr * 1.8 && b > gr * 1.8) { col = low; f = max(r, b) / 215; } else if (r > 190 && gr > b && r > gr * 1.12 && r < gr * 1.6 && b > r * .4) { col = skin; f = r / 238; } else if (max(r, gr, b) - min(r, gr, b) < 22 && r > 45 && r < 150) { col = shoe; f = r / 90; }
     if (col) for (let k = 0; k < 3; k++) d[i + k] = min(255, col[k] * f);
   }
   og.putImageData(id, 0, 0);
-  const c2 = q.getContext('2d'); c2.drawImage(o, px, py); c2.drawImage(head, px + hx - 100 * s, py + chin - 1 - 172 * s, 200 * s, 240 * s);
+  const c2 = q.getContext('2d');
+  /* long hair was painted over a light collar and carries a pale fringe: trimmed below the chin (a scarf or headdress is left alone) */
+  let face = head;
+  if (!w.head) {
+    face = paper(head.width, head.height); const fg = face.getContext('2d', { willReadFrequently: true }); fg.drawImage(head, 0, 0);
+    const y0 = 178 * head.height / 240 | 0, fd = fg.getImageData(0, y0, face.width, face.height - y0), p = fd.data;
+    for (let i = 0; i < p.length; i += 4) if (p[i] > 170 && p[i + 1] > 140 && p[i + 2] > 115) p[i + 3] = 0;
+    fg.putImageData(fd, 0, y0);
+  }
+  /* the neck lies behind the collar */
+  c2.fillStyle = `rgb(${skin.map(v => v * .86 | 0)})`; c2.strokeStyle = '#5a2f1c'; c2.lineWidth = 2.5; c2.beginPath(); c2.roundRect(px + hx - 17 * s, py + chin - 30 * s, 34 * s, 40 * s, 9 * s); c2.fill(); c2.stroke();
+  c2.drawImage(o, px, py); c2.drawImage(face, px + hx - 100 * s, py + chin - 1 - 172 * s, 200 * s, 240 * s);
 }
 function mePose(n) {
   const q = IMG[n] = paper(0, 0); q.use = NOWT; loading++;
