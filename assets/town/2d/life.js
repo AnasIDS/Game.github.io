@@ -21,9 +21,12 @@ function clockSky() { if (!Me.pref.clock) return; const h = new Date().getHours(
 /* ---------- letters on the road, cats, things to pick up ---------- */
 const LNAME = Object.fromEntries('ا أَلِفٌ,ب بَاءٌ,ت تَاءٌ,ث ثَاءٌ,ج جِيمٌ,ح حَاءٌ,خ خَاءٌ,د دَالٌ,ذ ذَالٌ,ر رَاءٌ,ز زَايٌ,س سِينٌ,ش شِينٌ,ص صَادٌ,ض ضَادٌ,ط طَاءٌ,ظ ظَاءٌ,ع عَيْنٌ,غ غَيْنٌ,ف فَاءٌ,ق قَافٌ,ك كَافٌ,ل لَامٌ,م مِيمٌ,ن نُونٌ,ه هَاءٌ,و وَاوٌ,ي يَاءٌ'.split(',').map(q => q.split(' ')));
 let SPOT = [], CATS = [], MESS = [], RAIN = null, DUA = 0, flock = { x: -400, y: 900 };
+const LETTER_GAP = 1400;
 function newLife() {
   const l = LF(), E = MAP.edges.filter(e => edgeOpen(e) && !e.gate && e.pts.length > 16), P = Object.values(MAP.place).filter(p => !p.gate && placeOpen(p) && BYPLACE[pid(p.k)]); SPOT = []; CATS = []; MESS = []; moreLife(); if (!E.length) return;
-  ABC.filter(q => !l.letters.includes(q)).slice(0, 6).forEach((q, i) => { const n = ABC.indexOf(q), e = E[(n * 5 + i * 3 + l.outs) % E.length], s = lane(e.pts, 6 + (n * 7) % (e.pts.length - 12), i % 2); SPOT.push({ l: q, x: s.x, y: s.y, t: i }); });
+  /* letters lie far apart: one is reached, and its name heard, long before the next */
+  const R = E.flatMap((e, k) => [6, e.pts.length >> 1, e.pts.length - 7].map(j => lane(e.pts, j, k % 2))), room = s => min(1e9, ...SPOT.map(o => hypot(o.x - s.x, o.y - s.y)));
+  ABC.filter(q => !l.letters.includes(q)).slice(0, 6).forEach((q, i) => { const n = ABC.indexOf(q), e = E[(n * 5 + i * 3 + l.outs) % E.length]; let s = lane(e.pts, 6 + (n * 7) % (e.pts.length - 12), i % 2); if (room(s) < LETTER_GAP) s = R.reduce((a, c) => room(c) > room(a) ? c : a, s); if (room(s) >= LETTER_GAP) SPOT.push({ l: q, x: s.x, y: s.y, t: i }); });
   shuffle(P).slice(0, 2).forEach((p, i) => CATS.push({ x: p.x + p.w * .5 + 85, y: p.y + 56, n: i ? 's/ok_4_3' : 's/ok_10_1', fed: 0 }));
   E.map(e => { const j = 5 + floor(random() * (e.pts.length - 10)), a = e.pts[j - 1], b = e.pts[j + 1], r = Math.atan2(b.y - a.y, b.x - a.x), s = random() < .5 ? -1 : 1, o = MAP.RW * .5 + 16; return { x: e.pts[j].x - sin(r) * o * s, y: e.pts[j].y + cos(r) * o * s, d: hypot(e.pts[j].x - me.x, e.pts[j].y - me.y) }; }).sort((a, b) => a.d - b.d).slice(1, 4).forEach((q, i) => MESS.push({ ...q, n: ['p_bottle', 'p_sheet', 'p_box'][i], r: [-.5, .3, .2][i] }));
 }
