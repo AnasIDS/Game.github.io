@@ -51,8 +51,11 @@ function cookiePath(k, r) {
   else if (k === 'heart') { c.moveTo(0, r * .92); c.bezierCurveTo(-r * 1.5, 0, -r * .82, -r * 1.12, 0, -r * .42); c.bezierCurveTo(r * .82, -r * 1.12, r * 1.5, 0, 0, r * .92); }
   else for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, q = r * (.86 + .14 * cos(a * 6)); c.lineTo(cos(a) * q, sin(a) * q); } c.closePath();
 }
+/* the painted cookies and toppings */
+const PAINTED = Object.fromEntries(['star', 'moon', 'heart', 'flower'].flatMap(k => ['cookie_' + k, 'cookie_' + k + '_b']).concat(['berry', 'cream', 'dates', 'pist', 'flower'].map(k => 'top_' + k)).map(n => [n, Object.assign(new Image(), { src: `assets/drawings/art/${n}.webp` })]));
+const painted = (n, h, ay = .5) => { const i = PAINTED[n]; if (i.width) c.drawImage(i, -h * i.width / i.height / 2, -h * ay, h * i.width / i.height, h); };
 function cookie(q, g) {
-  c.save(); c.translate(q.x, q.y); c.scale(1, .86); c.rotate(q.r || 0); c.lineJoin = 'round'; const R = q.s || 58; c.save(); c.translate(0, 9); cookiePath(q.k, R); c.fillStyle = mix('#cda668', '#8a4a18', g); c.fill(); c.lineWidth = 6; c.strokeStyle = mix('#a77a42', INKB, g); c.stroke(); c.restore(); cookiePath(q.k, R); c.fillStyle = crust(g, -16, -20, 74); c.fill(); c.lineWidth = 5; c.stroke();
+  c.save(); c.translate(q.x, q.y); c.scale(1, .86); c.rotate(q.r || 0); c.lineJoin = 'round'; const R = q.s || 58; painted('cookie_' + q.k, R * 2.2); if (g > 0) { const a = c.globalAlpha; c.globalAlpha = a * Math.min(1, g); painted('cookie_' + q.k + '_b', R * 2.2); c.globalAlpha = a; }
   if (q.ice) { cookiePath(q.k, R * .76); c.fillStyle = q.ice; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(90,40,20,.35)'; c.stroke(); ell(-R * .26, -R * .3, R * .16, R * .08, -.5); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = R * .13 * Math.sqrt(i); c.save(); c.translate(cos(a) * r - (q.k === 'moon' ? R * .4 : 0), sin(a) * r + 3); c.rotate(i); rr(-5, -2, 10, 4, 2); c.fillStyle = ['#e2566a', '#f6c343', '#4f9fd0', '#fff'][i % 4]; c.fill(); c.restore(); } }
   c.restore();
 }
@@ -67,13 +70,7 @@ function partyPic(col, deco) {
 }
 function swirlC(x, y, r, col) { ell(x, y, r, r * .8); c.fillStyle = col; c.fill(); c.lineWidth = 3.5; c.strokeStyle = 'rgba(74,43,26,.55)'; c.stroke(); ell(x, y - r * .5, r * .62, r * .5); c.fillStyle = col; c.fill(); c.stroke(); }
 function topping(k, x, y, s) {
-  c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#4a2b1a'; c.lineWidth = 4;
-  if (k === 'berry') { c.beginPath(); c.moveTo(0, 14); c.bezierCurveTo(-44, -10, -34, -52, 0, -44); c.bezierCurveTo(34, -52, 44, -10, 0, 14); const g = c.createRadialGradient(-10, -30, 3, 0, -20, 44); g.addColorStop(0, '#ff7b6b'); g.addColorStop(1, '#c4202c'); c.fillStyle = g; c.fill(); c.stroke(); for (const [a, b] of [[-14, -24], [2, -30], [15, -20], [-5, -10], [8, -4]]) { ell(a, b, 2, 3.4); c.fillStyle = '#ffe39a'; c.fill(); } c.beginPath(); c.moveTo(-20, -44); c.quadraticCurveTo(-8, -58, 0, -50); c.quadraticCurveTo(8, -60, 21, -44); c.quadraticCurveTo(0, -34, -20, -44); c.fillStyle = '#5f9a44'; c.fill(); c.lineWidth = 3; c.stroke(); }
-  if (k === 'cream') { for (const [r, q] of [[30, 0], [23, -17], [14, -33]]) { ell(0, q, r, r * .62); c.fillStyle = '#ffd3df'; c.fill(); c.lineWidth = 3.5; c.stroke(); ell(-r * .35, q - r * .2, r * .3, r * .13, -.3); c.fillStyle = '#fff'; c.fill(); } }
-  if (k === 'dates') drawPiece('date', 0, -12, 92, -.3);
-  if (k === 'pist') for (const [a, b, r] of [[-14, 0, .3], [10, -8, -.5], [2, 8, 1]]) { ell(a, b - 6, 13, 8, r); c.fillStyle = '#9ccb5a'; c.fill(); c.lineWidth = 3; c.stroke(); }
-  if (k === 'flower') { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ell(cos(a) * 17, -12 + sin(a) * 13, 12, 10); c.fillStyle = '#b99ae0'; c.fill(); c.lineWidth = 3; c.stroke(); } ell(0, -12, 10, 8); c.fillStyle = '#f6c343'; c.fill(); c.stroke(); }
-  c.restore();
+  c.save(); c.translate(x, y); c.scale(s, s); painted('top_' + k, k === 'pist' ? 50 : 68, .72); c.restore();
 }
 /* finished dish, centred: also used in the oven */
 function dishPic(food, g) { const id = food.dish.id; if (id === 'loaf') loafPic(food.form || LOAF, g, food.deco); else if (id === 'eid') { tray(); for (const q of food.cut || []) cookie(q, g); } else partyPic(food.ice || '#f7a6bf', food.deco); }

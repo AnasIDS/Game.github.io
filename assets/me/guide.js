@@ -3,8 +3,15 @@
 'use strict';
 const Guide = (() => {
   const RM = matchMedia('(prefers-reduced-motion:reduce)'), CALM = () => RM.matches || !!window.Me?.pref.calm, O = 'stroke="#4a2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
-  const POSE = ['stand', 'blink', 'talk', 'up', 'down', 'point'];
-  const SVG = `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="flip"><g class="bob">${POSE.map(p => `<image class="p-${p}" href="assets/drawings/art/hoopoe_${p}.webp" x="4" y="4" width="112" height="112" transform="matrix(-1 0 0 1 120 0)"/>`).join('')}</g></g></svg>`;
+  const feather = (a, l) => `<g transform="rotate(${a} 66 38)"><path d="M62 38Q59 ${38 - l * .6} 66 ${38 - l}Q73 ${38 - l * .6} 70 38Z" fill="url(#hC)" ${O} stroke-width="2.4"/><path d="M62.500 ${38 - l * .68}Q63 ${38 - l * .9} 66 ${38 - l}Q69 ${38 - l * .9} 69.500 ${38 - l * .68}Q66 ${38 - l * .58} 62.500 ${38 - l * .68}Z" fill="#33211b"/></g>`;
+  const wing = c => `<g class="${c}"><path d="M60 58Q84 46 108 74Q112 84 104 88Q82 92 66 80Q56 70 60 58Z" fill="url(#hW)" ${O}/><path d="M74 57Q72 70 76 84M86 60Q84 74 88 88M97 67Q95 78 99 88" fill="none" stroke="#fff6e1" stroke-width="5" stroke-linecap="round"/><path d="M63 60Q82 51 99 66" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/></g>`;
+  const SVG = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="hB" cx=".34" cy=".24" r=".85"><stop offset="0" stop-color="#ffd9ae"/><stop offset=".45" stop-color="#eaa263"/><stop offset="1" stop-color="#a95a2b"/></radialGradient><linearGradient id="hC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc98f"/><stop offset="1" stop-color="#cf7434"/></linearGradient><linearGradient id="hW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4038"/><stop offset="1" stop-color="#2a1a16"/></linearGradient></defs>
+  <g class="flip"><g class="bob"><path d="M92 82L116 100Q118 108 110 108L84 94Z" fill="url(#hW)" ${O}/><path d="M97 91l13 11" stroke="#fff6e1" stroke-width="5" stroke-linecap="round"/>${wing('wing2')}
+  <g class="legs"><path d="M64 98v11m-7 0h11M76 98v11m-7 0h11" fill="none" ${O}/></g>
+  <g class="crest">${feather(66, 25)}${feather(44, 29)}${feather(22, 32)}${feather(0, 33)}${feather(-22, 29)}</g>
+  <path d="M40 40Q52 24 68 34Q78 42 76 54Q96 66 94 84Q88 102 68 101Q48 98 48 78Q48 68 45 62Q34 54 40 40Z" fill="url(#hB)" ${O}/><path d="M53 78Q56 95 72 97Q60 88 60 72Z" fill="#fff1dc" opacity=".75"/>
+  <path class="jaw" d="M37 52Q22 56 9 67Q26 62 41 58Z" fill="#6d5648" ${O} stroke-width="2.6"/><path d="M39 45Q20 50 6 66Q24 55 42 54Z" fill="#4c3a33" ${O} stroke-width="2.6"/>
+  <circle cx="50" cy="45" r="7.500" fill="#fff"/><circle cx="48.500" cy="45.500" r="5" fill="#2b1710"/><circle cx="47" cy="43.500" r="1.900" fill="#fff"/><path class="lid" d="M42 45a8 8 0 0 1 16 0a8 8 0 0 1-16 0Z" fill="#eaa263"/><circle cx="58" cy="57" r="5" fill="#f0805a" opacity=".5"/>${wing('wing')}</g></g></svg>`;
   let el, x = -120, y = 200, vx = 0, goal = null, until = 0, quiet = 0, nudges = 0, ring = null, talkT, last = 0, shown = true;
   const api = { home: null, ask: null, tap: null, wait: 11, svg: SVG, step, show, talk, point, rest, nudge, wipe, open, get el() { return el; } };
   function make() { if (el) return; el = document.createElement('button'); el.id = 'hud'; el.type = 'button'; el.setAttribute('aria-label', 'يَا هُدْهُدُ، أَحْتَاجُ إِلَى مُسَاعَدَةٍ'); el.innerHTML = SVG; el.hidden = true; document.body.append(el);

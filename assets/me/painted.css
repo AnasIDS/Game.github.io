@@ -5,12 +5,3 @@
 .mem .bk svg{opacity:0}
 .bubs button{border-color:transparent;background:url(../drawings/art/bubble.webp) center/100% 100% no-repeat,radial-gradient(circle,hsl(var(--h) 75% 88%) 55%,hsl(var(--h) 70% 80% / .75) 66%,transparent 70%)}
 #night.zz .moon{background:url(../drawings/art/moon.webp) center/contain no-repeat;box-shadow:none;border-radius:0;width:110px;height:110px}
-#gOpen{background:url(../drawings/art/door_open.webp) center/100% 100% no-repeat;border-color:transparent;outline:0;box-shadow:none}
-#gOpen .leaf{background:url(../drawings/art/door_shut.webp) center/100% 100% no-repeat;border-color:transparent}
-#gOpen .leaf i{visibility:hidden}
-.stage.wardrobe-stage,#me .stage{background:url(../drawings/art/wardroom.webp) center bottom/cover no-repeat}
-#me .table{border:0;background:url(../drawings/art/stalltop.webp) center top/100% 100% no-repeat}
-#quiz.ride .pond{background:url(../drawings/art/fishpond.webp) center/100% 100% no-repeat,#7fb8da}
-.sbook::after{background:url(../drawings/art/plank.webp) center/100% 100% no-repeat;border:0;box-shadow:none;height:28px}
-.chest .opened{display:none}.chest.open .opened{display:inline}.chest.open .shut{display:none}
-#quiz.ride .round .post{border:0;border-radius:0;width:34px;background:url(../drawings/art/pole.webp) center/100% 100% no-repeat}

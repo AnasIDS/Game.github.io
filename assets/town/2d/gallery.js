@@ -10,7 +10,7 @@ function tidyRoom() { loadArt(); const r = G.rooms[H.id]; if (r) r.items = r.ite
 /* wood (or the colour the child chose), a pale border, and two strings up to a nail */
 function drawFrame(g, col) {
   const p = g.h * .09, w = g.w + p * 2, h = g.h + p * 2, x = g.x - w / 2, y = g.y - h / 2; c.save(); c.lineJoin = 'round'; c.strokeStyle = '#6b412a'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + w * .2, y); c.lineTo(g.x, y - g.h * .2); c.lineTo(x + w * .8, y); c.stroke(); ell(g.x, y - g.h * .2, 5, 5); c.fillStyle = '#ffd34a'; c.fill(); c.stroke();
-  const q = pic('s/art/drawframe_c', col); if (q && q.width) c.drawImage(q, x - p * .5, y - p * .5, w + p, h + p); c.fillStyle = '#fffaf0'; c.fillRect(g.x - g.w / 2 - 4, g.y - g.h / 2 - 4, g.w + 8, g.h + 8); c.restore();
+  rr(x, y + 6, w, h, p * .6); c.fillStyle = 'rgba(60,28,10,.3)'; c.fill(); rr(x, y, w, h, p * .6); c.fillStyle = col; c.fill(); c.lineWidth = 4; c.strokeStyle = '#4a2b1a'; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + p * .5, y + h - p); c.lineTo(x + p * .5, y + p * .5); c.lineTo(x + w - p, y + p * .5); c.stroke(); c.fillStyle = '#fffaf0'; c.fillRect(g.x - g.w / 2 - 4, g.y - g.h / 2 - 4, g.w + 8, g.h + 8); c.restore();
 }
 /* find a free place on the wall: first the bedroom, then the play room, then the sitting room */
 function hangArt(k) {
