@@ -47,10 +47,13 @@ function order(i) {
   later(() => speak(t), 650);
 }
 /* ---------- gather: three right items among six ---------- */
+/* 0 the first time a dish is cooked, 1 after that, 2 once it has earned three stars */
+const level = () => !G.done.includes(D().id) ? 0 : (G.best[D().id] || 0) >= 3 ? 2 : 1;
 function gather() {
-  const want = D().ingredients.map(g => bare(g.id)), others = Object.keys(POOL).filter(k => !want.includes(k)).sort(() => random() - .5).slice(0, 3);
+  const want = D().ingredients.map(g => bare(g.id)), others = Object.keys(POOL).filter(k => !want.includes(k)).sort(() => random() - .5).slice(0, level() ? 6 : 3); /* a dish already cooked has a fuller shelf */
   show('gather'); const all = [...want, ...others].sort(() => random() - .5);
-  shelf = all.map((id, i) => ({ id, good: want.includes(id), x: [-250, 0, 250][i % 3], y: i < 3 ? 330 : 590, t: -i * .08, out: 0, no: 0, j: 0 }));
+  const wide5 = V.wide && all.length > 6; /* a wide screen is short: two rows, not three */
+  shelf = all.map((id, i) => ({ id, good: want.includes(id), x: wide5 ? (i % 5 - (i < 5 ? 2 : 1.5)) * 215 : [-250, 0, 250][i % 3], y: wide5 ? (i < 5 ? 330 : 590) : all.length > 6 ? 270 + 230 * Math.floor(i / 3) : i < 3 ? 330 : 590, t: -i * .08, out: 0, no: 0, j: 0 }));
   const gt = d => d.title.replace(/^(\S+)ُ /, '$1ِ '), v = `هَيَّا نَجْمَعُ مُكَوِّنَاتِ ${gt(D())}! ${tx('اِضْغَطْ', 'اِضْغَطِي')} عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.`;
   ribbon(v, v); later(() => speak(v), 350);
 }
@@ -61,7 +64,7 @@ function grab(s) {
 }
 /* ---------- cook ---------- */
 function cook(i) {
-  G.si = i; food.lvl = !G.done.includes(D().id) ? 0 : (G.best[D().id] || 0) >= 3 ? 2 : 1; const st = D().steps[i], meta = getActionMeta(st.action, tx); if (st.target === 'pot') food.broth = st.pour; show('cook'); mini = STEP[st.action](st, food); mini.meta = meta; sfx.whoosh();
+  G.si = i; food.lvl = level(); const st = D().steps[i], meta = getActionMeta(st.action, tx); if (st.target === 'pot') food.broth = st.pour; show('cook'); mini = STEP[st.action](st, food); mini.meta = meta; sfx.whoosh();
   ribbon(meta.hint, meta.speak); later(() => speak(meta.speak), 300);
 }
 function cooked() {
