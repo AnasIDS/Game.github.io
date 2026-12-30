@@ -4,11 +4,11 @@
 const CLICK_LATE = {};
 const picOf = v => { const [n, h, col] = (Array.isArray(v) ? v[0] : v).split('|'); return { n, h: +h || 0, c: (Array.isArray(v) ? v[1] : col) || null }; };
 function taskFrom(q) {
-  const [k, a, b, d, e] = q.task, own = 'b_' + q.place, look = { arab: ['arab', 'dark'], cream: ['cream', 'oak'], brick: ['brick', 'dark'], dark: ['arab', 'terra'], space: ['space', 'dark'], sky: ['sky', 'pale'] };
+  let [k, a, b, d, e] = q.task, own = 'b_' + q.place, look = { arab: ['arab', 'dark'], cream: ['cream', 'oak'], brick: ['brick', 'dark'], dark: ['arab', 'terra'], space: ['space', 'dark'], sky: ['sky', 'pale'] };
   const room = k === 'count' ? d : k === 'order' ? b : k === 'rub' ? d : d, inside = look[k === 'count' ? e : room], guest = () => who(q.who, V.wide ? 372 : 330, 612, q.bust ? 210 : 250, { hop: T.over });
   const back = (w = 420, x = -60) => inside ? indoors({ wall: inside[0], floor: inside[1] }, () => { spr('f_win', -470, 170, 230, { c: '#f2ab2e' }); spr('f_pic1', 470, 160, 170); }) : outdoors({ b: q.place === 'neigh' ? 'home' : q.place, w, x, fy: 300, g: LANDS.beach.place[q.place] ? 'sand' : undefined, trees: [[-560, 320, 'f_tree'], [560, 320, 'f_tree'], [-800, 300, 'f_tree'], [820, 300, 'f_tree']] });
   if (k === 'match') {
-    const L = a.map(([w, it, col], i) => ({ w, it, col, x: -250 + i * 215, key: it + (col || '') })), order = shuffle([...L.map(l => [l.it, l.w === 'p_parrot' ? null : l.col, l.key]), ...b.map(x => Array.isArray(x) ? [x[0], x[1], null] : [x, null, null])]), got = [];
+    const L = (T.lv ? shuffle([...a]) : a).map(([w, it, col], i) => ({ w, it, col, x: -250 + i * 215, key: it + (col || '') })), order = shuffle([...L.map(l => [l.it, l.w === 'p_parrot' ? null : l.col, l.key]), ...b.map(x => Array.isArray(x) ? [x[0], x[1], null] : [x, null, null])]), got = [];
     L.forEach((l, i) => slot(l.key, l.x, 410, 108, { max: 1, h: 76, oy: 56, ox: 34, ok() { got[i] = T.t; } }));
     order.forEach(([n, col, key], i) => item(n, (i - (order.length - 1) / 2) * 175, 690, 104, key, { c: col }));
     return { bg() { back(360, 0); guest(); L.forEach((l, i) => { const animal = l.w[0] === 'p'; who(l.w, l.x, 545, animal ? 150 : 240, { hop: got[i] && T.t - got[i] < 1.4 }); if (l.w === 'p_shirt' || l.w === 'p_parrot') spr(l.w, l.x, 545, 0, { h: 150, ay: 1, c: l.col }); if (!got[i]) { thought(l.x + 6, animal ? 318 : 240, 112, 98); spr(l.it, l.x + 6, animal ? 318 : 240, 0, { h: 70, c: l.w === 'p_shirt' ? '#ffffff' : l.w === 'p_parrot' ? null : l.col }); } }); } };
@@ -20,7 +20,7 @@ function taskFrom(q) {
     return { bg() { back(400, -40); guest(); } };
   }
   if (k === 'count') {
-    const X = [-245, -25, 195]; let made = 0; const total = b.reduce((s, x) => s + x, 0), holder = d, animal = holder === 'p_monkey';
+    const X = [-245, -25, 195]; /* new amounts on later visits; equal shares stay equal */ if (T.lv) { const fair = b.every(x => x === b[0]), one = () => 1 + floor(random() * (2 + T.lv)), same = max(2, one()); do b = b.map(() => fair ? same : one()); while (b.reduce((s, x) => s + x, 0) > 10); } let made = 0; const total = b.reduce((s, x) => s + x, 0), holder = d, animal = holder === 'p_monkey';
     b.forEach((need, i) => slot('n' + i, X[i], 420, 112, { max: need, h: 50, draw(s) { shadow(s.x, 500, 92, 16); spr(holder, s.x, 505, 0, { h: animal ? 170 : 150, ay: 1 }); const done = (s.n || 0) >= need; ell(s.x, 278, 40, 40); c.fillStyle = done ? '#2c8780' : '#fffdf6'; c.fill(); c.lineWidth = 4; c.strokeStyle = INK; c.stroke(); label(AR_(need), s.x, 274, 46, done ? '#fff' : '#9c3524', null); } }));
     for (let i = 0; i < total; i++) item(a, -270 + (i % 5) * 128, 636 + (i / 5 | 0) * 78, 74, ['n0', 'n1', 'n2']);
     return { placedFn(it, s) { const j = (s.n || 1) - 1; it.at = [s.x - 44 + (j % 3) * 44, (animal ? 474 : 400) - (j / 3 | 0) * 44]; speak(NUM[s.n] || ''); }, bg() { back(380, -30); guest(); } };

@@ -74,7 +74,9 @@ function spell() {
   if (D().id === 'loaf') IMG.dish_loaf = snapshot(food);
   show('spell'); const d = D(), box = $('#spell'); box.classList.remove('won'); wrongs = 0; sp = { at: 0, miss: 0 };
   const w = $('.word'), sl = $('.slots'), ti = $('.tiles'); w.textContent = ''; sl.replaceChildren(...d.letters.map(l => el('i', '', l.ch))); sl.children[0].classList.add('next');
-  const mixd = [...d.letters, ...d.distractors].map(l => ({ l, r: random() })).sort((a, b) => a.r - b.r);
+  /* a dish already cooked well gets one or two more look-alike tiles to choose from */
+  const extra = []; for (const q of DISHES.flatMap(x => [...x.letters, ...x.distractors]).sort(() => random() - .5)) { if (extra.length >= Math.min(2, (G.best[d.id] || 0) - 1)) break; if (![...d.letters, ...d.distractors, ...extra].some(z => z.ch === q.ch)) extra.push(q); }
+  const mixd = [...d.letters, ...d.distractors, ...extra].map(l => ({ l, r: random() })).sort((a, b) => a.r - b.r);
   ti.replaceChildren(...mixd.map(({ l }) => { const b = el('button', '', l.ch); tile(b, l); return b; }));
   line = tx(`رَائِعٌ! الْآنَ رَكِّبِ اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`, `رَائِعَةٌ! الْآنَ رَكِّبِي اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`); later(() => speak(line), 400);
 }

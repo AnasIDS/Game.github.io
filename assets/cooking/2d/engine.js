@@ -30,11 +30,12 @@ const toWorld = e => ({ x: (e.clientX - V.ox) / V.s, y: (e.clientY - V.oy) / V.s
 
 /* ---------- sprites ---------- */
 const IMG = {};
+const PIECE_SIZE = { carrot: 172, tomato: 165, pepper: 170, cheese: 130, shred: 170, olive: 135, scallion: 105, date: 130, thyme: 150 };
 const NAMES = ['bg', 'bg_blur', 'table',
   ...'carrot cheese date dough egg flour honey oil olive pepper scallion thyme tomato'.split(' ').map(n => 'ing_' + n),
   ...'layla omar sara yusuf zayd'.split(' ').map(n => 'char_' + n),
   ...'board bowl burner caketin colander jar knife knob oven pan pin pitcher pot spoon tap tin whisk'.split(' ').map(n => 'tool_' + n),
-  ...'soup pie omelet cake bread'.split(' ').map(n => 'dish_' + n), 'food_pie', 'food_bread', 'food_oil'];
+  ...'soup pie omelet cake bread'.split(' ').map(n => 'dish_' + n), 'food_pie', 'food_bread', 'food_oil', 'dough_raw', 'dough_baked', 'cake_raw', 'cake_baked', 'egg_yolk', 'mud', ...Object.keys(PIECE_SIZE).map(k => 'piece_' + k)];
 const loadAll = onStep => { let n = 0; return Promise.all(NAMES.map(k => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => { onStep(++n / NAMES.length); res(); }; i.src = SRC[k] || DIR + k + '.webp'; IMG[k] = i; }))); };
 /* draw a sprite: x,y is the anchor point (ax,ay as fractions of the sprite) */
 function spr(n, x, y, w, o = {}) {
@@ -59,7 +60,7 @@ function label(t, x, y, size, col = '#4a2b1a', halo = '#fff6e1') {
 }
 
 /* ---------- vessels: rim ellipse as measured on each painting ---------- */
-const RIM = { tool_tin: [.508, .375, .425, .325], tool_bowl: [.5, .235, .455, .195], tool_colander: [.5, .215, .375, .185], tool_pan: [.47, .446, .424, .2845] };
+const RIM = { tool_tin: [.502, .39, .398, .218], tool_bowl: [.498, .247, .455, .185], tool_colander: [.5, .243, .368, .205], tool_pan: [.45, .522, .4, .315] };
 function vessel(n, x, y, w) { const i = IMG[n], h = w * i.height / i.width, r = RIM[n]; return { n, x, y, w, h, cx: x + (r[0] - .5) * w, cy: y + (r[1] - .5) * h, rx: r[2] * w, ry: r[3] * h }; }
 function inVessel(v, fn) { c.save(); ell(v.cx, v.cy, v.rx, v.ry); c.clip(); fn(); c.restore(); }
 /* liquid surface at level 0..1; returns its ellipse so things can float on it */
@@ -77,6 +78,8 @@ function liquid(v, l, col, edge) {
 const PIECE = {};
 function piece(k) {
   if (PIECE[k]) return PIECE[k];
+  const art = IMG['piece_' + k];
+  if (art && art.width) { const t = document.createElement('canvas'); t.width = t.height = 240; const s = PIECE_SIZE[k] / Math.max(art.width, art.height); t.getContext('2d').drawImage(art, 120 - art.width * s / 2, 120 - art.height * s / 2, art.width * s, art.height * s); return PIECE[k] = t; }
   const t = document.createElement('canvas'); t.width = t.height = 240; const p = t.getContext('2d'); p.scale(2.5, 2.5); p.translate(48, 48); p.lineJoin = p.lineCap = 'round';
   const E = (x, y, a, b, f, s, r = 0) => { p.beginPath(); p.ellipse(x, y, a, b, r, 0, TAU); if (f) { p.fillStyle = f; p.fill(); } if (s) { p.strokeStyle = s; p.stroke(); } };
   const P = (pts, f, s) => { p.beginPath(); pts.forEach(q => p.lineTo(...q)); p.closePath(); p.fillStyle = f; p.fill(); if (s) { p.strokeStyle = s; p.stroke(); } };
@@ -92,6 +95,12 @@ function piece(k) {
   if (k === 'thyme') { p.strokeStyle = '#5d7434'; p.lineWidth = 3; p.beginPath(); p.moveTo(-20, 10); p.lineTo(20, -10); p.stroke(); for (let i = -2; i < 3; i++) { E(i * 9 - 3, -i * 4.5 - 7, 7, 4, '#5f8a34', '#3d5e20', .5); E(i * 9 + 3, -i * 4.5 + 7, 7, 4, '#75a344', '#3d5e20', .5); } }
   if (k === 'zaatar') { for (let i = 0; i < 34; i++) { const a = i * 2.4, r = 5.4 * Math.sqrt(i); E(cos(a) * r, sin(a) * r * .7, 5.5, 3.6, ['#4b6420', '#6d8631', '#3a4d18'][i % 3], 0, i); } for (let i = 0; i < 9; i++) E(cos(i * 2.2) * i * 3.2, sin(i * 2.2) * i * 2.2, 4, 2.6, '#f6e3ae', '#b48f45', i); }
   if (k === 'oil') { E(0, 0, 40, 25, 'rgba(196,164,24,.34)'); E(3, 2, 30, 17, 'rgba(240,214,84,.4)'); E(-15, -9, 9, 3, 'rgba(255,255,240,.7)', 0, -.3); }
+  /* the same soft light as the painted pictures: warm from the upper left, deeper toward the lower right, a fine grain */
+  if (k !== 'oil') {
+    p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'source-atop';
+    const g = p.createLinearGradient(50, 40, 190, 205); g.addColorStop(0, 'rgba(255,240,200,.42)'); g.addColorStop(.48, 'rgba(255,240,200,0)'); g.addColorStop(1, 'rgba(84,36,10,.38)'); p.fillStyle = g; p.fillRect(0, 0, 240, 240);
+    for (let i = 0; i < 260; i++) { p.fillStyle = i % 2 ? 'rgba(255,246,220,.2)' : 'rgba(90,40,12,.16)'; p.fillRect((i * 97) % 236, (i * 61 + i * i * 7) % 236, 5, 2); }
+  }
   return PIECE[k] = t;
 }
 const drawPiece = (k, x, y, s, r = 0, a = 1) => { c.save(); c.translate(x, y); c.rotate(r); c.globalAlpha *= a; c.drawImage(piece(k), -s / 2, -s / 2, s, s); c.restore(); };
@@ -100,9 +109,13 @@ const drawPiece = (k, x, y, s, r = 0, a = 1) => { c.save(); c.translate(x, y); c
 function dough(x, y, r, tops, bake = 0) {
   c.save(); c.translate(x, y); shadow(0, r * .12, r * 1.12, r * .7);
   const path = (k, dy) => { c.beginPath(); for (let i = 0; i <= 90; i++) { const a = i / 90 * TAU, q = r * k * (1 + .014 * sin(a * 3 + 1) + .007 * sin(a * 7)); c.lineTo(cos(a) * q, sin(a) * q * .6 + dy); } c.closePath(); };
+  const art = IMG.dough_raw;
+  if (art && art.width) { const w = r * 2.08, h = w * .65; c.drawImage(art, -w / 2, -h / 2, w, h); if (bake > 0) { c.save(); c.globalAlpha = min(1, bake); c.drawImage(IMG.dough_baked, -w / 2, -h / 2, w, h); c.restore(); } }
+  else {
   path(1, r * .06); c.fillStyle = mix('#d9ac6c', '#a7622a', bake); c.fill();
   path(1, 0); const g = c.createRadialGradient(-r * .3, -r * .25, r * .1, 0, 0, r); g.addColorStop(0, mix('#fff6dc', '#f7d58e', bake)); g.addColorStop(1, mix('#f1d9a8', '#d98f41', bake)); c.fillStyle = g; c.fill(); c.lineWidth = 4; c.strokeStyle = '#a9773f'; c.stroke();
   path(.83, 1); c.fillStyle = mix('#f8e5bb', '#efc276', bake); c.fill(); c.strokeStyle = 'rgba(169,119,63,.4)'; c.lineWidth = 3; c.stroke();
+  }
   for (const t of tops || []) drawPiece(t.k, t.x * r, t.y * r * .6, t.s * r, t.r);
   c.restore();
 }

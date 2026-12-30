@@ -39,12 +39,12 @@ const STEP = {
       draw(t) {
         shadow(0, 640, 300, 60); spr(v.n, v.x, v.y, v.w);
         inVesselTop(v, () => { for (const g of veg) { spr('ing_' + g.id, g.x + sin(t * 40) * g.j * 3, g.y, g.w, { rot: g.rot }); } });
-        for (const s of mud) if (s.a > 0) { c.save(); c.globalAlpha = s.a * .88; c.fillStyle = '#6d4526'; c.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, r = s.r * (1 + .28 * sin(i * 2.7 + s.seed)); c.lineTo(s.x + cos(a) * r, s.y + sin(a) * r * .8); } c.closePath(); c.fill(); c.fillStyle = 'rgba(150,104,64,.85)'; ell(s.x - 4, s.y - 4, s.r * .4, s.r * .28); c.fill(); c.restore(); }
+        for (const s of mud) if (s.a > 0) spr('mud', s.x, s.y, s.r * 3, { a: min(1, s.a), rot: s.seed * .25 - .75 });
         const x = noz ? noz.x : 40 + sin(t) * 10, y = noz ? noz.y : 165;
-        c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y - 190); c.bezierCurveTo(x, y - 300, 330, y - 300, 330, V.T - 20);
+        c.lineCap = 'round'; c.beginPath(); c.moveTo(x + 44, y - 204); c.bezierCurveTo(x + 86, y - 262, 330, y - 290, 330, V.T - 20);
         for (const [w, col, dx] of [[32, '#4a2a1a', 0], [25, '#94621c', 0], [18, '#d9a040', -2], [8, '#ffe9a8', -5]]) { c.save(); c.translate(dx, 0); c.lineWidth = w; c.strokeStyle = col; c.stroke(); c.restore(); }
         c.save(); c.lineCap = 'butt'; c.setLineDash([3, 9]); c.lineWidth = 24; c.strokeStyle = 'rgba(74,42,16,.5)'; c.stroke(); c.restore();
-        spr('tool_tap', x, y - 78, 118, { ay: .86 });
+        spr('tool_tap', x, y - 78, 118, { ax: .45, ay: .86 });
       },
       hint(t) { const s = mud.find(s => s.a > 0); return s && { x: s.x + sin(t * 6) * 28, y: s.y + cos(t * 6) * 12, down: true }; },
       auto(dt) { const s = mud.find(s => s.a > 0); if (s) m.spray(s.x, s.y, dt * 1.4); } };
@@ -154,7 +154,7 @@ const STEP = {
         shadow(0, 700, 320, 70); spr(v.n, v.x, v.y, v.w); const e = liquid(v, .8, mix(A, Bc, m.p * 1.3), mix(A, '#fff6d8', .4));
         inVessel(v, () => {
           const k = 1 - clamp(m.p * 2.2);
-          if (egg && k > 0) for (let i = 0; i < 3; i++) { const a = i * 2.1 + ph * .7, x = e.x + cos(a) * e.rx * .42, y = e.y + sin(a) * e.ry * .42, s = 1 + m.p * 1.6; c.globalAlpha = k; ell(x, y + 4, 66 * s, 36 * s); c.fillStyle = '#d98611'; c.fill(); ell(x, y, 64 * s, 34 * s); c.fillStyle = '#ffa91f'; c.fill(); ell(x - 18, y - 11, 17, 7, -.3); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(); c.globalAlpha = 1; }
+          if (egg && k > 0) for (let i = 0; i < 3; i++) { const a = i * 2.1 + ph * .7; spr('egg_yolk', e.x + cos(a) * e.rx * .42, e.y + sin(a) * e.ry * .42, 170 * (1 + m.p * .8), { a: k, rot: sin(a) * .25 }); }
           c.lineCap = 'round'; for (let j = 0; j < 4; j++) { c.beginPath(); for (let i = 0; i <= 26; i++) { const r = i / 26, a = ph * .8 + j * PI / 2 + r * 4.4; c.lineTo(e.x + cos(a) * r * e.rx * .9, e.y + sin(a) * r * e.ry * .9); } c.lineWidth = lerp(15, 6, m.p); c.strokeStyle = j % 2 ? `rgba(255,250,225,${.65 - m.p * .3})` : `rgba(190,110,20,${.32 * (1 - m.p * .7)})`; c.stroke(); }
           drawBits(bits, e, t, ph * .6);
           for (const f of foam.slice(0, m.p * 40)) { const a = f[0] + ph * .5, x = e.x + cos(a) * f[1] * e.rx, y = e.y + sin(a) * f[1] * e.ry; ell(x, y, f[2], f[2] * .62); c.fillStyle = 'rgba(255,253,240,.75)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(190,130,50,.35)'; c.stroke(); }
@@ -232,9 +232,9 @@ const STEP = {
         if (!end) baked(food, 0, 500, .78, h, t); glow(0, 470, 330, '255,170,70', .16);
         g = c.createLinearGradient(-255, 294, 40, 560); g.addColorStop(0, 'rgba(255,255,255,.26)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; for (const [p, q] of [[-190, 86], [-80, 28]]) { c.beginPath(); c.moveTo(p, 290); c.lineTo(p + q, 290); c.lineTo(p + q - 140, 640); c.lineTo(p - 140, 640); c.fill(); } c.restore();
         /* golden zone dial, then the enamel front over everything */
-        const bx = -215, bw = 430, by = 142; g = c.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#fff3d6'); g.addColorStop(lo - .08, '#f9dc92'); g.addColorStop(lo, '#f2a51f'); g.addColorStop(hi, '#f2a51f'); g.addColorStop(hi + .06, '#a4581f'); g.addColorStop(1, '#6d3513'); c.fillStyle = g; c.fillRect(bx - 4, by - 4, bw + 8, 50); g = c.createLinearGradient(0, by, 0, by + 42); g.addColorStop(0, 'rgba(60,25,8,.35)'); g.addColorStop(.35, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(60,25,8,.12)'); c.fillStyle = g; c.fillRect(bx - 4, by - 4, bw + 8, 50);
+        c.drawImage(IMG.tool_oven, -370, 95, 740, 660); const bx = -215, bw = 430, by = 142; c.save(); rr(bx - 4, by - 4, bw + 8, 50, 25); c.clip(); g = c.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#fff3d6'); g.addColorStop(lo - .08, '#f9dc92'); g.addColorStop(lo, '#f2a51f'); g.addColorStop(hi, '#f2a51f'); g.addColorStop(hi + .06, '#a4581f'); g.addColorStop(1, '#6d3513'); c.fillStyle = g; c.fillRect(bx - 4, by - 4, bw + 8, 50); g = c.createLinearGradient(0, by, 0, by + 42); g.addColorStop(0, 'rgba(60,25,8,.35)'); g.addColorStop(.35, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(60,25,8,.12)'); c.fillStyle = g; c.fillRect(bx - 4, by - 4, bw + 8, 50); c.restore(); rr(bx - 4, by - 4, bw + 8, 50, 25); c.lineWidth = 7; c.strokeStyle = '#8a5a22'; c.stroke(); c.lineWidth = 3; c.strokeStyle = '#e8c172'; c.stroke();
         star(bx + bw * (lo + hi) / 2, by + 21, 15 + (ready ? sin(t * 9) * 4 : 0)); c.fillStyle = '#fffbe8'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#a5561a'; c.stroke();
-        c.drawImage(IMG.tool_oven, -370, 95, 740, 660); for (const s of [-1, 1]) spr('tool_knob', s * 284, by + 21, 74, { rot: h * 4 - .8 });
+        for (const s of [-1, 1]) spr('tool_knob', s * 284, by + 21, 74, { rot: h * 4 - .8 });
         const nx = bx + bw * h; c.beginPath(); c.moveTo(nx, by + 34); c.quadraticCurveTo(nx - 6, by + 6, nx - 17, by - 8); c.quadraticCurveTo(nx, by - 26, nx + 17, by - 8); c.quadraticCurveTo(nx + 6, by + 6, nx, by + 34); g = c.createLinearGradient(nx - 16, 0, nx + 16, 0); g.addColorStop(0, '#f08a6c'); g.addColorStop(1, '#b8402a'); c.fillStyle = g; c.fill(); c.lineWidth = 4; c.strokeStyle = '#4a2a1a'; c.stroke();
         if (ready) { c.save(); c.globalAlpha = .55 + .45 * sin(t * 8); rr(-284, 271, 568, 388, 76); c.lineWidth = 13; c.strokeStyle = '#ffd84a'; c.stroke(); c.restore(); }
         c.restore();
@@ -251,10 +251,9 @@ function baked(food, x, y, k, h, t) {
   const g = clamp((h - .1) / .55), dark = clamp((h - .84) / .16); c.save(); c.translate(x, y); c.scale(k, k);
   if (food.dish.id === 'loaf' || food.dish.id === 'eid') { c.scale(1, .86); dishPic(food, g); }
   else if (food.dish.id === 'cake' || food.dish.id === 'party') {
-    const rise = ease(h * 1.3) * 78; c.save(); shadow(0, 92, 270, 46);
-    spr('tool_caketin', 0, 0, 450, { ay: .228 });
-    c.beginPath(); c.moveTo(-203, 0); c.bezierCurveTo(-206, -rise * 1.4 - 40, 206, -rise * 1.4 - 40, 203, 0); c.ellipse(0, 0, 203, 31, 0, 0, PI); c.closePath(); const q = c.createLinearGradient(-200, -90, 120, 60); q.addColorStop(0, mix('#fff0cc', '#f0b765', g)); q.addColorStop(.5, mix('#f3d8a2', '#d08436', g)); q.addColorStop(1, mix('#d9b273', '#8f4c18', g)); c.fillStyle = q; c.fill(); c.lineWidth = 4; c.strokeStyle = mix('#a87a40', '#6b3410', g); c.stroke();
-    if (food.dish.id === 'cake') for (let i = 0; i < 9; i++) drawPiece('date', -160 + i * 40, -rise * .8 * (1 - ((i - 4) / 5) ** 2) - 6 + (i % 2) * 14, 40, i); c.restore();
+    const w = 420, up = i => w * i.height / i.width, rh = up(IMG.cake_raw), bh = up(IMG.cake_baked), rise = ease(h * 1.3);
+    shadow(0, 128, 250, 44); spr('cake_raw', 0, 150 - rh / 2, w); spr('cake_baked', 0, 150 - bh / 2 + (1 - rise) * 26, w, { a: rise });
+    if (food.dish.id === 'cake') for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; c.save(); c.globalAlpha = rise; drawPiece('date', cos(a) * 112, 150 - bh * .72 + sin(a) * 38 + (1 - rise) * 26, 42, i); c.restore(); }
   } else { const p = food.dish.id === 'pie'; dough(0, 0, 250, food.tops, g * .6); spr(p ? 'food_pie' : 'food_bread', 0, 0, 512, { a: g, sy: p ? 1 : .84 }); }
   if (dark) { ell(0, 0, 250, 150); c.fillStyle = `rgba(70,25,5,${dark * .4})`; c.fill(); }
   c.restore();

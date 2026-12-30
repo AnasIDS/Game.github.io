@@ -59,13 +59,14 @@ function paintTrace() { const { g, m, ink, P, D, ok } = TR; g.clearRect(0, 0, 64
 /* ---------- memory: a picture and its word ---------- */
 const someWords = n => { const l = LF().words.filter(k => DICT[k]), L = shuffle([...new Set(l)]).slice(0, n); for (const k of shuffle(Object.keys(DICT))) { if (L.length >= n) break; if (!L.includes(k)) L.push(k); } const seen = new Set(); return L.map(wordOf).filter(d => !seen.has(d.w) && seen.add(d.w)); };
 function memory2() {
-  hush(); const n = [3, 4, 6][band('read')], L = someWords(n + 2).slice(0, n), K = shuffle(L.flatMap(d => [{ d, p: 1 }, { d, p: 0 }])); BOOK.game = { t: 'mem', K, open: [], left: n, miss: 0 };
+  hush(); const lv = LF().glv?.mem ?? band('read'), n = [3, 4, 6][min(2, lv)], L = someWords(n + 2).slice(0, n), K = shuffle(L.flatMap(d => [{ d, p: 1 }, { d, p: 0 }])); const m = BOOK.game = { t: 'mem', K, lv: min(2, lv), open: [], left: n, miss: 0, lock: lv ? 0 : 1 };
   sheet(`<button class="ic bk" data-bk="words" aria-label="رُجُوعٌ">${svg('i-back')}</button><h2>لُعْبَةُ الذَّاكِرَةِ</h2><div class="mem n${n * 2}">${K.map((q, i) => `<button data-mc="${i}" aria-label="بِطَاقَةٌ"><span class="bk">${svg('i-star')}</span><span class="fr">${q.p ? thumb(q.d.pic, q.d.col) : `<b>${q.d.w}</b>`}</span></button>`).join('')}</div>`, 'wide book'); paintThumbs($('#sheet')); speak(U.memGo);
+  if (!lv) { const C = [...document.querySelectorAll('[data-mc]')]; C.forEach(b => b.classList.add('up')); setTimeout(() => { if (BOOK.game !== m) return; C.forEach(b => b.classList.remove('up')); m.lock = 0; }, 3000); }
 }
 function memTap(b) {
-  const m = BOOK.game; if (!m || m.t !== 'mem' || m.lock || b.classList.contains('up')) return; const q = m.K[+b.dataset.mc]; b.classList.add('up'); sfx.pop(); m.open.push([q, b]); if (m.open.length < 2) { if (recorded(q.d.w)) speak(q.d.w); return; } const [[a, x], [z, y]] = m.open; m.open = [];
-  if (a.d === z.d) { x.classList.add('ok'); y.classList.add('ok'); m.left--; sfx.tick(6 - m.left); speak(a.d.w); if (!m.left) setTimeout(() => { if (BOOK.game === m && $('#sheet [data-mc]')) gameWon('memory', 6, memory2); }, 1100); return; }
-  m.lock = 1; setTimeout(() => { x.classList.remove('up'); y.classList.remove('up'); m.lock = 0; }, 1000);
+  const m = BOOK.game; if (!m || m.t !== 'mem' || b.classList.contains('up')) return; if (m.back) m.back(); if (m.lock) return; const q = m.K[+b.dataset.mc]; b.classList.add('up'); sfx.pop(); m.open.push([q, b]); if (m.open.length < 2) { if (recorded(q.d.w)) speak(q.d.w); return; } const [[a, x], [z, y]] = m.open; m.open = [];
+  if (a.d === z.d) { x.classList.add('ok'); y.classList.add('ok'); m.left--; sfx.tick(6 - m.left); speak(a.d.w); if (!m.left) { const n = m.K.length / 2; (LF().glv ||= {}).mem = m.miss <= n ? min(2, m.lv + 1) : m.miss > 2 * n ? max(0, m.lv - 1) : m.lv; setTimeout(() => { if (BOOK.game === m && $('#sheet [data-mc]')) gameWon('memory', 6, memory2); }, 1100); } return; }
+  m.miss++; const back = m.back = () => { if (m.back !== back) return; m.back = null; x.classList.remove('up'); y.classList.remove('up'); }; setTimeout(back, 1300);
 }
 /* ---------- letter bubbles: hear a letter, pop every bubble that has it ---------- */
 function bubbles(r = 0) {
