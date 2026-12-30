@@ -31,7 +31,7 @@ const STEP = {
   wash(st, food) {
     const v = vessel('tool_colander', 0, 455, 660);
     const veg = food.dish.ingredients.map((g, i) => ({ id: bare(g.id), x: [-138, 0, 140][i], y: [290, 312, 292][i], w: [215, 185, 180][i], rot: [-.1, 0, .12][i], j: 0 }));
-    const mud = veg.flatMap((g, i) => [[-.2, -.12], [.18, -.2], [-.02, .12], [.23, .1]].map(([a, b]) => ({ g, x: g.x + a * g.w + (i ? 0 : 6), y: g.y + b * g.w, r: rnd(19, 27), a: 1, seed: rnd(0, 6) })));
+    const mud = veg.flatMap((g, i) => [[-.2, -.12], [.18, -.2], [-.02, .12], [.23, .1], [0, -.3], [-.18, .24]].slice(0, 4 + (food.lvl || 0)).map(([a, b]) => ({ g, x: g.x + a * g.w + (i ? 0 : 6), y: g.y + b * g.w, r: rnd(19, 27), a: 1, seed: rnd(0, 6) })));
     let noz = null; const m = { p: 0, q: 1,
       rub(x, y, dt) { for (const s of mud) if (s.a > 0 && hypot(s.x - x, s.y - y) < 74) { s.a -= dt * 2.6; s.g.j = 1; if (s.a <= 0) { sfx.tick(mud.filter(q => q.a <= 0).length - 1); burst(s.x, s.y, 6, { col: ['#fff', '#bfeaff'], s: 13, v: 230 }); } } m.p = 1 - mud.reduce((n, s) => n + max(0, s.a), 0) / mud.length; if (mud.every(s => s.a <= 0)) m.p = 1; },
       spray(x, y, dt) { noz = { x, y, t: .12 }; amb('water', .75); for (let i = 0; i < 3; i++) add({ k: 'drop', x: x + rnd(-30, 30), y: y - rnd(60, 95), vx: rnd(-30, 30), vy: rnd(300, 480), life: .24, s: rnd(5, 9), col: 'rgba(170,225,245,.95)' }); if (random() < .35) add({ k: 'bub', x: x + rnd(-45, 45), y: y + rnd(-10, 30), vx: rnd(-40, 40), vy: rnd(-90, -30), life: rnd(.6, 1.3), s: rnd(6, 17) }); m.rub(x, y, dt); },
@@ -58,10 +58,10 @@ const STEP = {
     const load = () => {
       const id = ids[n], i = IMG['ing_' + id], w = W[id], h = w * i.height / i.width, r = ROT[id] || 0, bw = abs(cos(r)) * w + abs(sin(r)) * h, bh = abs(sin(r)) * w + abs(cos(r)) * h;
       const o = document.createElement('canvas'); o.width = bw * 2.4; o.height = bh * 2.4; const p = o.getContext('2d'); p.scale(2.4, 2.4); p.translate(bw / 2, bh / 2); p.rotate(r); p.drawImage(i, -w / 2, -h / 2, w, h);
-      cur = { id, o, w: bw, h: bh, cuts: [-.27, -.09, .09, .27].map(x => ({ x: x * bw, done: false, gap: 0 })), t: 0, out: 0 };
+      cur = { id, o, w: bw, h: bh, cuts: (food.lvl > 1 ? [-.3, -.15, 0, .15, .3] : [-.27, -.09, .09, .27]).map(x => ({ x: x * bw, done: false, gap: 0 })), t: 0, out: 0 };
     };
     load();
-    const total = ids.length * 4; let acc = [];
+    const K = food.lvl > 1 ? 5 : 4, total = ids.length * K; let acc = [];
     const near = x => cur.cuts.filter(k => !k.done).sort((a, b) => abs(a.x - x) - abs(b.x - x))[0];
     const m = { p: 0, q: 1,
       cut(k, d) { k.done = true; knife = { x: k.x, y: 1, rest: 0 }; sfx.chop(); shake(6); const good = d < 22; acc.push(good ? 1 : d < 48 ? .85 : .6); if (good) { sfx.tick(acc.length); say2(pick(['مُمْتَازٌ!', 'رَائِعٌ!']), k.x, Y - 170, '#2c8780'); } burst(k.x, Y, 8, { k: 'pc', col: CUTK[cur.id], s: 26, v: 260 }); if (cur.cuts.every(q => q.done)) { cur.out = .001; } m.q = acc.reduce((a, b) => a + b) / acc.length; },
@@ -72,7 +72,7 @@ const STEP = {
         for (const k of cur.cuts) k.gap = lerp(k.gap, k.done ? 1 : 0, min(1, dt * 12));
         if (cur.out) { const was = cur.out; cur.out += dt; if (was < .5 && cur.out >= .5) { for (let i = 0; i < 9; i++) bowl.push({ k: CUTK[cur.id], x: rnd(-.7, .7), y: rnd(-.6, .5), r: rnd(0, 6), s: rnd(38, 50), t: -i * .05 }); sfx.tumble(); } if (cur.out > 1.1) { if (n < ids.length - 1) { n++; load(); wait = .3; } else m.p = 1; } }
         for (const b of bowl) b.t += dt * 2.6;
-        if (m.p < 1) m.p = min(.99, (n * 4 + cur.cuts.filter(k => k.done).length) / total);
+        if (m.p < 1) m.p = min(.99, (n * K + cur.cuts.filter(k => k.done).length) / total);
       },
       draw(t) {
         shadow(0, 540, 400, 100); spr('tool_board', 0, 420, 760);
@@ -96,7 +96,7 @@ const STEP = {
   roll(st, food) {
     let y = 300, x = 0, wide = 0, spin = 0, dust = Array.from({ length: 60 }, () => [rnd(-1, 1), rnd(-1, 1), rnd(3, 11)]);
     const m = { p: 0, q: 1,
-      push(dy) { if (y > 240 && y < 600) m.p = min(1, m.p + abs(dy) / 2600); spin += dy * .02; wide = dy > 0 ? 1 : -1; if (abs(dy) > 2) { amb('roll', clamp(abs(dy) / 14, .25, .9), clamp(.8 + abs(dy) / 60, .8, 1.25)); if (random() < .3) add({ x: x + rnd(-200, 200), y: y + 20, vx: rnd(-60, 60), vy: rnd(-90, -20), g: 200, life: .6, s: rnd(3, 7), col: 'rgba(255,250,235,.8)' }); } },
+      push(dy) { if (y > 240 && y < 600) m.p = min(1, m.p + abs(dy) / (2600 + (food.lvl || 0) * 600)); spin += dy * .02; wide = dy > 0 ? 1 : -1; if (abs(dy) > 2) { amb('roll', clamp(abs(dy) / 14, .25, .9), clamp(.8 + abs(dy) / 60, .8, 1.25)); if (random() < .3) add({ x: x + rnd(-200, 200), y: y + 20, vx: rnd(-60, 60), vy: rnd(-90, -20), g: 200, life: .6, s: rnd(3, 7), col: 'rgba(255,250,235,.8)' }); } },
       move(q) { if (!PTR.down) return; const ny = clamp(q.y, 230, 610), d = ny - y; y = ny; x = clamp(q.x, -90, 90) * .5; m.push(d); },
       down(q) { y = clamp(q.y, 230, 610); },
       update() {},
@@ -117,14 +117,14 @@ const STEP = {
   /* pour: hold to tilt, let go at the golden line. On dough it drizzles instead. */
   pour(st, food) {
     if (st.target === 'dough') return STEP.season(st, food, 'oil');
-    const pot = st.target === 'pot', v = pot ? vessel('tool_tin', 30, 510, 610) : vessel('tool_bowl', 30, 500, 520), lo = .7, hi = .88;
+    const pot = st.target === 'pot', v = pot ? vessel('tool_tin', 30, 510, 610) : vessel('tool_bowl', 30, 500, 520), lo = .7 + (food.lvl || 0) * .02, hi = .88 - (food.lvl || 0) * .015;
     let l = 0, tilt = 0, on = false, held = false, wob = 0, end = 0; const bits = floats(food.dish, 14), edge = mix(st.pour, '#fff0c0', .5);
     const m = { p: 0, q: 1,
       down() { held = true; }, up() { held = false; if (l >= lo) m.stop(); },
       stop() { if (end) return; end = .001; m.q = l <= hi ? 1 : .7; if (l <= hi) { sfx.ding(); sfx.splash(); say2('مُمْتَازٌ!', v.cx, v.cy - 150, '#2c8780'); burst(v.cx, v.cy, 16); } },
       update(dt) {
         on = held && !end; tilt = lerp(tilt, on ? 1 : 0, min(1, dt * 7));
-        if (tilt > .7 && !end) { l = min(1, l + dt * .25); wob = 1; amb('pour', .8, .82 + l * .5); if (random() < .4) add({ k: 'drop', x: v.cx + rnd(-25, 25), y: v.cy + (1 - l) * v.ry * .6, vx: rnd(-90, 90), vy: rnd(-180, -70), g: 700, life: .35, s: rnd(4, 8), col: st.pour }); if (l >= 1) m.stop(); }
+        if (tilt > .7 && !end) { l = min(1, l + dt * (.25 + (food.lvl || 0) * .025)); wob = 1; amb('pour', .8, .82 + l * .5); if (random() < .4) add({ k: 'drop', x: v.cx + rnd(-25, 25), y: v.cy + (1 - l) * v.ry * .6, vx: rnd(-90, 90), vy: rnd(-180, -70), g: 700, life: .35, s: rnd(4, 8), col: st.pour }); if (l >= 1) m.stop(); }
         wob = max(0, wob - dt * 1.4); if (end) end += dt; m.p = end > .8 ? 1 : min(.99, l / lo * .95);
       },
       draw(t) {
@@ -146,7 +146,7 @@ const STEP = {
     const v = vessel('tool_bowl', 0, 480, 640), egg = food.dish.id === 'omelet', A = egg ? '#ffeeb5' : '#e0aa58', Bc = egg ? '#ffcb45' : '#eac489';
     let ph = 0, spd = 0, w = { x: v.cx, y: v.cy }, last = null; const bits = egg ? [] : floats(food.dish, 9), foam = Array.from({ length: 40 }, () => [rnd(0, TAU), Math.sqrt(random()) * .85, rnd(5, 16)]);
     const m = { p: 0, q: 1,
-      go(d) { const a = min(abs(d), .5); m.p = min(1, m.p + a / 50); ph += d; spd = min(1, spd + a * .9); if (random() < a * 1.6) add({ x: w.x + rnd(-30, 30), y: w.y, vx: rnd(-170, 170), vy: rnd(-330, -160), g: 900, life: .55, s: rnd(4, 9), col: Bc }); amb('whisk', clamp(.3 + a * 2.2, 0, .9), clamp(.8 + a * 1.6, .8, 1.3)); },
+      go(d) { const a = min(abs(d), .5); m.p = min(1, m.p + a / (50 + (food.lvl || 0) * 14)); ph += d; spd = min(1, spd + a * .9); if (random() < a * 1.6) add({ x: w.x + rnd(-30, 30), y: w.y, vx: rnd(-170, 170), vy: rnd(-330, -160), g: 900, life: .55, s: rnd(4, 9), col: Bc }); amb('whisk', clamp(.3 + a * 2.2, 0, .9), clamp(.8 + a * 1.6, .8, 1.3)); },
       down(q) { last = inside(v, q, 1.7) ? q : null; }, up() { last = null; },
       move(q) { if (!PTR.down) return; if (last) m.go(sweep(v, last, q)); last = q; w = toRim(v, q); },
       update(dt) { spd = max(0, spd - dt * 1.5); },
@@ -170,7 +170,7 @@ const STEP = {
   season(st, food, oil) {
     const onBowl = st.target === 'bowl', R = 285, v = onBowl && vessel('tool_bowl', 0, 480, 640), F = onBowl ? { x: v.cx, y: v.cy + 6, rx: v.rx * .84, ry: v.ry * .84 } : { x: 0, y: 440, rx: R * .8, ry: R * .48 };
     const kinds = oil ? ['oil'] : { pie: ['shred', 'shred', 'olive'], bread: ['zaatar'], omelet: ['cheese', 'scallion', 'scallion'] }[food.dish.id] || ['thyme'], zones = [];
-    for (let i = 0; i < 18; i++) { const r = Math.sqrt((i + .5) / 18) * .86, a = i * 2.4; zones.push({ x: cos(a) * r, y: sin(a) * r, n: 0 }); }
+    const Z = 18 + (food.lvl || 0) * 4; for (let i = 0; i < Z; i++) { const r = Math.sqrt((i + .5) / Z) * .86, a = i * 2.4; zones.push({ x: cos(a) * r, y: sin(a) * r, n: 0 }); }
     const S0 = oil ? .3 : kinds[0] === 'zaatar' ? .24 : .17, tops = onBowl ? [] : food.tops; let clock = 0, jar = { x: 40, y: 300 }, fall = [], jig = 0;
     const m = { p: 0, q: 1,
       drop(x, y) { const a = rnd(0, TAU), d = rnd(0, oil ? 26 : 62), k = pick(kinds); let X = (x + cos(a) * d - F.x) / F.rx, Y = (y + sin(a) * d * .6 - F.y) / F.ry; const r = hypot(X, Y); if (r > 1.25) return; if (r > .96) { X *= .96 / r; Y *= .96 / r; } fall.push({ k, X, Y, t: 0, r: oil ? 0 : rnd(0, 6), s: S0 * rnd(.85, 1.2) }); },
@@ -192,7 +192,7 @@ const STEP = {
 
   /* stir: chase the glowing bead around the pan */
   stir(st, food) {
-    const pan = food.dish.id === 'omelet', v = pan ? vessel('tool_pan', 10, 480, 690) : vessel('tool_tin', 0, 490, 680), N = 26;
+    const pan = food.dish.id === 'omelet', v = pan ? vessel('tool_pan', 10, 480, 690) : vessel('tool_tin', 0, 490, 680), N = 26 + (food.lvl || 0) * 6;
     let a = -.6, got = 0, w = { x: v.cx + v.rx * .4, y: v.cy }, flow = 0, sp = 0, last = null; const bits = pan ? floats(food.dish, 16) : floats(food.dish, 24);
     const bead = () => ({ x: v.cx + cos(a) * v.rx * .66, y: v.cy + sin(a) * v.ry * .62 });
     const m = { p: 0, q: 1,
@@ -216,11 +216,11 @@ const STEP = {
 
   /* bake: watch it turn golden and take it out in time */
   bake(st, food) {
-    const id = food.dish.id, lo = .6, hi = .84; let h = 0, end = 0, early = 0, started = .6, told = false;
+    const id = food.dish.id, lo = .6 + (food.lvl || 0) * .02, hi = .84 - (food.lvl || 0) * .02; let h = 0, end = 0, early = 0, started = .6, told = false;
     const m = { p: 0, q: 1,
       down(q) { if (started > 0 || end || abs(q.x) > 370) return; if (h < lo) { early = 1; sfx.no(); shake(5); say2('لَمْ يَنْضَجْ بَعْدُ!', 0, 210); } else m.out(); },
       out() { end = .001; m.q = h <= hi ? 1 : .65; sfx.ding(); shake(5); burst(0, 420, 20); if (h <= hi) say2('مُمْتَازٌ!', 0, 190, '#2c8780'); },
-      update(dt) { started -= dt; early = max(0, early - dt * 3); if (started <= 0 && !end) { h = min(1, h + dt / (h > lo ? 9.5 : 7)); amb('oven', .6 + h * .3); if (h >= lo && !told) { told = true; sfx.tick(4); sfx.tick(6); } if (h >= 1) m.out(); if (random() < dt * (1 + h * 6)) steam(rnd(-180, 180), 160, 44); } if (end) { end += dt; if (random() < dt * 14) steam(rnd(-120, 120), 380, 60); } m.p = end > 1.5 ? 1 : min(.99, h / lo * .97); },
+      update(dt) { started -= dt; early = max(0, early - dt * 3); if (started <= 0 && !end) { h = min(1, h + dt / (h > lo ? 9.5 - (food.lvl || 0) : 7 - (food.lvl || 0) * .6)); amb('oven', .6 + h * .3); if (h >= lo && !told) { told = true; sfx.tick(4); sfx.tick(6); } if (h >= 1) m.out(); if (random() < dt * (1 + h * 6)) steam(rnd(-180, 180), 160, 44); } if (end) { end += dt; if (random() < dt * 14) steam(rnd(-120, 120), 380, 60); } m.p = end > 1.5 ? 1 : min(.99, h / lo * .97); },
       draw(t) {
         const X = sin(t * 50) * early * 5, open = ease(end * 2.5), ready = h >= lo && !end; c.save(); c.translate(X, 0);
         shadow(0, 748, 420, 40);

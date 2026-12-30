@@ -61,7 +61,7 @@ function grab(s) {
 }
 /* ---------- cook ---------- */
 function cook(i) {
-  G.si = i; const st = D().steps[i], meta = getActionMeta(st.action, tx); if (st.target === 'pot') food.broth = st.pour; show('cook'); mini = STEP[st.action](st, food); mini.meta = meta; sfx.whoosh();
+  G.si = i; food.lvl = !G.done.includes(D().id) ? 0 : (G.best[D().id] || 0) >= 3 ? 2 : 1; const st = D().steps[i], meta = getActionMeta(st.action, tx); if (st.target === 'pot') food.broth = st.pour; show('cook'); mini = STEP[st.action](st, food); mini.meta = meta; sfx.whoosh();
   ribbon(meta.hint, meta.speak); later(() => speak(meta.speak), 300);
 }
 function cooked() {
