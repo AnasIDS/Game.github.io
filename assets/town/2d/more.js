@@ -7,18 +7,10 @@ const shake = (x, y) => { for (const s of SHK) if (s.x === x && s.y === y) retur
 const horn = r => { play('ding', { v: .5, rate: r }); play('ding', { v: .4, rate: r * 1.26, at: .11 }); };
 /* a new outing: puddles where the rain will fall, birds on the pavement, now and then balloons with a present */
 /* painted like the rest of the town: two pairs of rounded wings with a soft light, a warm line and feelers */
-const WINGS = [['#e9a23c', '#ffd98a'], ['#d9788f', '#f6c0c8'], ['#6f9fc4', '#bcd9ea'], ['#e8cf9c', '#fff5dc']];
-function butterfly(x, y, w, i) {
-  const [deep, lit] = WINGS[i]; c.save(); c.translate(x, y); c.lineWidth = 1.8; c.strokeStyle = '#54341f'; c.lineCap = 'round';
-  for (const side of [-1, 1]) for (const [dx, dy, rx, ry, turn] of [[.78, -4, 1, 9, -.35], [.56, 7, .72, 6.5, .4]]) {
-    const g = c.createRadialGradient(side * w * .5, dy - 3, 1, side * w * dx, dy, w * rx + 5); g.addColorStop(0, lit); g.addColorStop(1, deep);
-    ell(side * w * dx, dy, w * rx, ry, side * turn); c.fillStyle = g; c.fill(); c.stroke();
-    ell(side * w * (dx + .18), dy, max(.6, w * .16), 1.8); c.fillStyle = 'rgba(255,250,232,.85)'; c.fill();
-  }
-  ell(0, 1, 2.8, 10); c.fillStyle = '#6b452c'; c.fill(); c.stroke(); ell(0, -10, 3.4, 3.4); c.fill(); c.stroke();
-  c.lineWidth = 1.3; for (const side of [-1, 1]) { c.beginPath(); c.moveTo(side, -12); c.quadraticCurveTo(side * 3, -19, side * 7, -18); c.stroke(); }
-  c.restore();
-}
+const WINGS = ['o', 'p', 'b', 'y'];
+/* w beats between 3 and 12: open wings, then half closed */
+function butterfly(x, y, w, i) { const half = w < 7; spr('s/art/fly_' + WINGS[i] + (half ? 1 : 0), x, y, half ? 30 : 40, { sx: half ? 1 : .8 + (w - 7) / 25 }); }
+/* a new outing: puddles where the rain will fall, birds on the pavement, now and then balloons with a present */
 function moreLife() {
   const E = MAP.edges.filter(e => edgeOpen(e) && !e.gate && e.pts.length > 12), l = LF(); PUD = []; BIRDS = []; SHK = []; SHOOT = null; BALN = null; if (!E.length) return;
   if (RAIN && MAP.id !== 'beach') PUD = shuffle(E).slice(0, 9).map(e => { const p = pick(e.pts.slice(3, -3)); return { x: p.x, y: p.y, r: rnd(34, 54), t: 0 }; }); WET = 0;
@@ -42,7 +34,7 @@ function treeTap(p) {
 }
 /* flat on the road, under the cars */
 function moreUnder(vis, t, dt) {
-  if (RAIN && PUD.length) WET = min(1, WET + dt / 14); else if (WET) WET = max(0, WET - dt / 40); if (WET > .02) for (const q of PUD) if (vis(q.x, q.y, 80)) { const w = q.r * WET; c.fillStyle = 'rgba(96,140,176,.5)'; ell(q.x, q.y, w * 1.3, w * .62); c.fill(); c.fillStyle = 'rgba(226,243,252,.6)'; ell(q.x - w * .3, q.y - w * .16, w * .5, w * .16); c.fill(); if (q.t) { q.t = max(0, q.t - dt); c.strokeStyle = `rgba(235,246,255,${q.t * .8})`; c.lineWidth = 5; ell(q.x, q.y, w * (2.6 - q.t), w * (1.3 - q.t * .5)); c.stroke(); } else if (WET > .4 && me.path && hypot(q.x - me.x, q.y - me.y) < 58) { q.t = 1; play('splash', { v: .5, rate: 1.25 }); for (let i = 0; i < 9; i++) mparts.push({ x: q.x + rnd(-30, 30), y: q.y - 8, vx: rnd(-170, 170), vy: rnd(-260, -120), t: 0, col: '#cfe9f6', k: 'drop' }); } }
+  if (RAIN && PUD.length) WET = min(1, WET + dt / 14); else if (WET) WET = max(0, WET - dt / 40); if (WET > .02) for (const q of PUD) if (vis(q.x, q.y, 80)) { const w = q.r * WET; spr('s/art/puddle', q.x, q.y, w * 2.9, { sy: .66, a: .85 }); if (q.t) { q.t = max(0, q.t - dt); c.strokeStyle = `rgba(235,246,255,${q.t * .8})`; c.lineWidth = 5; ell(q.x, q.y, w * (2.6 - q.t), w * (1.3 - q.t * .5)); c.stroke(); } else if (WET > .4 && me.path && hypot(q.x - me.x, q.y - me.y) < 58) { q.t = 1; play('splash', { v: .5, rate: 1.25 }); for (let i = 0; i < 9; i++) mparts.push({ x: q.x + rnd(-30, 30), y: q.y - 8, vx: rnd(-170, 170), vy: rnd(-260, -120), t: 0, col: '#cfe9f6', k: 'drop' }); } }
 }
 function moreOver(vis, t, dt) {
   for (const s of SHK) s.t += dt; if (SHK.length) SHK = SHK.filter(s => s.t < 1);

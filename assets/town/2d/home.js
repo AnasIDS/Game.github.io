@@ -24,6 +24,8 @@ const byU = u => room().items.find(q => q.u === u);
 const USE = { tramp: ['jump', .72] };   /* sitting and sleeping wait for drawings of those poses */
 const moodOf = k => k.cat === 'pet' ? '❤️' : k.act === 'ball' ? '⚽' : k.cat === 'plant' || k.id === 'wash' ? '💧' : ['teaset', 'cake', 'tray', 'basket', 'table', 'cloth', 'picnic'].includes(k.id) ? '🍵' : ['book', 'books', 'desk', 'easel', 'globe', 'scope', 'prayer'].includes(k.id) ? '✨' : k.cat === 'toy' ? '😄' : null;
 const MOOD = {};
+/* the bubble over someone's head: the painted picture for each feeling */
+const MOODPIC = { '❤️': 'm_heart', '⚽': 'm_ball', '💧': 'm_drop', '🍵': 'm_tea', '✨': 'm_sparkle', '😄': 'm_smile', '💤': 'm_sleep', '🎉': 'm_party' };
 /* characters with painted poses (assets/drawings/pose_<name>_<pose>.webp): the number is their standing height on the sheet, in pixels */
 const POSES = { omar: 500, me: 520 };   /* the child's own character: see mePose in core.js; in bed it is the head on the pillow */
 const poseFor = k => ['sofa', 'chair', 'bean', 'stool', 'cushion', 'deskchair', 'swing'].includes(k.id) ? 'sit' : ['bed', 'bunk'].includes(k.id) ? 'sleep' : ['teaset', 'cake', 'tray', 'basket', 'table', 'cloth', 'picnic'].includes(k.id) ? 'tea' : ['book', 'books', 'desk'].includes(k.id) ? 'read' : k.cat === 'pet' && k.act !== 'fish' ? 'pet' : k.act === 'ball' ? 'kick' : k.cat === 'plant' || k.id === 'wash' ? 'water' : k.cat === 'toy' ? 'play' : k.id === 'prayer' ? 'pray' : null;
@@ -46,10 +48,8 @@ function poseWith(q, near, rank) {
 function drawAbed(b) {
   const z = b.z, x0 = b.x + 24 * z, breath = CALM ? 0 : sin(H.t * 1.6) * 3 * z;
   spr('mesleep', b.x, b.y, 0, { h: 118 * z, ay: .5, rot: -1.05 });
-  c.save(); c.beginPath(); c.moveTo(x0, b.seat + 14 * z); c.quadraticCurveTo(x0 - 6 * z, b.seat - 34 * z, x0 + 30 * z, b.seat - 36 * z - breath); c.quadraticCurveTo((x0 + b.to) / 2, b.seat - 50 * z - breath, b.to - 14 * z, b.seat - 22 * z); c.quadraticCurveTo(b.to + 6 * z, b.seat - 8 * z, b.to, b.seat + 14 * z); c.quadraticCurveTo((x0 + b.to) / 2, b.seat + 24 * z, x0, b.seat + 14 * z); c.closePath();
-  c.fillStyle = b.col || '#7fb2d9'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#4a2b1a'; c.stroke();
-  c.beginPath(); c.moveTo(x0 + 16 * z, b.seat - 30 * z); c.quadraticCurveTo(x0 + 6 * z, b.seat - 6 * z, x0 + 14 * z, b.seat + 12 * z); c.lineWidth = 9 * z; c.lineCap = 'round'; c.strokeStyle = '#fff6e2'; c.stroke(); c.restore();
-  if (!CALM) { const f = H.t % 3 / 3; c.save(); c.globalAlpha = sin(f * PI); c.font = `${18 + f * 22}px sans-serif`; c.fillText('💤', b.x + 30 * z + f * 30, b.y - 60 * z - f * 50); c.restore(); }
+  spr('s/art/blanket_c', (x0 + b.to) / 2, b.seat + 22 * z, (b.to - x0) * 1.12, { ay: 1, sy: (78 * z + breath * 2) / ((b.to - x0) * 1.12 * .735), c: b.col || '#7fb2d9' });
+  if (!CALM) { const f = H.t % 3 / 3; spr('s/art/m_sleep', b.x + 44 * z + f * 30, b.y - 70 * z - f * 50, 0, { h: 24 + f * 24, a: sin(f * PI) }); }
 }
 function poseGeo(q) {
   const t = byU(q.at), abed = q.k === 'me' && q.pose === 'sleep', name = abed ? 'mesleep' : q.k === 'me' ? (q.pose === 'pray' ? 'mepose_mv_7_4' : `mepose_${q.pose}`) : `s/pose_${q.k}_${q.pose}`; if (!t || q.k === 'me' && !abed && !mePoses()) { if (q.on === q.at) q.on = null; delete q.pose; return null; }
@@ -98,7 +98,7 @@ function drawThing(q, night) {
   if (q === H.sel) { c.save(); c.globalAlpha = .5; glow(g.x, y + g.h * (.5 - g.base), max(g.w, g.h) * .72, '255,224,110', .95); c.restore(); }
   if (k.art) drawFrame({ ...g, y }, q.c || '#b9793f');
   if (g.abed) drawAbed(g.abed); else if (q.k !== 'me' || !drawMine(q, g, y)) spr(g.img || k.img, g.x + dx, y, 0, { h: g.h, ay: g.base, c: k.col && !k.art ? q.c || COLORS[0] : null, flip: q.f, rot, sx: 1 + wob * .03, sy: 1 - wob * .03 });
-  const m = MOOD[q.u]; if (m && !H.cheese && H.t - m.t < 3) { c.save(); c.font = `${max(1, 46 * back(min(1, (H.t - m.t) * 4)) | 0)}px sans-serif`; c.textAlign = 'center'; c.fillText(m.e, g.x, y - g.h * g.base - 14 - sin(H.t * 3) * 5); c.restore(); }
+  const m = MOOD[q.u]; if (m && !H.cheese && H.t - m.t < 3) spr('s/art/' + MOODPIC[m.e], g.x, y - g.h * g.base - 8 - sin(H.t * 3) * 5, 0, { h: max(1, 60 * back(min(1, (H.t - m.t) * 4))), ay: 1 });
 }
 function landHint(q) { if (CAT[q.k].at === 'wall') return; const o = { ...q }; settle(o); const g = geo(q), y = o.on ? geo(o).y : o.y; c.save(); ell(o.x, y, max(34, g.w * .42), max(12, g.w * .1)); c.fillStyle = 'rgba(255,226,120,.45)'; c.fill(); c.strokeStyle = 'rgba(255,250,230,.95)'; c.lineWidth = 4; c.stroke(); c.restore(); }
 function drawRoom(night, clean) {
