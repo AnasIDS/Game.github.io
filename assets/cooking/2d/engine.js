@@ -140,7 +140,10 @@ const add = p => { if (parts.length < 420) parts.push(Object.assign({ vx: 0, vy:
 function burst(x, y, n, o = {}) { if (CALM) n = n / 3 | 0; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.4, 1) * (o.v || 380); add({ x, y, vx: cos(a) * v, vy: sin(a) * v - (o.up || 120), g: o.g ?? 900, life: rnd(.5, 1.1), s: rnd(.6, 1.2) * (o.s || 16), r: rnd(0, 6), vr: rnd(-8, 8), k: o.k || 'star', col: Array.isArray(o.col) ? pick(o.col) : o.col || '#ffc93c' }); } }
 const steam = (x, y, s = 40) => add({ k: 'steam', x: x + rnd(-1, 1) * s, y, vx: rnd(-8, 8), vy: rnd(-90, -55), life: rnd(1.2, 2), s: s * rnd(.6, 1.1), r: rnd(0, 6) });
 function confetti() { for (let i = 0; i < (CALM ? 25 : 150); i++) add({ k: 'conf', x: rnd(V.L, V.R), y: V.T - rnd(10, 500), vx: rnd(-50, 50), vy: rnd(200, 380), life: rnd(3, 5), s: rnd(12, 22), r: rnd(0, 6), vr: rnd(-7, 7), col: pick(['#d3553c', '#2c8780', '#f2ab2e', '#fff3d6', '#e58aa5']) }); }
-const say2 = (t, x, y, col = '#d3553c') => { parts = parts.filter(p => p.k !== 'txt'); add({ k: 'txt', txt: t, x, y, vy: -70, life: 1.3, s: 46, col }); };
+/* nothing is written on screen without a voice: counts are spoken, and the other pop-ups are pictures */
+const COUNT = ['وَاحِدٌ', 'اِثْنَانِ', 'ثَلَاثَةٌ', 'أَرْبَعَةٌ', 'خَمْسَةٌ', 'سِتَّةٌ', 'سَبْعَةٌ', 'ثَمَانِيَةٌ', 'تِسْعَةٌ', 'عَشَرَةٌ'];
+const POP = { 'مُمْتَازٌ!': '⭐', 'رَائِعٌ!': '🌟', 'لَمْ يَنْضَجْ بَعْدُ!': '⏳', 'هُنَا كَعْكَةٌ!': '✋' };
+const say2 = (t, x, y, col = '#d3553c') => { const n = +String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); if (COUNT[n - 1]) speak(COUNT[n - 1]); t = POP[t] || t; parts = parts.filter(p => p.k !== 'txt'); add({ k: 'txt', txt: t, x, y, vy: -70, life: 1.3, s: 46, col }); };
 function stepParts(dt) { for (const p of parts) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; if (p.floor != null && p.y > p.floor) p.t = 9e9; } parts = parts.filter(p => p.t < p.life); }
 function drawParts() {
   for (const p of parts) {
