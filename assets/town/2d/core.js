@@ -47,7 +47,7 @@ const toWorld = e => ({ x: (e.clientX - V.ox) / V.s, y: (e.clientY - V.oy) / V.s
 const NONE = { width: 0, height: 0, complete: false }; let SPARE = 1e9; /* how many costly pictures may still be made in this frame */
 const bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
 const meURL = (n, fresh) => { if (fresh || !URLS[n]) { const o = n === 'mesleep' ? { crop: '56 20 208 208', eyes: 'happy' } : { crop: n === 'me' ? '' : 'bust' }; URLS[n] = 'data:image/svg+xml,' + encodeURIComponent(Me.st ? Me.svg(o) : avatarSVG({ g: 'girl', ...AVATAR_START.girl }, n === 'mesleep' ? o : {})); } return URLS[n]; };
-const IMG = {}, URLS = {}; let loading = 0;
+const IMG = {}, URLS = {}; let loading = 0, PICS = 0;   /* PICS: how many pictures have arrived */
 /* the child's character in a pose: a painted body with a blank head (assets/drawings/pose_boy_* and pose_girl_*), its shirt, trousers and shoes
    given the colours of what the child is wearing, and the child's own head on top. For each body: the middle of its neck (not of the
    painted head, which leans forward), the bottom of the painted head, the head height. */
@@ -184,7 +184,7 @@ const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('colori
 const WEB = location.protocol.startsWith('http') && !!window.createImageBitmap, SMALL = min(innerWidth, innerHeight) * min(devicePixelRatio || 1, 2) < 1000; const BIGB = /^b_/; let HELD = 0;
 function im(n) {
   let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : WAS[n] || NONE); } if (n.startsWith('mepose_')) return mePose(n); i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
-  const end = () => { if (i.fin) return; i.fin = 1; loading--; i.dispatchEvent(new Event('fin')); }, plain = () => { const u = src(n); if (u) i.src = u; else end(); };
+  const end = () => { if (i.fin) return; i.fin = 1; loading--; PICS++; i.dispatchEvent(new Event('fin')); }, plain = () => { const u = src(n); if (u) i.src = u; else end(); };
   /* online a picture is unpacked beside the game into a bitmap that is ready to draw */
   const go = async () => { if (!WEB || n.startsWith('art:') || /^me(bust|sleep)?$/.test(n)) return plain(); try {
     const f = window.PACK?.has(n) ? PACK.blob(n) : await fetch(src(n)).then(r => r.ok ? r.blob() : Promise.reject()), b = await (SMALL && BIGB.test(n) ? createImageBitmap(f, { resizeWidth: 620, resizeQuality: 'medium' }) : createImageBitmap(f));
