@@ -307,3 +307,10 @@ body:has(#sheet:not([hidden]) .page:is(.wide,.book,.adult,.giftp)) #hud{z-index:
 #quiz.ride [data-fr].hint{filter:drop-shadow(0 0 12px #ffb300)}
 #quiz.ride [data-fr].no>*{animation:no .45s}
 @media(max-width:700px){.fair .rides{grid-template-columns:1fr}.fair .rides button{grid-template-columns:90px 1fr;align-items:center}.fair .rides img{height:64px}}
+/* listen first: answers rest while the question is read, then pop in */
+.lwait button:not(.say){opacity:.45;filter:grayscale(.7);cursor:default}
+.lwait button.hot{opacity:1;filter:none}
+.lheard button:not(.say){animation:heardpop .35s}
+.say.nudge{animation:nudge .5s}
+@keyframes heardpop{50%{transform:scale(1.07)}}
+@keyframes nudge{25%{transform:rotate(-14deg) scale(1.25)}60%{transform:rotate(12deg) scale(1.25)}}
