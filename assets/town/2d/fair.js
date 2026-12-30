@@ -74,12 +74,15 @@ function fairRound() {
 /* everything that rides moves from one clock */
 function fairMove(dt) {
   const stage = $('#quiz .stage'); if (!stage) return;
-  const k = RIDE.k, w = stage.clientWidth, h = stage.clientHeight;
+  const k = RIDE.k;
+  /* measured once for each round, and again after the screen changes size */
+  let z = RIDE.size; if (z?.stage !== stage || z.vw !== innerWidth || z.vh !== innerHeight) z = RIDE.size = { stage, vw: innerWidth, vh: innerHeight, w: stage.clientWidth, h: stage.clientHeight, list: [...stage.querySelectorAll('[data-a]')].map(b => [b, b.offsetWidth, b.offsetHeight]) };
+  const { w, h } = z;
   RIDE.a = (RIDE.a + dt * (CALM ? .012 : k === 'ducks' ? .09 : .06) * (RIDE.lock && k === 'wheel' && !CALM ? 6 : RIDE.miss > 1 && !RIDE.lock ? .4 : 1)) % 1;
-  for (const b of stage.querySelectorAll('[data-a]')) {
+  for (const [b, bw, bh] of z.list) {
     const f = (RIDE.a + +b.dataset.a) % 1, q = f * TAU; let x, y, s = 1;
-    if (k === 'wheel') { const r = Math.min(w, h) / 2 - b.offsetHeight / 2 - 10; x = w / 2 + cos(q) * r; y = h / 2 + sin(q) * r; }
-    else if (k === 'carousel') { x = w / 2 + cos(q) * (w / 2 - b.offsetWidth / 2 - 6); y = h / 2 + sin(q) * (h / 2 - b.offsetHeight / 2 - 8) + sin(q * 4) * 7; s = .86 + .14 * (sin(q) + 1) / 2; b.style.zIndex = Math.round(y); }
+    if (k === 'wheel') { const r = Math.min(w, h) / 2 - bh / 2 - 10; x = w / 2 + cos(q) * r; y = h / 2 + sin(q) * r; }
+    else if (k === 'carousel') { x = w / 2 + cos(q) * (w / 2 - bw / 2 - 6); y = h / 2 + sin(q) * (h / 2 - bh / 2 - 8) + sin(q * 4) * 7; s = .86 + .14 * (sin(q) + 1) / 2; b.style.zIndex = Math.round(y); }
     else { x = w - 52 - f * (w - 104); y = h / 2 + sin(q * 3) * 12; s = Math.max(.55, Math.min(1, f * 8, (1 - f) * 8)); if (w - 104 < 330) { y = h * (.22 + .28 * Math.round(+b.dataset.a * 3)) + sin(q * 3) * 6; s *= .8; }   /* a narrow pond: each duck has its own lane */ }
     b.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s}) rotate(${k === 'ducks' && !CALM ? sin(q * 9) * 4 : 0}deg)`;
   }

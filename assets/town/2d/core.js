@@ -18,21 +18,26 @@ const cv = $('#cv'); let c = cv.getContext('2d');
 const swap = (e, fn) => { const keep = c; c = e.getContext('2d'); try { fn(c); } finally { c = keep; } };
 const V = { w: 0, h: 0, s: 1, ox: 0, oy: 0, L: 0, R: 0, T: 0, B: 0, wide: true, short: false };
 /* sharpness: full on fast devices; it steps down by itself when frames come late (grown-ups can fix it in the settings) */
-const QUAL = { k: max(.7, +sessionStorage.getItem('friends_sharp') || 1), sum: 0, n: 0, bad: 0, good: 0 };
+const QUAL = { k: max(.85, +sessionStorage.getItem('friends_sharp') || 1), sum: 0, n: 0, bad: 0, good: 0 };
 const sharp = () => { const p = Me.pref.pic; return p === 1 ? 1 : p === 2 ? .6 : QUAL.k; };
+/* a new sharpness waits until nothing is moving: resizing the picture would be seen */
 function pace(gap) {
+  if (QUAL.next && !me.path && !pan) { QUAL.k = QUAL.next; QUAL.next = 0; try { sessionStorage.setItem('friends_sharp', QUAL.k); } catch (e) {} layout(); CACHE = {}; }
   if (gap > 80 || loading || Me.pref.pic) return;   /* a single pause, or pictures arriving, says nothing about the tablet */
   QUAL.sum += gap; QUAL.low = min(QUAL.low || 999, gap); if (++QUAL.n < 80) return; const a = QUAL.sum / QUAL.n, low = QUAL.low; QUAL.sum = QUAL.n = QUAL.low = 0;
   QUAL.bad = a > 24 && !(low > 30) ? QUAL.bad + 1 : 0; QUAL.good = a < 18 ? QUAL.good + 1 : 0;   /* a steady 30 a second is power saving, not a slow tablet */
-  const next = QUAL.bad > 2 ? max(.7, QUAL.k * .85) : QUAL.good > 6 ? min(1, QUAL.k / .85) : QUAL.k;
-  if (next !== QUAL.k) { QUAL.k = next; QUAL.bad = QUAL.good = 0; try { sessionStorage.setItem('friends_sharp', next); } catch (e) {} layout(); CACHE = {}; }
+  const next = QUAL.bad > 2 ? max(.85, QUAL.k * .85) : QUAL.good > 6 ? min(1, QUAL.k / .85) : QUAL.k;
+  if (next !== QUAL.k) { QUAL.next = next; QUAL.bad = QUAL.good = 0; }
 }
+/* the notch and the home bar, as the browser reports them */
+const SAFE = document.body.appendChild(document.createElement('i')); SAFE.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
 function layout() {
-  const d = max(.75, min(devicePixelRatio || 1, 2) * sharp()), w = innerWidth, h = innerHeight;
-  cv.width = w * d; cv.height = h * d;
-  const short = h < 520 && w > h, top = short ? 56 : 78, bot = short ? 52 : w < 700 ? 96 : 92;
+  const d = max(.75, min(devicePixelRatio || 1, 2) * sharp()), w = innerWidth, h = innerHeight, cs = getComputedStyle(SAFE), st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0, key = [w, h, d, st, sb].join();
+  if (V.key === key) return; V.key = key; V.fresh = 1;
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d); c.imageSmoothingQuality = 'high';
+  const short = h < 520 && w > h, top = (short ? 56 : 78) + st, bot = (short ? 52 : w < 700 ? 96 : 92) + sb;
   const s = min((h - top - bot) / 760, w / 760);
-  Object.assign(V, { w, h, d, s, short, wide: w > h, ox: w / 2, oy: top + (h - top - bot - 760 * s) / 2 });
+  Object.assign(V, { w, h, d: cv.width / w, s, short, wide: w > h, ox: w / 2, oy: top + (h - top - bot - 760 * s) / 2 });
   V.L = -w / 2 / s; V.R = -V.L; V.T = -V.oy / s; V.B = (h - V.oy) / s;
 }
 addEventListener('resize', layout); layout();
@@ -190,8 +195,10 @@ function pic(n, col) {
 function spr(n, x, y, w, o = {}) {
   const i = pic(n, o.c); if (!i || !i.width) return; if (o.h) w = o.h * i.width / i.height; const h = w * i.height / i.width;
   c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale((o.flip ? -1 : 1) * (o.sx ?? 1), o.sy ?? 1); if (o.a != null) c.globalAlpha *= o.a;
-  c.drawImage(i, -w * (o.ax ?? .5), -h * (o.ay ?? .5), w, h); c.restore();
+  const m = c.getTransform(); c.drawImage(mip(i, hypot(m.a, m.b) * w / i.width), -w * (o.ax ?? .5), -h * (o.ay ?? .5), w, h); c.restore();
 }
+/* a big picture shown below half size is drawn from a half copy, so its black lines do not shimmer */
+const mip = (i, k) => k < .5 && i.width > 256 ? i.half ||= meHalf(i) : i;
 const ratio = n => { const i = im(n); return i.width ? i.height / i.width : 1; };
 const ell = (x, y, rx, ry, r = 0) => { c.beginPath(); c.ellipse(x, y, max(0, rx), max(0, ry), r, 0, TAU); };
 function shadow(x, y, rx, ry, a = .34) {
@@ -233,7 +240,12 @@ function drawParts() {
 }
 
 /* ---------- pointing hand for wordless demos ---------- */
+const HANDS = {};   /* painted once: a blurred shadow is slow to draw every frame */
 function hand(x, y, down) {
+  let q = HANDS[+!!down]; if (!q) { q = HANDS[+!!down] = document.createElement('canvas'); q.width = 440; q.height = 480; swap(q, g => { g.scale(2, 2); paintHand(80, 60, down); }); }
+  c.drawImage(q, x - 80, y - 60, 220, 240);
+}
+function paintHand(x, y, down) {
   c.save(); c.translate(x, y); c.rotate(-.3); const k = down ? .92 : 1.06; c.scale(k, k);
   if (down) { ell(0, 0, 30, 30); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 7; c.stroke(); }
   c.beginPath(); c.moveTo(-13, 6); c.quadraticCurveTo(0, -14, 13, 6); c.lineTo(13, 50); c.quadraticCurveTo(26, 42, 34, 54); c.quadraticCurveTo(46, 48, 52, 62); c.quadraticCurveTo(66, 60, 66, 78); c.lineTo(62, 112); c.quadraticCurveTo(56, 136, 30, 136); c.lineTo(6, 136); c.quadraticCurveTo(-12, 134, -22, 114); c.lineTo(-42, 82); c.quadraticCurveTo(-38, 66, -22, 76); c.lineTo(-13, 86); c.closePath();
@@ -246,6 +258,7 @@ const S = { on: localStorage.getItem('friends_sound_v1') !== '0', ctx: null, amb
 function audio() {
   try {
     if (!S.ctx) {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';   /* heard with the ringer switch off, as the voices are */
       S.ctx = new (window.AudioContext || window.webkitAudioContext)(); const k = S.ctx.createDynamicsCompressor(); k.threshold.value = -9; k.knee.value = 6; k.ratio.value = 4; k.attack.value = .004; k.release.value = .18;
       S.out = S.ctx.createGain(); S.out.connect(k).connect(S.ctx.destination);
       unpackSfx();

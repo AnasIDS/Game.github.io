@@ -11,6 +11,8 @@ const Me = (() => {
   }
   /* what the grown-ups chose: loudness of voices and effects, calm motion, sky by the clock, minutes until a pause */
   const PREF = 'friends_prefs_v1', pref = { voice: 1, fx: 1, calm: 0, clock: 1, rest: 30, pic: 0, big: 0, sayStars: 0 }; try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(PREF)) || {})) if (k in pref && Number.isFinite(v)) pref[k] = v; } catch (e) {}
+  /* iPad and iPhone ignore an audio element's volume, so no slider is offered for it there */
+  let volOK = false; try { const a = new Audio(); a.volume = .5; volOK = a.volume === .5; } catch (e) {}
   const masters = new Set(), loud = () => { for (const g of masters) g.gain.value = pref.fx; document.documentElement.classList.toggle('calm', !!pref.calm); document.documentElement.classList.toggle('big', !!pref.big); }; loud();
   const setPref = (k, v) => { pref[k] = v; try { keep(PREF, JSON.stringify(pref)); } catch (e) {} loud(); };
   { const P = HTMLMediaElement.prototype, pl = P.play; P.play = function () { this.volume = pref.voice; return pl.call(this); }; if (window.AudioNode) { const N = AudioNode.prototype, cn = N.connect, M = new WeakMap(); N.connect = function (d, ...a) { if (!(d instanceof AudioDestinationNode)) return cn.call(this, d, ...a); let g = M.get(d); if (!g) { g = this.context.createGain(); g.gain.value = pref.fx; cn.call(g, d); M.set(d, g); masters.add(g); } cn.call(this, g); return d; }; } }
@@ -115,7 +117,7 @@ const Me = (() => {
   function spend(n, why) { if (!st || st.coins < n) return false; st.coins -= n; note(-n, why); save(); tell(); return true; }
   function fly(n, why) {
     const chip = [...document.querySelectorAll('.me-chip')].find(q => q.offsetParent) || null, t = document.createElement('div'); document.querySelector('.me-toast.pay')?.remove(); t.className = 'me-toast pay'; t.innerHTML = `${coin(n >= 10 ? 10 : n >= 5 ? 5 : 1, 34)}<b>+${AR(n)}</b><span>${why}</span>`; document.body.append(t); setTimeout(() => t.remove(), 2600);
-    if (!chip || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const r = chip.getBoundingClientRect(), k = Math.min(n, 8);
+    if (!chip || pref.calm || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const r = chip.getBoundingClientRect(), k = Math.min(n, 8);
     for (let i = 0; i < k; i++) { const q = document.createElement('div'); q.className = 'me-fly'; q.innerHTML = coin(1, 34); document.body.append(q); const x = innerWidth / 2 + (rnd(200) - 100), y = innerHeight * .55 + rnd(80); q.animate([{ transform: `translate(${x}px,${y}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x}px,${y - 60}px) scale(1.2)`, opacity: 1, offset: .3 }, { transform: `translate(${r.left + r.width / 2 - 17}px,${r.top + 4}px) scale(.6)`, opacity: 1 }], { duration: 900 + i * 90, delay: i * 60, easing: 'ease-in', fill: 'both' }).onfinish = () => { q.remove(); if (i % 2 === 0) fx('coin'); if (i === k - 1) { chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } }; }
   }
 
@@ -272,6 +274,6 @@ const Me = (() => {
 
   /* call once when the page is ready; f runs when there is a child to play with */
   function boot(f) { if (st) { document.body.dataset.gender = st.g; paintChips(); f && f(); if (st.out && !inTown) exit(); } else { done = () => { document.body.dataset.gender = st.g; f && f(); }; hello(); } }
-  return { keep, pref, setPref, hush: () => vo?.pause(), hail, setName, get name() { return nick(); }, mine: k => MINE(k), boot, mount, reload, inTown, open, exit, close, earn, spend, deal, say, coin, pile, AR, face, svg: o => st ? avatarSVG(st, o) : '', LINES: ME_LINES, CHOICES: ME_CHOICES, GIVE, get st() { return st; }, get g() { return st?.g || (localStorage.getItem('child_gender') === 'boy' ? 'boy' : 'girl'); }, get coins() { return st ? st.coins : 0; }, set coins(v) { if (st) { st.coins = v; save(); paintChips(); } }, get busy() { return !!root; }, built: id => { const q = GIVE.find(p => p.id === id); return !!st && (st.proj[id] || 0) >= q.need; } };
+  return { keep, pref, setPref, volOK, hush: () => vo?.pause(), hail, setName, get name() { return nick(); }, mine: k => MINE(k), boot, mount, reload, inTown, open, exit, close, earn, spend, deal, say, coin, pile, AR, face, svg: o => st ? avatarSVG(st, o) : '', LINES: ME_LINES, CHOICES: ME_CHOICES, GIVE, get st() { return st; }, get g() { return st?.g || (localStorage.getItem('child_gender') === 'boy' ? 'boy' : 'girl'); }, get coins() { return st ? st.coins : 0; }, set coins(v) { if (st) { st.coins = v; save(); paintChips(); } }, get busy() { return !!root; }, built: id => { const q = GIVE.find(p => p.id === id); return !!st && (st.proj[id] || 0) >= q.need; } };
 })();
 window.Me = Me;

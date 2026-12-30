@@ -93,7 +93,7 @@ function shadeOf(n) { let q = SHADES.get(n); if (q) return q; const i = im(n); i
 /* the matrix of the map, so that hundreds of small pictures need one step each */
 const WM = { k: 1, e: 0, f: 0, off: false }, home2 = () => { if (WM.off) { c.setTransform(WM.k, 0, 0, WM.k, WM.e, WM.f); WM.off = false; } };
 function castShade(n, x, y, l, t, w, h) { const q = shadeOf(n); if (!q) return; const k = WM.k; c.setTransform(k, 0, -.5 * k, .24 * k, WM.e + k * x, WM.f + k * y); c.drawImage(q, l, t, w, h); WM.off = true; }
-function standPic(g, b, x, y, k, sway) { const z = WM.k; c.setTransform(z, 0, (-leanX(x) - sway) * z, leanY(y) * z, WM.e + z * x, WM.f + z * y); c.drawImage(g, b[1] * k, b[2] * k, b[3] * k, b[4] * k); WM.off = true; }
+function standPic(g, b, x, y, k, sway) { const z = WM.k; c.setTransform(z, 0, (-leanX(x) - sway) * z, leanY(y) * z, WM.e + z * x, WM.f + z * y); c.drawImage(mip(g, z * b[3] * k / g.width), b[1] * k, b[2] * k, b[3] * k, b[4] * k); WM.off = true; }
 /* small creatures of each land */
 const WALK = Array.from({ length: 7 }, (_, i) => ({ i, t: i * 3.7 }));
 function drawWorld(t, dt) {
@@ -177,7 +177,7 @@ function drawFinds(t) { for (const f of FIND) { shadow(f.x, f.y + 13, 26, 8, .3)
 const fing = new Map(); let pan = null, vel = { x: 0, y: 0 };
 const W_IN = {
   down(e) { fing.set(e.pointerId, { x: e.clientX, y: e.clientY }); vel = { x: 0, y: 0 }; if (fing.size === 1) pan = { x: e.clientX, y: e.clientY, far: 0, slop: e.pointerType === 'touch' ? 18 : 9, at: 0 }; else { CAM.follow = false; const [a, b] = [...fing.values()]; pan = { two: hypot(a.x - b.x, a.y - b.y), z: CAM.z, far: 99 }; } },
-  move(e) { if (!fing.has(e.pointerId) || !pan) return; const f = fing.get(e.pointerId), dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; if (fing.size > 1) { const [a, b] = [...fing.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(mx, my, pan.z * hypot(a.x - b.x, a.y - b.y) / (pan.two || 1)); CAM.x -= dx / 2 / CAM.z; CAM.y -= dy / 2 / CAM.z; } else { pan.far = max(pan.far, hypot(e.clientX - pan.x, e.clientY - pan.y)); pan.at = performance.now(); if (pan.far > (pan.slop || 9)) { CAM.follow = false; CAM.goal = null; CAM.x -= dx / CAM.z; CAM.y -= dy / CAM.z; vel = { x: -dx / CAM.z * 60, y: -dy / CAM.z * 60 }; } } clampCam(); },
+  move(e) { if (!fing.has(e.pointerId) || !pan) return; const f = fing.get(e.pointerId), dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; if (fing.size > 1) { const [a, b] = [...fing.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(mx, my, pan.z * hypot(a.x - b.x, a.y - b.y) / (pan.two || 1)); CAM.x -= dx / 2 / CAM.z; CAM.y -= dy / 2 / CAM.z; } else { pan.far = max(pan.far, hypot(e.clientX - pan.x, e.clientY - pan.y)); pan.at = performance.now(); const gap = clamp((e.timeStamp - (pan.ts || e.timeStamp - 16)) / 1000, .008, .05), fresh = !pan.ts; pan.ts = e.timeStamp; if (pan.far > (pan.slop || 9)) { CAM.follow = false; CAM.goal = null; CAM.x -= dx / CAM.z; CAM.y -= dy / CAM.z; const k = fresh ? 1 : .5; vel = { x: lerp(vel.x, -dx / CAM.z / gap, k), y: lerp(vel.y, -dy / CAM.z / gap, k) }; } } clampCam(); },
   up(e) { const p = pan; fing.delete(e.pointerId); if (!fing.size) { if (p && p.at && performance.now() - p.at > 80) vel = { x: 0, y: 0 };   /* held still before lifting: no fling */ if (p && e.type !== 'pointercancel' && p.far <= (p.slop || 9) && !skyTap(e)) tapMap(toMap(e)); pan = null; } else pan = { x: e.clientX, y: e.clientY, far: 99 }; }
 };
 function zoomAt(px, py, z) { const x = (px - V.w / 2) / CAM.z + CAM.x, y = (py - V.h / 2) / CAM.z + CAM.y; CAM.want = null; CAM.z = z; const q = Z(); CAM.z = clamp(CAM.z, q.lo, q.hi); CAM.x = x - (px - V.w / 2) / CAM.z; CAM.y = y - (py - V.h / 2) / CAM.z; clampCam(); }
@@ -195,7 +195,7 @@ function tapMap(p) {
   if (inLake(p)) { if (G.rides.includes('boat')) { if (!me.boat) me.boat = MAP.sea ? { x: clamp(p.x, 200, MAP.W - 200), y: MAP.sea + 90, a: .4 } : { x: MAP.lake.x, y: MAP.lake.y, a: .4 }; me.boat.go = p; CAM.follow = true; sfx.splash(); return; } sfx.splash(); mapBurst(p, '#bfe8f4', 'drop'); return; }
   if (treeTap(p)) return; mapBurst(p, '#fff3b0', 'star'); sfx.pop();
 }
-let mparts = []; const mapBurst = (p, col, k) => { for (let i = 0; i < 9; i++) mparts.push({ x: p.x, y: p.y, vx: rnd(-160, 160), vy: rnd(-260, -60), t: 0, col, k }); };
+let mparts = []; const mapBurst = (p, col, k) => { for (let i = 0; i < (CALM ? 3 : 9); i++) mparts.push({ x: p.x, y: p.y, vx: rnd(-160, 160), vy: rnd(-260, -60), t: 0, col, k }); };
 /* the drive itself: gather speed, slow for corners, brake before the stop, lean into the turn */
 function stepMe(dt) {
   const top = (RIDES[G.ride]?.v || 560) * clamp(me.len / 2600, 1, 1.9), left = me.len - me.d, look = along(me.path, me.d + 60 + me.v * .28), bend = abs(Math.atan2(sin(look.a - me.a), cos(look.a - me.a))), want = min(top * (1 - clamp(bend / 1.5) * .62), sqrtv(left) + 26, roadLimit(dt)), old = me.v; me.v += clamp(want - me.v, -1500 * dt, 620 * dt); me.d += me.v * dt; me.roll += me.v * dt;

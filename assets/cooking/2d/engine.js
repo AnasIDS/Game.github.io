@@ -11,14 +11,14 @@ const back = t => { t = clamp(t) - 1; return 1 + 2.7 * t * t * t + 1.7 * t * t; 
 const rnd = (a, b) => a + random() * (b - a);
 const pick = a => a[floor(random() * a.length)];
 const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)); const p = h(a), q = h(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], clamp(t))))})`; };
-const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches || !!window.Me?.pref.calm;
 const DIR = 'assets/cooking/2d/';
 
 /* ---------- view ---------- */
 const cv = $('#cv'); let c = cv.getContext('2d');
 const V = { w: 0, h: 0, s: 1, ox: 0, oy: 0, L: 0, R: 0, T: 0, B: 0, wide: true, short: false };
 function layout() {
-  const d = min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  const d = min(devicePixelRatio || 1, 2) * (window.Me?.pref.pic === 2 ? .6 : 1), w = innerWidth, h = innerHeight;
   cv.width = w * d; cv.height = h * d;
   const short = h < 520 && w > h, top = short ? 56 : 78, bot = short ? 52 : w < 700 ? 96 : 92;
   const s = min((h - top - bot) / 760, w / 760);
@@ -46,12 +46,11 @@ function spr(n, x, y, w, o = {}) {
   c.drawImage(i, -w * (o.ax ?? .5), -h * (o.ay ?? .5), w, h); c.restore();
 }
 const ell = (x, y, rx, ry, r = 0) => { c.beginPath(); c.ellipse(x, y, max(0, rx), max(0, ry), r, 0, TAU); };
-function shadow(x, y, rx, ry, a = .34) {
-  c.save(); c.translate(x, y); c.scale(rx, ry);
-  const g = c.createRadialGradient(0, 0, .2, 0, 0, 1); g.addColorStop(0, `rgba(60,28,10,${a})`); g.addColorStop(.6, `rgba(60,28,10,${a * .6})`); g.addColorStop(1, 'rgba(60,28,10,0)');
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore();
-}
-function glow(x, y, r, rgb, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+/* soft round spots are painted once and stretched */
+const SPOTS = {};
+function soft(rgb, from = 0, mid = 0) { const key = rgb + from; let e = SPOTS[key]; if (e) return e; e = SPOTS[key] = document.createElement('canvas'); e.width = e.height = 128; const g = e.getContext('2d'), r = g.createRadialGradient(64, 64, 64 * from, 64, 64, 64); r.addColorStop(0, `rgb(${rgb})`); if (mid) r.addColorStop(mid, `rgba(${rgb},${mid})`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return e; }
+function shadow(x, y, rx, ry, a = .34) { const k = c.globalAlpha; c.globalAlpha = k * clamp(a); c.drawImage(soft('60,28,10', .2, .6), x - rx, y - ry, rx * 2, ry * 2); c.globalAlpha = k; }
+function glow(x, y, r, rgb, a) { const k = c.globalAlpha; c.globalAlpha = k * clamp(a); c.drawImage(soft(rgb), x - r, y - r, r * 2, r * 2); c.globalAlpha = k; }
 function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function star(x, y, r, rot = 0) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = rot - PI / 2 + i * PI / 5, q = i % 2 ? r * .5 : r; c.lineTo(x + cos(a) * q, y + sin(a) * q); } c.closePath(); }
 function label(t, x, y, size, col = '#4a2b1a', halo = '#fff6e1') {
@@ -149,7 +148,7 @@ function drawParts() {
   for (const p of parts) {
     const f = p.t / p.life, a = clamp((1 - f) * 2.5); c.save(); c.globalAlpha = a; c.fillStyle = p.col;
     if (p.k === 'txt') { const s = back(min(1, p.t * 5)); label(p.txt, p.x, p.y, p.s * s + .1, p.col); }
-    else if (p.k === 'steam') { const s = p.s * (.6 + f); c.globalAlpha = sin(f * PI) * .3; const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, s); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(p.x - s, p.y - s, s * 2, s * 2); }
+    else if (p.k === 'steam') { const s = p.s * (.6 + f); c.globalAlpha = 1; glow(p.x, p.y, s, '255,255,255', sin(f * PI) * .3); }
     else if (p.k === 'bub') { ell(p.x, p.y, p.s, p.s); c.fillStyle = 'rgba(235,250,255,.4)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2.5; c.stroke(); ell(p.x - p.s * .35, p.y - p.s * .35, p.s * .2, p.s * .2); c.fillStyle = '#fff'; c.fill(); }
     else if (p.k === 'heart') { const s = p.s; c.translate(p.x + sin(p.t * 5) * 8, p.y); c.beginPath(); c.moveTo(0, s * .8); c.bezierCurveTo(-s * 1.3, -s * .1, -s * .6, -s, 0, -s * .3); c.bezierCurveTo(s * .6, -s, s * 1.3, -s * .1, 0, s * .8); c.fill(); }
     else if (p.k === 'conf') { c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, cos(p.r * 1.7)); c.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); }
@@ -170,27 +169,31 @@ function hand(x, y, down) {
 }
 
 /* ---------- sound: clips in sounds.js, mixed gently and lowered while a voice speaks ---------- */
-const S = { on: true, ctx: null, amb: {}, buf: {}, out: null };
+const S = { on: true, ctx: null, amb: {}, buf: {}, asked: {}, out: null };
 function audio() {
   try {
     if (!S.ctx) {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
       S.ctx = new (window.AudioContext || window.webkitAudioContext)(); const k = S.ctx.createDynamicsCompressor(); k.threshold.value = -9; k.knee.value = 6; k.ratio.value = 4; k.attack.value = .004; k.release.value = .18;
       S.out = S.ctx.createGain(); S.out.connect(k).connect(S.ctx.destination);
-      for (const [n, [len, b64]] of Object.entries(window.COOK_SFX || {})) { const raw = Uint8Array.from(atob(b64), q => q.charCodeAt(0)); S.ctx.decodeAudioData(raw.buffer, b => { S.buf[n] = b; }, () => {}); }
+      unpackSfx();
     }
     if (S.ctx.state !== 'running') S.ctx.resume().catch(() => {});
   } catch (e) {}
 }
+/* the clips are unpacked a few at a time; one that is wanted now goes first */
+function sfxOne(n) { const q = window.COOK_SFX?.[n]; if (!q || S.asked[n] || !S.ctx) return; S.asked[n] = 1; const raw = Uint8Array.from(atob(q[1]), x => x.charCodeAt(0)); S.ctx.decodeAudioData(raw.buffer, b => { S.buf[n] = b; }, () => {}); }
+function unpackSfx() { const n = Object.keys(window.COOK_SFX || {}).find(n => !S.asked[n]); if (n) { sfxOne(n); setTimeout(unpackSfx, 40); } }
 const talking = () => !!(vo && !vo.paused && !vo.ended);
 /* one-shot: volume, pitch, delay, left/right position (-1..1); waits briefly if it is still decoding */
 function play(n, { v = 1, rate = 1, at = 0, pan = 0 } = {}, tries = 8) {
-  if (!S.on || !S.ctx) return; const b = S.buf[n]; if (!b) { if (tries && window.COOK_SFX?.[n]) setTimeout(() => play(n, { v, rate, at, pan }, tries - 1), 40); return; }
+  if (!S.on || !S.ctx) return; const b = S.buf[n]; if (!b) { sfxOne(n); if (tries && window.COOK_SFX?.[n]) setTimeout(() => play(n, { v, rate, at, pan }, tries - 1), 40); return; }
   const o = S.ctx.createBufferSource(), g = S.ctx.createGain(); o.buffer = b; o.playbackRate.value = rate; g.gain.value = v * (talking() ? .6 : 1); let end = g;
   if (pan && S.ctx.createStereoPanner) { end = S.ctx.createStereoPanner(); end.pan.value = clamp(pan, -1, 1); g.connect(end); } o.connect(g); end.connect(S.out); o.start(S.ctx.currentTime + at);
 }
 /* loops: call every frame while the sound should be heard; it fades by itself */
 function amb(k, v, rate = 1) {
-  let a = S.amb[k]; if (!a) { const b = S.buf[k]; if (!b || !v || !S.on || !S.ctx) return; const o = S.ctx.createBufferSource(), g = S.ctx.createGain(); o.buffer = b; o.loop = true; o.loopStart = .1; o.loopEnd = .1 + window.COOK_SFX[k][0]; g.gain.value = 0; o.connect(g).connect(S.out); o.start(0, .1 + random() * 3); a = S.amb[k] = { g, o, want: 0 }; }
+  let a = S.amb[k]; if (!a) { const b = S.buf[k]; if (v && S.ctx) sfxOne(k); if (!b || !v || !S.on || !S.ctx) return; const o = S.ctx.createBufferSource(), g = S.ctx.createGain(); o.buffer = b; o.loop = true; o.loopStart = .1; o.loopEnd = .1 + window.COOK_SFX[k][0]; g.gain.value = 0; o.connect(g).connect(S.out); o.start(0, .1 + random() * 3); a = S.amb[k] = { g, o, want: 0 }; }
   a.want = max(a.want, v); a.o.playbackRate.setTargetAtTime(rate, S.ctx.currentTime, .08);
 }
 function stepAmb() { if (S.ctx) for (const k in S.amb) { const a = S.amb[k], v = S.on ? a.want * (talking() ? .5 : 1) : 0; a.g.gain.setTargetAtTime(v, S.ctx.currentTime, v ? .05 : .1); a.want = 0; } }
@@ -219,6 +222,6 @@ function speak(text, done) {
   const file = window.COOK_VOICE?.[GENDER()]?.[text] || window.EXTRA_VOICE?.[GENDER()]?.[text];
   const device = () => setTimeout(fin, 900 + text.length * 34); /* no recording yet: the words stay on screen long enough to be read */
   if (!file) return device();
-  vo = new Audio(window.CLIP?.(file) || `audio/clips/${file}.mp3`); vo.onended = fin; vo.onerror = device; const p = vo.play(); p && p.catch(e => { if (e.name !== 'AbortError') device(); });
+  vo = new Audio(window.CLIP?.(file) || `audio/clips/${file}.mp3`); vo.onended = fin; vo.onerror = device; const p = vo.play(); p && p.catch(e => { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError') return addEventListener('pointerup', () => { if (tok === voTok) speak(text, done); }, { once: true, capture: true });   /* said on the first touch */ device(); });
   setTimeout(fin, 11000);
 }

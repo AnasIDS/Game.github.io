@@ -7,7 +7,7 @@
 #hud .bob{animation:hud-bob 2.6s ease-in-out infinite;transform-origin:60px 104px}
 #hud .crest{transition:transform .3s;transform-origin:66px 38px;transform:scaleX(.62) rotate(16deg)}#hud.talk .crest,#hud.fly .crest,#hud.hi .crest{transform:none}
 #hud .wing{transform-origin:74px 62px}#hud.fly .wing{animation:hud-flap .2s ease-in-out infinite alternate}#hud .wing2{opacity:0;transform-origin:70px 60px}#hud.fly .wing2{opacity:1;animation:hud-flap2 .2s ease-in-out infinite alternate}
-#hud.fly .legs{opacity:0}
+#hud.fly .legs{opacity:0}#hud.fly svg{filter:none}
 #hud .lid{animation:hud-blink 4.4s infinite;transform-origin:47px 45px;transform:scaleY(0)}
 #hud.talk .jaw{animation:hud-jaw .26s ease-in-out infinite alternate;transform-origin:36px 51px}
 #hud.point .bob{animation:hud-point .55s ease-in-out infinite}

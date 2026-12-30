@@ -2,7 +2,7 @@
    A page sets Guide.home (where he rests), Guide.ask (what to do now: { at, text, ring }) and Guide.tap (what a touch does). */
 'use strict';
 const Guide = (() => {
-  const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches, O = 'stroke="#4a2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
+  const RM = matchMedia('(prefers-reduced-motion:reduce)'), CALM = () => RM.matches || !!window.Me?.pref.calm, O = 'stroke="#4a2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
   const feather = (a, l) => `<g transform="rotate(${a} 66 38)"><path d="M62 38Q59 ${38 - l * .6} 66 ${38 - l}Q73 ${38 - l * .6} 70 38Z" fill="url(#hC)" ${O} stroke-width="2.4"/><path d="M62.500 ${38 - l * .68}Q63 ${38 - l * .9} 66 ${38 - l}Q69 ${38 - l * .9} 69.500 ${38 - l * .68}Q66 ${38 - l * .58} 62.500 ${38 - l * .68}Z" fill="#33211b"/></g>`;
   const wing = c => `<g class="${c}"><path d="M60 58Q84 46 108 74Q112 84 104 88Q82 92 66 80Q56 70 60 58Z" fill="url(#hW)" ${O}/><path d="M74 57Q72 70 76 84M86 60Q84 74 88 88M97 67Q95 78 99 88" fill="none" stroke="#fff6e1" stroke-width="5" stroke-linecap="round"/><path d="M63 60Q82 51 99 66" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/></g>`;
   const SVG = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="hB" cx=".34" cy=".24" r=".85"><stop offset="0" stop-color="#ffd9ae"/><stop offset=".45" stop-color="#eaa263"/><stop offset="1" stop-color="#a95a2b"/></radialGradient><linearGradient id="hC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc98f"/><stop offset="1" stop-color="#cf7434"/></linearGradient><linearGradient id="hW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4038"/><stop offset="1" stop-color="#2a1a16"/></linearGradient></defs>
@@ -25,7 +25,7 @@ const Guide = (() => {
   function step(dt) {
     if (!el) return; const now = performance.now(), h = rested(now); if (!h) { el.hidden = true; return; } if (el.hidden) { el.hidden = false; x = h.x; y = h.y - 60; }
     if (goal && now > until) rest(); const s = size || 92, p = goal && spotted(now), at = p ? { x: clampX(p.x + s * .36, s), y: Math.max(4, Math.min(innerHeight - s - 4, p.y - s * (p.w && p.w < 260 ? 1.02 : .9))) } : h; if (goal && !p) rest();
-    const dx = at.x - x, dy = at.y - y, d = Math.hypot(dx, dy), k = CALM ? 1 : 1 - Math.exp(-dt * 5.2); x += dx * k; y += dy * k; vx = dx; const fly = d > 26; el.classList.toggle('fly', fly); el.classList.toggle('point', !!p && !fly); if (fly && Math.abs(dx) > 14) el.classList.toggle('r', dx > 0); else if (!fly) el.classList.toggle('r', p ? false : h.face !== 'l');
+    const dx = at.x - x, dy = at.y - y, d = Math.hypot(dx, dy), k = CALM() ? 1 : 1 - Math.exp(-dt * 5.2); x += dx * k; y += dy * k; vx = dx; const fly = d > 26; el.classList.toggle('fly', fly); el.classList.toggle('point', !!p && !fly); if (fly && Math.abs(dx) > 14) el.classList.toggle('r', dx > 0); else if (!fly) el.classList.toggle('r', p ? false : h.face !== 'l');
     const tr = `translate(${x.toFixed(1)}px,${(y - (fly ? Math.min(26, d * .12) : 0)).toFixed(1)}px)`; if (tr !== put) el.style.transform = put = tr;
     quiet += dt; if (quiet > api.wait * (nudges + 1) && nudges < 6 && !goal && !document.hidden) { nudges++; quiet = 0; nudge(false); }
   }
