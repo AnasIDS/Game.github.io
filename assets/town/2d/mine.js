@@ -87,6 +87,14 @@ function meFrame(name, t) {
   const x = t % (sec * 2), n = x < sec ? 0 : 1, gone = x - n * sec;   /* seconds since this drawing came */
   return { i: n ? b : a, was: n ? a : b, n, gone, ph: gone / sec };
 }
+/* asks for the two drawings of each movement, so that they are ready when wanted */
+function meWarm(...names) { if (meClips()) for (const n of names) { const [sheet, pair] = ME_CLIPS[n]; im(`mepose_mv_${sheet}_${pair * 2}`); im(`mepose_mv_${sheet}_${pair * 2 + 1}`); } }
+/* something new was brought into the room: the standing character is surprised and glad, and turns to it */
+function meNotice(thing) {
+  if (!meClips() || thing.k === 'me') return;
+  const q = room().items.find(o => o.k === 'me' && !o.pose && !o.on); if (!q || q.walk) return;
+  q.f = thing.x < q.x ? 1 : 0; q.clip = { n: 'wow', at: H.t - 1.8 }; meWarm('wow');
+}
 /* a tap on the floor: the standing character goes there */
 function meWalk(e) {
   if (!meClips() || H.open) return;
@@ -98,13 +106,15 @@ function meWalk(e) {
 function meStep(q) {
   const w = q.walk; if (!w) return; if (q === H.held) { delete q.walk; return; }
   const u = clamp((H.t - w.at) / w.for, 0, 1); q.x = lerp(w.from[0], w.x, u); q.y = lerp(w.from[1], w.y, u);
-  if (u === 1) { delete q.walk; q.f = 0; save(); }
+  if (w.run && u < .92 && H.t % .28 < .03 && !CALM) burst(q.x + (q.f ? 24 : -24), q.y, 2, { col: '#d9c3a0', s: 9, v: 40, up: 0 });
+  if (u === 1) { delete q.walk; q.f = 0; H.act[q.u] = H.t - .45; save(); }
 }
 /* a tap on the character: a greeting first, and after that a new movement each time */
 function meTap(q) {
   if (!meClips() || !H.greeted || Date.now() - H.greeted > 25000) return meGreet(q, true);
   if (q.pose) { H.act[q.u] = H.t; return; }
   H.tapN = ((H.tapN ?? -1) + 1) % ME_TAPS.length; q.clip = { n: ME_TAPS[H.tapN], at: H.t }; H.act[q.u] = H.t; delete q.walk;
+  meWarm(ME_TAPS[(H.tapN + 1) % ME_TAPS.length]);
 }
 
 /* draws the living character in the place g; false while its pictures are not ready (the still picture is drawn then) */
@@ -128,7 +138,9 @@ function drawMine(q, g, y) {
   if (hi) tilt += .06 * min(1, since * 3, (ME_WAVE - since) * 3);
   if (q.on == null) shadow(g.x, g.y, g.w * .3, max(7, g.h * .035), .28);
   /* a drawn movement, when there is one for this moment */
-  const doing = meDoing(q, t, since);
+  let doing = meDoing(q, t, since);
+  /* a movement still loading shows the drawn standing figure, not the old painting */
+  if (doing && !meFrame(doing, t) && !posed && !AVATAR_LONG.includes(Me.st.wear.top)) doing = 'stand';
   if (q.doing !== doing) { q.doing = doing; q.doingAt = H.t; }
   /* a small squash as one picture gives way to another, so that the change reads as movement */
   const fresh = CALM ? 1 : min(1, (H.t - q.doingAt) / .22), squash = 1 - .045 * sin(PI * fresh);
@@ -137,7 +149,7 @@ function drawMine(q, g, y) {
     const F = f.i.parts, W0 = f.was.parts, how = ME_CLIPS[doing], per = posed ? k : g.h / 432;
     const up = (doing === 'jump' || doing === 'hop') && f.n ? sin(PI * f.ph) * 46 : 0, step = doing === 'walk' || doing === 'run' ? abs(sin(PI * f.ph)) * 6 : 0;
     const mix = CALM ? 1 : clamp(f.gone / min(.14, how[2] * .45), 0, 1), e = mix * mix * (3 - 2 * mix), settle = CALM ? 1 : 1 - .016 * sin(PI * min(1, f.gone / .18));
-    let face = doing === 'stand' ? [0, ME_SMILE, 0, ME_THINK, 0, ME_SMILE, 0, ME_YAWN][(t / 3 | 0) % 8] : how[3]; if (!face && t % 4.3 < .14) face = ME_BLINK;
+    let face = doing === 'stand' ? (G.sky === 'night' ? [0, ME_YAWN, 0, ME_SMILE, 0, ME_YAWN] : [0, ME_SMILE, 0, ME_THINK, 0, ME_SMILE, 0, ME_YAWN])[(t / 3 | 0) % (G.sky === 'night' ? 6 : 8)] : how[3]; if (!face && t % 4.3 < .14) face = ME_BLINK;
     c.save(); c.translate(g.x, y - (posed ? 0 : g.h * 16 / 526) - (up + step) * per - hop); c.rotate(lean * .6); c.scale((q.f ? -1 : 1) * per, per); c.scale(2 - squash, squash * settle * breath);
     /* the drawing before stays under the new one while that one comes in; both stand on their necks */
     if (e < 1) c.drawImage(W0.body, -W0.pivot[0], -W0.foot);
