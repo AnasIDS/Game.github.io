@@ -35,12 +35,12 @@ function layout() {
 addEventListener('resize', layout); layout();
 const toWorld = e => ({ x: (e.clientX - V.ox) / V.s, y: (e.clientY - V.oy) / V.s });
 
-/* ---------- pictures: loaded on first use. 's/name' is one of the site's stickers ---------- */
+/* ---------- pictures: loaded on first use. 's/name' is one of the drawings in assets/drawings ---------- */
 const NONE = { width: 0, height: 0, complete: false }; let SPARE = 1e9; /* how many costly pictures may still be made in this frame */
 const bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
 const meURL = (n, fresh) => { if (fresh || !URLS[n]) URLS[n] = 'data:image/svg+xml,' + encodeURIComponent(Me.st ? Me.svg({ crop: n === 'me' ? '' : 'bust' }) : avatarSVG({ g: 'girl', ...AVATAR_START.girl })); return URLS[n]; };
 const IMG = {}, URLS = {}; let loading = 0;
-const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('coloring_art_wall_' + n.slice(4)) || '' : n === 'me' || n === 'mebust' ? meURL(n) : window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/stickers/${n.slice(2)}.webp` : n.startsWith('c/') ? `assets/cooking/2d/${n.slice(2)}.webp` : `${DIR}${n}.webp`;
+const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('coloring_art_wall_' + n.slice(4)) || '' : n === 'me' || n === 'mebust' ? meURL(n) : window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/drawings/${n.slice(2)}.webp` : n.startsWith('c/') ? `assets/cooking/2d/${n.slice(2)}.webp` : `${DIR}${n}.webp`;
 /* a picture counts as there only when it is unpacked, so drawing it never holds up a frame */
 const WEB = location.protocol.startsWith('http') && !!window.createImageBitmap, SMALL = min(innerWidth, innerHeight) * min(devicePixelRatio || 1, 2) < 1000; const BIGB = /^b_/; let HELD = 0;
 function im(n) {

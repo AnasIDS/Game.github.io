@@ -474,6 +474,7 @@
     </style>
     <link rel="stylesheet" href="assets/me/me.css">
     <script src="assets/me/voice-extra.js"></script>
+    <script src="assets/me/dotline.js"></script>
 <script src="assets/me/art.js"></script>
 <script src="assets/me/avatar.js"></script>
     <script src="assets/me/me.js"></script>
@@ -1988,13 +1989,13 @@
         }
 
         function lookupEdgeClip(text) {
-            if (!edgeManifest || !text) return null;
+            if (!text) return null;
             const key = normSpeechKey(text);
             const gKey = (localStorage.getItem('child_gender') || 'girl') === 'boy' ? 'boy' : 'girl';
-            if (edgeManifest.clipsByGender && edgeManifest.clipsByGender[gKey] && edgeManifest.clipsByGender[gKey][key]) {
-                return edgeManifest.clipsByGender[gKey][key];
-            }
-            return (edgeManifest.clips && edgeManifest.clips[key]) || null;
+            const listed = edgeManifest?.clipsByGender?.[gKey]?.[key] || edgeManifest?.clips?.[key];
+            if (listed) return listed;
+            const extra = window.EXTRA_VOICE?.[gKey]?.[key];   // newer ElevenLabs recordings, linked in voice-extra.js
+            return extra ? { file: `audio/clips/${extra}.mp3` } : null;
         }
 
         function playEdgeClip(entry, rate = 0.92, onWordIndex = null) {
@@ -2406,13 +2407,11 @@
             if (myToken !== speechToken) return;
 
             // صوت استوديو ElevenLabs حصرياً (مع التحقق من النص الأصلي إذا تغيّر بتبديل الجنس)
-            if (state.edgeStatus === 'ready') {
-                const clip = lookupEdgeClip(text) || (rawFallbackText && rawFallbackText !== text ? lookupEdgeClip(rawFallbackText) : null);
-                if (clip) {
-                    const ok = await playEdgeClip(clip, rate, null);
-                    if (myToken !== speechToken) return;
-                    if (ok) return;
-                }
+            const clip = lookupEdgeClip(text) || (rawFallbackText && rawFallbackText !== text ? lookupEdgeClip(rawFallbackText) : null);
+            if (clip) {
+                const ok = await playEdgeClip(clip, rate, null);
+                if (myToken !== speechToken) return;
+                if (ok) return;
             }
 
             if (myToken !== speechToken) return;
@@ -3680,6 +3679,21 @@
             redrawWriteCanvas();
         }
 
+        let writeDots = { key: '', list: [] };
+        function getWriteDots(word, fs) {
+            const base = word.replace(/[\u064B-\u0652\u0670]/g, '') || word;
+            const w = Math.round(wWidth), h = Math.round(wHeight), font = `800 ${fs}px 'Tajawal', sans-serif`;
+            const key = [base, w, h, fs, document.fonts?.check(font, base)].join('|');
+            if (writeDots.key !== key) {
+                const c = document.createElement('canvas'); c.width = w; c.height = h;
+                const g = c.getContext('2d');
+                g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+                g.fillText(base, wWidth / 2, wHeight * 0.54);
+                writeDots = { key, list: dotLine(c, Math.max(8, fs * 0.075)) };
+            }
+            return writeDots.list;
+        }
+
         function redrawWriteCanvas() {
             if (!wCtx) return;
             wCtx.clearRect(0, 0, wWidth, wHeight);
@@ -3693,10 +3707,13 @@
             wCtx.direction = 'rtl';
             wCtx.fillStyle = 'rgba(124, 58, 237, 0.14)';
             wCtx.fillText(data.word, wWidth / 2, wHeight * 0.54);
-            wCtx.setLineDash([6, 6]);
-            wCtx.lineWidth = 2.2;
-            wCtx.strokeStyle = 'rgba(124, 58, 237, 0.42)';
-            wCtx.strokeText(data.word, wWidth / 2, wHeight * 0.54);
+            // no outline: the child follows the dotted line down the middle of the letters
+            wCtx.fillStyle = 'rgba(109, 40, 217, 0.8)';
+            for (const q of getWriteDots(data.word, fs)) {
+                wCtx.beginPath();
+                wCtx.arc(q.x, q.y, Math.max(2.2, fs * 0.017), 0, Math.PI * 2);
+                wCtx.fill();
+            }
             wCtx.restore();
 
             // إذا وجدت أجزاء ناقصة بعد التحقق، نضيئها بلون وردي واضح فوق الكلمة لمساعدة الطفلة

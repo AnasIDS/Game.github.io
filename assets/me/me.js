@@ -87,7 +87,7 @@ const Me = (() => {
   const GIVE = [{ id: 'bird', name: 'بَيْتٌ لِلْعَصَافِيرِ', img: 'f_bird', need: 10 }, { id: 'tree', name: 'شَجَرَةٌ لِلظِّلِّ', img: 'f_tree', need: 15 }, { id: 'books', name: 'كُتُبٌ لِلْمَكْتَبَةِ', img: 'f_books', need: 20 }, { id: 'water', name: 'سَبِيلُ مَاءٍ', img: 'f_fount', need: 30 }];
 
   /* ================= small tools ================= */
-  const img = n => window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/stickers/${n.slice(2)}.webp` : `assets/town/2d/${n}.webp`;
+  const img = n => window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/drawings/${n.slice(2)}.webp` : `assets/town/2d/${n}.webp`;
   const line = k => { const l = ME_LINES[k]; return Array.isArray(l) ? l[boy() ? 0 : 1] : l; };
   let man = null, vo = null; if (location.protocol.startsWith('http') && !window.TOWN_SOLO) fetch('audio/manifest.json').then(r => r.ok ? r.json() : null).then(m => { man = m; }).catch(() => {});
   const sounds = () => typeof S === 'undefined' || S.on !== false;
