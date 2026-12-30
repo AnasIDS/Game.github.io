@@ -82,7 +82,21 @@ function meSkin(d, w, h) {
   }
   return skin;
 }
-ME_MOVES.girl = ME_MOVES.boy;
+/* the girl's own, in a long skirt (drawn larger): the same movements in the same order */
+ME_MOVES.girl = {
+  1: [[196,206,206], [190,205,205], [113,209,209], [65,215,215], [169,205,205], [191,204,204], [214,205,205], [198,205,205]],
+  2: [[112,207,207], [115,207,207], [202,211,211], [177,204,204], [212,201,201], [156,201,201], [147,210,210], [151,210,210]],
+  3: [[159,212,212], [135,211,211], [115,204,204], [214,205,205], [113,208,208], [124,211,211], [145,207,207], [144,207,207]],
+  4: [[150,206,206], [148,206,206], [237,212,212], [247,211,211], [138,208,208], [132,209,209], [217,206,206], [218,207,207]],
+  5: [[149,213,213], [148,212,212], [158,214,214], [189,214,214], [148,214,214], [150,213,213], [176,212,212], [243,213,213]],
+  6: [[235,214,214], [155,214,214], [161,212,212], [158,212,212], [233,213,213], [219,213,213], [206,205,205], [217,204,204]],
+  7: [[138,215,215], [136,215,215], [126,216,216], [200,216,216], [151,206,206], [146,205,205], [140,202,202], [144,202,202]],
+  8: [[218,207,207], [197,207,207], [216,205,205], [196,197,197], [145,202,202], [149,203,203], [233,217,217], [233,216,216]],
+};
+/* the leaning necks are the same poses: measured from the neck, at the drawing's size */
+ME_LEAN.girl = Object.fromEntries(Object.entries(ME_LEAN.boy).map(([k, v]) => { const [, i, n] = k.split('_'), [bx, by, bh] = ME_MOVES.boy[i][n], [gx, gy, gh] = ME_MOVES.girl[i][n], f = gh / bh; return [k, v.map((q, j) => (j % 2 ? gy : gx) + (q - (j % 2 ? by : bx)) * f)]; }));
+/* a skirt or a long dress moves as the girl's drawings; trousers as the other set */
+const meSet = () => Me.st.g === 'girl' && (Me.st.wear.bottom === 'skirt' || AVATAR_LONG.includes(Me.st.wear.top)) ? 'girl' : 'boy';
 const mePoses = () => !!(Me.st && MEBODY[Me.st.g]);
 const picture = u => new Promise((r, no) => { const i = new Image(); i.onload = () => r(i); i.onerror = no; i.src = u; });
 const paper = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
@@ -119,8 +133,8 @@ function meCrisp(q) {
 let meQ = Promise.resolve(); const meTurn = () => meQ = meQ.then(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))));
 const WAS = {};   /* the child's pictures in the old clothes, shown until the new ones are made */
 async function mePoseInto(q, pose) {
-  const g = Me.st.g, w = Me.st.wear, mv = pose.startsWith('mv_') && pose.split('_'), [hx, hb, hh] = mv ? ME_MOVES[g][mv[1]][mv[2]] : MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
-  const [body, heads, top, low, shoe] = await Promise.all([picture(mv ? `assets/drawings/mv_boy_${mv[1]}_${mv[2]}.webp` : `assets/drawings/pose_${g}_${pose}.webp`), meFaceSet(), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
+  const g = Me.st.g, w = Me.st.wear, mv = pose.startsWith('mv_') && pose.split('_'), [hx, hb, hh] = mv ? ME_MOVES[meSet()][mv[1]][mv[2]] : MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
+  const [body, heads, top, low, shoe] = await Promise.all([picture(mv ? `assets/drawings/mv_${meSet()}_${mv[1]}_${mv[2]}.webp` : `assets/drawings/pose_${g}_${pose}.webp`), meFaceSet(), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
   await meTurn();   /* one figure is built in a frame, so the screen does not stop */
   const px = 60, py = 70; q.width = body.width + px * 2; q.height = body.height + py; q.bodyH = body.height;
   const head = heads[0];
@@ -134,7 +148,7 @@ async function mePoseInto(q, pose) {
   for (let x = hx - 8; x <= hx + 8; x += 2) for (let y = hb - 25; y < hb + 40; y++) if (cloth((y * o.width + x) * 4)) { dips.push(y); break; }
   const dip = dips.length ? dips.sort((a, b) => a - b)[dips.length >> 1] : hb + 9, collar = dip > hb + 22 || dip < hb - 6 ? hb + 9 : dip, chin = collar - 11;
   /* what is left of the painted neck above the collar goes (it left pale specks): the neck drawn behind takes its place */
-  const lean = mv && ME_LEAN.boy[pose];
+  const lean = mv && ME_LEAN[meSet()][pose];
   if (!lean) for (let y = max(0, hb - 30); y < collar + 2; y++) for (let x = max(0, hx - 34); x < min(o.width, hx + 34); x++) { const i = (y * o.width + x) * 4; if (!(d[i + 2] > d[i] * 1.12) && !(mv && !(d[i] > 185 && d[i + 1] > 125 && d[i + 2] > 95))) d[i + 3] = 0; }   /* in the movements, things held near the chin stay */
   for (const p of meSkin(d, o.width, o.height)) { const i = p * 4, f = d[i] / 238; for (let k = 0; k < 3; k++) d[i + k] = min(255, skin[k] * f); d[i + 3] = d[i + 3] || 0; }
   for (let i = 0; i < d.length; i += 4) {
@@ -151,7 +165,7 @@ async function mePoseInto(q, pose) {
   if (!lean) { c2.fillStyle = `rgb(${skin.map(v => v * .86 | 0)})`; c2.strokeStyle = '#5a2f1c'; c2.lineWidth = 2.5; c2.beginPath(); c2.roundRect(px + hx - 17 * s, py + chin - 30 * s, 34 * s, 46 * s, 9 * s); c2.fill(); c2.stroke(); }
   else { c2.lineCap = 'round'; const neck = (width, colour) => { c2.strokeStyle = colour; c2.lineWidth = width; c2.beginPath(); c2.moveTo(px + lean[0], py + lean[1] - 14); c2.lineTo(px + lean[2], py + lean[3]); c2.stroke(); }; neck(27 * s + 2.4, '#6b4030'); neck(27 * s, `rgb(${skin.map(v => v * .86 | 0)})`); }
   c2.drawImage(o, px, py);
-  const under = meCrisp(q);
+  const under = hh > 180 ? q : meCrisp(q);   /* the larger drawings are sharp as they are */
   /* the lowest painted row is where the feet (or the seat) touch the floor */
   let foot = o.height - 1; rows: for (; foot > 0; foot--) for (let x = 0; x < o.width; x++) if (d[(foot * o.width + x) * 4 + 3] > 140) break rows;
   q.parts = { body: under, heads: cut, s, pivot: [px + nx, py + ny], foot: py + foot + 1 };
