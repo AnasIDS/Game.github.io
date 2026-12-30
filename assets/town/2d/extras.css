@@ -1,0 +1,19 @@
+/* Loaded after town.css: fixes and small comforts. */
+/* at home on narrower screens the hoopoe's words sit at the top, so they cover neither the present nor the buttons */
+@media(max-width:1000px){[data-mode=home].bare #ribbon{top:112px;bottom:auto}}
+@media(max-width:700px){[data-mode=home].bare #ribbon{top:164px;bottom:auto}}
+#win .mine svg{margin-inline:auto}
+#ribbon p,#win h2,.gifts figure,#quiz .bigw,#quiz .pic.big,.lrow li,#ask .hero,.page.place .hero{cursor:pointer}
+#ribbon:not([hidden]) p{pointer-events:auto}
+.reply{display:flex;align-items:center;gap:10px}.reply .btn{flex:1}.reply:has(.btn[hidden]){display:none}.reply:has(.btn.yes) .say{display:none}
+#spell>p .say{display:inline-grid;vertical-align:middle;margin-inline-start:12px}
+.giftp .talk+.say{margin:8px auto 0}
+.ic.say.mute{filter:grayscale(1);opacity:.45}
+.ic.say.nag{animation:breathe .8s infinite;box-shadow:0 0 0 6px rgba(242,171,46,.5)}
+.dir .shut .cloud{width:74px;height:84px;margin:12px auto;fill:#fff;stroke:#8fb0c2;stroke-width:2.5}
+.dir button.gold{border-color:#a86d08;background:#fff0b8;box-shadow:0 4px 0 #a86d08}
+.lrow li.ok::after{content:'✓';color:var(--teal)}
+#ticket li:first-child:not(.ok),#ticket li.ok+li:not(.ok){box-shadow:0 0 0 4px rgba(242,171,46,.7)}
+.fstar{position:fixed;left:0;top:0;width:48px;height:48px;z-index:50;pointer-events:none}.fstar svg{width:48px;height:48px;fill:var(--gold);stroke:var(--line);stroke-width:1.4}
+#hud.yay svg{animation:yay .85s ease-in-out}
+@keyframes yay{30%{transform:translateY(-18px) rotate(-14deg)}65%{transform:translateY(-6px) rotate(360deg)}100%{transform:rotate(360deg)}}

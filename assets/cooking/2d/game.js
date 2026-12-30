@@ -163,7 +163,8 @@ addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('
 document.querySelectorAll('.say').forEach(b => b.onclick = () => speak(line));
 const leave = () => Me.inTown ? parent.postMessage('town:back', '*') : location.assign('town.html');
 $('#bNext').onclick = () => { sfx.pop(); leave(); }; $('#bAgain').onclick = () => { sfx.pop(); home(); }; $('#bAgain').textContent = 'طَبَقٌ آخَرُ'; $('#bHome').onclick = () => { sfx.pop(); G.stage === 'home' ? leave() : home(); };
-$('#bSound').onclick = () => { S.on = !S.on; $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off'); S.on ? sfx.pop() : hush(); };
+S.on = localStorage.getItem('friends_sound_v1') !== '0'; $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off');
+$('#bSound').onclick = () => { S.on = !S.on; try { localStorage.setItem('friends_sound_v1', +S.on); } catch (x) {} $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off'); S.on ? sfx.pop() : hush(); };
 
 /* ---------- the hoopoe helps here too ---------- */
 const onScreen = (x, y) => ({ x: x * V.s + V.ox, y: y * V.s + V.oy });

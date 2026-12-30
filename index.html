@@ -480,6 +480,11 @@
 <script src="assets/me/guide.js"></script>
 <style>.in-town #siteHeader a[href],.in-town #welcomeScreen a[href]{display:none!important}</style>
     <link rel="stylesheet" href="assets/me/guide.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/icon-180.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#f3cf8c">
     <link rel="stylesheet" href="assets/stories/look.css">
 </head>
 <body data-page="stories" class="text-slate-800 flex flex-col">
@@ -2740,7 +2745,7 @@
             const next = storiesCatalog.find(st => { const q = getStoryStats(st); return q.placed < q.total; });
             grid.innerHTML = storiesCatalog.map(story => {
                 const q = getStoryStats(story);
-                return `<button class="sbook${story === next ? ' now' : ''}" onclick="startStoryAdventure('${story.id}')"><span><em>${story.valueBadge || 'قِصَّةٌ'}</em><i>${story.coverImage ? `<img src="${story.coverImage}" alt="">` : ART.princess}</i><b>${story.title}</b><progress max="${q.pageCount}" value="${q.pagesDone}"></progress></span></button>`;
+                return `<button class="sbook${story === next ? ' now' : ''}${q.pageCount && q.pagesDone >= q.pageCount ? ' finished' : ''}" onclick="startStoryAdventure('${story.id}')"><span><em>${story.valueBadge || 'قِصَّةٌ'}</em><i>${story.coverImage ? `<img src="${story.coverImage}" alt="">` : ART.princess}</i><b>${story.title}</b><progress max="${q.pageCount}" value="${q.pagesDone}"></progress></span></button>`;
             }).join('');
         }
 
@@ -5377,5 +5382,6 @@
         });
     </script>
 <script src="assets/stories/look.js"></script>
+<script src="assets/me/comfort.js"></script>
 </body>
 </html>

@@ -65,6 +65,6 @@
   /* ---------- begin ---------- */
   addEventListener('load', () => {
     document.body.append($('voicePromptBanner')); $('voicePromptBanner').append($('nextPageBtn')); $('storyFinishModal').querySelector('.btn-pink').parentNode.insertAdjacentHTML('afterbegin', `<button class="btn-bubbly gold px-6 py-3 text-lg" id="toTown">الْمَدِينَةُ ${IC.go}</button>`); $('toTown').onclick = out; $('corner').append($('autoWriteToggleBtn'), $('resetPageBtn')); Me.mount($('corner')); dress(document.body); eyes.observe(document.body, { childList: true, characterData: true, subtree: true }); Guide.show(true); document.body.classList.add('dressed');
-    let n = 0; (function wait() { const im = document.querySelector(at === 'story' ? '#sceneBackground img' : '.sbook img'), ok = at === 'bigJigsaw' || im?.complete && im.naturalWidth; if (ok || n++ > 60) { tell('ready'); if (!town) Guide.open(); } else setTimeout(wait, 80); })();
+    let n = 0; (function wait() { const im = document.querySelector(at === 'story' ? '#sceneBackground img' : '.sbook img'), ok = at === 'bigJigsaw' || im?.complete && im.naturalWidth; if (ok || n++ > 60) { if (at === 'stories') document.querySelector('.sbook.now')?.scrollIntoView({ block: 'center' }); tell('ready'); if (!town) Guide.open(); } else setTimeout(wait, 80); })();
   });
 }

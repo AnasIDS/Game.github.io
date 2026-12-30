@@ -74,7 +74,7 @@ function round() {
 }
 const sayRound = () => { const { kind, d } = Q, ask = $('#quiz>p span').textContent; speak(ask, () => { if (Q && Q.d === d && kind !== 'read') speak(d.w); }); };
 const wrongFor = ls => shuffle(ABC.filter(x => !ls.includes(x) && !(x === 'ا' && ls.some(l => /[أإآ]/.test(l))))).sort((a, b) => ls.some(l => twin(l, b)) - ls.some(l => twin(l, a))).slice(0, 2);
-function solved() { learnt(Q.kind, Q.bad, Q.d.id); if (!LF().words.includes(Q.d.id)) { LF().words.push(Q.d.id); badgeCheck(); } Q.lock = true; const { d, kind } = Q; sfx.win(); $('#quiz').classList.add('ok'); const bw = $('.bigw'); if (bw) bw.classList.remove('ghost'); else { const e = document.createElement('b'); e.className = 'bigw'; e.textContent = d.w; $('#quiz>p').after(e); } $('#quiz>p span').textContent = G2('praise'); const me0 = Q; speak(d.w, () => { if (Q === me0) setTimeout(() => { if (Q === me0) { Q.i++; round(); } }, 350); }); }
+function solved() { learnt(Q.kind, Q.bad, Q.d.id); if (!LF().words.includes(Q.d.id)) { LF().words.push(Q.d.id); badgeCheck(); } Q.lock = true; const { d, kind } = Q; sfx.win(); flyStar($('#quiz .yes') || $('#quiz .letters'), $('#ticket li:not(.ok)')); $('#quiz').classList.add('ok'); const bw = $('.bigw'); if (bw) bw.classList.remove('ghost'); else { const e = document.createElement('b'); e.className = 'bigw'; e.textContent = d.w; $('#quiz>p').after(e); } $('#quiz>p span').textContent = G2('praise'); const me0 = Q; speak(d.w, () => { if (Q === me0) setTimeout(() => { if (Q === me0) { Q.i++; round(); } }, 350); }); }
 function tapOption(b) {
   if (!Q || Q.lock) return; if (b.dataset.l === '1') { b.classList.add('yes'); if (Q.kind === 'missing') { const i = document.querySelectorAll('.letters i')[Q.gap]; i.textContent = lettersOf(Q.d.w)[Q.gap]; i.classList.add('ok'); } return solved(); }
   b.classList.add('no'); b.disabled = true; sfx.no(); Q.miss++; Q.bad++; speak(G2('gentleRetry')); if (Q.miss > 1 || !Q.bd) document.querySelector('[data-l="1"]').classList.add('hint');
@@ -101,7 +101,7 @@ function arrange(w, full, done) {
 }
 function word(b) {
   if (!A || b.classList.contains('used')) return; const i = +b.dataset.i, s = document.querySelectorAll('.slots i'), same = A.w[i] === A.w[A.next];
-  if (!same) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.no(); A.bad++; if (++A.miss > 1 || !A.bd) [...document.querySelectorAll('.tiles button')].find(x => !x.classList.contains('used') && A.w[+x.dataset.i] === A.w[A.next]).classList.add('hint'); speak(G2('wordRetry')); return; }
+  if (!same) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.no(); A.bad++; if (++A.miss > 1) offerWhole(); if (A.miss > 1 || !A.bd) [...document.querySelectorAll('.tiles button')].find(x => !x.classList.contains('used') && A.w[+x.dataset.i] === A.w[A.next]).classList.add('hint'); speak(G2('wordRetry')); return; }
   b.classList.add('used'); b.classList.remove('hint'); const e = s[A.next]; e.textContent = A.w[i]; e.classList.remove('next'); e.classList.add('ok'); sfx.tick(A.next + 2); A.next++; A.miss = 0; const a = A;
   if (A.next < A.w.length) { s[A.next].classList.add('next'); } else { learnt('order', A.bad); speak(a.full, () => A === a && setTimeout(() => { if (A === a) { A = null; a.done(); } }, 300)); }   /* a sentence is only ever spoken whole, in one voice */
 }

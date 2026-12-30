@@ -1,0 +1,15 @@
+{
+  "name": "الْأَشْبَالُ",
+  "short_name": "الْأَشْبَالُ",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "town.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3cf8c",
+  "theme_color": "#f3cf8c",
+  "icons": [
+    { "src": "assets/icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

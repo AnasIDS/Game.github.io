@@ -120,7 +120,7 @@ function hand(x, y, down) {
 
 /* ---------- sound: clips in sounds.js, mixed gently and lowered while a voice speaks ---------- */
 let vo = null;
-const S = { on: true, ctx: null, amb: {}, buf: {}, asked: {}, out: null };
+const S = { on: localStorage.getItem('friends_sound_v1') !== '0', ctx: null, amb: {}, buf: {}, asked: {}, out: null };
 function audio() {
   try {
     if (!S.ctx) {
@@ -175,7 +175,7 @@ function speak(text, done) {
   if (!S.on) { setTimeout(fin, 900); return; }
   const file = recorded(text);
   /* no recording yet: the words stay on screen long enough to be read (the site never uses a computer voice) */
-  const silent = () => setTimeout(fin, 900 + text.length * 34);
+  const silent = () => { document.dispatchEvent(new CustomEvent('vo:silent', { detail: text })); setTimeout(fin, 900 + text.length * 34); };
   if (!file) return silent();
   const id = file.split('/').pop().slice(0, -4), start = u => { if (tok !== voTok) return; vo = new Audio(u); vo.preload = 'auto'; vo.onended = fin; vo.onerror = silent; const p = vo.play(); p && p.catch(e => { if (e.name !== 'AbortError') silent(); }); setTimeout(fin, 12000); };
   /* online the voices come in parts: when this one is still on its way, wait for it a little */
