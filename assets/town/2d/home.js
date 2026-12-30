@@ -48,9 +48,7 @@ function poseWith(q, near, rank) {
 function drawAbed(b) {
   const z = b.z, x0 = b.x + 24 * z, breath = CALM ? 0 : sin(H.t * 1.6) * 3 * z;
   spr('mesleep', b.x, b.y, 0, { h: 118 * z, ay: .5, rot: -1.05 });
-  c.save(); c.beginPath(); c.moveTo(x0, b.seat + 14 * z); c.quadraticCurveTo(x0 - 6 * z, b.seat - 34 * z, x0 + 30 * z, b.seat - 36 * z - breath); c.quadraticCurveTo((x0 + b.to) / 2, b.seat - 50 * z - breath, b.to - 14 * z, b.seat - 22 * z); c.quadraticCurveTo(b.to + 6 * z, b.seat - 8 * z, b.to, b.seat + 14 * z); c.quadraticCurveTo((x0 + b.to) / 2, b.seat + 24 * z, x0, b.seat + 14 * z); c.closePath();
-  c.fillStyle = b.col || '#7fb2d9'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#4a2b1a'; c.stroke();
-  c.beginPath(); c.moveTo(x0 + 16 * z, b.seat - 30 * z); c.quadraticCurveTo(x0 + 6 * z, b.seat - 6 * z, x0 + 14 * z, b.seat + 12 * z); c.lineWidth = 9 * z; c.lineCap = 'round'; c.strokeStyle = '#fff6e2'; c.stroke(); c.restore();
+  spr('s/art/blanket_c', (x0 + b.to) / 2, b.seat + 22 * z, (b.to - x0) * 1.12, { ay: 1, sy: (78 * z + breath * 2) / ((b.to - x0) * 1.12 * .735), c: b.col || '#7fb2d9' });
   if (!CALM) { const f = H.t % 3 / 3; spr('s/art/m_sleep', b.x + 44 * z + f * 30, b.y - 70 * z - f * 50, 0, { h: 24 + f * 24, a: sin(f * PI) }); }
 }
 function poseGeo(q) {

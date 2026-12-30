@@ -37,3 +37,13 @@
 @media(max-width:700px){.wayout{height:52px;min-width:52px;padding:0 9px}.wayout b{display:none}#hud{width:76px;height:76px}}
 @media(max-height:520px){.wayout{height:48px}#hud{width:70px;height:70px}}
 @media(prefers-reduced-motion:reduce){#hud *,#door *{animation:none!important;transition-duration:.01s!important}}
+
+/* the painted hoopoe: one pose shows at a time */
+#hud image{opacity:0}#hud .p-stand{opacity:1;animation:hud-open 4.6s steps(1) infinite}#hud .p-blink{animation:hud-blink 4.6s steps(1) infinite}
+#hud.talk .p-stand{animation:hud-open .34s steps(1) infinite}#hud.talk .p-talk{animation:hud-half .34s steps(1) infinite}#hud.talk .p-blink{animation:none}
+#hud.point .p-stand,#hud.fly .p-stand,#hud.point .p-blink,#hud.fly .p-blink{opacity:0;animation:none}
+#hud.point .p-point{opacity:1}#hud.point.talk .p-talk{opacity:0;animation:none}
+#hud.fly .p-up{animation:hud-open .26s steps(1) infinite;opacity:1}#hud.fly .p-down{animation:hud-half .26s steps(1) infinite}#hud.fly .p-talk{animation:none;opacity:0}
+@keyframes hud-open{0%{opacity:1}50%{opacity:0}}@keyframes hud-half{0%{opacity:0}50%{opacity:1}}
+#hud .p-stand{animation-name:hud-most}#hud .p-blink{animation-name:hud-rare}@keyframes hud-most{0%{opacity:1}95%{opacity:0}}@keyframes hud-rare{0%{opacity:0}95%{opacity:1}}
+#hud.talk .p-stand{animation-name:hud-open}
