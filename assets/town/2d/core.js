@@ -62,8 +62,9 @@ async function clothCol(name) {
 }
 async function mePoseInto(q, pose) {
   const g = Me.st.g, w = Me.st.wear, [hx, hb, hh] = MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
-  const [body, head, top, low, shoe] = await Promise.all([picture(`assets/drawings/pose_${g}_${pose}.webp`), picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ head: 1, crop: '60 0 200 240' }))), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
+  const [body, heads, top, low, shoe] = await Promise.all([picture(`assets/drawings/pose_${g}_${pose}.webp`), meFaces('60 0 200 240'), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
   const px = 60, py = 70; q.width = body.width + px * 2; q.height = body.height + py; q.bodyH = body.height;
+  const head = heads[0];
   /* the face's own skin colour, so that neck and hands match it */
   const probe = paper(1, 1).getContext('2d', { willReadFrequently: true }); probe.drawImage(head, 100 * head.width / 200, 140 * head.height / 240, 1, 1, 0, 0, 1, 1);
   const skin = [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)];
@@ -83,16 +84,20 @@ async function mePoseInto(q, pose) {
   og.putImageData(id, 0, 0);
   const c2 = q.getContext('2d');
   /* long hair was painted over a light collar and carries a pale fringe: trimmed below the chin (a scarf or headdress is left alone) */
-  let face = head;
-  if (!w.head) {
-    face = paper(head.width, head.height); const fg = face.getContext('2d', { willReadFrequently: true }); fg.drawImage(head, 0, 0);
+  const trim = head => {
+    if (w.head) return head;
+    const face = paper(head.width, head.height); const fg = face.getContext('2d', { willReadFrequently: true }); fg.drawImage(head, 0, 0);
     const y0 = 178 * head.height / 240 | 0, fd = fg.getImageData(0, y0, face.width, face.height - y0), p = fd.data;
     for (let i = 0; i < p.length; i += 4) if (p[i] > 170 && p[i + 1] > 140 && p[i + 2] > 115) p[i + 3] = 0;
-    fg.putImageData(fd, 0, y0);
-  }
+    fg.putImageData(fd, 0, y0); return face;
+  };
+  const cut = heads.map(trim);
   /* the neck lies behind the collar */
   c2.fillStyle = `rgb(${skin.map(v => v * .86 | 0)})`; c2.strokeStyle = '#5a2f1c'; c2.lineWidth = 2.5; c2.beginPath(); c2.roundRect(px + hx - 17 * s, py + chin - 30 * s, 34 * s, 46 * s, 9 * s); c2.fill(); c2.stroke();
-  c2.drawImage(o, px, py); c2.translate(px + hx, py + chin); c2.rotate(METILT[pose] || 0); c2.drawImage(face, -100 * s, -172 * s, 200 * s, 240 * s);
+  c2.drawImage(o, px, py);
+  const under = paper(q.width, q.height); under.getContext('2d').drawImage(q, 0, 0);
+  q.parts = { body: under, heads: cut, s, pivot: [px + hx, py + chin] };
+  c2.translate(px + hx, py + chin); c2.rotate(METILT[pose] || 0); c2.drawImage(cut[0], -100 * s, -172 * s, 200 * s, 240 * s);
 }
 function mePose(n) {
   const q = IMG[n] = paper(0, 0); q.use = NOWT; loading++;

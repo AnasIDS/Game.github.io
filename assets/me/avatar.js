@@ -25,18 +25,20 @@
   let uid = 0;
 
   function avatarSVG(me, o = {}) {
-    const k = o.eyes ? { ...me.look, eyes: o.eyes } : me.look, w = me.wear, set = ART[me.g] || ART.boy;
+    const k = { ...me.look, ...(o.eyes && { eyes: o.eyes }), ...(o.mouth && { mouth: o.mouth }) }, w = me.wear, set = ART[me.g] || ART.boy;
     const img = (n, at = '') => { const a = set[n]; return a ? `<image href="${a[4]}" x="${(X0 + a[0] * S).toFixed(2)}" y="${(Y0 + a[1] * S).toFixed(2)}" width="${(a[2] * S).toFixed(2)}" height="${(a[3] * S).toFixed(2)}" preserveAspectRatio="none" ${at}/>` : ''; };
     let hair = w.head === 'hijab' ? '' : img('hair_' + (set['hair_' + k.hair] ? k.hair : LOOK.hair[me.g][0])), defs = '';
     if (hair && COVERS.includes(w.head)) { const id = 'mh' + ++uid; defs = `<clipPath id="${id}"><rect x="-40" y="${(Y0 + 600 * S).toFixed(1)}" width="400" height="600"/></clipPath>`; hair = `<g clip-path="url(#${id})">${hair}</g>`; }
     /* o.head: the head alone (to sit on a painted body): no clothes, and the body cut off below the chin */
     let neck = '';
     if (o.head) { const id = 'hd' + ++uid; defs += `<clipPath id="${id}"><path d="M40-40H280V150H204Q188 173 160 174Q132 173 116 150H40Z"/></clipPath>`; neck = `clip-path="url(#${id})"`; }
+    /* o.body: everything but the head, so that the two can move apart */
+    if (o.body) { const id = 'bd' + ++uid; defs += `<clipPath id="${id}"><rect x="-40" y="169" width="400" height="400"/></clipPath>`; neck = `clip-path="url(#${id})"`; }
     const s = (o.crop ? '' : '<ellipse cx="160" cy="495" rx="72" ry="11" fill="#3a1c0a" opacity=".2"/>')
       + img('base', neck)
       + (o.head ? '' : (LONG.includes(w.top) ? '' : img(w.bottom)) + img(w.shoes) + img(w.top))
-      + img('mark_' + k.mark) + img('eyes_' + k.eyes) + img('mouth_' + k.mouth)
-      + (o.head ? '' : img(w.extra)) + hair + img('glass_' + k.glass) + img(w.head);
+      + (o.body ? '' : img('mark_' + k.mark) + img('eyes_' + k.eyes) + img('mouth_' + k.mouth))
+      + (o.head ? '' : img(w.extra)) + (o.body ? '' : hair + img('glass_' + k.glass) + img(w.head));
     const vb = o.crop === 'face' ? '82 32 156 156' : o.crop === 'bust' ? '56 28 208 260' : o.crop || '26 -16 268 526';
     const box = vb.split(' '); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${box[2] * 2}" height="${box[3] * 2}" style="stroke:none;fill:none"><defs>${defs}</defs>${s}</svg>`;
   }
