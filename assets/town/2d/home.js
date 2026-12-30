@@ -20,10 +20,31 @@ const room = () => G.rooms[H.id] ||= starter(H.id);
 const HS = 620, hs = () => (V.h - (H.open ? H.tray : 0)) / 760, half = () => V.w / 2 / hs(), toRoom = e => ({ x: (e.clientX - V.w / 2) / hs() + H.x, y: e.clientY / hs() });
 const clampH = () => { const m = max(0, HS - half()); H.x = clamp(H.x, -m, m); };
 const byU = u => room().items.find(q => q.u === u);
+/* What a person does with a thing. Seats and beds: [how, height of the seat as a share of the thing]. */
+const USE = { sofa: ['sit', .36], chair: ['sit', .42], bean: ['sit', .4], stool: ['sit', .82], deskchair: ['sit', .42], shellchair: ['sit', .36], cushion: ['sit', .6], swing: ['sit', .25], hammock: ['sit', .35], horse: ['sit', .55],
+  bed: ['sleep', .45], bunk: ['sleep', .28], carbed: ['sleep', .45], canopy: ['sleep', .32], tramp: ['jump', .72] };
+const moodOf = k => k.cat === 'pet' ? '❤️' : k.act === 'ball' ? '⚽' : k.cat === 'plant' || k.id === 'wash' ? '💧' : ['teaset', 'cake', 'tray', 'basket', 'table', 'cloth', 'picnic'].includes(k.id) ? '🍵' : ['book', 'books', 'desk', 'easel', 'globe', 'scope', 'prayer'].includes(k.id) ? '✨' : k.cat === 'toy' ? '😄' : null;
+const MOOD = {};
+/* a person let go by a thing, or tapped beside it, uses it: sits, sleeps, jumps, or plays with it */
+function interact(q) {
+  if (CAT[q.k].cat !== 'friend') return;
+  const g = geo(q), cx = g.x, cy = g.y - g.h * (g.base - .5);
+  const near = room().items.filter(t => t !== q && CAT[t.k].cat !== 'friend').map(t => { const b = geo(t), bx = b.x, by = b.y - b.h * (b.base - .5); return { t, b, dx: abs(cx - bx) - (b.w + g.w) / 2, dy: abs(cy - by) - (b.h + g.h) / 2 }; }).filter(o => o.dx < 10 && o.dy < 10);
+  const rank = o => abs(cx - o.b.x) + abs(g.y - o.b.y) * 1.5, seat = near.filter(o => USE[o.t.k]).sort((a, b) => rank(a) - rank(b))[0];
+  if (seat) {
+    const [how] = USE[seat.t.k], taken = how !== 'sit' && room().items.some(o => o !== q && o.on === seat.t.u && o.use);
+    if (!taken) { q.on = seat.t.u; q.use = 1; q.dx = how === 'sit' ? clamp((q.x - seat.b.x) / seat.b.w, -.28, .28) : 0; q.y = seat.t.y; H.act[seat.t.u] = H.t; MOOD[q.u] = { e: how === 'sleep' ? '💤' : how === 'jump' ? '🎉' : '😊', t: H.t }; if (how === 'sleep') sfx.ding(); else sfx.tick(3); return; }
+  }
+  const thing = near.filter(o => moodOf(CAT[o.t.k])).sort((a, b) => rank(a) - rank(b))[0]; if (!thing) return;
+  H.act[thing.t.u] = H.act[q.u] = H.t; MOOD[q.u] = { e: moodOf(CAT[thing.t.k]), t: H.t }; sfx.tick(4);
+  if (moodOf(CAT[thing.t.k]) === '💧') burst(thing.b.x, thing.b.y - thing.b.h * .6, 14, { k: 'drop', col: '#bfe8f4', s: 10 });
+}
 /* where a thing is drawn: size grows a little towards the front of the room */
 function geo(q) {
   const k = CAT[q.k], fy = SPACES[H.id].fy, r = 1 / ratio(k.img);
-  if (q.on && q !== H.held) { const p = byU(q.on); if (p) { const g = geo(p), pk = CAT[p.k], z = g.z / p.s, h = k.h * q.s * z; return { x: g.x + q.dx * g.w, y: g.y - g.h * (1 - pk.top), h, w: h * r, z: z * q.s, base: 1 }; } q.on = null; }
+  if (q.on && q !== H.held) { const p = byU(q.on); if (p) { const g = geo(p), pk = CAT[p.k], z = g.z / p.s, h = k.h * q.s * z, u = q.use && USE[p.k];
+    if (u) { const at = g.y - g.h * u[1], x = g.x + q.dx * g.w; return u[0] === 'sit' ? { x, y: at + h * .3, h, w: h * r, z: z * q.s, base: 1, sit: at } : u[0] === 'sleep' ? { x, y: at, h: h * .85, w: h * r * .85, z: z * q.s, base: .5, lie: 1 } : { x, y: at - abs(sin(H.t * 5)) * 90, h, w: h * r, z: z * q.s, base: 1 }; }
+    return { x: g.x + q.dx * g.w, y: g.y - g.h * (1 - pk.top), h, w: h * r, z: z * q.s, base: 1 }; } q.on = null; }
   const z = (k.at === 'wall' ? 1 : lerp(.84, 1.14, clamp((q.y - fy) / (750 - fy)))) * q.s, h = k.h * z; return { x: q.x, y: q.y, h, w: h * r, z, base: k.at === 'floor' || k.at === 'small' ? 1 : .5 };
 }
 function drawOrder() { const L = room().items, out = [], lay = q => ({ rug: 0, wall: 1 })[CAT[q.k].at] ?? 2, kids = u => L.filter(q => q.on === u && q !== H.held); const put = q => { out.push(q); kids(q.u).forEach(put); }; L.filter(q => (!q.on || !byU(q.on)) && q !== H.held).map((q, i) => [q, i]).sort((a, b) => lay(a[0]) - lay(b[0]) || (lay(a[0]) === 1 ? a[1] - b[1] : a[0].y - b[0].y)).forEach(([q]) => put(q)); if (H.held) put(H.held); return out; }
@@ -35,7 +56,11 @@ function drawThing(q, night) {
   if (k.sky) { const [a, b, w, h] = k.sky, x0 = g.x - g.w / 2 + g.w * a, y0 = y - g.h / 2 + g.h * b; c.save(); if (k.id === 'arch') { c.beginPath(); c.moveTo(x0, y0 + g.h * h); c.lineTo(x0, y0 + g.h * .3); c.quadraticCurveTo(x0 + 4, y0, x0 + g.w * w / 2, y0 - g.h * .02); c.quadraticCurveTo(x0 + g.w * w - 4, y0, x0 + g.w * w, y0 + g.h * .3); c.lineTo(x0 + g.w * w, y0 + g.h * h); c.closePath(); } else { c.beginPath(); c.rect(x0, y0, g.w * w, g.h * h); } c.clip(); const G2 = c.createLinearGradient(0, y0, 0, y0 + g.h * h); (night ? ['#1b2552', '#5a5696'] : ['#8fd0ea', '#e4f4ee']).forEach((q, i) => G2.addColorStop(i, q)); c.fillStyle = G2; c.fillRect(x0, y0 - 9, g.w * w, g.h * h + 12); if (night) { c.fillStyle = '#fff1bf'; for (const [a, b, r] of [[.25, .3, 4], [.7, .2, 3], [.8, .5, 3.4], [.4, .6, 2.6]]) { star(x0 + g.w * w * a, y0 + g.h * h * b, r * 1.6); c.fill(); } ell(x0 + g.w * w * .56, y0 + g.h * h * .3, 12, 12); c.fill(); } else { c.fillStyle = 'rgba(255,255,255,.9)'; const d = (H.t * 6) % (g.w * w + 90) - 45; for (const [a, r] of [[-16, 11], [0, 16], [17, 11]]) { ell(x0 + d + a, y0 + g.h * h * .32, r, r * .8); c.fill(); } c.fillStyle = '#8cc47e'; ell(x0 + g.w * w * .4, y0 + g.h * h * 1.12, g.w * w * .8, g.h * h * .34); c.fill(); } c.restore(); }
   if (q === H.sel) { c.save(); c.globalAlpha = .5; glow(g.x, y + g.h * (.5 - g.base), max(g.w, g.h) * .72, '255,224,110', .95); c.restore(); }
   if (k.art) drawFrame({ ...g, y }, q.c || '#b9793f');
+  if (g.sit != null || g.lie) { c.save(); c.beginPath(); if (g.lie) c.rect(g.x - g.h, y - g.h, g.h * 1.12, g.h * 2); else c.rect(g.x - g.h, g.sit - g.h * 2, g.h * 2, g.h * 2); c.clip(); dy = 0; rot = g.lie ? -PI / 2 : 0; }
   spr(k.img, g.x + dx, y, 0, { h: g.h, ay: g.base, c: k.col && !k.art ? q.c || COLORS[0] : null, flip: q.f, rot, sx: 1 + wob * .03, sy: 1 - wob * .03 });
+  if (g.sit != null || g.lie) c.restore();
+  const m = MOOD[q.u], asleep = g.lie; if (m && (asleep || H.t - m.t < 3)) { c.save(); c.font = '46px sans-serif'; c.textAlign = 'center'; c.fillText(asleep ? '💤' : m.e, g.x + (asleep ? -g.h * .3 : 0), y - (asleep ? g.h * .4 : g.h * g.base + 14) - sin(H.t * 3) * 5); c.restore(); }
+  else if (asleep) { c.save(); c.font = '46px sans-serif'; c.textAlign = 'center'; c.fillText('💤', g.x - g.h * .3, y - g.h * .4 - sin(H.t * 3) * 5); c.restore(); }
 }
 function drawRoom(night, clean) {
   const L = -max(HS, half()) - 2, R = -L, B = clean ? 760 : V.h / hs() + 2, k = clean ? 1.6 : hs() * V.d, r = room(); cached('home' + (clean ? 'p' : ''), [H.id, r.wall, r.floor, night, R | 0, B | 0, k.toFixed(3)].join(), L, R, 0, B, k, () => paintSpace(H.id, r, night, L, R, 0, B));
@@ -53,12 +78,12 @@ const snap = () => { H.undo.push(JSON.stringify(G.rooms[H.id])); if (H.undo.leng
 function hitThing(p) { const L = drawOrder(); for (let i = L.length; i--;) { const q = L[i], g = geo(q), m = max(0, (64 - min(g.w, g.h)) / 2), y0 = g.y - g.h * g.base; if (abs(p.x - g.x) < g.w * .44 + m && p.y > y0 + g.h * .04 - m && p.y < y0 + g.h * .97 + m) return q; } return null; }
 const H_IN = {
   down(e) { if (H.p) return; const p = toRoom(e); if (homeTap(p)) return; const q = hitThing(p); H.p = { x: p.x, y: p.y, cx: e.clientX, cy: e.clientY, sx: e.clientX, sy: e.clientY, far: 0, q, hx: H.x, id: e.pointerId }; if (q) { const g = geo(q); H.p.gx = g.x - p.x; H.p.gy = g.y - p.y; } },
-  move(e) { const p = H.p; if (!p || e.pointerId !== p.id) return; p.cx = e.clientX; p.cy = e.clientY; p.far = max(p.far, hypot(e.clientX - p.sx, e.clientY - p.sy)); if (p.far < 8) return; const w = toRoom(e); if (p.q) { if (!H.held) { if (!p.fresh) snap(); H.held = p.q; p.q.on = null; const L = room().items; L.push(L.splice(L.indexOf(p.q), 1)[0]); sfx.pop(); select(null); } H.held.x = w.x + p.gx; H.held.y = w.y + p.gy; const over = H.open && e.clientY > V.h - H.tray + 10; document.body.classList.toggle('drop', over); } else { H.x = p.hx - (e.clientX - p.sx) / hs(); clampH(); } },
-  up(e) { const p = H.p; if (!p || (e.pointerId != null && e.pointerId !== p.id)) return; H.p = null; document.body.classList.remove('drop'); const q = H.held; H.held = null; if (q) { if (H.open && p.cy > V.h - H.tray + 10) { removeThing(q); return; } settle(q); sfx.tumble(); select(q); save(); } else if (p.far < 8) { if (p.q) { if (!wakeLife(p.q)) { wake(p.q); select(p.q); } } else select(null); } }
+  move(e) { const p = H.p; if (!p || e.pointerId !== p.id) return; p.cx = e.clientX; p.cy = e.clientY; p.far = max(p.far, hypot(e.clientX - p.sx, e.clientY - p.sy)); if (p.far < 8) return; const w = toRoom(e); if (p.q) { if (!H.held) { if (!p.fresh) snap(); H.held = p.q; p.q.on = null; p.q.use = 0; const L = room().items; L.push(L.splice(L.indexOf(p.q), 1)[0]); sfx.pop(); select(null); } H.held.x = w.x + p.gx; H.held.y = w.y + p.gy; const over = H.open && e.clientY > V.h - H.tray + 10; document.body.classList.toggle('drop', over); } else { H.x = p.hx - (e.clientX - p.sx) / hs(); clampH(); } },
+  up(e) { const p = H.p; if (!p || (e.pointerId != null && e.pointerId !== p.id)) return; H.p = null; document.body.classList.remove('drop'); const q = H.held; H.held = null; if (q) { if (H.open && p.cy > V.h - H.tray + 10) { removeThing(q); return; } settle(q); sfx.tumble(); interact(q); select(q); save(); } else if (p.far < 8) { if (p.q) { if (!wakeLife(p.q)) { wake(p.q); if (!p.q.use) interact(p.q); select(p.q); save(); } } else select(null); } }
 };
 /* let go: wall things stay on the wall, the rest stands on the floor or on a table */
 function settle(q) {
-  const k = CAT[q.k], fy = SPACES[H.id].fy, z = k.h * q.s; q.x = clamp(q.x, -HS + 20, HS - 20); q.on = null;
+  const k = CAT[q.k], fy = SPACES[H.id].fy, z = k.h * q.s; q.x = clamp(q.x, -HS + 20, HS - 20); q.on = null; q.use = 0;
   if (k.at === 'wall') { q.y = clamp(q.y, z / 2 + 6, SPACES[H.id].out ? 640 : fy - 36 - z * .3); return; }
   if (k.at === 'rug') { q.y = clamp(q.y, fy + z * .42, 740 - z * .3); return; }
   if (k.at === 'small' || k.cat === 'friend') { let best = null, bd = 1e9; for (const p of room().items) { const pk = CAT[p.k]; if (p === q || !pk.top || p.on) continue; const g = geo(p), sy = g.y - g.h * (1 - pk.top), d = abs(q.y - sy); if (abs(q.x - g.x) < g.w * pk.sw / 2 + 20 && d < 80 && d < bd && q.y < g.y - g.h * .12) { bd = d; best = [p, clamp((q.x - g.x) / g.w, -pk.sw / 2, pk.sw / 2)]; } } if (best) { q.on = best[0].u; q.dx = best[1]; q.y = best[0].y; return; } }
@@ -83,7 +108,7 @@ function addThing(id, e) {
   const k = CAT[id]; snap(); const fy = SPACES[H.id].fy, q = I(id, H.x + rnd(-70, 70), k.at === 'wall' ? 190 + rnd(-30, 30) : k.at === 'rug' ? 620 : 640 + rnd(-40, 50), k.art ? { c: '#b9793f' } : k.col ? { c: shownCol(k) } : {}); if (k.lamp) q.l = 1;
   room().items.push(q); if (e) { const p = toRoom(e), h = geo(q).h; q.x = p.x; q.y = p.y + (k.at === 'wall' || k.at === 'rug' ? 0 : h * .5); H.held = q; H.p = { q, gx: q.x - p.x, gy: q.y - p.y, far: 99, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, id: e.pointerId, fresh: 1 }; select(null); sfx.pop(); } else { settle(q); H.act[q.u] = H.t; const g = geo(q); burst(g.x, g.y - g.h * (g.base - .5), 14, { s: 13 }); sfx.serve(); select(q); if (recorded(k.name)) speak(k.name); hintLine(k.name); } restock(); save(); return q;
 }
-function removeThing(q) { const L = room().items; if (!L.includes(q)) return; snapIf(q); for (const k of L) if (k.on === q.u) { const g = geo(k); k.x = g.x; k.y = max(SPACES[H.id].fy + 14, q.y); k.on = null; } L.splice(L.indexOf(q), 1); sfx.whoosh(); select(null); restock(); save(); }
+function removeThing(q) { const L = room().items; if (!L.includes(q)) return; snapIf(q); for (const k of L) if (k.on === q.u) { const g = geo(k); k.x = g.x; k.y = max(SPACES[H.id].fy + 14, q.y); k.on = null; k.use = 0; } L.splice(L.indexOf(q), 1); sfx.whoosh(); select(null); restock(); save(); }
 const snapIf = q => { if (L_has(q) && H.held !== q && !H.justDragged) snap(); }, L_has = q => room().items.includes(q);
 function undoHome() { const s = H.undo.pop(); if (!s) return sfx.no(); G.rooms[H.id] = JSON.parse(s); select(null); sfx.pop(); restock(); save(); }
 
