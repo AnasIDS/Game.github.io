@@ -33,8 +33,8 @@
   const show0 = showScreen;
   window.showScreen = name => {
     if (name === 'welcome') name = 'stories'; if (name === 'stories') shelf = true; at = name; show0(name); document.body.dataset.screen = name; const home = !(name === 'story' && shelf);
-    $('wayOut').innerHTML = home ? `${IC.map}<b>الْمَدِينَةُ</b>` : `${IC.book}<b>الْقِصَصُ</b>`; $('ticketName').textContent = name === 'story' ? getActiveStory().title : name === 'bigJigsaw' ? 'لُعْبَةُ الصُّورِ' : 'رَفُّ الْقِصَصِ'; scrollTo(0, 0);
-    if (name === 'stories') { const t = 'نَخْتَارُ قِصَّةً مِنَ الرَّفِّ لِنَقْرَأَهَا مَعًا!'; $('promptText').textContent = t; $('voicePromptBanner').hidden = false; setTimeout(() => at === 'stories' && speakArabic(t), 500); }
+    $('wayOut').innerHTML = home ? `${IC.map}<b>الْمَدِينَةُ</b>` : `${IC.book}<b>الْقِصَصُ</b>`; $('ticketName').textContent = name === 'story' ? getActiveStory().title : name === 'bigJigsaw' ? 'لُعْبَةُ الصُّورِ' : 'رَفُّ الْقِصَصِ'; scrollTo(0, 0); if (name === 'stories') requestAnimationFrame(() => document.querySelector('.sbook.now')?.scrollIntoView({ block: 'center' }));
+    if (name === 'stories') { const t = 'نَخْتَارُ قِصَّةً مِنَ الرَّفِّ لِنَقْرَأَهَا مَعًا!'; $('promptText').textContent = t; $('voicePromptBanner').hidden = false; setTimeout(() => at === 'stories' && !Me.busy && speakArabic(t), 500); }
   };
   /* a finished page: the words sit beside the picture and the way on is always in sight */
   const draw0 = renderCurrentPage; window.renderCurrentPage = say => { draw0(say); const on = !$('readerAudioControls').classList.contains('hidden'), color = state.storyMode === 'coloring'; document.body.classList.toggle('can-next', on); document.body.classList.toggle('page-done', on && !color); document.body.classList.toggle('coloring', color); };
@@ -46,7 +46,7 @@
     let L = []; try { L = JSON.parse(localStorage.getItem('coloring_art_wall') || '[]'); } catch (x) {} L = L.filter(k => k !== key); if (!Me.keep('coloring_art_wall_' + key, url)) return ''; L.push(key); while (L.length > 24) localStorage.removeItem('coloring_art_wall_' + L.shift()); Me.keep('coloring_art_wall', JSON.stringify(L)); tell('art:' + key); return url;
   }
   const done0 = completeColoringPage; window.completeColoringPage = () => {
-    done0(); document.body.classList.add('can-next'); let url = ''; try { url = framePicture(); } catch (x) {} if (!url) return; document.querySelector('.hung')?.remove(); const b = document.createElement('div'); b.className = 'hung'; b.innerHTML = `<img src="${url}" alt=""><b>نُعَلِّقُ رَسْمَتَنَا عَلَى حَائِطِ غُرْفَتِنَا!</b>`; document.body.append(b); setTimeout(() => b.remove(), 4200);
+    done0(); if (!hasColouring()) return; document.body.classList.add('can-next'); let url = ''; try { url = framePicture(); } catch (x) {} if (!url) return; document.querySelector('.hung')?.remove(); const b = document.createElement('div'); b.className = 'hung'; b.innerHTML = `<img src="${url}" alt=""><b>نُعَلِّقُ رَسْمَتَنَا عَلَى حَائِطِ غُرْفَتِنَا!</b>`; document.body.append(b); setTimeout(() => b.remove(), 4200);
   };
   /* ---------- the page is done: tell the city ---------- */
   const earn0 = Me.earn; Me.earn = (n, why, key, again) => { if (/^(page|color|story)_/.test(key || '')) tell('read'); return earn0(n, why, key, again); };
@@ -64,7 +64,7 @@
 
   /* ---------- begin ---------- */
   addEventListener('load', () => {
-    document.body.append($('voicePromptBanner')); $('voicePromptBanner').append($('nextPageBtn')); $('storyFinishModal').querySelector('.btn-pink').parentNode.insertAdjacentHTML('afterbegin', `<button class="btn-bubbly gold px-6 py-3 text-lg" id="toTown">الْمَدِينَةُ ${IC.go}</button>`); $('toTown').onclick = out; $('corner').append($('autoWriteToggleBtn'), $('resetPageBtn')); Me.mount($('corner')); dress(document.body); eyes.observe(document.body, { childList: true, characterData: true, subtree: true }); Guide.show(true); document.body.classList.add('dressed');
+    document.body.append($('voicePromptBanner')); $('voicePromptBanner').append($('nextPageBtn')); $('storyFinishModal').querySelector('.btn-pink').parentNode.insertAdjacentHTML('afterbegin', `<button class="btn-bubbly gold px-6 py-3 text-lg" id="toTown">الْمَدِينَةُ ${IC.go}</button>`); $('toTown').onclick = out; $('corner').append($('autoWriteToggleBtn'), $('resetPageBtn')); Me.mount($('corner')); $('resetPageBtn').addEventListener('click', () => { const m = document.querySelector('.me-pop'); if (m) m.hidden = true; }); dress(document.body); eyes.observe(document.body, { childList: true, characterData: true, subtree: true }); Guide.show(true); document.body.classList.add('dressed');
     let n = 0; (function wait() { const im = document.querySelector(at === 'story' ? '#sceneBackground img' : '.sbook img'), ok = im?.complete && im.naturalWidth; if (ok || n++ > 60) { if (at === 'stories') document.querySelector('.sbook.now')?.scrollIntoView({ block: 'center' }); tell('ready'); if (!town) Guide.open(); } else setTimeout(wait, 80); })();
   });
 }

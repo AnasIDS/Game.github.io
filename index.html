@@ -962,7 +962,7 @@
                 <button onclick="closeStoryFinishModal(); openStoriesLibrary();" class="btn-bubbly btn-purple text-white font-title text-lg px-6 py-3 rounded-2xl">
                     📚 اختاري قصة أخرى
                 </button>
-                <button onclick="closeStoryFinishModal(); goToPage(0);" class="btn-bubbly btn-pink text-white font-title text-lg px-6 py-3 rounded-2xl">
+                <button onclick="closeStoryFinishModal(); replayStory();" class="btn-bubbly btn-pink text-white font-title text-lg px-6 py-3 rounded-2xl">
                     📖 أعيدي هذه القصة
                 </button>
             </div>
@@ -1203,7 +1203,7 @@
                 const bust = (url) => url ? `${url}${url.includes('?') ? '&' : '?'}v=${assetVer}` : url;
 
                 const res = await fetch(bust('./data/stories/index.json'), { cache: 'no-store' });
-                if (!res.ok) return;
+                if (!res.ok) return retryCatalog();
                 const manifest = await res.json();
                 const urls = Array.isArray(manifest.stories) ? manifest.stories : [];
                 const loaded = [];
@@ -1222,6 +1222,7 @@
                         }
                     }
                 }
+                if (!loaded.length) return retryCatalog();
                 storiesCatalog = loaded;
                 if (storiesCatalog.length && !storiesCatalog.some(s => s.id === state.activeStoryId)) {
                     state.activeStoryId = storiesCatalog[0].id;
@@ -1233,8 +1234,13 @@
                 }
             } catch (e) {
                 console.warn('Stories manifest load skipped:', e);
+                retryCatalog();
             }
         }
+
+        /* a weak network: ask for the shelf again, a few times */
+        let catalogTries = 0;
+        function retryCatalog() { if (catalogTries++ < 5) setTimeout(loadStoriesCatalog, 3000); }
 
         function saveState() {
             state.storyPageMap[state.activeStoryId] = state.currentPageIdx;
@@ -1428,7 +1434,7 @@
 
                 const playPromise = audio.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch(() => finish(false));
+                    playPromise.catch(e => finish(e?.name === 'NotAllowedError'));   /* not yet allowed to sound: stay quiet, no device voice */
                 }
             });
         }
@@ -1438,7 +1444,7 @@
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (AC) audioCtx = new AC();
             }
-            if (audioCtx && audioCtx.state === 'suspended') {
+            if (audioCtx && audioCtx.state !== 'running') {
                 audioCtx.resume().catch(() => {});
             }
         }
@@ -2117,12 +2123,12 @@
             const next = storiesCatalog.find(st => { const q = getStoryStats(st); return q.placed < q.total; });
             grid.innerHTML = storiesCatalog.map(story => {
                 const q = getStoryStats(story);
-                return `<button class="sbook${story === next ? ' now' : ''}${q.pageCount && q.pagesDone >= q.pageCount ? ' finished' : ''}" onclick="startStoryAdventure('${story.id}')"><span><em>${story.valueBadge || 'قِصَّةٌ'}</em><i>${story.coverImage ? `<img src="${story.coverImage}" alt="">` : ART.princess}</i><b>${story.title}</b><progress max="${q.pageCount}" value="${q.pagesDone}"></progress></span></button>`;
+                return `<button class="sbook${story === next ? ' now' : ''}${(q.pageCount && q.pagesDone >= q.pageCount) || state.completedPages['story_' + story.id] ? ' finished' : ''}" onclick="startStoryAdventure('${story.id}')"><span><em>${story.valueBadge || 'قِصَّةٌ'}</em><i>${story.coverImage ? `<img src="${story.coverImage}" alt="">` : ART.princess}</i><b>${story.title}</b><progress max="${q.pageCount}" value="${q.pagesDone}"></progress></span></button>`;
             }).join('');
         }
 
         let promptT = 0;
-        function readSoon(ms) { const s = state.activeStoryId, i = state.currentPageIdx; setTimeout(() => { if (s === state.activeStoryId && i === state.currentPageIdx && !document.getElementById('storyScreen').classList.contains('hidden')) readCurrentPageStory(); }, ms); }
+        function readSoon(ms) { const s = state.activeStoryId, i = state.currentPageIdx; setTimeout(() => { if (s === state.activeStoryId && i === state.currentPageIdx && !document.getElementById('storyScreen').classList.contains('hidden') && document.getElementById('wordPracticeModal').classList.contains('hidden')) readCurrentPageStory(); }, ms); }
 
         function startStoryAdventure(storyId = null) {
             initAudio();
@@ -2220,10 +2226,20 @@
             const pages = getActivePages();
             if (idx < 0 || idx >= pages.length) return;
             playPopSound();
+            stopAllSpeech();
             state.currentPageIdx = idx;
             state.selectedTapPieceId = null;
             saveState();
             renderCurrentPage(true);
+        }
+
+        /* reading again starts with empty pictures; the gold ribbon stays */
+        function replayStory() {
+            const story = getActiveStory();
+            state.completedPages['story_' + story.id] = true;
+            getActivePages().forEach(p => getPageItems(p).forEach(x => delete state.placedPieces[x.id]));
+            saveState();
+            goToPage(0);
         }
 
         function goNextPageOrCelebrate() {
@@ -2233,6 +2249,9 @@
             if (state.currentPageIdx < pages.length - 1) {
                 goToPage(state.currentPageIdx + 1);
             } else {
+                /* reached the end by jumping: go back to the first page that is still waiting */
+                const waiting = pages.findIndex(p => getPageItems(p).some(x => !state.placedPieces[x.id]));
+                if (waiting >= 0) { goToPage(waiting); return; }
                 playFanfare();
                 launchConfetti();
                 Me.earn(10, 'أَتْمَمْتُ قِصَّةً', 'story_' + story.id, 2);
@@ -2286,11 +2305,22 @@
                             : 'bg-white text-slate-600 border-slate-200'
                 }`;
                 btn.innerHTML = `<span>${getArabicPageNum(pg.page)}</span>${isDone ? '<span>✓</span>' : ''}`;
+                btn.setAttribute('aria-label', getArabicPageNum(pg.page)); if (isCurr) btn.setAttribute('aria-current', 'page');
                 strip.appendChild(btn);
             });
         }
 
+        /* tapping a sticker then a little beside its place is as good as dragging it there */
+        function tapNearPlace(e) {
+            if (!state.selectedTapPieceId || e.target.closest('[data-slot-id]')) return;
+            const piece = getPageItems(getActivePages()[state.currentPageIdx]).find(x => x.id === state.selectedTapPieceId);
+            if (!piece || state.placedPieces[piece.id]) return;
+            const r = document.getElementById('storyFrame').getBoundingClientRect();
+            if (isPointInStickerTarget((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, piece)) placePieceSuccess(piece);
+        }
+
         function renderCurrentPage(shouldSpeakPrompt = true) {
+            document.getElementById('storyFrame').onclick = tapNearPlace;
             const story = getActiveStory();
             const pages = getActivePages();
             if (!pages.length) return;
@@ -2309,6 +2339,8 @@
             if (frameEl) {
                 frameEl.classList.toggle('illustrated-mode', isIllustrated);
                 frameEl.style.aspectRatio = (isIllustrated && story && story.aspectRatio) ? story.aspectRatio : '';
+                const [arW, arH = 1] = String((isIllustrated && story && story.aspectRatio) || '16/9').split('/').map(Number);
+                frameEl.style.setProperty('--ar', arW / arH || 16 / 9);
             }
 
             // تحديث العناوين وشريط الصفحات
@@ -2352,7 +2384,7 @@
 
             items.forEach(pc => {
                 const isPlaced = Boolean(state.placedPieces[pc.id]);
-                const isRequested = nextPiece && nextPiece.id === pc.id;
+                const isRequested = state.selectedTapPieceId ? state.selectedTapPieceId === pc.id : nextPiece && nextPiece.id === pc.id;
                 const slot = document.createElement('div');
                 slot.dataset.slotId = pc.id;
 
@@ -2452,7 +2484,7 @@
             } else {
                 const displayOrder = [...unplacedPieces].sort((a, b) => a.id.localeCompare(b.id));
                 displayOrder.forEach(pc => {
-                    const isRequested = nextPiece && nextPiece.id === pc.id;
+                    const isRequested = state.selectedTapPieceId ? state.selectedTapPieceId === pc.id : nextPiece && nextPiece.id === pc.id;
                     const isTapSel = state.selectedTapPieceId === pc.id;
 
                     const card = document.createElement('div');
@@ -2690,6 +2722,7 @@
                         renderCurrentPage(false);
                         return;
                     }
+                    if (getActivePages()[state.currentPageIdx] !== pg) return;   /* the page was turned while dragging */
 
                     const frame = document.getElementById('storyFrame');
                     const rect = frame.getBoundingClientRect();
@@ -2766,6 +2799,7 @@
                 state.completedPages[`${story.id}_${pg.page}`] = true;
             }
             saveState();
+            if (allDone) Me.earn(4, 'قَرَأْتُ صَفْحَةً', `page_${story.id}_${pg.page}`);   /* paid at once, so leaving cannot lose it */
             playSnapSound();
             renderCurrentPage(false);
 
@@ -2774,7 +2808,6 @@
 
             const runPostPlacementFlow = () => {
                 if (allDone) {
-                    Me.earn(4, 'قَرَأْتُ صَفْحَةً', `page_${story.id}_${pg.page}`);
                     playFanfare();
                     launchConfetti();
                     showToast(`🎉 أحسنتِ! استمعي الآن لقصة الصفحة ${getArabicPageNum(pg.page)}!`);
@@ -2895,7 +2928,7 @@
             });
 
             /* a word that belongs to a step is written, not skipped: the ways out appear after two honest tries */
-            writeTries = 0;
+            writeTries = 0; emptyTries = 0; writeSeq++; writeDoneT = 0;
             document.getElementById('writeSkipBtn').classList.add('hidden');
             document.getElementById('writeCloseBtn').classList.toggle('hidden', !!pendingAfterPracticeClose);
 
@@ -2921,7 +2954,9 @@
 
         function closeWordPracticeModal(runCallback = true) {
             stopWordRecording();
+            window.stopEar?.();
             stopAllSpeech();
+            writeSeq++; writeDoneT = 0;
             document.getElementById('wordPracticeModal').classList.add('hidden');
             const cb = pendingAfterPracticeClose;
             pendingAfterPracticeClose = null;
@@ -3002,7 +3037,11 @@
             }
 
             wCanvas.addEventListener('pointerdown', (e) => {
-                if (state.writePalmOnly && e.pointerType !== 'pen') return;
+                if (state.writePalmOnly && e.pointerType !== 'pen') {   /* pen only: show which button turns the finger back on */
+                    const b = document.getElementById('writePalmBtn');
+                    b.classList.remove('animate-wiggle'); void b.offsetWidth; b.classList.add('animate-wiggle');
+                    return;
+                }
                 if (state.isWriting && e.pointerType !== 'pen') return;
                 wPid = e.pointerId;
                 e.preventDefault();
@@ -3052,6 +3091,8 @@
             const ch = wCanvas.clientHeight;
             if (cw < 10 || ch < 10) return;
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            /* turned the tablet in the middle of a word: the old lines no longer sit on the letters */
+            if (wWidth > 10 && wHeight > 10 && Math.abs(cw / ch - wWidth / wHeight) > 0.15 * (wWidth / wHeight)) { state.writeStrokes = []; writeHintCanvas = null; }
             wWidth = cw;
             wHeight = ch;
             const targetW = Math.round(wWidth * dpr);
@@ -3401,7 +3442,7 @@
             return { ok: true, reason: 'ok', coverage, precision, score, hintCanvas: null };
         }
 
-        let writeDoneT = 0;
+        let writeDoneT = 0, writeSeq = 0, emptyTries = 0;
         function celebrateWordWritten() {
             if (writeDoneT) return;
             const data = getCurrentPracticeData();
@@ -3410,7 +3451,7 @@
 
             if (!res.ok) {
                 playWrongSound();
-                if (res.reason !== 'empty' && ++writeTries >= 2 && pendingAfterPracticeClose) {
+                if ((res.reason !== 'empty' ? ++writeTries >= 2 : ++emptyTries >= 3) && pendingAfterPracticeClose) {
                     document.getElementById('writeSkipBtn').classList.remove('hidden');
                     document.getElementById('writeCloseBtn').classList.remove('hidden');
                 }
@@ -3454,12 +3495,16 @@
             showToast(`🌟 ما شاء الله! خطّكِ في كلمة «${data.word}» صحيح وجميل (${res.score}%)!`);
             const cb = pendingAfterPracticeClose;
             pendingAfterPracticeClose = null;
-            speakArabic(`مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ ${data.wordSpoken} بِخَطٍّ جَمِيلٍ!`);
-            writeDoneT = setTimeout(() => {
+            const said = speakArabic(`مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ ${data.wordSpoken} بِخَطٍّ جَمِيلٍ!`);
+            /* the praise is heard to the end before the window closes; never longer than six seconds */
+            const seq = ++writeSeq, pause = ms => new Promise(r => setTimeout(r, ms));
+            writeDoneT = 1;
+            Promise.race([Promise.all([said, pause(1250)]), pause(6000)]).then(() => {
+                if (seq !== writeSeq) return;
                 writeDoneT = 0;
                 closeWordPracticeModal(false);
                 if (typeof cb === 'function') setTimeout(cb, 350);
-            }, 1250);
+            });
         }
 
         // تسجيل صوت الطفلة في نافذة الكلمة
@@ -3602,8 +3647,8 @@
             Me.boot(() => { applyGenderTheme(); renderStoriesLibrary(); LOOK.dress(document.body); });
             /* opened from a building in the town: straight to its story */
             const want = go.get('story'); let tries = 0;
-            if (!want) showScreen('stories');
-            else if (want) (function wait() { if (storiesCatalog.some(x => x.id === want)) { startStoryAdventure(want); } else if (tries++ < 60) setTimeout(wait, 100); })();
+            showScreen('stories');   /* the shelf is there even if the wanted story never comes */
+            if (want) (function wait() { if (storiesCatalog.some(x => x.id === want)) { startStoryAdventure(want); } else if (tries++ < 60) setTimeout(wait, 100); })();
             applyGenderTheme();
             updateGlobalCounters();
             loadStoriesCatalog();
@@ -3647,26 +3692,6 @@
             window.addEventListener('resize', syncSticky, { passive: true });
             window.addEventListener('orientationchange', () => setTimeout(syncSticky, 120), { passive: true });
 
-            // Auto-hide sticky header when scrolling down; show again when scrolling up or near top
-            let lastY = window.scrollY || 0;
-            let ticking = false;
-            window.addEventListener('scroll', () => {
-                if (ticking) return;
-                ticking = true;
-                requestAnimationFrame(() => {
-                    const y = window.scrollY || 0;
-                    const isSticky = hdr.classList.contains('sticky');
-                    if (isSticky) {
-                        if (y > 48 && y > lastY + 4) {
-                            hdr.style.transform = 'translateY(-110%)';
-                        } else if (y < lastY - 4 || y <= 32) {
-                            hdr.style.transform = '';
-                        }
-                    }
-                    lastY = y;
-                    ticking = false;
-                });
-            }, { passive: true });
         })();
         // ==================== استوديو التلوين الحر (Coloring Book Studio Engine) ====================
         const COLORING_PALETTE = [
@@ -3857,7 +3882,7 @@
             const k = colState.pageKey;
             const h = colState.history[k];
             const paintCanvas = document.getElementById('coloringPaintCanvas');
-            if (!h || !h.length || !paintCanvas) return;
+            if (colState.busy || !h || !h.length || !paintCanvas) return;
             if (!colState.redoStack[k]) colState.redoStack[k] = [];
             colState.redoStack[k].push(paintCanvas.toDataURL('image/png'));
             const prev = h.pop();
@@ -3869,6 +3894,7 @@
                 ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
                 persistColoringArt();
             };
+            colState.busy = true; im.addEventListener('load', () => { colState.busy = false; }); im.addEventListener('error', () => { colState.busy = false; });
             im.src = prev;
             updateColoringUndoRedoBtns();
             playPopSound();
@@ -3878,7 +3904,7 @@
             const k = colState.pageKey;
             const r = colState.redoStack[k];
             const paintCanvas = document.getElementById('coloringPaintCanvas');
-            if (!r || !r.length || !paintCanvas) return;
+            if (colState.busy || !r || !r.length || !paintCanvas) return;
             if (!colState.history[k]) colState.history[k] = [];
             colState.history[k].push(paintCanvas.toDataURL('image/png'));
             const next = r.pop();
@@ -3890,6 +3916,7 @@
                 ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
                 persistColoringArt();
             };
+            colState.busy = true; im.addEventListener('load', () => { colState.busy = false; }); im.addEventListener('error', () => { colState.busy = false; });
             im.src = next;
             updateColoringUndoRedoBtns();
             playPopSound();
@@ -4269,6 +4296,8 @@
                 e.preventDefault();
                 try { paintCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 const pos = toCanvasPos(e);
+                /* the bucket on a black line, or before the drawing has arrived, does nothing */
+                if (colState.brush === 'fill' && (!colState.barrierMask || colState.barrierMask[Math.round(pos.cy) * COL_INTERNAL_W + Math.round(pos.cx)])) return;
                 pushColoringUndo();
 
                 if (colState.brush === 'fill') {
@@ -4345,6 +4374,17 @@
             renderColoringLineArt(pg);
         }
 
+        /* a page with next to no colour on it is not finished yet */
+        function hasColouring() {
+            const p = document.getElementById('coloringPaintCanvas'), c = document.createElement('canvas');
+            c.width = 64; c.height = 36;
+            const g = c.getContext('2d', { willReadFrequently: true });
+            g.drawImage(p, 0, 0, 64, 36);
+            const d = g.getImageData(0, 0, 64, 36).data;
+            let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 24) n++;
+            return n >= 45;
+        }
+
         function completeColoringPage() {
             const story = getActiveStory();
             const pages = getActivePages();
@@ -4352,6 +4392,7 @@
             if (!pg) return;
             const pageKey = getColoringPageKey(pg);
             if (Date.now() - (colState.doneAt || 0) < 4000) return;
+            if (!hasColouring()) { playWrongSound(); return; }
             colState.doneAt = Date.now();
             state.completedPages['color_' + pageKey] = true;
             Me.earn(5, 'لَوَّنْتُ صَفْحَةً', 'color_' + pageKey, 1);

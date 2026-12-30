@@ -516,6 +516,8 @@
         };
         const TOWN_SITE = window.TOWN_SITE = true;
 </script>
+<script>setTimeout(() => { if (!window.READY && !sessionStorage.getItem('friends_retry')) { sessionStorage.setItem('friends_retry', '1'); location.reload(); } }, 30000);   /* one file lost on the way: try once more */
+addEventListener('gesturestart', e => e.preventDefault()); document.documentElement.style.touchAction = 'manipulation';   /* two fingers never zoom the buttons off the screen */</script>
 <script async src="assets/town/2d/sounds.js"></script>
 <script src="assets/town/2d/voice.js"></script>
 <script src="assets/town/2d/lights.js"></script>

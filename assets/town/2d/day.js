@@ -10,9 +10,11 @@ function wakeLife(q) {
 }
 /* toys on the play-room floor, once a day */
 const TOYS = [['s/yh_4_3', 70], ['p_teddy', 92], ['s/zl_1_2', 66], ['f_blocks', 78]];
-function untidy() { H.mess = null; if (H.id !== 'play' || LF().tidyDay === dayKey()) return; const w = min(half() * .78, 420); H.mess = { bx: H.x, T: TOYS.map(([n, h], i) => ({ n, h, x: H.x + [-.92, -.5, .34, .86][i] * w, y: [585, 650, 560, 606][i], r: [.2, -.4, .3, -.1][i], f: 0 })) }; im('p_basket'); H.mess.T.forEach(q => im(q.n)); murmur(U.tidyAsk); }
+function untidy() { H.mess = null; if (H.id !== 'play' || LF().tidyDay === dayKey()) return; const w = min(half() * .78, 420); H.mess = { bx: H.x, T: TOYS.map(([n, h], i) => ({ n, h, x: H.x + [-.92, -.5, .34, .86][i] * w, y: [585, 650, 560, 606][i], r: [.2, -.4, .3, -.1][i], f: 0 })) }; im('p_basket'); H.mess.T.forEach(q => im(q.n)); if (!H.open) murmur(U.tidyAsk); }
 function homeTap(p) {
   if (giftTap(p)) return true;
+  /* the bubble above a hungry pet or a thirsty plant is as good as the pet or the plant */
+  if (!H.open) for (const it of room().items) { const g = PETFOOD[it.k] && hungry(it) ? geo(it) : thirsty(it) ? geo(it) : null; if (!g) continue; const bx = g.x + (PETFOOD[it.k] ? 26 : 0), by = g.y - g.h * g.base - (PETFOOD[it.k] ? 45 : 36); if (hypot(bx - p.x, by - p.y) < max(45, 26 / hs())) { wakeLife(it); return true; } }
   if (H.open || !H.mess) return false; const q = H.mess.T.find(q => !q.f && hypot(q.x - p.x, q.y - q.h * .4 - p.y) < max(62, 26 / hs())); if (!q) return false; q.f = .001; sfx.pop(); play('whoosh', { v: .4 });
   if (H.mess.T.every(q => q.f)) { const l = LF(); l.tidyDay = dayKey(); l.tidy++; MUR = []; Me.earn(5, 'غُرْفَةٌ مُرَتَّبَةٌ'); deed(); setTimeout(() => { if (mode !== 'home') return; sfx.win(); burst(H.x, 560, 24, { s: 15 }); line(U.tidyDone); speak(U.tidyDone); H.mess = null; }, 800); save(); } else sfx.tick(H.mess.T.filter(q => q.f).length);
   return true;

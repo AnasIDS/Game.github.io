@@ -67,7 +67,7 @@ const redNow = s => RULE && RULE.s === s;
 const roadHolds = (x, y) => !!RULE && RULE.s.kind !== 'school' && hypot(RULE.s.x - x, RULE.s.y - y) < 130;
 function drawRoad(t) {
   if (MAP.id !== 'city') return;
-  if (RULE && !me.path) roadEnd();
+  if (RULE && !me.path) { if (RULE.s.kind === 'school' && RULE.pressed) roadPay();   /* the drive ended at the school gate */ roadEnd(); }
   for (const s of roadSpots()) {
     if (abs(s.x - CAM.x) > V.w / CAM.z / 2 + 300 || abs(s.y - CAM.y) > V.h / CAM.z / 2 + 300) continue;
     const red = redNow(s);

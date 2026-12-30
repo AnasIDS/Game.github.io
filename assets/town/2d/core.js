@@ -21,7 +21,7 @@ const V = { w: 0, h: 0, s: 1, ox: 0, oy: 0, L: 0, R: 0, T: 0, B: 0, wide: true, 
 const QUAL = { k: +sessionStorage.getItem('friends_sharp') || 1, sum: 0, n: 0, bad: 0 };
 const sharp = () => { const p = Me.pref.pic; return p === 1 ? 1 : p === 2 ? .6 : QUAL.k; };
 function pace(gap) {
-  if (gap > 200 || Me.pref.pic) return; QUAL.sum += gap; if (++QUAL.n < 80) return; const a = QUAL.sum / QUAL.n; QUAL.sum = QUAL.n = 0; QUAL.bad = a > 22 ? QUAL.bad + 1 : 0;
+  if (gap > 200 || Me.pref.pic) return; QUAL.sum += gap; QUAL.low = min(QUAL.low || 999, gap); if (++QUAL.n < 80) return; const a = QUAL.sum / QUAL.n, low = QUAL.low; QUAL.sum = QUAL.n = QUAL.low = 0; QUAL.bad = a > 22 && !(low > 30) ? QUAL.bad + 1 : 0;   /* a steady 30 a second is power saving, not a slow tablet */
   if (QUAL.bad > 1 && QUAL.k > .5) { QUAL.bad = 0; QUAL.k = max(.5, QUAL.k * .8); try { sessionStorage.setItem('friends_sharp', QUAL.k); } catch (e) {} layout(); CACHE = {}; }
 }
 function layout() {
@@ -50,6 +50,8 @@ function im(n) {
   const go = async () => { if (!WEB || n.startsWith('art:') || n === 'me' || n === 'mebust') return plain(); try {
     const f = window.PACK?.has(n) ? PACK.blob(n) : await fetch(src(n)).then(r => r.ok ? r.blob() : Promise.reject()), b = await (SMALL && BIGB.test(n) ? createImageBitmap(f, { resizeWidth: 620, resizeQuality: 'medium' }) : createImageBitmap(f));
     b.at = performance.now(); if (IMG[n] !== i) { b.close(); return end(); } i.bmp = b; i.ok = 1; HELD += b.width * b.height * 4; end(); if (HELD > (SMALL ? 14e7 : 24e7)) setTimeout(tidyPics, 0); } catch (e) { window.PACK?.has(n) || i.fin ? plain() : end(); } };
+  /* a picture that failed (weak network) is asked for again later, not lost for the whole visit */
+  i.addEventListener('fin', () => setTimeout(() => { if (IMG[n] === i && !i.ok) delete IMG[n]; }, 5000), { once: true });
   i.onload = () => { const ok = () => { if (!i.ok) { i.ok = 1; i.at = performance.now(); } end(); }; i.decode ? i.decode().then(ok, ok) : ok(); setTimeout(ok, 1500); }; i.onerror = end; window.PACK?.has(n) ? PACK.need(n).then(go, end) : go(); return i.ok ? i : NONE;
 }
 let NOWT = performance.now(); const dropPic = n => { const i = IMG[n]; if (!i) return; delete IMG[n]; if (i.bmp) { HELD -= i.bmp.width * i.bmp.height * 4; i.bmp.close(); } };
@@ -128,13 +130,16 @@ function audio() {
       S.out = S.ctx.createGain(); S.out.connect(k).connect(S.ctx.destination);
       unpackSfx();
     }
-    if (S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
+    if (S.ctx.state !== 'running') S.ctx.resume().catch(() => {});
   } catch (e) {}
 }
+/* a finger lifting is what the tablet accepts as leave to make sound */
+addEventListener('pointerup', () => audio(), true);
 /* the clips are unpacked a few at a time; one that is wanted now goes first */
 function sfxOne(n) { const q = window.COOK_SFX?.[n]; if (!q || S.asked[n] || !S.ctx) return; S.asked[n] = 1; S.ctx.decodeAudioData(bytes(q[1]).buffer, b => { S.buf[n] = b; }, () => {}); }
 function unpackSfx() { if (!window.COOK_SFX) return void setTimeout(unpackSfx, 250); const n = Object.keys(COOK_SFX).find(n => !S.asked[n]); if (n) { sfxOne(n); setTimeout(unpackSfx, 40); } }
-const talking = () => !!(vo && !vo.paused && !vo.ended);
+let loadingVoice = 0;   /* a recording on its way counts as speaking */
+const talking = () => !!(vo && !vo.paused && !vo.ended) || !!(loadingVoice && loadingVoice === voTok);
 /* one-shot: volume, pitch, delay, left/right position (-1..1); waits briefly if it is still decoding */
 function play(n, { v = 1, rate = 1, at = 0, pan = 0 } = {}, tries = 8) {
   if (!S.on || !S.ctx) return; const b = S.buf[n]; if (!b) { sfxOne(n); if (tries && window.COOK_SFX?.[n]) setTimeout(() => play(n, { v, rate, at, pan }, tries - 1), 40); return; }
@@ -160,7 +165,7 @@ const sfx = {
   serve: () => play('serve', { v: .75 }),
   whoosh: () => play('whoosh', { v: .5, rate: rnd(.92, 1.08) }),
 };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); S.ctx?.suspend(); } else if (S.ctx) S.ctx.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); S.ctx?.suspend(); } else if (S.ctx && !(typeof FRAME !== 'undefined' && FRAME)) S.ctx.resume().catch(() => {}); });
 
 
 /* ---------- voice: studio recordings only ---------- */
@@ -177,9 +182,9 @@ function speak(text, done) {
   /* no recording yet: the words stay on screen long enough to be read (the site never uses a computer voice) */
   const silent = () => { document.dispatchEvent(new CustomEvent('vo:silent', { detail: text })); setTimeout(fin, 900 + text.length * 34); };
   if (!file) return silent();
-  const id = file.split('/').pop().slice(0, -4), start = u => { if (tok !== voTok) return; vo = new Audio(u); vo.preload = 'auto'; vo.onended = fin; vo.onerror = silent; const p = vo.play(); p && p.catch(e => { if (e.name !== 'AbortError') silent(); }); setTimeout(fin, 12000); };
+  const id = file.split('/').pop().slice(0, -4), start = u => { if (tok !== voTok) return; vo = new Audio(u); vo.preload = 'auto'; vo.onended = fin; vo.onerror = silent; const p = vo.play(); p && p.catch(e => { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError') return addEventListener('pointerup', () => { if (tok === voTok) speak(text, done); }, { once: true, capture: true });   /* said on the first touch */ silent(); }); setTimeout(fin, 12000); };
   /* online the voices come in parts: when this one is still on its way, wait for it a little */
-  const u = window.CLIP?.(id); if (u || !window.CLIP?.need) return start(u || file); let gone = 0; const late = setTimeout(() => { gone = 1; if (tok === voTok) silent(); }, 5000); CLIP.need(id).then(() => { clearTimeout(late); if (!gone) start(CLIP(id)); }, () => { clearTimeout(late); if (!gone && tok === voTok) silent(); });
+  const u = window.CLIP?.(id); if (u || !window.CLIP?.need) return start(u || file); let gone = 0; loadingVoice = tok; const got = () => { clearTimeout(late); if (loadingVoice === tok) loadingVoice = 0; }, late = setTimeout(() => { gone = 1; got(); if (tok === voTok) silent(); }, 5000); CLIP.need(id).then(() => { got(); if (!gone) start(CLIP(id)); }, () => { got(); if (!gone && tok === voTok) silent(); });
 }
 
 /* ---------- saved progress ---------- */

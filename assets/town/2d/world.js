@@ -26,7 +26,7 @@ function nextPlace() { let L = MAP.id === 'city' ? [...ORDER()].filter(z => OPEN
 const me = { path: null, d: 0, x: 0, y: 0, a: 0, v: 0, roll: 0, lean: 0, st: 0, pit: 0, to: null, bump: 0 };
 const LANE = 27;
 const turn = (a, b, k) => a + Math.atan2(sin(b - a), cos(b - a)) * k;
-function putMe(id) { const p = PL(id) || MAP.place[Object.keys(MAP.place)[0]], s = p.stop; const q = lane(s.e.pts, s.i, 1); Object.assign(me, { x: q.x, y: q.y, path: null, stop: s, a: q.a, v: 0, st: 0, lean: 0 }); }
+function putMe(id) { if (typeof roadEnd === 'function') roadEnd(); const p = PL(id) || MAP.place[Object.keys(MAP.place)[0]], s = p.stop; const q = lane(s.e.pts, s.i, 1); Object.assign(me, { x: q.x, y: q.y, path: null, stop: s, a: q.a, v: 0, st: 0, lean: 0 }); }
 /* a point on the right-hand lane of a street */
 function lane(P, i, f) { const a = P[max(0, i - 1)], b = P[min(P.length - 1, i + 1)], t = Math.atan2(b.y - a.y, b.x - a.x) + (f ? 0 : PI); return { x: P[i].x - sin(t) * LANE, y: P[i].y + cos(t) * LANE, a: t }; }
 /* distance from the start to every point of a line, measured once */
@@ -171,14 +171,14 @@ let FIND = [];
 /* what the sea brings: name, price at the buyer's, how often */
 const SEA = { shell1: ['صَدَفَةٌ', 3, 30], shell2: ['قَوْقَعَةٌ', 4, 24], starfish: ['نَجْمَةُ بَحْرٍ', 5, 18], glass: ['زُجَاجَةٌ مَصْقُولَةٌ', 6, 12], amber: ['كَهْرَمَانٌ', 25, 4], pearl: ['لُؤْلُؤَةٌ', 40, 3], ring: ['خَاتَمٌ ضَائِعٌ', 0, 5] };
 function newFinds() { FIND = []; if (!MAP.sea) return; const day = new Date().toDateString(); if (G.sand?.day !== day) G.sand = { day, left: 9 }; for (let i = 0; i < min(5, G.sand.left); i++) { let r = random() * 96, k; for (k in SEA) { r -= SEA[k][2]; if (r <= 0) break; } FIND.push({ k, x: 200 + i * 700 + rnd(-90, 90), y: MAP.sea - 45 - rnd(0, 90), t: rnd(0, 6) }); } }
-function drawFinds(t) { for (const f of FIND) { shadow(f.x, f.y + 13, 26, 8, .3); ell(f.x, f.y + 8, 30, 12); c.fillStyle = '#d9bd84'; c.fill(); const k = (t * .7 + f.t) % 1.6; spr('p_' + f.k, f.x, f.y - 3, 0, { h: 34 }); if (k < 1) { c.save(); c.globalAlpha = sin(k * PI); c.fillStyle = '#fff'; c.translate(f.x + 13, f.y - 18); c.rotate(k); c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = i % 2 ? 4 : 17; c.lineTo(cos(a) * r, sin(a) * r); } c.closePath(); c.fill(); c.restore(); } } }
+function drawFinds(t) { for (const f of FIND) { shadow(f.x, f.y + 13, 26, 8, .3); ell(f.x, f.y + 8, 30, 12); c.fillStyle = '#d9bd84'; c.fill(); const k = (t * .7 + f.t) % 1.6; spr('p_' + f.k, f.x, f.y - 3, 0, { h: 34 * clamp(.6 / CAM.z, 1, 1.8) }); if (k < 1) { c.save(); c.globalAlpha = sin(k * PI); c.fillStyle = '#fff'; c.translate(f.x + 13, f.y - 18); c.rotate(k); c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = i % 2 ? 4 : 17; c.lineTo(cos(a) * r, sin(a) * r); } c.closePath(); c.fill(); c.restore(); } } }
 
 /* ---------- moving around ---------- */
 const fing = new Map(); let pan = null, vel = { x: 0, y: 0 };
 const W_IN = {
-  down(e) { fing.set(e.pointerId, { x: e.clientX, y: e.clientY }); vel = { x: 0, y: 0 }; if (fing.size === 1) pan = { x: e.clientX, y: e.clientY, far: 0 }; else { CAM.follow = false; const [a, b] = [...fing.values()]; pan = { two: hypot(a.x - b.x, a.y - b.y), z: CAM.z, far: 99 }; } },
-  move(e) { if (!fing.has(e.pointerId) || !pan) return; const f = fing.get(e.pointerId), dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; if (fing.size > 1) { const [a, b] = [...fing.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(mx, my, pan.z * hypot(a.x - b.x, a.y - b.y) / (pan.two || 1)); CAM.x -= dx / 2 / CAM.z; CAM.y -= dy / 2 / CAM.z; } else { pan.far = max(pan.far, hypot(e.clientX - pan.x, e.clientY - pan.y)); if (pan.far > 9) { CAM.follow = false; CAM.goal = null; CAM.x -= dx / CAM.z; CAM.y -= dy / CAM.z; vel = { x: -dx / CAM.z * 60, y: -dy / CAM.z * 60 }; } } clampCam(); },
-  up(e) { const p = pan; fing.delete(e.pointerId); if (!fing.size) { if (p && p.far <= 9 && !skyTap(e)) tapMap(toMap(e)); pan = null; } else pan = { x: e.clientX, y: e.clientY, far: 99 }; }
+  down(e) { fing.set(e.pointerId, { x: e.clientX, y: e.clientY }); vel = { x: 0, y: 0 }; if (fing.size === 1) pan = { x: e.clientX, y: e.clientY, far: 0, slop: e.pointerType === 'touch' ? 18 : 9, at: 0 }; else { CAM.follow = false; const [a, b] = [...fing.values()]; pan = { two: hypot(a.x - b.x, a.y - b.y), z: CAM.z, far: 99 }; } },
+  move(e) { if (!fing.has(e.pointerId) || !pan) return; const f = fing.get(e.pointerId), dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; if (fing.size > 1) { const [a, b] = [...fing.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(mx, my, pan.z * hypot(a.x - b.x, a.y - b.y) / (pan.two || 1)); CAM.x -= dx / 2 / CAM.z; CAM.y -= dy / 2 / CAM.z; } else { pan.far = max(pan.far, hypot(e.clientX - pan.x, e.clientY - pan.y)); pan.at = performance.now(); if (pan.far > (pan.slop || 9)) { CAM.follow = false; CAM.goal = null; CAM.x -= dx / CAM.z; CAM.y -= dy / CAM.z; vel = { x: -dx / CAM.z * 60, y: -dy / CAM.z * 60 }; } } clampCam(); },
+  up(e) { const p = pan; fing.delete(e.pointerId); if (!fing.size) { if (p && p.at && performance.now() - p.at > 80) vel = { x: 0, y: 0 };   /* held still before lifting: no fling */ if (p && p.far <= (p.slop || 9) && !skyTap(e)) tapMap(toMap(e)); pan = null; } else pan = { x: e.clientX, y: e.clientY, far: 99 }; }
 };
 function zoomAt(px, py, z) { const x = (px - V.w / 2) / CAM.z + CAM.x, y = (py - V.h / 2) / CAM.z + CAM.y; CAM.want = null; CAM.z = z; const q = Z(); CAM.z = clamp(CAM.z, q.lo, q.hi); CAM.x = x - (px - V.w / 2) / CAM.z; CAM.y = y - (py - V.h / 2) / CAM.z; clampCam(); }
 const inLake = p => MAP.sea ? p.y > MAP.sea + 60 : ((p.x - MAP.lake.x) / (MAP.lake.rx * .82)) ** 2 + ((p.y - MAP.lake.y) / (MAP.lake.ry * .8)) ** 2 < 1;
@@ -187,10 +187,10 @@ function tapMap(p) {
   let best = null, bd = 1e9; if (!hidden) for (const q of Object.values(MAP.place)) { const h = q.w * ratio(bpic(pid(q.k))); if (p.x > q.x - q.w * .56 && p.x < q.x + q.w * .56 && p.y > q.y - h - 60 && p.y < q.y + 36) { const d = hypot(p.x - q.x, p.y - q.y + h / 2); if (d < bd) { bd = d; best = q; } } }
   if (!hidden && (lifeTap(p) || moreTap(p))) return;
   if (best) { const id = pid(best.k); jig[id] = 1; sfx.pop(); if (!placeOpen(best)) { line(U.gateShut); speak(U.gateShut); return; } return visit(id); }
-  if (hypot(p.x - me.x, p.y - me.y + 24) < 62 && !me.path) { me.jump = 1; horn(1.12); return; }
+  if (hypot(p.x - me.x, p.y - me.y + 24) < 62) { me.jump = 1; horn(1.12); return; }
   if (!hidden && rd && rd.d < MAP.RW * .72) { mapBurst(rd, '#ffe08a', 'star'); G.at = null; if (me.path) me.stop = nearStop(me, edgeOpen); return driveTo(rd, null, null); }
   if (hidden) { sfx.no(); if (rd) { if (me.path) me.stop = nearStop(me, edgeOpen); driveTo(rd, null, () => { line(U.cloudy); speak(U.cloudy); }); } return; }
-  const f = FIND.find(f => hypot(f.x - p.x, f.y - p.y) < 60); if (f) return pickFind(f);
+  const f = FIND.find(f => hypot(f.x - p.x, f.y - p.y) < max(60, 34 / CAM.z)); if (f) return pickFind(f);
   if (MAP.railY && abs(p.y - MAP.rail(p.x)) < 90 && p.x < trainX + 160 && p.x > trainX - 1000) return sfx.ding();
   if (inLake(p)) { if (G.rides.includes('boat')) { if (!me.boat) me.boat = MAP.sea ? { x: clamp(p.x, 200, MAP.W - 200), y: MAP.sea + 90, a: .4 } : { x: MAP.lake.x, y: MAP.lake.y, a: .4 }; me.boat.go = p; CAM.follow = true; sfx.splash(); return; } sfx.splash(); mapBurst(p, '#bfe8f4', 'drop'); return; }
   if (treeTap(p)) return; mapBurst(p, '#fff3b0', 'star'); sfx.pop();

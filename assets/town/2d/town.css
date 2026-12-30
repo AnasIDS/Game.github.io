@@ -314,3 +314,15 @@ body:has(#sheet:not([hidden]) .page:is(.wide,.book,.adult,.giftp)) #hud{z-index:
 .say.nudge{animation:nudge .5s}
 @keyframes heardpop{50%{transform:scale(1.07)}}
 @keyframes nudge{25%{transform:rotate(-14deg) scale(1.25)}60%{transform:rotate(12deg) scale(1.25)}}
+
+/* a long window keeps its way out in sight */
+.page.wide>#shX{position:sticky;top:0;float:left;margin:-8px 0 -40px -12px}
+.wday.pop,.dir.ws button.pop{animation:pop .4s}
+.shelf button.hint{animation:breathe .8s infinite;border-color:var(--main)}
+/* on a short, wide phone the line of words stays off the things to drag */
+@media(max-height:520px) and (orientation:landscape){[data-mode=task] #ribbon{inset:auto 8px 8px auto;margin:0;width:270px}}
+
+/* the rides fit a short, wide phone */
+@media(max-height:520px){#quiz.ride .stage{height:54vh}#quiz.ride .target .pic{height:44px;width:56px}#quiz.ride .stage .cab{width:46px;height:46px;font-size:24px}#quiz.ride .horse{width:76px;height:76px}#quiz.ride .horse>img,#quiz.ride .horse>canvas{height:50px}#quiz.ride .duck{width:80px;height:104px}#quiz.ride .duck>img{height:44px}#quiz.ride .duck .pic{width:64px;height:50px}}
+#tools.up{bottom:auto;top:128px}
+@media(max-height:520px){#tools.up{top:64px}}

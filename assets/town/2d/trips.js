@@ -46,7 +46,7 @@ function ticketSheet() {
 }
 CLICK_LATE.tkGo = () => Me.deal({ name: 'تَذْكِرَةُ الشَّاطِئِ', price: TICKET, src: src('p_ticket') }, () => ride('beach', 'bstation', U.toBeach)); CLICK_LATE.tkJar = () => { closeSheet(); Me.open('purse'); };
 /* the journey: the train crosses the screen, then the new land */
-function ride(land, at, say) { closeSheet(); hush(); mode = 'trip'; document.body.dataset.mode = 'trip'; $('#ui').innerHTML = ''; $('#tl').innerHTML = ''; $('#ticket').innerHTML = ''; TRIP = { t: 0, land, at, say }; ready(['v_loco', 'v_wagon', 'v_wagon_t', 't_' + land]); play('water', { v: .2 }); sfx.whoosh(); }
+function ride(land, at, say) { closeSheet(); hush(); G.land = land; G.at = at; save();   /* paid: the trip counts even if the game is closed on the way */ mode = 'trip'; document.body.dataset.mode = 'trip'; $('#ui').innerHTML = ''; $('#tl').innerHTML = ''; $('#ticket').innerHTML = ''; TRIP = { t: 0, land, at, say }; ready(['v_loco', 'v_wagon', 'v_wagon_t', 't_' + land]); play('water', { v: .2 }); sfx.whoosh(); }
 let TRIP = null;
 function stepTrip(dt) {
   const q = TRIP, t = q.t += dt, toSea = q.land === 'beach'; c.setTransform(V.d * V.s, 0, 0, V.d * V.s, V.d * V.ox, V.d * V.oy); const f = toSea ? t / 5.5 : 1 - t / 5.5, sea = clamp(f * 1.6 - .4);

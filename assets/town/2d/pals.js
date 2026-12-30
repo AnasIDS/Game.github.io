@@ -33,14 +33,14 @@ const guestBox = h => { const b = $('#guest .gsay'); b.hidden = false; b.innerHT
 CLICK_LATE.gOpen = () => {
   const b = $('#gOpen'); if (b.disabled) return; b.disabled = true; $('#guest').classList.add('open'); sfx.ding(); line(''); partFrom(); const m = recall(GUEST.k); GUEST.say = U.guestHello; guestBox(`<h2>${PLACE_NAMES[GUEST.k]}</h2>${heartsHTML(GUEST.k)}<p class="talk">${U.guestHello}</p>`);
   const treat = () => { if (!$('#guest') || GUEST.fed != null) return; GUEST.fed = 0; GUEST.say = U.guestTreat; guestBox(`<p class="talk">${U.guestTreat}</p><div class="treats">${shuffle(TREATS).slice(0, 3).map(([i, w]) => `<button data-treat="${w}"><img src="${src(i)}" alt=""><b>${w}</b></button>`).join('')}</div>`); speak(U.guestTreat); };
-  speakThen(U.guestHello, () => { if (m && $('#guest')) { GUEST.say = m; $('#guest .talk').textContent = m; speak(m, () => setTimeout(treat, 300)); } else setTimeout(treat, 300); });
+  speakThen(U.guestHello, () => { if (m && $('#guest')) { GUEST.say = m; $('#guest .talk').textContent = m; speakThen(m, () => setTimeout(treat, 300)); } else setTimeout(treat, 300); });
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-treat]'); if (!b || !GUEST || GUEST.fed) return; GUEST.fed = 1; b.classList.add('yes'); document.querySelectorAll('[data-treat]').forEach(x => { x.disabled = true; }); sfx.serve(); const g0 = GUEST;
   const L = SANDBOX_CATALOG.filter(q => q.price > 0 && q.price <= 50 && !q.only && !owned(q) && (!q.for || q.for === G.gender)), q = L.length ? pick(L) : null; if (q) G.own.push(q.id); befriend(GUEST.k, ''); save();
   speakThen(b.dataset.treat, () => setTimeout(() => { if (GUEST !== g0 || !$('#guest')) return; g0.say = U.guestThanks; sfx.win(); confetti(); if (!q) Me.earn(15, 'هَدِيَّةُ الْجَارِ'); guestBox(`<div class="ggift">${q ? `<img src="${src(q.img)}" alt=""><b>${q.name}</b>` : `${Me.coin(10, 60)}<b>+${ar(15)}</b>`}</div>${heartsHTML(g0.k)}<p class="talk">${U.guestThanks}</p><div class="row">${q ? `<button class="btn" id="gPut" data-id="${q.id}">أَضَعُهَا فِي غُرْفَتِي</button>` : ''}<button class="btn soft" id="gEnd">${q ? 'فِيمَا بَعْدُ' : 'شُكْرًا!'}</button></div>`); speak(U.guestThanks); }, 250));
 });
-function guestGone(id) { $('#guest')?.remove(); GUEST = null; document.body.classList.remove('dim', 'treat'); hush(); if (id) { H.id = SPACES[H.id].out && CAT[id].cat !== 'out' ? 'bedroom' : H.id; if (CAT[id].cat === 'out' && !SPACES[H.id].out) H.id = 'garden'; homeUI(); deco(true); addThing(id); } else { sfx.pop(); line(''); } }
+function guestGone(id) { $('#guest')?.remove(); GUEST = null; document.body.classList.remove('dim', 'treat'); hush(); if (id) { openHome(CAT[id].cat === 'out' ? (SPACES[H.id].out ? H.id : 'garden') : SPACES[H.id].out ? 'bedroom' : H.id); deco(true); addThing(id); } else { sfx.pop(); line(''); } }
 CLICK_LATE.gPut = b => guestGone(b.dataset.id); CLICK_LATE.gEnd = () => guestGone();
 /* what is worth telling when the child comes in: a new picture first, then a knock at the door */
-function homeNews() { if (showArt()) { setTimeout(() => { if (mode === 'home' && !H.open && !$('#chest') && !$('#door') && !Me.busy) knock(); }, 5200); return true; } return knock(); }
+function homeNews() { if (showArt()) { setTimeout(() => { if (mode === 'home' && !H.open && !$('#chest') && !$('#door') && !Me.busy && $('#sheet').hidden && !$('#night') && !H.held) knock(); }, 5200); return true; } return knock(); }

@@ -29,6 +29,7 @@
 
   let ear = null, timer = 0;
   const shut = () => { clearTimeout(timer); try { ear?.stop(); } catch (e) {} };
+  window.stopEar = shut;
   function listen() {
     const want = getCurrentPracticeData().word; if (!want) return;
     const r = new SR(), heard = [];

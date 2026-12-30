@@ -40,7 +40,7 @@ function catchLetters() {
   }
 }
 function lifeTap(p) {
-  const r = max(62, 30 / CAM.z), cat = CATS.find(q => hypot(q.x - p.x, q.y - 40 - p.y) < r + 12), m = MESS.find(q => hypot(q.x - p.x, q.y - 14 - p.y) < r);
+  const r = max(62, 30 / CAM.z), cat = CATS.find(q => hypot(q.x - p.x, q.y - 40 - p.y) < r + 12 || (!q.fed && hypot(q.x + 34 - p.x, q.y - 66 - 38 * clamp(.6 / CAM.z, 1, 1.7) - p.y) < r)), m = MESS.find(q => hypot(q.x - p.x, q.y - 14 - p.y) < r);
   if (cat) { if (cat.fed) { sfx.tick(5); cat.hop = 1; return true; } cat.fed = 1; cat.hop = 1; LF().cats++; sfx.serve(); for (let i = 0; i < 9; i++) mparts.push({ x: cat.x + rnd(-30, 30), y: cat.y - 50, vx: rnd(-90, 90), vy: rnd(-240, -120), t: 0, col: '#e2566a', k: 'star' }); Me.earn(2, 'أَطْعَمْنَا قِطَّةً'); deed(); line(U.catFed); speak(U.catFed); return true; }
   if (m) { MESS = MESS.filter(q => q !== m); LF().clean++; sfx.whoosh(); mapBurst(m, '#7cb857', 'star'); if (!MESS.length) { Me.earn(5, 'طَرِيقٌ نَظِيفٌ'); sfx.win(); line(U.roadClean); speak(U.roadClean); } else sfx.tick(3 - MESS.length); deed(); return true; }
   return false;
