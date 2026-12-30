@@ -1,0 +1,31 @@
+name: Listen to Unapproved Audio (Gemini)
+
+# Manual, report only: Gemini listens to every clip with no sign-off in
+# audio/audio_qa_approved.json. Nothing is committed or re-recorded.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Listen to every unapproved clip
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/audit_audio_quality.py --llm-audio --limit 0 --batch-size 12 --report-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: listening-report
+          path: |
+            audio/audio_qa_failures.json
+            audio/audio_qa_approved.json
