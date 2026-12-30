@@ -6,6 +6,19 @@ let SHK = [], WET = 0, PUD = [], BIRDS = [], BALN = null, SHOOT = null, FLY = []
 const shake = (x, y) => { for (const s of SHK) if (s.x === x && s.y === y) return sin(s.t * 22) * .09 * (1 - s.t); return 0; };
 const horn = r => { play('ding', { v: .5, rate: r }); play('ding', { v: .4, rate: r * 1.26, at: .11 }); };
 /* a new outing: puddles where the rain will fall, birds on the pavement, now and then balloons with a present */
+/* painted like the rest of the town: two pairs of rounded wings with a soft light, a warm line and feelers */
+const WINGS = [['#e9a23c', '#ffd98a'], ['#d9788f', '#f6c0c8'], ['#6f9fc4', '#bcd9ea'], ['#e8cf9c', '#fff5dc']];
+function butterfly(x, y, w, i) {
+  const [deep, lit] = WINGS[i]; c.save(); c.translate(x, y); c.lineWidth = 1.8; c.strokeStyle = '#54341f'; c.lineCap = 'round';
+  for (const side of [-1, 1]) for (const [dx, dy, rx, ry, turn] of [[.78, -4, 1, 9, -.35], [.56, 7, .72, 6.5, .4]]) {
+    const g = c.createRadialGradient(side * w * .5, dy - 3, 1, side * w * dx, dy, w * rx + 5); g.addColorStop(0, lit); g.addColorStop(1, deep);
+    ell(side * w * dx, dy, w * rx, ry, side * turn); c.fillStyle = g; c.fill(); c.stroke();
+    ell(side * w * (dx + .18), dy, max(.6, w * .16), 1.8); c.fillStyle = 'rgba(255,250,232,.85)'; c.fill();
+  }
+  ell(0, 1, 2.8, 10); c.fillStyle = '#6b452c'; c.fill(); c.stroke(); ell(0, -10, 3.4, 3.4); c.fill(); c.stroke();
+  c.lineWidth = 1.3; for (const side of [-1, 1]) { c.beginPath(); c.moveTo(side, -12); c.quadraticCurveTo(side * 3, -19, side * 7, -18); c.stroke(); }
+  c.restore();
+}
 function moreLife() {
   const E = MAP.edges.filter(e => edgeOpen(e) && !e.gate && e.pts.length > 12), l = LF(); PUD = []; BIRDS = []; SHK = []; SHOOT = null; BALN = null; if (!E.length) return;
   if (RAIN && MAP.id !== 'beach') PUD = shuffle(E).slice(0, 9).map(e => { const p = pick(e.pts.slice(3, -3)); return { x: p.x, y: p.y, r: rnd(34, 54), t: 0 }; }); WET = 0;
@@ -32,7 +45,7 @@ function moreUnder(vis, t, dt) {
 function moreOver(vis, t, dt) {
   for (const s of SHK) s.t += dt; if (SHK.length) SHK = SHK.filter(s => s.t < 1);
   for (const b of BIRDS) { if (!b.f && me.path && hypot(b.x - me.x, b.y - me.y) < 190) b.f = .01; if (b.f) { b.f += dt; if (b.f > 9) b.f = 0; } if (b.f > 2.2 || !vis(b.x, b.y - b.f * 200, 90)) continue; const f = b.f, x = b.x + f * 170, y = b.y - f * f * 170 - f * 60; if (!f) shadow(b.x, b.y, 17, 5); spr('s/sh_4_1', x, y - (f || CALM ? 0 : abs(sin(t * 5 + b.s)) * (sin(t * .7 + b.s) > .5 ? 9 : 0)), 0, { h: 42, ay: 1, rot: f ? sin(t * 26) * .22 : 0, a: clamp(2.2 - f) }); }
-  if (G.sky === 'day' && !CALM && CAM.z > .4 && !rainK()) { if (!FLY.length) FLY = [0, 1, 2, 3].map(i => ({ x: me.x + rnd(-300, 300), y: me.y + rnd(-200, 200), i })); for (const q of FLY) { q.x += cos(t * .7 + q.i * 2) * 42 * dt; q.y += sin(t * .9 + q.i * 3) * 34 * dt; if (abs(q.x - CAM.x) > V.w * .7 / CAM.z || abs(q.y - CAM.y) > V.h * .7 / CAM.z) { q.x = CAM.x + rnd(-.45, .45) * V.w / CAM.z; q.y = CAM.y + rnd(-.45, .45) * V.h / CAM.z; } const w = 3 + abs(sin(t * 11 + q.i)) * 9, y = q.y - 40 + sin(t * 3 + q.i) * 8; c.fillStyle = ['#f2ab2e', '#e58aa5', '#8fbfe8', '#fff3da'][q.i]; ell(q.x - w * .7, y, w, 9); c.fill(); ell(q.x + w * .7, y, w, 9); c.fill(); c.fillStyle = '#4a2b1a'; ell(q.x, y, 2.4, 8); c.fill(); } }
+  if (G.sky === 'day' && !CALM && CAM.z > .4 && !rainK()) { if (!FLY.length) FLY = [0, 1, 2, 3].map(i => ({ x: me.x + rnd(-300, 300), y: me.y + rnd(-200, 200), i })); for (const q of FLY) { q.x += cos(t * .7 + q.i * 2) * 42 * dt; q.y += sin(t * .9 + q.i * 3) * 34 * dt; if (abs(q.x - CAM.x) > V.w * .7 / CAM.z || abs(q.y - CAM.y) > V.h * .7 / CAM.z) { q.x = CAM.x + rnd(-.45, .45) * V.w / CAM.z; q.y = CAM.y + rnd(-.45, .45) * V.h / CAM.z; } const w = 3 + abs(sin(t * 11 + q.i)) * 9, y = q.y - 40 + sin(t * 3 + q.i) * 8; butterfly(q.x, y, w, q.i); } }
   if (BALN) { const b = BALN; b.t += dt; if (b.t > 0) { b.x += dt * 62; const y = b.y + sin(b.t * .9) * 26; shadow(b.x, b.y + 250, 40, 12, .16); spr('s/sz_9_4', b.x, y + 34, 0, { h: 62, rot: sin(b.t) * .08 }); spr('s/sz_3_4', b.x, y, 0, { h: 170, ay: 1, rot: sin(b.t) * .05 }); if (b.t > 60 || b.x > MAP.W + 200) BALN = null; } else if (b.t > -.1) { b.x = CAM.x - V.w * .5 / CAM.z - 60; b.y = CAM.y - V.h * .1 / CAM.z; } }
 }
 /* over the finished view: which way to the next place, and a shooting star at night */

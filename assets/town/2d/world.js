@@ -44,7 +44,7 @@ function smoothPath(P) {
 function driveTo(to, id, done) {
   const path = MAP.route(me.stop, to, edgeOpen) || [me.stop, to]; me.done = done; me.to = id; const raw = path.length > 1 ? path : [me.stop, to]; if (plen(raw) < 12) { me.path = null; me.to = null; me.v = 0; return done && done(); }
   const S = smoothPath(raw); S[0] = { x: me.x, y: me.y }; for (let i = 1; i < min(9, S.length - 1); i++) { const k = i / 9; S[i] = { x: lerp(me.x + (S[i].x - S[1].x), S[i].x, k), y: lerp(me.y + (S[i].y - S[1].y), S[i].y, k) }; }
-  me.path = S; me.d = 0; me.len = plen(S); me.stop = to; me.boat = null; CAM.follow = true; CAM.want = max(CAM.z, Z().go * .9); sfx.whoosh();
+  me.path = S; me.d = 0; me.len = plen(S); me.stop = to; me.boat = null; CAM.follow = true; CAM.want = max(CAM.z, Z().go * .9); sfx.whoosh(); roadPlan();
 }
 const drive = (id, done) => driveTo(PL(id).stop, id, done);
 const nearStop = (p, ok = () => true) => { let b = null, d = 1e9; for (const e of MAP.edges) if (ok(e)) e.pts.forEach((q, i) => { const k = hypot(q.x - p.x, q.y - p.y); if (k < d && !(e.gate && i > 22)) { d = k; b = { e, i, x: q.x, y: q.y, d: k }; } }); return b; };
@@ -54,7 +54,7 @@ let TRAFFIC = [];
 function newTraffic() { const E = MAP.edges.filter(e => edgeOpen(e) && !e.gate), n = MAP.id === 'jungle' || MAP.id === 'beach' ? 2 : min(9, 3 + E.length / 7 | 0); TRAFFIC = Array.from({ length: n }, (_, i) => { const e = E[(i * 7 + 3) % E.length], f = i % 2; const q = lane(e.pts, 4 + i % 20, f); return { k: MAP.id === 'jungle' ? 'van' : ['sedan', 'van', 'sedan', 'bus', 'sedan', 'van'][i % 6], col: ['#5b86c9', '#f3e2c0', '#7cb857', '#f2ab2e', '#e58aa5', '#8a6db5', '#c8d6da', '#2c8780', '#d3553c'][i % 9], e, f, d: i * 30, v: 0, top: 120 + i * 11, x: q.x, y: q.y, a: q.a, roll: 0 }; }); }
 function stepCar(q, dt) {
   const L = plen(q.e.pts), P = q.f ? q.e.pts : (q.e.rev ??= [...q.e.pts].reverse()), p = along(P, q.d), tx = p.x - sin(p.a) * LANE, ty = p.y + cos(p.a) * LANE, fx = q.x + cos(q.a) * 95, fy = q.y + sin(q.a) * 95;
-  const stop = hypot(me.x - fx, me.y - fy) < 85 || TRAFFIC.some(o => o !== q && hypot(o.x - fx, o.y - fy) < 62 && cos(o.a - q.a) > .2); q.v = lerp(q.v, stop ? 0 : q.top * (abs(sin(p.a - q.a)) > .35 ? .6 : 1), 1 - Math.exp(-dt * (stop ? 6 : 1.6)));
+  const stop = roadHolds(fx, fy) || hypot(me.x - fx, me.y - fy) < 85 || TRAFFIC.some(o => o !== q && hypot(o.x - fx, o.y - fy) < 62 && cos(o.a - q.a) > .2); q.v = lerp(q.v, stop ? 0 : q.top * (abs(sin(p.a - q.a)) > .35 ? .6 : 1), 1 - Math.exp(-dt * (stop ? 6 : 1.6)));
   q.stuck = stop ? (q.stuck || 0) + dt : 0; if (q.stuck > 6) { q.v = q.top; }
   q.d += q.v * dt; const k = 1 - Math.exp(-dt * 5), ox = q.x, oy = q.y; q.x = lerp(q.x, tx, k); q.y = lerp(q.y, ty, k); const m = hypot(q.x - ox, q.y - oy); q.roll += m; if (m > .15) q.a = turn(q.a, Math.atan2(q.y - oy, q.x - ox), 1 - Math.exp(-dt * 8));
   if (q.d >= L - 34) { const at = q.f ? q.e.b : q.e.a, N = MAP.edges.filter(e => e !== q.e && !e.gate && edgeOpen(e) && (e.a === at || e.b === at)); if (!N.length) { q.f = 1 - q.f; q.d = 34; } else { q.e = pick(N); q.f = q.e.a === at ? 1 : 0; q.d = 34; } }
@@ -125,7 +125,7 @@ function drawWorld(t, dt) {
   if (MAP.railY) { trainX += dt * 230; if (trainX > MAP.W + 1700) trainX = -1600 - rnd(0, 1500); if (vis(clamp(trainX - 500, L, R), MAP.railY, 900) && trainX > L - 300 && trainX - 1200 < R) list.push([MAP.railY + 10, () => { const q = (x, n, w, o) => spr(n, x, MAP.rail(x) + 16, w, { ay: .95, ...o }); [['#d3553c'], ['#f2ab2e'], ['#5b86c9'], ['#8a6db5']].forEach(([col], i) => q(trainX - 236 - i * 212, 'v_wagon', 214, { c: col })); q(trainX, 'v_loco', 250); if (!CALM) for (let i = 0; i < 5; i++) { const f = (t * .7 + i / 5) % 1; ell(trainX + 60 - f * 190, MAP.rail(trainX) - 128 - f * 80, 12 + f * 30, 10 + f * 24); c.fillStyle = `rgba(255,255,255,${.7 * (1 - f)})`; c.fill(); } }]); }
   lifeList(list, vis, t); list.sort((a, b) => a[0] - b[0]); for (const q of list) { if (q[1]) { home2(); q[1](); } else standPic(q[2], q[3], q[4], q[0], q[5], q[6]); } home2(); lifeOver(vis, t); moreOver(vis, t, dt);
   for (const p of dust) { p.t += dt; const f = p.t / .7; if (f >= 1) continue; ell(p.x, p.y - f * 14, 6 + f * 16, 4 + f * 11); c.fillStyle = `rgba(${MAP.id === 'works' || MAP.id === 'city' ? '235,235,232' : '222,190,140'},${.55 * (1 - f)})`; c.fill(); } dust = dust.filter(p => p.t < .7);
-  drawRoute(t);
+  drawRoad(t); drawRoute(t);
   if (!CALM && G.sky === 'day') for (const q of clouds) { q.x += dt * 16; if (q.x > MAP.W + 500) q.x = -500; if (!vis(q.x, q.y, 500)) continue; c.fillStyle = 'rgba(40,70,40,.07)'; ell(q.x, q.y, q.s, q.s * .36); c.fill(); ell(q.x + q.s * .5, q.y + 40, q.s * .7, q.s * .3); c.fill(); }
   if (G.sky !== 'day') {
     const n = G.sky === 'night'; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = n ? '#4a57a0' : '#ffc79a'; c.fillRect(L, T, R - L, B - T); c.restore();
@@ -150,6 +150,7 @@ function building(p, t) {
   const id = pid(p.k), n = bpic(id), i = im(n); if (!i.width) return; const j = jig[id] ? max(0, jig[id] - .035) : 0; jig[id] = j; const k = sin(j * 9) * j * .07;
   if (p.gate) { const w = p.w * 1.25; spr(n, p.x, p.y + 66, w, { ay: 1, sx: 1 - k, sy: 1 + k }); if (!placeOpen(p)) { c.save(); c.translate(p.x, p.y + 52); for (const y of [-34, -4]) { rr(-w * .42, y, w * .84, 20, 6); c.fillStyle = '#fff6e2'; c.fill(); c.save(); c.clip(); c.fillStyle = '#d3553c'; for (let x = -w; x < w; x += 44) { c.beginPath(); c.moveTo(x, y + 20); c.lineTo(x + 20, y); c.lineTo(x + 40, y); c.lineTo(x + 20, y + 20); c.fill(); } c.restore(); c.lineWidth = 3.4; c.strokeStyle = INK; c.stroke(); } c.restore(); } return; }
   spr(n, p.x, p.y + 22, p.w, { ay: 1, sx: 1 - k, sy: 1 + k, c: bcol(id) });
+  if (id === 'fair') fairLive(p, t);
   const q = BYPLACE[id]; if (q) { const h = 104, x = p.x - p.w * .5 + 6, y = p.y + 40; c.save(); if (q.bust) { ell(x, y - 44, 44, 44); c.fillStyle = '#fff3d6'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#6b412a'; c.stroke(); c.save(); ell(x, y - 44, 41, 41); c.clip(); spr(q.who, x, y + 2, 0, { h: 88, ay: 1 }); c.restore(); const f = wave(id, p, t); if (f >= 0) HAIL.push([x, y - 106, f]); } else { shadow(x, y, 34, 9); const f = wave(id, p, t), up = f >= 0 && !CALM; spr(q.who, x, y - abs(sin(t * (up ? 7 : 2.2) + p.x)) * (up ? 20 : 5), 0, { h, ay: 1, rot: up ? sin(f * 13) * .07 : 0 }); if (f >= 0) HAIL.push([x, y - h - 18, f]); } c.restore(); }
 }
 /* three stars over each place; the next place to go has a big arrow and a ring of light */
@@ -197,7 +198,7 @@ function tapMap(p) {
 let mparts = []; const mapBurst = (p, col, k) => { for (let i = 0; i < 9; i++) mparts.push({ x: p.x, y: p.y, vx: rnd(-160, 160), vy: rnd(-260, -60), t: 0, col, k }); };
 /* the drive itself: gather speed, slow for corners, brake before the stop, lean into the turn */
 function stepMe(dt) {
-  const top = (RIDES[G.ride]?.v || 560) * clamp(me.len / 2600, 1, 1.9), left = me.len - me.d, look = along(me.path, me.d + 60 + me.v * .28), bend = abs(Math.atan2(sin(look.a - me.a), cos(look.a - me.a))), want = min(top * (1 - clamp(bend / 1.5) * .62), sqrtv(left) + 26), old = me.v; me.v += clamp(want - me.v, -1500 * dt, 620 * dt); me.d += me.v * dt; me.roll += me.v * dt;
+  const top = (RIDES[G.ride]?.v || 560) * clamp(me.len / 2600, 1, 1.9), left = me.len - me.d, look = along(me.path, me.d + 60 + me.v * .28), bend = abs(Math.atan2(sin(look.a - me.a), cos(look.a - me.a))), want = min(top * (1 - clamp(bend / 1.5) * .62), sqrtv(left) + 26, roadLimit(dt)), old = me.v; me.v += clamp(want - me.v, -1500 * dt, 620 * dt); me.d += me.v * dt; me.roll += me.v * dt;
   const p = along(me.path, me.d), a0 = me.a; me.x = p.x; me.y = p.y; me.a = turn(me.a, p.a, 1 - Math.exp(-dt * 13)); const w = Math.atan2(sin(me.a - a0), cos(me.a - a0)) / max(dt, .001); me.lean = lerp(me.lean, clamp(w * me.v / 2400, -.42, .42), 1 - Math.exp(-dt * 9)); me.st = lerp(me.st, clamp(w * .32, -.6, .6), 1 - Math.exp(-dt * 10)); me.pit = lerp(me.pit, clamp((me.v - old) / max(dt, .001) / 9000, -.09, .07), 1 - Math.exp(-dt * 7));
   if (me.v > 120 && random() < dt * 14) dust.push({ x: me.x - cos(me.a) * 58, y: me.y - sin(me.a) * 40, t: 0 });
   if (me.d >= me.len - 2.5) { me.path = null; me.v = 0; const k = me.to, f = me.done; me.to = null; if (k) G.at = k; save(); me.done = null; f && f(); }
