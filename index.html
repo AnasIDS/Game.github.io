@@ -11,6 +11,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%9F%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>.hidden{display:none}</style><!-- the windows stay shut even if the style sheet above never arrives -->
     <!-- خطوط عربية واضحة ومحببة للأطفال -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1217,12 +1218,15 @@
                                         if (st.cutoutImage) st.cutoutImage = bust(st.cutoutImage);
                                     });
                                 });
+                                story.pages.forEach(pg => { if (pg.image) pg.image = bust(pg.image); });
+                                if (story.coverImage) story.coverImage = bust(story.coverImage);
                                 loaded.push(story);
                             }
                         }
                     }
                 }
                 if (!loaded.length) return retryCatalog();
+                if (loaded.length < urls.length) retryCatalog();
                 storiesCatalog = loaded;
                 if (storiesCatalog.length && !storiesCatalog.some(s => s.id === state.activeStoryId)) {
                     state.activeStoryId = storiesCatalog[0].id;
@@ -1241,6 +1245,9 @@
         /* a weak network: ask for the shelf again, a few times */
         let catalogTries = 0;
         function retryCatalog() { if (catalogTries++ < 5) setTimeout(loadStoriesCatalog, 3000); }
+        /* back on the network, or back to the app, with an empty shelf: try again */
+        const shelfAgain = () => { if (!document.hidden && !storiesCatalog.length) { catalogTries = 0; loadStoriesCatalog(); } };
+        addEventListener('online', shelfAgain); document.addEventListener('visibilitychange', shelfAgain);
 
         function saveState() {
             state.storyPageMap[state.activeStoryId] = state.currentPageIdx;
@@ -1350,13 +1357,12 @@
         }
 
         // تحميل فهرس مقاطع Edge-TTS Neural المُولّدة تلقائياً عبر GitHub Actions
+        let manifestReady = null;
         async function loadEdgeAudioManifest() {
             state.edgeStatus = 'loading';
             updateVoiceUI();
             try {
-                const res = await fetch('./audio/manifest.json?v=el3', { cache: 'no-store' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
+                const data = await (window.AUDIO_MANIFEST ||= fetch('./audio/manifest.json').then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))).catch(e => { window.AUDIO_MANIFEST = null; throw e; }));
                 if (data && data.clips && Object.keys(data.clips).length > 0) {
                     edgeManifest = data;
                     state.edgeStatus = 'ready';
@@ -1406,6 +1412,8 @@
 
                 audio.onended = () => finish(true);
                 audio.onerror = () => finish(false);
+                /* stopped from outside (the app left the screen): let go, so nothing waits for an end that will not come */
+                audio.onpause = () => { if (!audio.ended) finish(true); };
 
                 const words = Array.isArray(entry.words) ? entry.words : [];
                 if (onWordIndex && words.length) {
@@ -1791,6 +1799,8 @@
         }
 
         async function speakOneInternal(text, rate, myToken, rawFallbackText = null) {
+            /* the list of recordings is still on its way: wait for it, not for the device voice */
+            if (manifestReady && state.edgeStatus !== 'ready') { await manifestReady; if (myToken !== speechToken) return; }
             if (myToken !== speechToken) return;
 
             // صوت استوديو ElevenLabs حصرياً (مع التحقق من النص الأصلي إذا تغيّر بتبديل الجنس)
@@ -1932,6 +1942,7 @@
                 if (myToken !== speechToken) return;
                 if (!txt) continue;
                 onItem?.(i);
+                window.Guide?.talk?.(txt);
                 await speakOneInternal(adaptArabicGender(txt), rate, myToken, txt);
                 if (myToken !== speechToken) return;
                 await new Promise(r => setTimeout(r, pauseMs));
@@ -2144,6 +2155,9 @@
                 const savedIdx = state.storyPageMap[storyId];
                 state.currentPageIdx = (typeof savedIdx === 'number') ? Math.min(pages.length - 1, Math.max(0, savedIdx)) : 0;
                 state.selectedTapPieceId = null;
+                /* a finished book starts afresh, with its stickers to place again */
+                const all = pages.flatMap(getPageItems);
+                if (all.length && all.every(x => state.placedPieces[x.id])) { all.forEach(x => delete state.placedPieces[x.id]); state.currentPageIdx = 0; }
                 saveState();
             } else {
                 const pages = getActivePages();
@@ -2259,7 +2273,7 @@
             } else {
                 /* reached the end by jumping: go back to the first page that is still waiting */
                 const waiting = pages.findIndex(p => getPageItems(p).some(x => !state.placedPieces[x.id]));
-                if (waiting >= 0) { goToPage(waiting); return; }
+                if (waiting >= 0) { if (state.storyMode === 'coloring') setStoryMode('stickers'); goToPage(waiting); return; }
                 playFanfare();
                 launchConfetti();
                 setTimeout(() => { if (!document.getElementById('storyFinishModal').classList.contains('hidden')) { launchConfetti(); playPopSound(); } }, 1600);
@@ -2321,12 +2335,23 @@
 
         /* tapping a sticker then a little beside its place is as good as dragging it there */
         function tapNearPlace(e) {
-            if (!state.selectedTapPieceId || e.target.closest('[data-slot-id]')) return;
+            if (state.storyMode === 'coloring' || !state.selectedTapPieceId || e.target.closest('[data-slot-id]')) return;
             const piece = getPageItems(getActivePages()[state.currentPageIdx]).find(x => x.id === state.selectedTapPieceId);
             if (!piece || state.placedPieces[piece.id]) return;
             const r = document.getElementById('storyFrame').getBoundingClientRect();
-            if (isPointInStickerTarget((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, piece)) placePieceSuccess(piece);
+            if (isPointInStickerTarget((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, piece)) placePieceSuccess(piece); else flashPlace(piece.id);
         }
+
+        /* a tap on a shadow with a sticker in hand: if it is the right spot for that sticker, it goes there, whatever lies over it */
+        function tapSlot(e, slotId) {
+            const piece = getPageItems(getActivePages()[state.currentPageIdx]).find(x => x.id === state.selectedTapPieceId);
+            const r = document.getElementById('storyFrame').getBoundingClientRect();
+            if (piece && !state.placedPieces[piece.id] && e?.clientX && isPointInStickerTarget((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, piece)) { e.stopPropagation(); placePieceSuccess(piece); }
+            else attemptPlacePiece(state.selectedTapPieceId, slotId);
+        }
+
+        /* a cut-out lost on a weak network is asked for once more */
+        document.addEventListener('error', e => { const im = e.target; if (im.tagName !== 'IMG' || im.dataset.again || !im.closest('#storyFrame,#piecesTray')) return; im.dataset.again = 1; setTimeout(() => { const u = im.getAttribute('src'); im.setAttribute('src', u + (u.includes('?') ? '&' : '?') + 'again=1'); }, 2000); }, true);
 
         function renderCurrentPage(shouldSpeakPrompt = true) {
             document.getElementById('storyFrame').onclick = tapNearPlace;
@@ -2421,7 +2446,8 @@
                                 ${pc.emoji ? `${pc.emoji} ` : ''}${pc.name} ✏️
                             </span>
                         `;
-                        slot.onclick = () => {
+                        slot.onclick = (e) => {
+                            if (state.selectedTapPieceId) return tapSlot(e, pc.id);
                             playPopSound();
                             openStickerWriteModal(pc, pg, null);
                         };
@@ -2439,9 +2465,9 @@
                                 </div>
                             `;
                         }
-                        slot.onclick = () => {
+                        slot.onclick = (e) => {
                             if (state.selectedTapPieceId) {
-                                attemptPlacePiece(state.selectedTapPieceId, pc.id);
+                                tapSlot(e, pc.id);
                             } else {
                                 playPopSound();
                                 wiggle(trayCard(pc.id));
@@ -2468,9 +2494,9 @@
                                 ${isRequested ? `<span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-pink-600/95 text-white text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shadow">${pc.name}</span>` : ''}
                             </div>
                         `;
-                        slot.onclick = () => {
+                        slot.onclick = (e) => {
                             if (state.selectedTapPieceId) {
-                                attemptPlacePiece(state.selectedTapPieceId, pc.id);
+                                tapSlot(e, pc.id);
                             } else {
                                 playPopSound();
                                 wiggle(trayCard(pc.id));
@@ -2613,13 +2639,15 @@
             const rate = state.speechRate || 0.92;
 
             // 1. صوت استوديو ElevenLabs الفصيح مع تزامن الكلمات الدقيق
+            if (manifestReady && state.edgeStatus !== 'ready') { await manifestReady; if (myReadToken !== state.activeReadingToken) return; }
             if (state.edgeStatus === 'ready') {
                 const clip = lookupEdgeClip(pg.storyText);
                 if (clip) {
                     const container = document.getElementById('storyTextContainer');
                     const wordEls = container.querySelectorAll('.story-word');
-                    const rawWords = Array.isArray(clip.words) ? clip.words : [];
-                    const ok = await playEdgeClip(clip, rate, (wIdx) => {
+                    /* the recording's mood tags ([excited]) are not words on the page */
+                    const rawWords = (Array.isArray(clip.words) ? clip.words : []).filter(w => !/^\[.*\]$/.test(w.text));
+                    const ok = await playEdgeClip({ ...clip, words: rawWords }, rate, (wIdx) => {
                         if (myReadToken !== state.activeReadingToken) return;
                         wordEls.forEach(el => el.classList.remove('reading-now'));
                         if (wIdx >= 0 && rawWords.length > 0 && wordEls.length > 0) {
@@ -2991,7 +3019,7 @@
             }
         }
 
-        let writeHintCanvas = null, wPid = null;
+        let writeHintCanvas = null, wPid = null, wType = '';
 
         function hideWriteFeedback() {
             const box = document.getElementById('writeFeedbackBanner');
@@ -3068,6 +3096,9 @@
                     return;
                 }
                 if (state.isWriting && e.pointerType !== 'pen') return;
+                /* the pencil takes over from a resting palm: the palm's mark goes with it */
+                if (state.isWriting && e.pointerType === 'pen' && wType !== 'pen') state.writeStrokes = state.writeStrokes.filter(s => s !== state.currentWriteStroke);
+                wType = e.pointerType;
                 wPid = e.pointerId;
                 e.preventDefault();
                 try { wCanvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -3140,7 +3171,7 @@
         let writeDots = { key: '', list: [] };
         function getWriteDots(word, fs) {
             const base = word.replace(/[\u064B-\u0652\u0670]/g, '') || word;
-            const w = Math.round(wWidth), h = Math.round(wHeight), font = `800 ${fs}px 'Tajawal', sans-serif`;
+            const w = Math.round(wWidth), h = Math.round(wHeight), font = `800 ${fs}px 'Baloo Bhaijaan 2', sans-serif`;
             const key = [base, w, h, fs, document.fonts?.check(font, base)].join('|');
             if (writeDots.key !== key) {
                 const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -3159,7 +3190,7 @@
             const fs = getWriteGuideFontSize(data.word, wWidth, wHeight);
 
             wCtx.save();
-            wCtx.font = `800 ${fs}px 'Tajawal', sans-serif`;
+            wCtx.font = `800 ${fs}px 'Baloo Bhaijaan 2', sans-serif`;
             wCtx.textAlign = 'center';
             wCtx.textBaseline = 'middle';
             wCtx.direction = 'rtl';
@@ -3262,7 +3293,7 @@
             };
 
             const setupFont = (g) => {
-                g.font = `800 ${fs}px 'Tajawal', sans-serif`;
+                g.font = `800 ${fs}px 'Baloo Bhaijaan 2', sans-serif`;
                 g.textAlign = 'center';
                 g.textBaseline = 'middle';
                 g.direction = 'rtl';
@@ -3569,9 +3600,11 @@
                         const blob = new Blob(chunks, { type: rec.mimeType || 'audio/mp4' });
                         if (state.wordRecordings[data.recKey]) URL.revokeObjectURL(state.wordRecordings[data.recKey]);
                         state.wordRecordings[data.recKey] = URL.createObjectURL(blob);
+                        if (!document.getElementById('wordPracticeModal').classList.contains('hidden')) {
                         playSnapSound();
                         showToast('🎙️ تم تسجيل صوتكِ! اضغطي «اسمعي صوتكِ»');
                         setTimeout(() => { if (!document.getElementById('wordPracticeModal').classList.contains('hidden') && getCurrentPracticeData().recKey === data.recKey) playWordRecording(); }, 500);
+                        }
                     }
                     updateWordRecButtons();
                 };
@@ -3631,6 +3664,7 @@
         let confettiParticles = [];
         let confettiAnim = null;
         function launchConfetti() {
+            if (window.Me?.pref?.calm || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
             const c = document.getElementById('confettiCanvas');
             const g = c.getContext('2d');
             c.width = window.innerWidth;
@@ -3681,12 +3715,13 @@
             Me.boot(() => { applyGenderTheme(); renderStoriesLibrary(); LOOK.dress(document.body); });
             /* opened from a building in the town: straight to its story */
             const want = go.get('story'); let tries = 0;
+            window.fromBuilding = !!want;
             showScreen('stories');   /* the shelf is there even if the wanted story never comes */
-            if (want) (function wait() { if (storiesCatalog.some(x => x.id === want)) { startStoryAdventure(want); } else if (tries++ < 60) setTimeout(wait, 100); })();
+            if (want) (function wait() { if (storiesCatalog.some(x => x.id === want)) { startStoryAdventure(want); window.fromBuilding = false; } else if (tries++ < 250) setTimeout(wait, 100); else window.fromBuilding = false; })();
             applyGenderTheme();
             updateGlobalCounters();
             loadStoriesCatalog();
-            loadEdgeAudioManifest();
+            manifestReady = loadEdgeAudioManifest();
             loadVoices();
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.onvoiceschanged = loadVoices;
@@ -3756,7 +3791,7 @@
         };
 
         const COL_INTERNAL_W = 1024;
-        const COL_INTERNAL_H = 576;
+        let COL_INTERNAL_H = 576;
         const COL_MAX_UNDO = 18;
 
         function getColoringPageKey(pg) {
@@ -3805,6 +3840,7 @@
             picker.className = 'opacity-0 absolute w-0 h-0';
             picker.oninput = (e) => {
                 colState.color = e.target.value;
+                saveColTool();
                 box.querySelectorAll('.col-swatch').forEach(s => s.classList.remove('active'));
                 customWrap.classList.add('active');
             };
@@ -4113,7 +4149,11 @@
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(wrapped);
         }
 
+        /* the sheet has the shape of the story's picture, so nothing is stretched */
+        function colShape() { const [w, h] = String(getActiveStory().aspectRatio || '16/9').split('/').map(Number); COL_INTERNAL_H = w && h ? Math.round(COL_INTERNAL_W * h / w) : 576; }
+
         async function renderColoringLineArt(pg) {
+            colShape();
             const lineCanvas = document.getElementById('coloringLineCanvas');
             const loadingPill = document.getElementById('coloringLoadingPill');
             if (!lineCanvas) return;
@@ -4158,6 +4198,8 @@
                 colState.barrierH = COL_INTERNAL_H;
             } catch (e) {
                 console.warn('Coloring line-art build failed:', e);
+                /* a lost picture is asked for again */
+                if (token === colState.renderToken && (colState.lineTries = (colState.lineTries || 0) + 1) < 3) setTimeout(() => { if (token === colState.renderToken) renderColoringLineArt(pg); }, 2000);
             } finally {
                 if (token === colState.renderToken && loadingPill) loadingPill.classList.add('hidden');
             }
@@ -4193,7 +4235,7 @@
                 const stack = [startIdx];
                 visited[startIdx] = 1;
                 let filled = 0;
-                const MAX_PIXELS = Math.round(n * 0.45);
+                const MAX_PIXELS = n;
                 while (stack.length && filled < MAX_PIXELS) {
                     const i = stack.pop();
                     const k = i * 4;
@@ -4336,7 +4378,8 @@
             };
 
             paintCanvas.addEventListener('pointerdown', (e) => {
-                if (state.storyMode !== 'coloring' || (colState.drawing && e.pointerId !== colState.pid)) return;
+                if (state.storyMode !== 'coloring' || (colState.drawing && e.pointerId !== colState.pid && !(e.pointerType === 'pen' && colState.ptype !== 'pen'))) return;
+                colState.ptype = e.pointerType;
                 colState.pid = e.pointerId;
                 e.preventDefault();
                 try { paintCanvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -4409,6 +4452,7 @@
             attachColoringListeners();
 
             const paintCanvas = document.getElementById('coloringPaintCanvas');
+            colShape();
             if (paintCanvas && (paintCanvas.width !== COL_INTERNAL_W || paintCanvas.height !== COL_INTERNAL_H)) {
                 paintCanvas.width = COL_INTERNAL_W;
                 paintCanvas.height = COL_INTERNAL_H;

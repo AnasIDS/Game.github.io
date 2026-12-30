@@ -15,9 +15,9 @@
   const MAP = { '🔊': 'on', '🗣️': 'on', '📖': 'book', '📚': 'book', '✏️': 'pen', '🎨': 'art', '🧩': 'puz', '🏷️': 'puz', '🔄': 'again', '✓': 'ok', '✕': 'x', '⬅️': 'go', '➡️': 'back', '🗑️': 'bin', '💾': 'save', '↩️': 'undo', '↪️': 'redo', '🌟': 'star', '🏆': 'star', '👁️': 'eye', '💡': 'bulb', '⏺️': 'mic', '⏹️': 'x', '🐢': 'slow', '▶️': 'play', '🖍️': 'crayon', '🖌️': 'brush', '💧': 'drop', '✨': 'spark', '🌈': 'bow', '🪣': 'fill', '🧽': 'rub', '⏭️': 'go' };
   const EMO = /(?:\p{Extended_Pictographic}|[\u2713\u2715\u2795])(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*/gu;
   /* words on the page that speak to a girl, for a boy */
-  const HIM = [['اختاري', 'اختر'], ['استمعي', 'استمع'], ['اسمعيها', 'اسمعها'], ['اسمعي', 'اسمع'], ['اقرئي', 'اقرأ'], ['لوّني', 'لوّن'], ['استخدمي', 'استخدم'], ['سجّلي', 'سجّل'], ['تحقّقي', 'تحقّق'], ['تعلّمي', 'تعلّم'], ['وتهجّي', 'وتهجَّ'], ['أعيدي', 'أعد'], ['ساعديني', 'ساعدني'], ['ممتازة!', 'ممتاز!'], ['رائعة!', 'رائع!'], ['مذهلة!', 'مذهل!'], ['أتممتِ', 'أتممتَ'], ['أعدتِ', 'أعدتَ'], ['وضعتِ', 'وضعتَ'], ['يمكنكِ', 'يمكنكَ'], ['صوتكِ', 'صوتكَ'], ['لكِ', 'لكَ'], ['تحبينها', 'تحبها'], ['تحبين', 'تحب'], ['بطلة القصة', 'بطل القصة'], ['من بطلة ذكية ومبدعة', 'من بطل ذكي ومبدع']];
+  const HIM = [['ضَعِيهِمَا', 'ضَعْهُمَا'], ['ضَعِيهِمْ', 'ضَعْهُمْ'], ['ضَعِيهِ', 'ضَعْهُ'], ['اختاري', 'اختر'], ['استمعي', 'استمع'], ['اسمعيها', 'اسمعها'], ['اسمعي', 'اسمع'], ['اقرئي', 'اقرأ'], ['لوّني', 'لوّن'], ['استخدمي', 'استخدم'], ['سجّلي', 'سجّل'], ['تحقّقي', 'تحقّق'], ['تعلّمي', 'تعلّم'], ['وتهجّي', 'وتهجَّ'], ['أعيدي', 'أعد'], ['ساعديني', 'ساعدني'], ['اقتربتِ', 'اقتربتَ'], ['ابحثي', 'ابحث'], ['تهجّي', 'تهجَّ'], ['بقلمكِ', 'بقلمكَ'], ['ارسمي', 'ارسم'], ['خطّكِ', 'خطّكَ'], ['مبدعة', 'مبدع'], ['ممتازة!', 'ممتاز!'], ['رائعة!', 'رائع!'], ['مذهلة!', 'مذهل!'], ['أتممتِ', 'أتممتَ'], ['أعدتِ', 'أعدتَ'], ['وضعتِ', 'وضعتَ'], ['يمكنكِ', 'يمكنكَ'], ['صوتكِ', 'صوتكَ'], ['لكِ', 'لكَ'], ['تحبينها', 'تحبها'], ['تحبين', 'تحب'], ['بطلة القصة', 'بطل القصة'], ['من بطلة ذكية ومبدعة', 'من بطل ذكي ومبدع']];
   const boy = () => Me.g === 'boy', him = t => { for (const [a, b] of HIM) t = t.split(a).join(b); return adaptArabicGender(t); };
-  const KEEP = '#storyTextContainer,#modalWordBig,#modalWordLetters,script,style,svg,.me-pop,#me,#ribbonless';
+  const KEEP = '#storyTextContainer,#modalWordBig,#modalWordLetters,script,style,svg,.me-pop,#me,#ribbonless,#rpFlag,#rpBox,#writeFeedbackScore,#sayStars,.me-hail';
   function dress(n) {
     if (n.nodeType === 1) { if (n.matches(KEEP)) return; for (const c of [...n.childNodes]) dress(c); return; } if (n.nodeType !== 3 || n.parentElement?.closest(KEEP)) return;
     let t = n.data; if (!t.trim()) return; if (boy()) t = him(t); EMO.lastIndex = 0;
@@ -32,9 +32,9 @@
   $('wayOut').onclick = () => { playPopSound(); stopAllSpeech(); if (at === 'story' && shelf) showScreen('stories'); else out(); };
   const show0 = showScreen;
   window.showScreen = name => {
-    if (name === 'welcome') name = 'stories'; if (name === 'stories') shelf = true; at = name; show0(name); document.body.dataset.screen = name; const home = !(name === 'story' && shelf);
+    if (name === 'welcome') name = 'stories'; if (name === 'stories' && !(window.fromBuilding && at !== 'story')) shelf = true; at = name; show0(name); document.body.dataset.screen = name; const home = !(name === 'story' && shelf);
     $('wayOut').innerHTML = home ? `${IC.map}<b>الْمَدِينَةُ</b>` : `${IC.book}<b>الْقِصَصُ</b>`; $('ticketName').textContent = name === 'story' ? getActiveStory().title : name === 'bigJigsaw' ? 'لُعْبَةُ الصُّورِ' : 'رَفُّ الْقِصَصِ'; scrollTo(0, 0); if (name === 'stories') requestAnimationFrame(() => document.querySelector('.sbook.now')?.scrollIntoView({ block: 'center' }));
-    if (name === 'stories') { const t = 'نَخْتَارُ قِصَّةً مِنَ الرَّفِّ لِنَقْرَأَهَا مَعًا!'; $('promptText').textContent = t; $('voicePromptBanner').hidden = false; setTimeout(() => at === 'stories' && !Me.busy && speakArabic(t), 500); }
+    if (name === 'stories' && !window.fromBuilding) { const t = 'نَخْتَارُ قِصَّةً مِنَ الرَّفِّ لِنَقْرَأَهَا مَعًا!'; $('promptText').textContent = t; $('voicePromptBanner').hidden = false; setTimeout(() => at === 'stories' && !Me.busy && speakArabic(t), 500); }
   };
   /* a finished page: the words sit beside the picture and the way on is always in sight */
   const draw0 = renderCurrentPage; window.renderCurrentPage = say => { draw0(say); const on = !$('readerAudioControls').classList.contains('hidden'), color = state.storyMode === 'coloring'; document.body.classList.toggle('can-next', on); document.body.classList.toggle('page-done', on && !color); document.body.classList.toggle('coloring', color); };
@@ -42,7 +42,7 @@
   function framePicture() {
     const p = $('coloringPaintCanvas'), l = $('coloringLineCanvas'), key = colState.pageKey; if (!p || !l || !/^\w+$/.test(key || '')) return ''; const e = document.createElement('canvas'), g = e.getContext('2d', { willReadFrequently: true });
     e.width = 64; e.height = 36; g.drawImage(p, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 24) n++; if (n < 45) return ''; /* hardly coloured yet */
-    e.width = 416; e.height = 234; g.fillStyle = '#fffdf7'; g.fillRect(0, 0, 416, 234); g.drawImage(p, 0, 0, 416, 234); g.globalCompositeOperation = 'multiply'; g.drawImage(l, 0, 0, 416, 234); const url = e.toDataURL('image/jpeg', .8);
+    const tall = Math.round(416 * p.height / p.width); e.width = 416; e.height = tall; g.fillStyle = '#fffdf7'; g.fillRect(0, 0, 416, tall); g.drawImage(p, 0, 0, 416, tall); g.globalCompositeOperation = 'multiply'; g.drawImage(l, 0, 0, 416, tall); const url = e.toDataURL('image/jpeg', .8);
     let L = []; try { L = JSON.parse(localStorage.getItem('coloring_art_wall') || '[]'); } catch (x) {} L = L.filter(k => k !== key); if (!Me.keep('coloring_art_wall_' + key, url)) return ''; L.push(key); while (L.length > 24) localStorage.removeItem('coloring_art_wall_' + L.shift()); Me.keep('coloring_art_wall', JSON.stringify(L)); tell('art:' + key); return url;
   }
   const done0 = completeColoringPage; window.completeColoringPage = () => {
@@ -60,7 +60,7 @@
     if (at === 'stories') return { at: document.querySelector('.sbook.now') || document.querySelector('.sbook'), text: $('promptText').textContent }; if (at !== 'story' || state.storyMode === 'coloring') return { text: $('promptText').textContent };
     const pg = getActivePages()[state.currentPageIdx], p = getNextUnplacedPiece(pg); return p ? { at: document.querySelector(`#piecesTray [data-piece-id="${p.id}"]`), text: p.prompt } : { at: $('nextPageBtn'), text: '' };
   };
-  Guide.tap = () => { if (at === 'story' && state.storyMode !== 'coloring') { Guide.nudge(false); repeatCurrentPrompt(); } else Guide.nudge(true); };
+  Guide.tap = () => { if (at === 'story' && state.storyMode !== 'coloring') { Guide.nudge(false); repeatCurrentPrompt(); } else if (at === 'story') Guide.point($('colCompleteBtn')); else Guide.nudge(true); };
 
   /* ---------- begin ---------- */
   addEventListener('load', () => {

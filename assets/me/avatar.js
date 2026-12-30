@@ -37,11 +37,12 @@
     const s = (o.crop ? '' : '<ellipse cx="160" cy="495" rx="72" ry="11" fill="#3a1c0a" opacity=".2"/>')
       + img('base', neck)
       + (o.head ? '' : (LONG.includes(w.top) ? '' : img(w.bottom)) + img(w.shoes) + img(w.top))
-      + (o.body ? '' : img('mark_' + k.mark) + (o.face   /* a drawn expression takes the place of the eyes and the mouth */
-        ? `<image href="${o.face}" x="119.25" y="93" width="79.5" height="75.4" preserveAspectRatio="none"/>` : img('eyes_' + k.eyes) + img('mouth_' + k.mouth)))
-      + (o.head ? '' : img(w.extra)) + (o.body ? '' : hair + img('glass_' + k.glass) + img(w.head));
+      + (o.body ? '' : (o.face   /* a drawn expression takes the place of the eyes and the mouth */
+        ? `<image href="${o.face}" x="119.25" y="93" width="79.5" height="75.4" preserveAspectRatio="none"/>` : img('eyes_' + k.eyes) + img('mouth_' + k.mouth)) + img('mark_' + k.mark))
+      + (o.head || o.noExtra ? '' : img(w.extra)) + (o.body ? '' : hair + img('glass_' + k.glass) + img(w.head));
+    const only = o.only && img(o.only);
     const vb = o.crop === 'face' ? '82 32 156 156' : o.crop === 'bust' ? '56 28 208 260' : o.crop || '26 -16 268 526';
-    const box = vb.split(' '); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${box[2] * 2}" height="${box[3] * 2}" style="stroke:none;fill:none"><defs>${defs}</defs>${s}</svg>`;
+    const box = vb.split(' '); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${box[2] * 2}" height="${box[3] * 2}" style="stroke:none;fill:none"><defs>${defs}</defs>${o.only ? only : s}</svg>`;
   }
   Object.assign(window, { avatarSVG, AVATAR_LONG: LONG, AVATAR_LOOK: LOOK, AVATAR_START: START });
 })();

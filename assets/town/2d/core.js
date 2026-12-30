@@ -10,7 +10,7 @@ const back = t => { t = clamp(t) - 1; return 1 + 2.7 * t * t * t + 1.7 * t * t; 
 const rnd = (a, b) => a + random() * (b - a);
 const pick = a => a[floor(random() * a.length)];
 const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)); const p = h(a), q = h(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], clamp(t))))})`; };
-const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches || !!Me.pref.calm;
+let CALM = matchMedia('(prefers-reduced-motion:reduce)').matches || !!Me.pref.calm;
 const DIR = 'assets/town/2d/';
 
 /* ---------- view ---------- */
@@ -193,7 +193,7 @@ function label(t, x, y, size, col = '#4a2b1a', halo = '#fff6e1') {
 /* ---------- particles ---------- */
 let parts = [];
 const add = p => { if (parts.length < 420) parts.push(Object.assign({ vx: 0, vy: 0, g: 0, t: 0, life: 1, s: 10, r: 0, vr: 0, k: 'dot', col: '#fff' }, p)); };
-function burst(x, y, n, o = {}) { if (CALM) n = n / 3 | 0; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.4, 1) * (o.v || 380); add({ x, y, vx: cos(a) * v, vy: sin(a) * v - (o.up || 120), g: o.g ?? 900, life: rnd(.5, 1.1), s: rnd(.6, 1.2) * (o.s || 16), r: rnd(0, 6), vr: rnd(-8, 8), k: o.k || 'star', col: Array.isArray(o.col) ? pick(o.col) : o.col || '#ffc93c' }); } }
+function burst(x, y, n, o = {}) { if (CALM) n = n / 3 | 0; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.4, 1) * (o.v || 380); add({ x, y, vx: cos(a) * v, vy: sin(a) * v - (o.up ?? 120), g: o.g ?? 900, life: rnd(.5, 1.1), s: rnd(.6, 1.2) * (o.s || 16), r: rnd(0, 6), vr: rnd(-8, 8), k: o.k || 'star', col: Array.isArray(o.col) ? pick(o.col) : o.col || '#ffc93c' }); } }
 const steam = (x, y, s = 40) => add({ k: 'steam', x: x + rnd(-1, 1) * s, y, vx: rnd(-8, 8), vy: rnd(-90, -55), life: rnd(1.2, 2), s: s * rnd(.6, 1.1), r: rnd(0, 6) });
 function confetti() { for (let i = 0; i < (CALM ? 25 : 150); i++) add({ k: 'conf', x: rnd(V.L, V.R), y: V.T - rnd(10, 500), vx: rnd(-50, 50), vy: rnd(200, 380), life: rnd(3, 5), s: rnd(12, 22), r: rnd(0, 6), vr: rnd(-7, 7), col: pick(['#d3553c', '#2c8780', '#f2ab2e', '#fff3d6', '#e58aa5']) }); }
 const say2 = (t, x, y, col = '#d3553c') => { parts = parts.filter(p => p.k !== 'txt'); add({ k: 'txt', txt: t, x, y, vy: -70, life: 1.3, s: 46, col }); };
@@ -295,14 +295,17 @@ let G = { gender: localStorage.getItem('child_gender') === 'boy' ? 'boy' : 'girl
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) Object.assign(G, s); else { const o = JSON.parse(localStorage.getItem('goodness_town_state_v1')); if (o && Array.isArray(o.completed)) { G.done = o.completed.slice(); G.coins += o.completed.length * 10; } } } catch (e) {}
 /* places helped before there were three challenges keep their first star */
 if (!G.ch) { G.ch = {}; for (const q of QUESTS) if (G.done.includes(q.id)) G.ch[q.place] = 1; }
-const GENDER = () => G.gender, saveNow = () => { clearTimeout(saveT); saveT = 0; try { if (Me.st && G) Me.keep(KEY, JSON.stringify(G)); } catch (e) {} };
+/* what a figure is doing this minute is not saved: its times are counted from when the game opened */
+const BRIEF = ['walk', 'clip', 'doing', 'doingAt'], lean = (k, v) => BRIEF.includes(k) ? undefined : v;
+for (const r of Object.values(G.rooms || {})) for (const q of r.items || []) { if (q.walk) { q.x = q.walk.x; q.y = q.walk.y; } for (const k of BRIEF) delete q[k]; }
+const GENDER = () => G.gender, saveNow = () => { clearTimeout(saveT); saveT = 0; try { if (Me.st && G) Me.keep(KEY, JSON.stringify(G, lean)); } catch (e) {} };
 /* many small changes come together: they are written once, and always before the page goes away */
 let saveT = 0; const save = () => { saveT ||= setTimeout(saveNow, 400); };
 addEventListener('pagehide', () => { if (saveT) saveNow(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) saveNow(); });
 /* the child's character is a picture like any other: 'me' (whole) and 'mebust' (in the car) */
 const HERO = () => 'me';
 { const old = G.coins; delete G.coins; delete G.gender; Object.defineProperty(G, 'coins', { get: () => Me.coins, set: v => { Me.coins = v; } }); Object.defineProperty(G, 'gender', { get: () => Me.g }); }
-function redrawMe() { ME_SET = null; for (const n in IMG) if (n.startsWith('mepose_')) delete IMG[n]; for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
+let meKey; function redrawMe() { const key = JSON.stringify(Me.st && [Me.st.g, Me.st.look, Me.st.wear]); if (key === meKey) return; meKey = key; ME_SET = null; for (const n in IMG) if (n.startsWith('mepose_')) delete IMG[n]; for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
 addEventListener('me:change', redrawMe);
 /* like speak, but the game still moves on when another line cuts this one off */
 function speakThen(text, done) { let ran = false, w; const go = () => { if (ran) return; ran = true; clearInterval(w); done(); }; speak(text, go); const tok = voTok; w = setInterval(() => { if (tok !== voTok && !document.hidden && (!vo || vo.paused || vo.ended)) go(); }, 700); }

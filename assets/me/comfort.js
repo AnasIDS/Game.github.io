@@ -16,7 +16,7 @@
 
   /* nothing keeps talking once the game is put away */
   const playing = new Set(), P = HTMLMediaElement.prototype, play = P.play;
-  P.play = function () { playing.add(this); this.addEventListener('ended', () => playing.delete(this), { once: true }); return play.apply(this, arguments); };
+  P.play = function () { playing.add(this); for (const e of ['ended', 'pause', 'error']) this.addEventListener(e, () => playing.delete(this), { once: true }); return play.apply(this, arguments); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; playing.forEach(a => a.pause()); playing.clear(); window.speechSynthesis?.cancel(); });
 })();
 addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
