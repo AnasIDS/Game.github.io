@@ -21,8 +21,7 @@ const HS = 620, hs = () => (V.h - (H.open ? H.tray : 0)) / 760, half = () => V.w
 const clampH = () => { const m = max(0, HS - half()); H.x = clamp(H.x, -m, m); };
 const byU = u => room().items.find(q => q.u === u);
 /* What a person does with a thing. Seats and beds: [how, height of the seat as a share of the thing]. */
-const USE = { sofa: ['sit', .36], chair: ['sit', .42], bean: ['sit', .4], stool: ['sit', .82], deskchair: ['sit', .42], shellchair: ['sit', .36], cushion: ['sit', .6], swing: ['sit', .25], hammock: ['sit', .35], horse: ['sit', .55],
-  bed: ['sleep', .45], bunk: ['sleep', .28], carbed: ['sleep', .45], canopy: ['sleep', .32], tramp: ['jump', .72] };
+const USE = { tramp: ['jump', .72] };   /* sitting and sleeping wait for drawings of those poses */
 const moodOf = k => k.cat === 'pet' ? '❤️' : k.act === 'ball' ? '⚽' : k.cat === 'plant' || k.id === 'wash' ? '💧' : ['teaset', 'cake', 'tray', 'basket', 'table', 'cloth', 'picnic'].includes(k.id) ? '🍵' : ['book', 'books', 'desk', 'easel', 'globe', 'scope', 'prayer'].includes(k.id) ? '✨' : k.cat === 'toy' ? '😄' : null;
 const MOOD = {};
 /* a person let go by a thing, or tapped beside it, uses it: sits, sleeps, jumps, or plays with it */
@@ -32,8 +31,8 @@ function interact(q) {
   const near = room().items.filter(t => t !== q && CAT[t.k].cat !== 'friend').map(t => { const b = geo(t), bx = b.x, by = b.y - b.h * (b.base - .5); return { t, b, dx: abs(cx - bx) - (b.w + g.w) / 2, dy: abs(cy - by) - (b.h + g.h) / 2 }; }).filter(o => o.dx < 10 && o.dy < 10);
   const rank = o => abs(cx - o.b.x) + abs(g.y - o.b.y) * 1.5, seat = near.filter(o => USE[o.t.k]).sort((a, b) => rank(a) - rank(b))[0];
   if (seat) {
-    const [how] = USE[seat.t.k], taken = how !== 'sit' && room().items.some(o => o !== q && o.on === seat.t.u && o.use);
-    if (!taken) { q.on = seat.t.u; q.use = 1; q.dx = how === 'sit' ? clamp((q.x - seat.b.x) / seat.b.w, -.28, .28) : 0; q.y = seat.t.y; H.act[seat.t.u] = H.t; MOOD[q.u] = { e: how === 'sleep' ? '💤' : how === 'jump' ? '🎉' : '😊', t: H.t }; if (how === 'sleep') sfx.ding(); else sfx.tick(3); return; }
+    const taken = room().items.some(o => o !== q && o.on === seat.t.u && o.use);
+    if (!taken) { q.on = seat.t.u; q.use = 1; q.dx = 0; q.y = seat.t.y; H.act[seat.t.u] = H.t; MOOD[q.u] = { e: '🎉', t: H.t }; sfx.tick(3); return; }
   }
   const thing = near.filter(o => moodOf(CAT[o.t.k])).sort((a, b) => rank(a) - rank(b))[0]; if (!thing) return;
   H.act[thing.t.u] = H.act[q.u] = H.t; MOOD[q.u] = { e: moodOf(CAT[thing.t.k]), t: H.t }; sfx.tick(4);
@@ -43,7 +42,8 @@ function interact(q) {
 function geo(q) {
   const k = CAT[q.k], fy = SPACES[H.id].fy, r = 1 / ratio(k.img);
   if (q.on && q !== H.held) { const p = byU(q.on); if (p) { const g = geo(p), pk = CAT[p.k], z = g.z / p.s, h = k.h * q.s * z, u = q.use && USE[p.k];
-    if (u) { const at = g.y - g.h * u[1], x = g.x + q.dx * g.w; return u[0] === 'sit' ? { x, y: at + h * .3, h, w: h * r, z: z * q.s, base: 1, sit: at } : u[0] === 'sleep' ? { x, y: at, h: h * .85, w: h * r * .85, z: z * q.s, base: .5, lie: 1 } : { x, y: at - abs(sin(H.t * 5)) * 90, h, w: h * r, z: z * q.s, base: 1 }; }
+    if (u) return { x: g.x + q.dx * g.w, y: g.y - g.h * u[1] - abs(sin(H.t * 5)) * 90, h, w: h * r, z: z * q.s, base: 1 };
+    if (q.use) { q.use = 0; q.on = null; q.y = p.y + 20; return geo(q); }
     return { x: g.x + q.dx * g.w, y: g.y - g.h * (1 - pk.top), h, w: h * r, z: z * q.s, base: 1 }; } q.on = null; }
   const z = (k.at === 'wall' ? 1 : lerp(.84, 1.14, clamp((q.y - fy) / (750 - fy)))) * q.s, h = k.h * z; return { x: q.x, y: q.y, h, w: h * r, z, base: k.at === 'floor' || k.at === 'small' ? 1 : .5 };
 }
@@ -56,11 +56,8 @@ function drawThing(q, night) {
   if (k.sky) { const [a, b, w, h] = k.sky, x0 = g.x - g.w / 2 + g.w * a, y0 = y - g.h / 2 + g.h * b; c.save(); if (k.id === 'arch') { c.beginPath(); c.moveTo(x0, y0 + g.h * h); c.lineTo(x0, y0 + g.h * .3); c.quadraticCurveTo(x0 + 4, y0, x0 + g.w * w / 2, y0 - g.h * .02); c.quadraticCurveTo(x0 + g.w * w - 4, y0, x0 + g.w * w, y0 + g.h * .3); c.lineTo(x0 + g.w * w, y0 + g.h * h); c.closePath(); } else { c.beginPath(); c.rect(x0, y0, g.w * w, g.h * h); } c.clip(); const G2 = c.createLinearGradient(0, y0, 0, y0 + g.h * h); (night ? ['#1b2552', '#5a5696'] : ['#8fd0ea', '#e4f4ee']).forEach((q, i) => G2.addColorStop(i, q)); c.fillStyle = G2; c.fillRect(x0, y0 - 9, g.w * w, g.h * h + 12); if (night) { c.fillStyle = '#fff1bf'; for (const [a, b, r] of [[.25, .3, 4], [.7, .2, 3], [.8, .5, 3.4], [.4, .6, 2.6]]) { star(x0 + g.w * w * a, y0 + g.h * h * b, r * 1.6); c.fill(); } ell(x0 + g.w * w * .56, y0 + g.h * h * .3, 12, 12); c.fill(); } else { c.fillStyle = 'rgba(255,255,255,.9)'; const d = (H.t * 6) % (g.w * w + 90) - 45; for (const [a, r] of [[-16, 11], [0, 16], [17, 11]]) { ell(x0 + d + a, y0 + g.h * h * .32, r, r * .8); c.fill(); } c.fillStyle = '#8cc47e'; ell(x0 + g.w * w * .4, y0 + g.h * h * 1.12, g.w * w * .8, g.h * h * .34); c.fill(); } c.restore(); }
   if (q === H.sel) { c.save(); c.globalAlpha = .5; glow(g.x, y + g.h * (.5 - g.base), max(g.w, g.h) * .72, '255,224,110', .95); c.restore(); }
   if (k.art) drawFrame({ ...g, y }, q.c || '#b9793f');
-  if (g.sit != null || g.lie) { c.save(); c.beginPath(); if (g.lie) c.rect(g.x - g.h, y - g.h, g.h * 1.12, g.h * 2); else c.rect(g.x - g.h, g.sit - g.h * 2, g.h * 2, g.h * 2); c.clip(); dy = 0; rot = g.lie ? -PI / 2 : 0; }
   spr(k.img, g.x + dx, y, 0, { h: g.h, ay: g.base, c: k.col && !k.art ? q.c || COLORS[0] : null, flip: q.f, rot, sx: 1 + wob * .03, sy: 1 - wob * .03 });
-  if (g.sit != null || g.lie) c.restore();
-  const m = MOOD[q.u], asleep = g.lie; if (m && (asleep || H.t - m.t < 3)) { c.save(); c.font = '46px sans-serif'; c.textAlign = 'center'; c.fillText(asleep ? '💤' : m.e, g.x + (asleep ? -g.h * .3 : 0), y - (asleep ? g.h * .4 : g.h * g.base + 14) - sin(H.t * 3) * 5); c.restore(); }
-  else if (asleep) { c.save(); c.font = '46px sans-serif'; c.textAlign = 'center'; c.fillText('💤', g.x - g.h * .3, y - g.h * .4 - sin(H.t * 3) * 5); c.restore(); }
+  const m = MOOD[q.u]; if (m && H.t - m.t < 3) { c.save(); c.font = '46px sans-serif'; c.textAlign = 'center'; c.fillText(m.e, g.x, y - g.h * g.base - 14 - sin(H.t * 3) * 5); c.restore(); }
 }
 function drawRoom(night, clean) {
   const L = -max(HS, half()) - 2, R = -L, B = clean ? 760 : V.h / hs() + 2, k = clean ? 1.6 : hs() * V.d, r = room(); cached('home' + (clean ? 'p' : ''), [H.id, r.wall, r.floor, night, R | 0, B | 0, k.toFixed(3)].join(), L, R, 0, B, k, () => paintSpace(H.id, r, night, L, R, 0, B));
