@@ -14,7 +14,7 @@ const bookNews = () => { const l = LF(); return l.mail.some(m => m.new) || l.fre
 const bIcon = i => i[0] === '#' ? `<b class="gl">${i[1]}</b>` : i.startsWith('i-') ? svg(i) : `<img src="${src(i)}" alt="">`, sayBtn = t => `<button class="ic say in" data-bsay="${t}" aria-label="اِسْتِمَاعٌ">${svg('i-on')}</button>`;
 function book(tab = BOOK.tab) {
   BOOK.tab = tab; BOOK.game = null; const l = LF(); post(); const body = { day: pgDay, words: pgWords, abc: pgAbc, games: pgGames, mail: pgMail, tree: pgTree }[tab]();
-  sheet(`<nav class="btabs">${BTABS.map(([k, n, i]) => `<button data-bk="${k}" aria-pressed="${k === tab}"><i>${bIcon(i)}</i><b>${n}</b>${k === 'mail' && l.mail.some(m => m.new) || k === 'tree' && l.fresh || k === 'day' && l.word !== dayKey() ? '<u></u>' : ''}</button>`).join('')}</nav><div class="bpage ${tab}">${body}</div>`, 'wide book'); paintThumbs($('#sheet')); if (tab === 'tree') { l.fresh = 0; save(); } sideUI();
+  sheet(`<nav class="btabs">${BTABS.map(([k, n, i]) => `<button data-bk="${k}" aria-pressed="${k === tab}"><i>${bIcon(i)}</i><b>${n}</b>${k === 'mail' && l.mail.some(m => m.new) || k === 'tree' && l.fresh || k === 'day' && l.word !== dayKey() ? '<u></u>' : ''}</button>`).join('')}</nav><div class="bpage ${tab}">${body}</div>`, 'wide book'); paintThumbs($('#sheet')); arrive$($('#sheet .bpage')); if (tab === 'tree') { l.fresh = 0; save(); } sideUI();
 }
 function pgDay() { const d = dayWord(), l = LF(), done = l.realDay === dayKey(); return `${dateHTML()}<section><h3>كَلِمَةُ الْيَوْمِ</h3><button class="wday" data-bw="${d.id}">${thumb(d.pic, d.col)}<b>${d.w}</b>${svg('i-on')}</button></section><section><h3>مَعْرُوفٌ فِي بَيْتِي</h3><p class="talk">${dayDeed()} ${sayBtn(dayDeed())}</p>${done ? `<p class="done">${svg('i-check')} بَارَكَ اللَّهُ فِيكُمْ!</p>` : `<button class="btn" id="bReal">${svg('i-heart')} فَعَلْتُهُ!</button><small>نَضْغَطُ بَعْدَ أَنْ نَفْعَلَهُ حَقًّا.</small>`}</section>`; }
 function pgWords() {
@@ -28,8 +28,8 @@ function pgTree() {
 }
 /* leaves fill the crown from the middle outwards; every tenth deed flowers and every twenty-fifth bears fruit */
 function treeSVG(n) {
-  let s = ''; const m = min(n, 150), art = (p, x, y, w, rot = 0) => `<image href="assets/drawings/art/${p}.webp" x="${(x - w / 2).toFixed(1)}" y="${(y - w / 2).toFixed(1)}" width="${w}" height="${w}"${rot ? ` transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"` : ''}/>`; for (let i = 0; i < m; i++) { const a = i * 2.39996, r = Math.sqrt(i / 150), x = 150 + cos(a) * r * 118, y = 112 + sin(a) * r * 88; s += i % 25 === 24 ? art('fruit', x, y, 27) : i % 10 === 9 ? art('blossom', x, y, 26) : art('leaf', x, y, 27, a * 57 % 360); }
-  return `<svg viewBox="0 0 300 290" role="img" aria-label="شَجَرَةُ الْخَيْرِ"><ellipse cx="150" cy="272" rx="96" ry="13" fill="#8a5a2c" opacity=".3"/><image href="assets/drawings/art/trunk.webp" x="30" y="40" width="240" height="234" preserveAspectRatio="none"/>${s}</svg>`;
+  let s = ''; const m = min(n, 150), art = (p, x, y, w, rot = 0) => `<image href="assets/drawings/art/${p}.webp" x="${(x - w / 2).toFixed(1)}" y="${(y - w / 2).toFixed(1)}" width="${w}" height="${w}"${rot ? ` transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"` : ''}/>`; for (let i = 0; i < m; i++) { const a = i * 2.39996, r = Math.sqrt(i / 150), x = 150 + cos(a) * r * 118, y = 112 + sin(a) * r * 88; s += `<g class="lf" style="--i:${(i / max(1, m) * 40).toFixed(1)}">${i % 25 === 24 ? art('fruit', x, y, 27) : i % 10 === 9 ? art('blossom', x, y, 26) : art('leaf', x, y, 27, a * 57 % 360)}</g>`; }
+  return `<svg viewBox="0 0 300 290" role="img" aria-label="شَجَرَةُ الْخَيْرِ"><ellipse cx="150" cy="272" rx="96" ry="13" fill="#8a5a2c" opacity=".3"/><image href="assets/drawings/art/trunk.webp" x="30" y="40" width="240" height="234" preserveAspectRatio="none"/><g class="crown">${s}</g></svg>`;
 }
 
 /* ---------- one letter: its shapes, a word that has it, and writing it with a finger ---------- */
@@ -46,18 +46,37 @@ function startTrace(l) {
   /* stored as sharp as it is shown, and drawn in the same 640 by 560 */
   const size = (q, k) => { q.width = Math.round(W * k); q.height = Math.round(H0 * k); q.getContext('2d', { willReadFrequently: k === 1 }).setTransform(k, 0, 0, k, 0, 0); return q; }, layer = k => size(document.createElement('canvas'), k); size(e, R); const go = () => {
     if (!e.isConnected) return; const glyph = k => { const m = layer(k), a = m.getContext('2d'); let z = 400; a.textAlign = 'center'; a.textBaseline = 'alphabetic'; a.font = `700 ${z}px Marhey,'Baloo Bhaijaan 2',sans-serif`; let b = a.measureText(l); z *= min(1.25, 500 / (b.actualBoundingBoxLeft + b.actualBoundingBoxRight), 440 / (b.actualBoundingBoxAscent + b.actualBoundingBoxDescent)); a.font = `700 ${z | 0}px Marhey,'Baloo Bhaijaan 2',sans-serif`; b = a.measureText(l); a.fillStyle = '#e9cf9c'; a.fillText(l, W / 2 + (b.actualBoundingBoxLeft - b.actualBoundingBoxRight) / 2, H0 / 2 + (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2); return m; }, m = glyph(1), big = R > 1 ? glyph(R) : m, a = m.getContext('2d');
-    const px = a.getImageData(0, 0, W, H0).data, P = []; for (let y = 8; y < H0; y += 12) for (let x = 8; x < W; x += 12) if (px[(y * W + x) * 4 + 3] > 128) P.push({ x, y, on: 0 }); TR = { l, e, g, m: big, R, ink: layer(R), P, D: dotLine(m, 26), p: null, ok: false }; paintTrace();
+    const px = a.getImageData(0, 0, W, H0).data, P = []; for (let y = 8; y < H0; y += 12) for (let x = 8; x < W; x += 12) if (px[(y * W + x) * 4 + 3] > 128) P.push({ x, y, on: 0 }); TR = { l, e, g, m: big, R, ink: layer(R), P, D: dotLine(m, 26), p: null, ok: false }; paintTrace(); startMark();
   }; go(); clearTimeout(traceNag); traceNag = setTimeout(() => { if (TR?.e === e && e.isConnected && !TR.ok && !TR.P.some(p => p.on)) speak(U.traceIt); }, 9000); document.fonts?.load(`700 300px Marhey`, l).then(() => { if (TR?.e === e && !TR.P.some(p => p.on)) go(); }).catch(() => {});
   const at = v => { const r = e.getBoundingClientRect(); return { x: (v.clientX - r.left) * W / r.width, y: (v.clientY - r.top) * H0 / r.height }; };
   /* one finger writes; a resting palm draws nothing */
-  e.onpointerdown = v => { audio(); if (TR?.ok) return void speak(LNAME[TR.l]); if (!TR || TR.p && !(v.pointerType === 'pen' && TR.pt !== 'pen')) return; TR.pt = v.pointerType; TR.id = v.pointerId; try { e.setPointerCapture(v.pointerId); } catch (x) {} TR.p = at(v); dab(TR.p, TR.p); }; e.onpointermove = v => { if (!TR?.p || TR.ok || v.pointerId !== TR.id) return; const q = at(v); dab(TR.p, q); if (TR) TR.p = q; }; e.onpointerup = e.onpointercancel = v => { if (TR && v.pointerId === TR.id) TR.p = null; };
+  e.onpointerdown = v => { audio(); if (TR?.ok) return void speak(LNAME[TR.l]); if (!TR || TR.p && !(v.pointerType === 'pen' && TR.pt !== 'pen')) return; TR.pt = v.pointerType; TR.id = v.pointerId; try { e.setPointerCapture(v.pointerId); } catch (x) {} TR.p = at(v); dab(TR.p, TR.p); startMark(); }; e.onpointermove = v => { if (!TR?.p || TR.ok || v.pointerId !== TR.id) return; const q = at(v); dab(TR.p, q); if (TR) TR.p = q; glitter(v); }; e.onpointerup = e.onpointercancel = v => { if (TR && v.pointerId === TR.id) { TR.p = null; startMark(); } };
+}
+/* rings spread from where the writing starts, until the finger is there */
+function startMark() {
+  let m = $('#trMark'); const e = TR?.e; if (!e?.isConnected) return m?.remove();
+  const s = !TR.ok && !TR.p && (TR.D.some(p => !p.on) ? TR.D : TR.P).filter(p => !p.on).sort((a, b) => b.x - a.x || a.y - b.y)[0];
+  if (!s) return m?.remove(); if (!m || m.parentElement !== e.parentElement) { m?.remove(); m = document.createElement('i'); m.id = 'trMark'; e.parentElement.append(m); }
+  m.style.left = e.offsetLeft + e.clientLeft + s.x / 640 * e.clientWidth + 'px'; m.style.top = e.offsetTop + e.clientTop + s.y / 560 * e.clientHeight + 'px';
+}
+/* a few sparks come off the finger as it writes */
+let glitAt = 0;
+function glitter(v) {
+  const now = performance.now(); if (CALM || !TR?.p || TR.ok || now - glitAt < 70) return; glitAt = now; const e = document.createElement('i'); e.className = 'spk'; e.textContent = '✦'; e.style.cssText = `left:${v.clientX + rnd(-16, 16)}px;top:${v.clientY + rnd(-16, 16)}px;color:${pick(['#ffc93c', '#f2863a', '#fff3b0'])};font-size:${rnd(13, 22) | 0}px`; document.body.append(e);
+  e.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,10px) scale(.2) rotate(90deg)', opacity: 0 }], { duration: 480, easing: 'ease-in' }).onfinish = () => e.remove(); setTimeout(() => e.remove(), 520);
+}
+/* the finished letter fills with its new colour from the finger outwards */
+function floodInk(from) {
+  const q = TR, k = q.ink.getContext('2d'), t0 = performance.now(); k.fillStyle = '#2c8780';
+  if (CALM) { k.fillRect(0, 0, 640, 560); paintTrace(); return; }
+  const step = () => { if (TR !== q || !q.e.isConnected) return; const u = min(1, (performance.now() - t0) / 420); k.beginPath(); k.arc(from.x, from.y, 40 + 860 * u * u, 0, TAU); k.fill(); paintTrace(); if (u < 1) requestAnimationFrame(step); }; step();
 }
 const BR = 34;
 function dab(a, b) {
   const n = max(1, Math.ceil(hypot(b.x - a.x, b.y - a.y) / 14)), k = TR.ink.getContext('2d'); k.strokeStyle = '#d3553c'; k.lineWidth = BR * 2; k.lineCap = 'round'; k.beginPath(); k.moveTo(a.x, a.y); k.lineTo(b.x + .01, b.y); k.stroke();
   for (let i = 0; i <= n; i++) { const x = lerp(a.x, b.x, i / n), y = lerp(a.y, b.y, i / n); for (const p of TR.P) if (!p.on && hypot(p.x - x, p.y - y) < BR) p.on = 1; for (const p of TR.D) if (!p.on && hypot(p.x - x, p.y - y) < BR) p.on = 1; } TR.raf ||= requestAnimationFrame(() => { if (!TR) return; TR.raf = 0; paintTrace(); }); const st = TR.D.filter(p => p.on).length / (TR.D.length || 1) * 8 | 0; if (st > (TR.st || 0)) { TR.st = st; sfx.tick(st); } const done = TR.P.filter(p => p.on).length / (TR.P.length || 1);
   /* following every dot writes the letter; the rest is filled in for the child */
-  if ((done > .93 || (TR.D.length && TR.D.every(p => p.on))) && TR.P.length) { TR.ok = true; const l = LF(), first = !l.traced.includes(TR.l); k.fillStyle = '#2c8780'; k.fillRect(0, 0, 640, 560); paintTrace(); sfx.win(); const r = TR.e.getBoundingClientRect(); if (first) { l.traced.push(TR.l); Me.earn(3, 'كَتَبْنَا حَرْفًا'); badgeCheck(); save(); } TR.e.classList.add('yes'); const t = TR.l; speak(LNAME[t], () => { const d = wordWith(t); if (!d || BOOK.l !== t || !$('#trace')) return; $('.lp .wday')?.classList.add('pop'); heard(d.w); });$('#bNextL')?.classList.add('hint'); flyStar(TR.e, $('#bNextL')); }
+  if ((done > .93 || (TR.D.length && TR.D.every(p => p.on))) && TR.P.length) { TR.ok = true; const l = LF(), first = !l.traced.includes(TR.l); TR.p = null; floodInk(b); startMark(); sparks(TR.e, 14); sfx.win(); const r = TR.e.getBoundingClientRect(); if (first) { l.traced.push(TR.l); Me.earn(3, 'كَتَبْنَا حَرْفًا'); badgeCheck(); save(); } TR.e.classList.add('yes'); const t = TR.l; speak(LNAME[t], () => { const d = wordWith(t); if (!d || BOOK.l !== t || !$('#trace')) return; $('.lp .wday')?.classList.add('pop'); heard(d.w); });$('#bNextL')?.classList.add('hint'); flyStar(TR.e, $('#bNextL')); }
 }
 function paintTrace() { const { g, m, ink, P, D, ok } = TR; g.clearRect(0, 0, 640, 560); if (!TR.q) { TR.q = Object.assign(document.createElement('canvas'), { width: ink.width, height: ink.height }); TR.q.getContext('2d').setTransform(TR.R, 0, 0, TR.R, 0, 0); } const q = TR.q, h = q.getContext('2d'); h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, 640, 560); h.drawImage(ink, 0, 0, 640, 560); h.globalCompositeOperation = 'destination-in'; h.drawImage(m, 0, 0, 640, 560); g.drawImage(m, 0, 0, 640, 560); g.drawImage(q, 0, 0, 640, 560); if (ok) return; g.fillStyle = '#8a5a34'; for (const p of D) if (!p.on) { g.beginPath(); g.arc(p.x, p.y, 7, 0, TAU); g.fill(); } /* the start mark sits on the dotted line while any of it is left */ const s = (D.some(p => !p.on) ? D : P).filter(p => !p.on).sort((a, b) => b.x - a.x || a.y - b.y)[0]; if (s) { g.beginPath(); g.arc(s.x, s.y, 17, 0, TAU); g.fillStyle = '#2c8780'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke(); } }
 
@@ -65,33 +84,75 @@ function paintTrace() { const { g, m, ink, P, D, ok } = TR; g.clearRect(0, 0, 64
 const someWords = n => { const l = LF().words.filter(k => DICT[k]), L = shuffle([...new Set(l)]).slice(0, n); for (const k of shuffle(Object.keys(DICT))) { if (L.length >= n) break; if (!L.includes(k)) L.push(k); } const seen = new Set(); return L.map(wordOf).filter(d => !seen.has(d.w) && seen.add(d.w)); };
 function memory2() {
   hush(); const lv = LF().glv?.mem ?? band('read'), n = [3, 4, 6][min(2, lv)], M = Object.keys(SK().again).filter(k => DICT[k]).slice(0, 2).map(wordOf).filter((d, i, A) => A.findIndex(x => x.w === d.w) === i), L = [...M, ...someWords(n + 2).filter(d => !M.some(x => x.w === d.w))].slice(0, n), K =shuffle(L.flatMap(d => [{ d, p: 1 }, { d, p: 0 }])); const m = BOOK.game = { t: 'mem', K, lv: min(2, lv), open: [], left: n, miss: 0, lock: lv ? 0 : 1 };
-  sheet(`<button class="ic bk" data-bk="words" aria-label="رُجُوعٌ">${svg('i-back')}</button><h2>لُعْبَةُ الذَّاكِرَةِ</h2><div class="mem n${n * 2}">${K.map((q, i) => `<button data-mc="${i}" aria-label="بِطَاقَةٌ"><span class="bk">${svg('i-star')}</span><span class="fr">${q.p ? thumb(q.d.pic, q.d.col) : `<b>${q.d.w}</b>`}</span></button>`).join('')}</div>`, 'wide book'); paintThumbs($('#sheet')); speak(U.memGo);
+  sheet(`<button class="ic bk" data-bk="words" aria-label="رُجُوعٌ">${svg('i-back')}</button><h2>لُعْبَةُ الذَّاكِرَةِ</h2><div class="mem n${n * 2}">${K.map((q, i) => `<button data-mc="${i}" aria-label="بِطَاقَةٌ"><span class="bk">${svg('i-star')}</span><span class="fr">${q.p ? thumb(q.d.pic, q.d.col) : `<b>${q.d.w}</b>`}</span></button>`).join('')}</div>`, 'wide book'); paintThumbs($('#sheet')); deal('.mem'); speak(U.memGo);
   if (!lv) { const C = [...document.querySelectorAll('[data-mc]')]; C.forEach(b => cardUp(b, K[+b.dataset.mc].d.w)); setTimeout(() => { if (BOOK.game !== m) return; C.forEach(b => cardUp(b)); m.lock = 0; }, 3000); }
 }
 /* a card that shows its face is named by its word, for a screen reader */
 const cardUp = (b, w) => { b.classList.toggle('up', !!w); b.setAttribute('aria-label', w || 'بِطَاقَةٌ'); };
 function memTap(b) {
   const m = BOOK.game; if (!m || m.t !== 'mem') return; if (b.classList.contains('up')) { if (b.classList.contains('ok') || m.lock && !m.open.length) heard(m.K[+b.dataset.mc].d.w); return; } if (m.back) m.back(); if (m.lock) return; const q = m.K[+b.dataset.mc]; cardUp(b, q.d.w); sfx.pop(); m.open.push([q, b]); if (m.open.length < 2) { if (recorded(q.d.w)) speak(q.d.w); if (m.run >= 3) document.querySelector(`[data-mc="${m.K.findIndex(k => k.d === q.d && k !== q)}"]`)?.classList.add('hint'); return; } document.querySelectorAll('.mem .hint').forEach(e => e.classList.remove('hint')); const [[a, x], [z, y]] = m.open; m.open = [];
-  if (a.d === z.d) { m.run = 0; x.classList.add('ok'); y.classList.add('ok'); m.left--; sfx.tick(6 - m.left); speak(a.d.w); if (!m.left) { const n = m.K.length / 2; (LF().glv ||= {}).mem = m.miss <= n ? min(2, m.lv + 1) : m.miss > 2 * n ? max(0, m.lv - 1) : m.lv; setTimeout(() => { if (BOOK.game === m && $('#sheet [data-mc]')) gameWon('memory', 6, memory2); }, 1100); } return; }
+  if (a.d === z.d) { m.run = 0; x.classList.add('ok'); y.classList.add('ok'); setTimeout(() => { sparks(x, 7); sparks(y, 7); }, 260); m.left--; sfx.tick(6 - m.left); speak(a.d.w); if (!m.left) { const n = m.K.length / 2; (LF().glv ||= {}).mem = m.miss <= n ? min(2, m.lv + 1) : m.miss > 2 * n ? max(0, m.lv - 1) : m.lv; setTimeout(() => { if (BOOK.game === m && $('#sheet [data-mc]')) gameWon('memory', 6, memory2); }, 1100); } return; }
   m.miss++; m.run = (m.run || 0) + 1; heard(z.d.w); const back = m.back = () => { if (m.back !== back) return; m.back = null; for (const e of [x, y]) { cardUp(e); e.classList.remove('no'); } }; setTimeout(() => { if (m.back === back) { x.classList.add('no'); y.classList.add('no'); } }, 500); setTimeout(back, 1300);
 }
 /* ---------- letter bubbles: hear a letter, pop every bubble that has it ---------- */
 function bubbles(r = 0) {
   hush(); const got = LF().letters, pool = got.length > 5 ? got : ABC, weak = Object.keys(LF().weak || {}).filter(q => LF().weak[q] > 0 && q !== BOOK.game?.l), l = (BOOK.bubN = !BOOK.bubN) && weak.length ? pick(weak) : pick(pool.filter(q => q !== BOOK.game?.l)), bd = band('first'), tw = shuffle(ABC.filter(q => q !== l)).sort((a, b) => bd ? twin(l, b) - twin(l, a) : twin(l, a) - twin(l, b)).slice(0, [3, 4, 6][bd]), N = [8, 10, 12][bd], K = shuffle([...Array(4).fill(l), ...Array.from({ length: N - 4 }, (_, i) => tw[i % tw.length])]); BOOK.game = { t: 'bub', l, r, left: 4, bad: 0 };
-  sheet(`<button class="ic bk" data-bk="abc" aria-label="رُجُوعٌ">${svg('i-back')}</button><p class="bq"><button class="ic say in" data-bsay="${LNAME[l]}" aria-label="اِسْتِمَاعٌ">${svg('i-on')}</button> <span>${U.bubGo}</span> <b>${l}</b></p><div class="bubs">${K.map((q, i) => `<button data-bub="${q}" style="--i:${i};--h:${[195, 330, 45, 265, 140][i % 5]}">${q}</button>`).join('')}</div><p class="dots3">${[0, 1, 2].map(i => `<i class="${i < r ? 'ok' : ''}"></i>`).join('')}</p>`, 'wide book'); speak(U.bubGo, () => { if (BOOK.game?.l === l) speak(LNAME[l]); });
+  sheet(`<button class="ic bk" data-bk="abc" aria-label="رُجُوعٌ">${svg('i-back')}</button><p class="bq"><button class="ic say in" data-bsay="${LNAME[l]}" aria-label="اِسْتِمَاعٌ">${svg('i-on')}</button> <span>${U.bubGo}</span> <b>${l}</b></p><div class="bubs">${K.map((q, i) => `<button data-bub="${q}" style="--i:${i};--h:${[195, 330, 45, 265, 140][i % 5]}">${q}</button>`).join('')}</div><p class="dots3">${[0, 1, 2].map(i => `<i class="${i < r ? 'ok' : ''}"></i>`).join('')}</p>`, 'wide book'); deal('.bubs'); speak(U.bubGo, () => { if (BOOK.game?.l === l) speak(LNAME[l]); });
 }
 function bubTap(b) {
   const m = BOOK.game; if (!m || m.t !== 'bub' || b.classList.contains('gone') || !m.left) return; if (b.dataset.bub !== m.l) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); b.onanimationend = e => { if (e.animationName === 'no') b.classList.remove('no'); }; sfx.no(); speak(LNAME[m.l]); weakLetter(m.l, 1); save(); if (++m.bad > 1) document.querySelectorAll('[data-bub]').forEach(x => x.classList.toggle('hint', x.dataset.bub === m.l && !x.classList.contains('gone'))); return; }
-  b.classList.add('gone'); play('pop', { v: 1, rate: 1.1 }); sfx.tick(5 - m.left); if (--m.left) return; if (!m.bad) weakLetter(m.l, -1); learnt('first', m.bad); sfx.win(); speak(LNAME[m.l]); setTimeout(() => { if (BOOK.game !== m || !$('#sheet [data-bub]')) return; if (m.r < 2) bubbles(m.r + 1); else gameWon('abc', 6, () => bubbles()); }, 1300);
+  sparks(b, 8, [`hsl(${b.style.getPropertyValue('--h')} 70% 60%)`, '#fff'], '●'); b.classList.add('gone'); play('pop', { v: 1, rate: 1.1 }); sfx.tick(5 - m.left); if (--m.left) return; if (!m.bad) weakLetter(m.l, -1); learnt('first', m.bad); sfx.win(); speak(LNAME[m.l]); setTimeout(() => { if (BOOK.game !== m || !$('#sheet [data-bub]')) return; if (m.r < 2) bubbles(m.r + 1); else gameWon('abc', 6, () => bubbles()); }, 1300);
 }
 /* small prizes: full pay for the first three games of a day, then one coin */
-function gameWon(back, n, again, more = '') { const l = LF(), k = dayKey(); if (l.gday !== k) { l.gday = k; l.gn = 0; } l.gn++; const pay = l.gn > 3 ? 1 : n; Me.earn(pay, 'لُعْبَةُ التَّعَلُّمِ'); save(); confetti(); sfx.win(); BOOK.again = again; BOOK.game = null; sheet(`<div class="gw">${Me.svg({ wave: 1, crop: 'bust' })}<h2>${G2('praise')}</h2>${more}<div class="row"><button class="btn" id="bAgain">مَرَّةً أُخْرَى</button><button class="btn soft" data-bk="${['abc', 'games'].includes(back) ? back : 'words'}">إِلَى كِتَابِي</button></div></div>`, 'book'); paintThumbs($('#sheet')); speak(G2('praise')); $('#sheet .gw').at = performance.now(); }
+function gameWon(back, n, again, more = '') { const l = LF(), k = dayKey(); if (l.gday !== k) { l.gday = k; l.gn = 0; } l.gn++; const pay = l.gn > 3 ? 1 : n; Me.earn(pay, 'لُعْبَةُ التَّعَلُّمِ'); save(); confetti(); sfx.win(); BOOK.again = again; BOOK.game = null; sheet(`<div class="gw">${Me.svg({ wave: 1, crop: 'bust' })}<h2>${G2('praise')}</h2>${more}<div class="row"><button class="btn" id="bAgain">مَرَّةً أُخْرَى</button><button class="btn soft" data-bk="${['abc', 'games'].includes(back) ? back : 'words'}">إِلَى كِتَابِي</button></div></div>`, 'book'); paintThumbs($('#sheet')); speak(G2('praise')); $('#sheet .gw').at = performance.now(); setTimeout(() => sparks($('#sheet .gw>svg'), 16), 350); }
 /* ---------- going over the words that were hard ---------- */
 function runReview() {
   const s = SK(), was = mode, due = Object.keys(s.again).filter(k => DICT[k]).sort((a, b) => s.again[a].due - s.again[b].due).slice(0, 5), L = due.map(wordOf); for (const d of someWords(9)) if (L.length < 5 && !L.some(x => x.w === d.w)) L.push(d); lesson('home', 1); $('#tl').innerHTML = way('bRevBack', 'i-book', 'كِتَابِي'); s.n++; const kinds = ['read', 'hear', 'first', 'missing', 'spell'];
   Q.L = [...L, ...someWords(8).filter(d => !L.some(x => x.w === d.w))]; Q.rounds = L.map((d, i) => { const a = s.again[d.id]; let k = a?.kind || kinds[i % 5]; if ((k === 'spell' || k === 'missing') && lettersOf(d.w).length < 3) k = 'read'; return [k, d, a ? 1 : 0]; }); const back = () => { endTask(); if (was === 'home') openHome(); else toMapMode(); }; Q.back = () => { back(); book('words'); }; Q.done = () => { back(); gameWon('words', 6, runReview, `<div class="row rv">${L.map(d => `<button class="wday" data-bsay="${d.w}">${thumb(d.pic, d.col)}<b>${d.w}</b>${due.includes(d.id) && !s.again[d.id] ? svg('i-check') : ''}</button>`).join('')}</div>`); }; round();
 }
 CLICK_LATE.bRevBack = () => { const f = Q?.back; hush(); f?.(); };
+
+/* ---------- how its pages come to life ---------- */
+/* what is on a page arrives piece by piece */
+function arrive$(page) { if (!page || CALM) return; page.querySelectorAll(':is(.dir button,.abcg button,.bdg>div,.stamps>div,.mails button,section,.sum,.games)').forEach((e, i) => e.style.setProperty('--i', min(i, 18))); page.classList.add('in'); setTimeout(() => page.classList.remove('in'), 1100); }
+function deal(sel) { const e = $('#sheet ' + sel); if (!e || CALM) return; [...e.children].forEach((b, i) => b.style.setProperty('--i', i)); e.classList.add('deal'); setTimeout(() => e.classList.remove('deal'), 1100); }
+document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.bpage.in :is(.dir button,.abcg button,.bdg>div,.mails button,section,.sum,.games){animation:pagein .36s cubic-bezier(.3,1.5,.5,1) calc(var(--i,0)*28ms) backwards}
+@keyframes pagein{from{opacity:0;transform:translateY(20px) scale(.86)}}
+.bpage.in .stamps>div{animation:stamp .42s cubic-bezier(.4,0,.6,1.4) calc(var(--i,0)*45ms) backwards}
+@keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-14deg)}}
+.book progress{-webkit-appearance:none;appearance:none;border:2.5px solid rgba(122,70,36,.55);border-radius:99px;background:#f3e2bb;overflow:hidden}
+.book progress::-webkit-progress-bar{background:#f3e2bb}
+.book progress::-webkit-progress-value{background:linear-gradient(#ffe48f,#f2ab2e);border-radius:99px}
+.book progress::-moz-progress-bar{background:linear-gradient(#ffe48f,#f2ab2e);border-radius:99px}
+.bpage.in progress::-webkit-progress-value{animation:fill .8s cubic-bezier(.3,.8,.4,1) .25s backwards}
+@keyframes fill{from{width:0}}
+.btabs button{transition:transform .14s,background-color .2s,box-shadow .14s}.btabs button:active{transform:translateY(4px);box-shadow:0 0 0 var(--line)}
+.btabs button[aria-pressed=true] i{display:block;animation:cpop .4s}
+.bpage .btn:active,.lp .btn:active,.gw .btn:active{transform:translateY(4px) scale(.97)}
+.tg .lf{transform-box:fill-box;transform-origin:center;animation:leafin .45s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*22ms) backwards}
+@keyframes leafin{from{opacity:0;transform:scale(0)}}
+.tg .crown{transform-origin:150px 200px;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.bdg .v3 i{position:relative;overflow:hidden}
+.bdg .v3 i::after{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);animation:shine 3.2s ease-in-out infinite;translate:-100% 0}
+@keyframes shine{40%,100%{translate:100% 0}}
+.bpage.day .wday>:is(img,canvas){animation:hover 2.8s ease-in-out infinite}
+.done svg{animation:cpop .5s .2s backwards}
+.mem.deal button{animation:dealin .38s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*45ms) backwards}
+.mem span{transition:transform .42s cubic-bezier(.3,1.35,.5,1)}
+.bubs.deal button:not(.no):not(.gone){animation:bubin .45s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*55ms) backwards,bub 3s calc(var(--i)*-.37s) infinite ease-in-out}
+@keyframes bubin{from{scale:0;opacity:0}}
+.lp{position:relative}
+#trMark{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;border:4px solid #2c8780;animation:mark 1.3s ease-out infinite}
+@keyframes mark{from{transform:scale(.55);opacity:1}to{transform:scale(1.7);opacity:0}}
+.page.letter .paper{animation:unfold .55s cubic-bezier(.3,1.35,.5,1) backwards;transform-origin:top}
+@keyframes unfold{from{transform:perspective(900px) rotateX(-70deg);opacity:0}}
+.mails .new svg{animation:wiggle 2.2s ease-in-out infinite}
+@keyframes wiggle{0%,60%,100%{rotate:0deg}68%{rotate:-14deg}76%{rotate:12deg}84%{rotate:-8deg}92%{rotate:4deg}}
+.gw>svg{animation:wonin .6s cubic-bezier(.3,1.7,.5,1) backwards}
+@keyframes wonin{from{transform:translateY(40px) scale(.5);opacity:0}}
+` }));
 
 /* ---------- its buttons ---------- */
 const openBook = () => { sfx.pop(); hush(); book(LF().mail.some(m => m.new) ? 'mail' : LF().word !== dayKey() ? 'day' : BOOK.tab); };

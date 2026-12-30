@@ -23,7 +23,7 @@
 .mbody{flex:1;display:flex;min-height:0}.stage{width:36%;background:linear-gradient(#cfe8ea,#f3e3b4 72%,#d9b478 72%,#c99c5c);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;border-inline-end:3px solid var(--ln);padding:8px 8px 14px;gap:8px}
 .stage>svg{flex:1;min-height:0;width:auto;height:auto;max-width:100%!important}.stage .dice{position:absolute;top:12px;inset-inline-start:12px}.stage .foot:empty{display:none}.foot{background:var(--p);border:3px solid var(--ln);border-radius:20px;padding:8px 10px 10px;width:100%}
 .pane{flex:1;overflow-y:auto;padding:12px 16px 22px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#me .hop{animation:me-hop .45s}@keyframes me-hop{40%{transform:translateY(-14px) scale(1.02,.98)}}
+#me .hop{animation:me-hop .55s,me-breathe 3.4s .55s ease-in-out infinite}@keyframes me-hop{15%{transform:scale(1.04,.95)}45%{transform:translateY(-18px) scale(.97,1.04)}75%{transform:scale(1.05,.94)}}
 .parts{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}#me .parts button{background:var(--p2);border:2.500px solid var(--ln);border-radius:15px;padding:2px 14px 5px;min-height:44px}#me .parts button[aria-pressed=true]{background:var(--gold)}
 #me .dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 12px}#me .foot .dots{margin:0;gap:5px}#me .dots button{width:44px;height:44px;border-radius:50%;border:3px solid var(--ln)}#me .foot .dots button{width:36px;height:36px}#me .dots button[aria-pressed=true]{box-shadow:0 0 0 4px var(--p),0 0 0 8px var(--gold)}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-bottom:12px}#me .opt{border:3px solid var(--ln);border-radius:20px;background:#fffaf0;overflow:hidden;padding:4px}#me .opt[aria-pressed=true],#me .card[aria-pressed=true]{background:#ffdf94;border-color:var(--m);box-shadow:0 0 0 3px var(--m)}.opt svg{width:100%;height:auto;max-height:150px}
@@ -78,3 +78,32 @@ progress{appearance:none;-webkit-appearance:none;width:100%;height:14px;border:2
 .me-toast.me-hail{top:auto;bottom:38%;left:50%;right:auto;transform:translateX(-50%);animation:none;justify-content:center;white-space:nowrap;font-size:28px!important;pointer-events:none}
 @media(max-width:480px){.me-chip em{max-width:6ch;font-size:15px}}
 #me .mi:active,#me nav button:active,#me .parts button:active,#me .card:active,#me .opt:active,.me-chip:active,.me-more:active{scale:.93}
+
+/* the overlay arrives and leaves; what changes inside it moves, the rest stays */
+#me.in{animation:me-fade .25s backwards}#me.in>*{animation:me-arrive .38s cubic-bezier(.3,1.35,.5,1) backwards}
+#me.out{pointer-events:none;opacity:0;transition:opacity .2s}#me.out>*{scale:.93;translate:0 14px;transition:scale .2s,translate .2s}
+@keyframes me-fade{from{opacity:0}}@keyframes me-arrive{from{opacity:0;scale:.9;translate:0 26px}}@keyframes me-rise{from{opacity:0;translate:0 16px}}@keyframes me-grow{from{opacity:0;scale:.5}}
+.stage>svg{transform-origin:50% 100%;animation:me-breathe 3.4s ease-in-out infinite}@keyframes me-breathe{50%{scale:1.01 1.018}}
+.pane.turn>*{animation:me-rise .3s backwards}.pane.turn :is(.opts,.cards)>*{animation:me-rise .32s backwards}.pane.turn :is(.opts,.cards)>:nth-child(2){animation-delay:.03s}.pane.turn :is(.opts,.cards)>:nth-child(3){animation-delay:.06s}.pane.turn :is(.opts,.cards)>:nth-child(4){animation-delay:.09s}.pane.turn :is(.opts,.cards)>:nth-child(5){animation-delay:.12s}.pane.turn :is(.opts,.cards)>:nth-child(n+6){animation-delay:.15s}
+#me .picked{animation:me-pick .35s}@keyframes me-pick{45%{scale:1.1}}
+#me button{transition:transform .12s ease-out,scale .2s cubic-bezier(.3,1.6,.5,1),box-shadow .12s,background-color .2s,border-color .2s,opacity .25s}
+#me .dots button:active,#me .cb:active,#me .kids button:active{scale:.92}
+#me .stage .dice.spin svg{animation:me-spin .55s cubic-bezier(.3,1.3,.5,1)}@keyframes me-spin{from{rotate:-360deg;scale:.5}}
+/* who is playing */
+#me.in .kids button{animation:me-arrive .5s .15s cubic-bezier(.3,1.5,.5,1) backwards}#me.in .kids button:nth-child(2){animation-delay:.28s}
+.kids svg{transform-origin:50% 100%;animation:me-breathe 3.2s ease-in-out infinite}.kids button:nth-child(2) svg{animation-delay:-1.6s}
+/* lessons: coins and answers arrive, a right one jumps and a wrong one shakes */
+.pane.turn .field>*,.pane.turn .lesson .row>*{animation:me-grow .3s .1s cubic-bezier(.3,1.6,.5,1) backwards}.pane.turn .field>:nth-child(2n){animation-delay:.16s}.pane.turn .field>:nth-child(3n){animation-delay:.22s}.pane.turn .lesson .row>:nth-child(2){animation-delay:.17s}.pane.turn .lesson .row>:nth-child(3){animation-delay:.24s}
+#me .table .drop{animation:me-coin .35s cubic-bezier(.3,1.5,.5,1) backwards}@keyframes me-coin{from{opacity:0;translate:0 -34px;scale:1.3}}
+#me .lesson .good{animation:me-pick .45s}#me .lesson button:disabled{animation:me-n .45s}
+.dotsp .now{animation:me-pick 1.4s ease-in-out infinite}
+.lesson.end>.got{animation:me-grow .5s .3s cubic-bezier(.3,1.6,.5,1) backwards}.lesson.end>svg{animation:me-arrive .5s .1s cubic-bezier(.3,1.5,.5,1) backwards}
+.queue span img{animation:me-step .7s ease-in-out infinite alternate}@keyframes me-step{to{translate:0 -4px}}
+/* savings and giving bars fill up; the price is laid out coin by coin */
+.pane.turn progress{animation:me-fill .7s cubic-bezier(.3,1,.5,1) backwards;transform-origin:100% 50%}@keyframes me-fill{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+#me .deal .pile>*{animation:me-coin .3s .2s backwards}#me .deal .pile>:nth-child(2n){animation-delay:.28s}#me .deal .pile>:nth-child(3n){animation-delay:.36s}
+.me-pop>button{animation:me-rise .25s .03s backwards}.me-pop>button:nth-child(2){animation-delay:.08s}.me-pop>button:nth-child(3){animation-delay:.13s}.me-pop>button:nth-child(n+4){animation-delay:.18s}
+.me-chip,.me-more,.me-out{transition:scale .2s cubic-bezier(.3,1.6,.5,1),box-shadow .12s}.me-out:active{scale:.93}
+/* calm motion, on every page that shows the overlay */
+html.calm #me *,html.calm #me,html.calm .me-toast,html.calm .me-pop *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+@media(prefers-reduced-motion:reduce){#me *,#me,.me-pop *{animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}

@@ -6,6 +6,31 @@ const inCity = id => { const p = LANDS.city.place[keyOf(id)]; return !!p && !p.g
 const KIND = { help: ['نُسَاعِدُ', 'i-heart'], cook: ['نَطْبُخُ', 'i-pot'], bake: ['نَخْبِزُ', 'i-pot'], give: ['نُوصِلُ', 'i-box'], read: ['نَقْرَأُ', 'i-book'], home: ['نَفْتَحُ الصُّنْدُوقَ', 'i-chest'] };
 const GIFTBOX = { k: 's/sz_9_4', n: 'عُلْبَةُ الْهَدِيَّةِ' };
 let JOY = 0; /* a step was just finished: the path on top celebrates it */
+/* little sparks over the page (chest, treats, the book's games); a panel leaving fades instead of vanishing */
+function sparks(el, n = 10, cols = ['#ffc93c', '#e58aa5', '#5b9fd0', '#7cb857'], shape = '★') {
+  if (CALM || !el?.isConnected) return; const r = el.getBoundingClientRect(); if (!r.width) return; const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let i = 0; i < n; i++) { const e = document.createElement('i'), a = i / n * TAU + rnd(-.3, .3), d = max(r.width, r.height) * .42 + rnd(20, 70); e.className = 'spk'; e.textContent = shape; e.style.cssText = `left:${x}px;top:${y}px;color:${cols[i % cols.length]};font-size:${rnd(16, 30) | 0}px`; document.body.append(e);
+    e.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(${cos(a) * d - 12}px,${sin(a) * d - 30}px) scale(1.15) rotate(${rnd(-90, 90)}deg)`, opacity: 1, offset: .6 }, { transform: `translate(${cos(a) * d * 1.15 - 12}px,${sin(a) * d + 16}px) scale(.5) rotate(${rnd(-160, 160)}deg)`, opacity: 0 }], { duration: rnd(560, 820), easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => e.remove(); setTimeout(() => e.remove(), 900); }
+}
+function leave(el) { if (!el) return; if (CALM) return el.remove(); el.inert = true; el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(34px) scale(.93)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); setTimeout(() => el.remove(), 230); }
+document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.spk{position:fixed;z-index:40;pointer-events:none;font-style:normal;line-height:1;text-shadow:0 1px 0 rgba(110,60,20,.45)}
+#chest{animation:chestin .62s cubic-bezier(.25,1.5,.45,1) backwards}
+@keyframes chestin{from{opacity:0;transform:translateY(-70px) scale(.72)}}
+#jChest{position:relative;isolation:isolate}
+#jChest .chest{transition:scale .14s cubic-bezier(.3,1.8,.5,1)}#jChest:active:not(:disabled) .chest{scale:.92}
+#jChest::before{content:'';position:absolute;z-index:-1;left:50%;top:46%;width:230%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .6s;background:repeating-conic-gradient(rgba(255,214,90,.55) 0 9deg,transparent 9deg 30deg);-webkit-mask-image:radial-gradient(closest-side,#000 25%,transparent 100%);mask-image:radial-gradient(closest-side,#000 25%,transparent 100%)}
+#jChest:disabled::before{opacity:1;animation:rays 14s linear infinite}
+@keyframes rays{to{rotate:360deg}}
+.chest.open .opened{transform-box:fill-box;transform-origin:50% 100%;animation:lidup .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes lidup{from{transform:scale(1.14,.78)}}
+.prize img,.ggift img{animation:hover 2.4s ease-in-out infinite;filter:drop-shadow(0 10px 6px rgba(60,28,10,.3))}
+@keyframes hover{50%{translate:0 -9px}}
+.path u{border-top:0;height:6px;background:radial-gradient(circle,#c49a63 2.6px,transparent 3.2px) 0 50%/9px 6px repeat-x}
+.path i.ok+u{background-image:radial-gradient(circle,#2c8780 2.8px,transparent 3.4px)}
+.path u:has(+i.now){background-image:radial-gradient(circle,#d98a1f 3px,transparent 3.6px);animation:march .8s linear infinite}
+@keyframes march{to{background-position:-9px 50%}}
+` }));
 function planTrip(n = 0) {
   const all = [...ORDER()].filter(z => OPEN.has(z)).flatMap(zoneIds).filter(hasCh); let help = null; for (let i = 0; i < 3 && !help; i++) help = all.find(id => stars(id) === i); help ||= pick(all);
   const turn = L => { L = L.filter(inCity); return L.length ? L[n % L.length] : null; }, oven = turn(['kitchen', 'bakery']), book = turn([...new Set(['garden', 'park', 'sara', ...Object.keys(STORY)])].filter(k => k !== help && k !== oven)) || (inCity('garden') ? 'garden' : inCity('park') ? 'park' : null);
@@ -47,11 +72,11 @@ const CHEST = open => `<svg class="chest${open ? ' open' : ''}" viewBox="0 0 120
 function showChest() { $('#chest')?.remove(); const e = document.createElement('section'); e.id = 'chest'; e.innerHTML = `<button id="jChest" aria-label="صُنْدُوقُ الْمُفَاجَآتِ">${CHEST(1).replace(' open', '')}</button>`; $('#ui').append(e); taps = 0; document.body.classList.add('dim', 'treat'); line(U.tripHome); speak(U.tripHome); }
 let taps = 0;
 function tapChest() {
-  const b = $('#jChest'); if (!b || b.disabled) return; b.onanimationend = () => b.classList.remove('shake'); taps++; b.dataset.n = min(2, taps); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx.tick(taps * 2); if (taps < 3) return; taps = 0; b.disabled = true;
+  const b = $('#jChest'); if (!b || b.disabled) return; b.onanimationend = () => b.classList.remove('shake'); taps++; b.dataset.n = min(2, taps); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx.tick(taps * 2); sparks(b, 3 + taps * 2, ['#ffc93c', '#fff0b0']); if (taps < 3) return; taps = 0; b.disabled = true;
   const L = SANDBOX_CATALOG.filter(q => q.price > 0 && q.price <= 70 && !q.only && !owned(q) && (!q.for || q.for === G.gender)), q = L.length ? pick(L) : null, n = q ? 10 : 30; if (q) G.own.push(q.id); const N = G.trip.n + 1; G.tour = false; planTrip(N); JOY = 0;
-  setTimeout(() => { b.querySelector('.chest').classList.add('open'); sfx.win(); confetti(); Me.earn(n, 'صُنْدُوقُ الْمُفَاجَآتِ'); $('#chest').insertAdjacentHTML('beforeend', `<div class="prize">${q ? `<img src="${src(q.img)}" alt=""><b>${q.name}</b>` : `${Me.coin(10, 64)}<b>+${ar(n)}</b>`}</div><p class="talk">${U.tripChest}</p><div class="row">${q ? `<button class="btn" id="jPut" data-id="${q.id}">أَضَعُهَا فِي غُرْفَتِي</button>` : ''}<button class="btn soft" id="jEnd">${q ? 'فِيمَا بَعْدُ' : 'شُكْرًا!'}</button></div>`); if ($('#bNext')) $('#bNext').innerHTML = nextHTML(); speak(U.tripChest); }, 420);
+  setTimeout(() => { b.querySelector('.chest').classList.add('open'); sparks(b, 18); sfx.win(); confetti(); Me.earn(n, 'صُنْدُوقُ الْمُفَاجَآتِ'); $('#chest').insertAdjacentHTML('beforeend', `<div class="prize">${q ? `<img src="${src(q.img)}" alt=""><b>${q.name}</b>` : `${Me.coin(10, 64)}<b>+${ar(n)}</b>`}</div><p class="talk">${U.tripChest}</p><div class="row">${q ? `<button class="btn" id="jPut" data-id="${q.id}">أَضَعُهَا فِي غُرْفَتِي</button>` : ''}<button class="btn soft" id="jEnd">${q ? 'فِيمَا بَعْدُ' : 'شُكْرًا!'}</button></div>`); if ($('#bNext')) $('#bNext').innerHTML = nextHTML(); speak(U.tripChest); }, 420);
 }
-function endChest(id) { $('#chest')?.remove(); document.body.classList.remove('dim', 'treat'); hush(); if (id) { openHome(CAT[id].cat === 'out' ? (SPACES[H.id].out ? H.id : 'garden') : SPACES[H.id].out ? 'bedroom' : H.id); deco(true); addThing(id); } else { sfx.pop(); setTimeout(() => { if (mode === 'home' && !H.open && !Me.busy && !$('#door')) homeNews(); }, 900); } }
+function endChest(id) { leave($('#chest')); document.body.classList.remove('dim', 'treat'); hush(); if (id) { openHome(CAT[id].cat === 'out' ? (SPACES[H.id].out ? H.id : 'garden') : SPACES[H.id].out ? 'bedroom' : H.id); deco(true); addThing(id); } else { sfx.pop(); setTimeout(() => { if (mode === 'home' && !H.open && !Me.busy && !$('#door')) homeNews(); }, 900); } }
 
 /* ---------- the hoopoe in the city ---------- */
 const screenOf = k => () => { const p = PL(k); if (!p || mode !== 'map') return null; const i = im(bpic(k)), h = i.width ? p.w * i.height / i.width : 260; return { x: (p.x - CAM.x) * CAM.z + V.w / 2, y: (p.y - h * .8 - CAM.y) * CAM.z + V.h / 2 }; };
@@ -63,7 +88,7 @@ Guide.home = () => {
 Guide.line = t => { line(t); speak(t); };
 Guide.ask = asked => {
   if (mode === 'task') return T && !T.over ? { text: U['hint_' + T.q.place] } : null; if ($('#jChest')) return $('#jChest').disabled ? null : { at: $('#jChest'), text: U.tripHome };
-  if ($('#guest')) return { at: $('#gOpen:not([disabled])') || $('[data-treat]:not([disabled])') || $('#gPut') || $('#gEnd'), text: GUEST.say };
+  if ($('#guest') && GUEST) return { at: $('#gOpen:not([disabled])') || $('[data-treat]:not([disabled])') || $('#gPut') || $('#gEnd'), text: GUEST.say };
   if (me.path) return asked && mode === 'map' && me.to ? { at: screenOf(me.to) } : null; const g = goal(), text = goalLine(g), b = $('#bNext'); if (!g || mode === 'home' && !b?.offsetParent) return null;
   if (asked && mode === 'map') { const p = screenOf(g.k)(); if (p && p.x > 60 && p.x < V.w - 60 && p.y > 90 && p.y < V.h - 160) return { at: screenOf(g.k), text }; } return { at: b, text };
 };

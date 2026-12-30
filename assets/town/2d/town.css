@@ -371,3 +371,86 @@ body.drop #bin svg{animation:no .45s infinite}
 .th.poor em{filter:grayscale(1);opacity:.6}.th.used>:is(img,canvas){opacity:.4}.th.used::after{content:'✓';position:absolute;top:2px;left:8px;font-size:22px;color:#4f7a26}
 /* living here, a tapped thing's name shows above its tools */
 [data-mode=home].bare:has(#tools:not([hidden])) #ribbon{visibility:visible;bottom:150px}
+
+/* ---------- arriving and leaving: nothing blinks in or out (scale and translate, so that pressing still works) ---------- */
+@keyframes rise{from{opacity:0;translate:0 18px}}
+@keyframes drop{from{opacity:0;translate:0 -16px}}
+@keyframes grow{from{opacity:0;scale:.6}}
+@keyframes side{from{opacity:0;translate:36px 0}}
+@keyframes dimOut{to{background-color:rgba(50,28,14,0)}}
+@keyframes pageOut{to{opacity:0;scale:.93;translate:0 14px}}
+/* a window that closes */
+.sheet-out{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:14px;background:rgba(50,28,14,.45);pointer-events:none;animation:dimOut .2s forwards}
+.sheet-out *{animation:none!important}.sheet-out>.page{animation:pageOut .2s ease-in forwards!important}.sheet-out .talk{padding-inline-end:46px}
+/* what is inside a window comes in one after another */
+.page:not(.still) .dir>button{animation:rise .3s backwards}.page:not(.still) .ch3 button:not(.now){animation:rise .35s backwards}.page:not(.still) .ch3 .now{animation:rise .35s backwards,breathe 2s .8s infinite}
+.page:not(.still) .ch3 button:nth-child(2){animation-delay:.09s}.page:not(.still) .ch3 button:nth-child(3){animation-delay:.18s}
+.page:not(.still) .dir>button:nth-child(2){animation-delay:.03s}.page:not(.still) .dir>button:nth-child(3){animation-delay:.06s}.page:not(.still) .dir>button:nth-child(4){animation-delay:.09s}.page:not(.still) .dir>button:nth-child(5){animation-delay:.12s}.page:not(.still) .dir>button:nth-child(6){animation-delay:.15s}.page:not(.still) .dir>button:nth-child(n+7){animation-delay:.18s}
+.page.still .dir.shop>button{animation:grow .22s backwards}
+.page.place:not(.still) .hero{animation:side .45s .05s cubic-bezier(.3,1.3,.5,1) backwards}
+.page.place:not(.still) .hearts svg{animation:grow .4s .2s cubic-bezier(.3,1.8,.5,1) backwards}.page.place:not(.still) .hearts>:nth-child(2) svg,.page.place:not(.still) .hearts>svg:nth-child(2){animation-delay:.27s}.page.place:not(.still) .hearts>:nth-child(3) svg,.page.place:not(.still) .hearts>svg:nth-child(3){animation-delay:.34s}
+/* presses ease down and spring back */
+.ch3 button,.dir button,.stabs button,#tabs button,#rooms button,.th,.sw,.qo button,.tiles button,#quiz .opts button,.shelf button,.treats button,.bless button,.fair .rides button,.abcg button,.mails button,.btabs button,#side .ic,#dock #bNext,#ticket button,.zbar i{transition:transform .12s ease-out,scale .2s cubic-bezier(.3,1.6,.5,1),box-shadow .12s,background-color .2s,border-color .2s,opacity .2s}
+.btn,.ic,.wayout{transition:transform .12s ease-out,box-shadow .12s,scale .2s cubic-bezier(.3,1.6,.5,1),background-color .2s,opacity .2s}
+.ch3 button:active,.dir button:not(:disabled):active,.stabs button:active,.btabs button:active{scale:.94}
+/* the hoopoe's words */
+#ribbon:not([hidden]){animation:rise .3s cubic-bezier(.3,1.4,.5,1) backwards}
+#ribbon p.new{animation:rise .28s backwards}
+#ribbon.bye{animation:none;opacity:0;translate:0 14px;transition:opacity .25s,translate .25s;pointer-events:none}
+/* the top bar and the buttons below */
+#tl>*{animation:drop .35s cubic-bezier(.3,1.4,.5,1) backwards}
+#ticket>*{animation:grow .3s backwards}
+#dock>:not(#bNext){animation:rise .35s cubic-bezier(.3,1.4,.5,1) backwards}
+#dock #bNext{animation:rise .4s .1s cubic-bezier(.3,1.5,.5,1) backwards,breathe 2s .5s infinite}#dock #bNext.going{animation:none}
+#side>*{animation:grow .3s cubic-bezier(.3,1.5,.5,1) backwards}#side>:nth-child(2){animation-delay:.08s}
+#ticket li.ok{animation:pop .45s}
+/* the decorating tray */
+#tray:not([hidden]){animation:trayUp .3s cubic-bezier(.3,1.25,.5,1) backwards}@keyframes trayUp{from{translate:0 100%}}
+#deco>*{animation:rise .35s .1s backwards}
+#shelf>*{animation:grow .25s backwards}#shelf>:nth-child(n+3){animation-delay:.04s}#shelf>:nth-child(n+5){animation-delay:.08s}#shelf>:nth-child(n+7){animation-delay:.12s}
+#rooms button[aria-pressed=true],#tabs button[aria-pressed=true],.stabs button[aria-pressed=true]{animation:pop .35s}
+/* the dimming behind a task comes and goes softly */
+#shade{display:block;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}body.dim #shade{opacity:1;visibility:visible;transition:opacity .35s}
+/* the kind choice: the friend breathes, the answers arrive one by one */
+#ask .hero{transform-origin:50% 100%;filter:drop-shadow(0 12px 8px rgba(40,18,6,.4));animation:in .5s backwards,sway 3.6s .5s ease-in-out infinite}
+@keyframes sway{50%{scale:1.012 1.025}}
+.replies{animation:none}.replies>*{animation:side .4s .55s cubic-bezier(.3,1.3,.5,1) backwards}.replies>:nth-child(2){animation-delay:.72s}
+/* putting a sentence together */
+.tiles button{transition:transform .12s,box-shadow .12s,scale .25s,opacity .25s,visibility 0s}
+.tiles button.used{opacity:0;scale:.3;transition:scale .25s,opacity .25s,visibility 0s .25s}
+.tiles:not(.lheard)>button:not(.used):not(.no):not(.hint){animation:rise .35s backwards}.tiles:not(.lheard)>button:nth-child(2):not(.used):not(.no):not(.hint){animation-delay:.07s}.tiles:not(.lheard)>button:nth-child(3):not(.used):not(.no):not(.hint){animation-delay:.14s}.tiles:not(.lheard)>button:nth-child(n+4):not(.used):not(.no):not(.hint){animation-delay:.21s}
+/* word games: the board stays, its contents change */
+#quiz.again,#spell.again{animation:none}#quiz.again>*,#spell.again>*{animation:rise .3s backwards}
+#quiz .opts:not(.spellt):not(.lheard)>button:not(.yes):not(.no):not(.hint){animation:grow .3s .12s cubic-bezier(.3,1.5,.5,1) backwards}#quiz .opts:not(.spellt):not(.lheard)>button:nth-child(2):not(.yes):not(.no):not(.hint){animation-delay:.18s}#quiz .opts:not(.spellt):not(.lheard)>button:nth-child(3):not(.yes):not(.no):not(.hint){animation-delay:.24s}#quiz .opts:not(.spellt):not(.lheard)>button:nth-child(n+4):not(.yes):not(.no):not(.hint){animation-delay:.3s}
+/* the reward: rays turn behind the child, then the gifts and the buttons arrive */
+#win .mine{position:relative;isolation:isolate;animation:grow .55s .15s cubic-bezier(.3,1.5,.5,1) backwards}
+#win .mine::before,#jChest:not(:disabled)::before{content:'';position:absolute;left:50%;top:50%;width:var(--rays,300px);height:var(--rays,300px);margin:calc(var(--rays,300px)/-2) 0 0 calc(var(--rays,300px)/-2);z-index:-1;pointer-events:none;border-radius:50%;background:repeating-conic-gradient(rgba(255,205,70,.5) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 35%,transparent);mask:radial-gradient(closest-side,#000 35%,transparent);animation:turn 24s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+#win .mine svg{transform-origin:50% 100%;animation:sway 3s ease-in-out infinite}
+.gifts figure{animation:pop .6s .7s backwards}.gifts figure:nth-child(2){animation-delay:.85s}.gifts figure:nth-child(3){animation-delay:1s}
+#win .row>*{animation:rise .4s .9s cubic-bezier(.3,1.4,.5,1) backwards}#win .row>:nth-child(2){animation-delay:1.05s}
+#win p.stars{animation:grow .4s .45s backwards}
+@media(max-height:520px){#win .mine::before{--rays:190px}}
+/* the surprise chest: rays behind it and a soft shadow under it */
+#jChest{position:relative;isolation:isolate;--rays:min(520px,90vw,80vh)}
+#jChest:not(:disabled)::after{content:'';position:absolute;left:14%;right:14%;bottom:-2px;height:20px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(40,18,6,.4),transparent)}
+#chest{animation:grow .45s cubic-bezier(.3,1.4,.5,1) backwards}
+/* a guest */
+.gsay{animation:side .45s cubic-bezier(.3,1.3,.5,1) backwards}
+.treats button:not(.yes){animation:rise .35s .1s backwards}.treats button:nth-child(2):not(.yes){animation-delay:.18s}.treats button:nth-child(3):not(.yes){animation-delay:.26s}
+/* the fairground */
+.fair .rides button{animation:rise .35s backwards}.fair .rides button:nth-child(2){animation-delay:.09s}.fair .rides button:nth-child(3){animation-delay:.18s}
+.fair .got button{animation:grow .35s .1s cubic-bezier(.3,1.6,.5,1) backwards}.fair .got button:nth-child(2){animation-delay:.18s}.fair .got button:nth-child(3){animation-delay:.26s}.fair .got button:nth-child(4){animation-delay:.34s}.fair .got button:nth-child(5){animation-delay:.42s}
+.fair .pay svg{animation:flip .7s .2s backwards}@keyframes flip{from{scale:0 1}50%{scale:1.3 1.3}75%{scale:.2 1}}
+#quiz.ride .letters i.ok{animation:pop .45s}
+#quiz.ride .horse::before{content:'';position:absolute;left:14px;right:14px;bottom:24px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,18,6,.35),transparent)}#quiz.ride .horse>*{position:relative}#quiz.ride .horse>em{position:absolute}
+#quiz.ride .duck>img{animation:paddle 1.7s ease-in-out infinite;transform-origin:50% 90%}@keyframes paddle{50%{translate:0 4px;rotate:-3deg}}
+#quiz.ride .duck:nth-child(2)>img{animation-delay:-.6s}#quiz.ride .duck:nth-child(3)>img{animation-delay:-1.2s}
+/* for grown-ups: a switch in place of a tick box, two cards, bars that grow */
+.ad input[type=checkbox]{appearance:none;-webkit-appearance:none;width:64px;height:36px;margin:0;border:3px solid var(--line);border-radius:20px;background:#eadfc4;position:relative;cursor:pointer;transition:background-color .2s}
+.ad input[type=checkbox]::after{content:'';position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 3px rgba(40,20,8,.35);transition:translate .22s cubic-bezier(.3,1.5,.5,1)}
+.ad input[type=checkbox]:checked{background:var(--teal)}.ad input[type=checkbox]:checked::after{translate:-28px 0}
+.ad>section{background:#fffdf6;border:2px solid #e2c89a;border-radius:20px;padding:12px 14px}
+.ad input:not([type=range]):not([type=checkbox]),.ad select,.ad textarea,#gateIn{transition:border-color .2s,box-shadow .2s}.ad input:focus,.ad select:focus,.ad textarea:focus,#gateIn:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(44,135,128,.25);outline:0}
+.days i{transform-origin:50% 100%;animation:bar .5s cubic-bezier(.3,1.3,.5,1) backwards}@keyframes bar{from{scale:1 0}}.days div:nth-child(2) i{animation-delay:.05s}.days div:nth-child(3) i{animation-delay:.1s}.days div:nth-child(4) i{animation-delay:.15s}.days div:nth-child(5) i{animation-delay:.2s}.days div:nth-child(6) i{animation-delay:.25s}.days div:nth-child(7) i{animation-delay:.3s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}

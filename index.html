@@ -4707,5 +4707,22 @@
 <script src="assets/me/comfort.js"></script>
 <script src="assets/me/report.js"></script>
 <link rel="stylesheet" href="assets/me/painted.css">
+<style>
+/* windows dim in, books and stickers arrive one by one, presses are felt */
+#wordPracticeModal:not(.hidden),#storyFinishModal:not(.hidden),#voiceModal:not(.hidden){animation:ix-dim .25s backwards}@keyframes ix-dim{from{opacity:0}}
+#storiesLibraryGrid>*{animation:ix-rise .4s cubic-bezier(.3,1.35,.5,1) backwards}#storiesLibraryGrid>:nth-child(2){animation-delay:.05s}#storiesLibraryGrid>:nth-child(3){animation-delay:.1s}#storiesLibraryGrid>:nth-child(4){animation-delay:.15s}#storiesLibraryGrid>:nth-child(5){animation-delay:.2s}#storiesLibraryGrid>:nth-child(6){animation-delay:.25s}#storiesLibraryGrid>:nth-child(n+7){animation-delay:.3s}
+@keyframes ix-rise{from{opacity:0;translate:0 26px}}
+#piecesTray>*{animation:ix-rise .35s backwards}#piecesTray>:nth-child(2){animation-delay:.07s}#piecesTray>:nth-child(3){animation-delay:.14s}#piecesTray>:nth-child(n+4){animation-delay:.2s}
+#toastMsg:not(.hidden){animation:ix-toast 3s both}@keyframes ix-toast{0%{opacity:0;translate:0 -18px}9%,90%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -10px}}
+button{transition:scale .2s cubic-bezier(.3,1.6,.5,1),translate .12s}
+.jigsaw-tray-piece:active,.col-tool-btn:active,.col-size-btn:active,.col-swatch:active,.color-swatch:active,#pagesNavStrip button:active,.mode2 button:active,#wordPracticeModal button:active,#voiceModal button:active{scale:.92}
+html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+html.calm #toastMsg:not(.hidden){animation:none}
+@media(prefers-reduced-motion:reduce){#storiesLibraryGrid>*,#piecesTray>*{animation:none}#toastMsg:not(.hidden){animation:none}}
+</style>
+<script>
+/* a page of a story slides in from the side it was turned from */
+(() => { const turn = window.goToPage; if (!turn) return; window.goToPage = function (i) { const was = state.currentPageIdx, r = turn.apply(this, arguments), by = state.currentPageIdx - was; if (by && !(window.Me?.pref.calm || matchMedia('(prefers-reduced-motion:reduce)').matches)) document.getElementById('storyFrame')?.animate([{ translate: (by > 0 ? -46 : 46) + 'px 0', opacity: .25 }, { translate: '0 0', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.25,.8,.35,1)' }); return r; }; })();
+</script>
 </body>
 </html>

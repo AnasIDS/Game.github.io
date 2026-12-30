@@ -47,3 +47,9 @@
 @keyframes hud-open{0%{opacity:1}50%{opacity:0}}@keyframes hud-half{0%{opacity:0}50%{opacity:1}}
 #hud .p-stand{animation-name:hud-most}#hud .p-blink{animation-name:hud-rare}@keyframes hud-most{0%{opacity:1}95%{opacity:0}}@keyframes hud-rare{0%{opacity:0}95%{opacity:1}}
 #hud.talk .p-stand{animation-name:hud-open}
+
+/* a press on the hoopoe is felt; he straightens softly after flying */
+#hud svg{transition:scale .2s cubic-bezier(.3,1.8,.5,1),rotate .25s ease-out}#hud:active svg{scale:.86}
+/* the doorway's picture and name pop up once the circle has closed */
+#door>div{scale:.6;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}#door.shut>div{scale:1}
+html.calm #door>div,html.calm #hud svg{transition-duration:.01s}

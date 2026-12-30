@@ -8,7 +8,7 @@
 #gOpen{background:url(../drawings/art/door_open.webp) center/100% 100% no-repeat;border-color:transparent;outline:0;box-shadow:none}
 #gOpen .leaf{background:url(../drawings/art/door_shut.webp) center/100% 100% no-repeat;border-color:transparent}
 #gOpen .leaf i{visibility:hidden}
-.stage.wardrobe-stage,#me .stage{background:url(../drawings/art/wardroom.webp) center bottom/cover no-repeat}
+.stage.wardrobe-stage,#me .stage{background:radial-gradient(ellipse 34% 3.5% at 50% 93%,rgba(70,36,14,.28),transparent 100%),radial-gradient(ellipse 48% 8% at 50% 92%,#f6c9a2 0 68%,#fff0d6 70% 82%,#eaa06f 84% 98%,transparent 100%),radial-gradient(ellipse 80% 55% at 50% 38%,rgba(255,252,232,.85),transparent 70%),linear-gradient(transparent 0 79%,#fffaf0 79% 81%,#d9a36c 81% 81.6%,#e9bd86 81.6%,#dca56d),repeating-linear-gradient(90deg,#c3e3d2 0 34px,#bbded0 34px 68px)}
 #me .table{border:0;background:url(../drawings/art/stalltop.webp) center top/100% 100% no-repeat}
 #quiz.ride .pond{background:url(../drawings/art/fishpond.webp) center/100% 100% no-repeat,#7fb8da}
 .sbook::after{background:url(../drawings/art/plank.webp) center/100% 100% no-repeat;border:0;box-shadow:none;height:28px}

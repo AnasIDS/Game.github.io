@@ -12,7 +12,9 @@ const rnd = (a, b) => a + random() * (b - a);
 const pick = a => a[floor(random() * a.length)];
 const mix = (a, b, t) => { const h = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)); const p = h(a), q = h(b); return `rgb(${p.map((v, i) => Math.round(lerp(v, q[i], clamp(t))))})`; };
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches || !!window.Me?.pref.calm;
+document.documentElement.classList.toggle('calm', CALM);
 const DIR = 'assets/cooking/2d/';
+const beat = v => CALM ? 0 : v;   /* every ongoing wobble and pulse passes through here, so calm mode stills them */
 
 /* ---------- view ---------- */
 const cv = $('#cv'); let c = cv.getContext('2d');
@@ -125,7 +127,7 @@ const hop = {};
 function friend(id, x, y, h, t, o = {}) {
   const n = 'char_' + id, i = IMG[n]; if (!i.width) return;
   const seed = id.charCodeAt(0) * 1.7, j = hop[id] || 0, br = CALM ? 0 : sin(t * 2.1 + seed), k = h / i.height, w = i.width * k;
-  c.save(); c.translate(x, y - abs(sin(j * PI * 2)) * h * .11 * min(1, j * 2)); c.rotate(CALM ? 0 : sin(t * 1.3 + seed) * .014 + (o.lean || 0)); c.scale(1 - br * .006, 1 + br * .011);
+  c.save(); c.translate(x, y - abs(sin(j * PI * 2)) * h * .11 * min(1, j * 2)); c.rotate(CALM ? 0 : sin(t * 1.3 + seed) * .014 + (o.lean || 0)); const squash = j && !CALM ? max(0, 1 - abs(sin(j * PI * 2)) * 2.6) * min(1, j * 3) : 0; c.scale(1 - br * .006 + squash * .03, 1 + br * .011 - squash * .045);
   c.drawImage(i, -w / 2, -h, w, h);
   const b = (t + seed) % 3.7, e = EYES[id], shut = b < .15 || o.happy;
   if (shut) { c.scale(k, k); c.translate(-i.width / 2, -i.height); for (const q of [0, 2]) { ell(e[q], e[q + 1], e[4] * 1.08, e[4]); c.fillStyle = e[5]; c.fill(); c.beginPath(); o.happy ? c.arc(e[q], e[q + 1] + 14, e[4] * .82, PI * 1.12, PI * 1.88) : c.arc(e[q], e[q + 1] - 12, e[4] * .9, PI * .13, PI * .87); c.lineWidth = 7; c.lineCap = 'round'; c.strokeStyle = '#3a2013'; c.stroke(); } }
@@ -143,16 +145,18 @@ function confetti() { for (let i = 0; i < (CALM ? 25 : 150); i++) add({ k: 'conf
 const COUNT = ['وَاحِدٌ', 'اِثْنَانِ', 'ثَلَاثَةٌ', 'أَرْبَعَةٌ', 'خَمْسَةٌ', 'سِتَّةٌ', 'سَبْعَةٌ', 'ثَمَانِيَةٌ', 'تِسْعَةٌ', 'عَشَرَةٌ'];
 const POP = { 'مُمْتَازٌ!': '⭐', 'رَائِعٌ!': '🌟', 'لَمْ يَنْضَجْ بَعْدُ!': '⏳', 'هُنَا كَعْكَةٌ!': '✋' };
 const say2 = (t, x, y, col = '#d3553c') => { const n = +String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); if (COUNT[n - 1]) speak(COUNT[n - 1]); t = POP[t] || t; parts = parts.filter(p => p.k !== 'txt'); add({ k: 'txt', txt: t, x, y, vy: -70, life: 1.3, s: 46, col }); };
-function stepParts(dt) { for (const p of parts) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; if (p.floor != null && p.y > p.floor) p.t = 9e9; } parts = parts.filter(p => p.t < p.life); }
+function stepParts(dt) { for (const p of parts) { p.t += dt; if (p.k === 'txt') p.vy *= Math.pow(.12, dt); if (p.k === 'conf') p.x += sin(p.t * 3 + p.r) * 55 * dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; if (p.floor != null && p.y > p.floor) p.t = 9e9; } parts = parts.filter(p => p.t < p.life); }
 function drawParts() {
   for (const p of parts) {
     const f = p.t / p.life, a = clamp((1 - f) * 2.5); c.save(); c.globalAlpha = a; c.fillStyle = p.col;
     if (p.k === 'txt') { const s = back(min(1, p.t * 5)); label(p.txt, p.x, p.y, p.s * s + .1, p.col); }
+    else if (p.k === 'ring') { const r = p.s * (.3 + ease(f) * .9); ell(p.x, p.y, r, r * (p.sq || 1)); c.globalAlpha = 1 - f; c.strokeStyle = p.col; c.lineWidth = 6 * (1 - f) + 1; c.stroke(); }
+    else if (p.k === 'puff') { c.globalAlpha = 1; glow(p.x, p.y, p.s * (1 + f * 2.2), '255,250,236', (1 - f) * .75); }
     else if (p.k === 'steam') { const s = p.s * (.6 + f); c.globalAlpha = 1; glow(p.x, p.y, s, '255,255,255', sin(f * PI) * .3); }
     else if (p.k === 'bub') { ell(p.x, p.y, p.s, p.s); c.fillStyle = 'rgba(235,250,255,.4)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2.5; c.stroke(); ell(p.x - p.s * .35, p.y - p.s * .35, p.s * .2, p.s * .2); c.fillStyle = '#fff'; c.fill(); }
-    else if (p.k === 'heart') { const s = p.s; c.translate(p.x + sin(p.t * 5) * 8, p.y); c.beginPath(); c.moveTo(0, s * .8); c.bezierCurveTo(-s * 1.3, -s * .1, -s * .6, -s, 0, -s * .3); c.bezierCurveTo(s * .6, -s, s * 1.3, -s * .1, 0, s * .8); c.fill(); }
+    else if (p.k === 'heart') { const s = p.s * back(min(1, p.t * 4)); c.translate(p.x + sin(p.t * 5) * 8, p.y); c.beginPath(); c.moveTo(0, s * .8); c.bezierCurveTo(-s * 1.3, -s * .1, -s * .6, -s, 0, -s * .3); c.bezierCurveTo(s * .6, -s, s * 1.3, -s * .1, 0, s * .8); c.fill(); }
     else if (p.k === 'conf') { c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, cos(p.r * 1.7)); c.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); }
-    else if (p.k === 'star') { star(p.x, p.y, p.s, p.r); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(120,60,10,.45)'; c.stroke(); }
+    else if (p.k === 'star') { star(p.x, p.y, p.s * (1 - clamp(f * 2 - 1) * .7), p.r); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(120,60,10,.45)'; c.stroke(); }
     else if (p.k === 'drop') { ell(p.x, p.y, p.s * .5, p.s, Math.atan2(-p.vx, p.vy)); c.fill(); }
     else if (p.k === 'pc') drawPiece(p.col, p.x, p.y, p.s, p.r);
     else { ell(p.x, p.y, p.s, p.s); c.fill(); }
@@ -161,11 +165,13 @@ function drawParts() {
 }
 
 /* ---------- pointing hand for wordless demos ---------- */
+const HANDPIC = (() => { const e = document.createElement('canvas'); e.width = 320; e.height = 440; const g = e.getContext('2d'); g.scale(2, 2); g.translate(64, 40);   /* drawn once: a blurred shadow on every frame is slow on an old tablet */
+  g.beginPath(); g.moveTo(-13, 6); g.quadraticCurveTo(0, -14, 13, 6); g.lineTo(13, 50); g.quadraticCurveTo(26, 42, 34, 54); g.quadraticCurveTo(46, 48, 52, 62); g.quadraticCurveTo(66, 60, 66, 78); g.lineTo(62, 112); g.quadraticCurveTo(56, 136, 30, 136); g.lineTo(6, 136); g.quadraticCurveTo(-12, 134, -22, 114); g.lineTo(-42, 82); g.quadraticCurveTo(-38, 66, -22, 76); g.lineTo(-13, 86); g.closePath();
+  g.shadowColor = 'rgba(60,28,10,.45)'; g.shadowBlur = 28; g.shadowOffsetY = 14; const q = g.createLinearGradient(-30, 0, 60, 130); q.addColorStop(0, '#fffdf6'); q.addColorStop(1, '#f7dfbb'); g.fillStyle = q; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#8a5a3a'; g.stroke(); return e; })();
 function hand(x, y, down) {
   c.save(); c.translate(x, y); c.rotate(-.3); const k = down ? .92 : 1.06; c.scale(k, k);
   if (down) { ell(0, 0, 30, 30); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 7; c.stroke(); }
-  c.beginPath(); c.moveTo(-13, 6); c.quadraticCurveTo(0, -14, 13, 6); c.lineTo(13, 50); c.quadraticCurveTo(26, 42, 34, 54); c.quadraticCurveTo(46, 48, 52, 62); c.quadraticCurveTo(66, 60, 66, 78); c.lineTo(62, 112); c.quadraticCurveTo(56, 136, 30, 136); c.lineTo(6, 136); c.quadraticCurveTo(-12, 134, -22, 114); c.lineTo(-42, 82); c.quadraticCurveTo(-38, 66, -22, 76); c.lineTo(-13, 86); c.closePath();
-  c.shadowColor = 'rgba(60,28,10,.45)'; c.shadowBlur = 14; c.shadowOffsetY = 7; c.fillStyle = '#fffaf0'; c.fill(); c.shadowColor = 'transparent'; c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = '#4a2b1a'; c.stroke(); c.restore();
+  c.drawImage(HANDPIC, -64, -40, 160, 220); c.restore();
 }
 
 /* ---------- sound: clips in sounds.js, mixed gently and lowered while a voice speaks ---------- */

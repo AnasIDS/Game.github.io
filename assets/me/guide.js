@@ -13,13 +13,15 @@ const Guide = (() => {
   function loop(t) { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; step(dt); requestAnimationFrame(loop); }
   const spot = g => { g = typeof g === 'function' ? g() : g; if (!g) return null; if (g.getBoundingClientRect) { if (!g.isConnected) return null; const r = g.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + r.width / 2 + Math.max(0, r.width / 2 - 60), y: r.top, h: r.height, w: r.width }; } return g; };
   /* sizes and places on the page are read a few times a second, not in every frame */
-  let hAt = 0, hWas = null, sAt = 0, sWas = null, sFor = null, size = 0, put = '';
+  let hAt = 0, hWas = null, sAt = 0, sWas = null, sFor = null, size = 0, put = '', tilt = 0;
   const rested = n => { if (n - hAt > 120 || n < hAt) { hAt = n; hWas = shown && api.home ? api.home() : null; if (hWas) size = el.offsetWidth || size; } return hWas; }, spotted = n => { if (sFor !== goal || n - sAt > 60) { sAt = n; sFor = goal; sWas = spot(goal); } return sWas; };
   function step(dt) {
     if (!el) return; const now = performance.now(), h = rested(now); if (!h) { el.hidden = true; return; } if (el.hidden) { el.hidden = false; x = h.x; y = h.y - 60; }
     if (goal && now > until) rest(); const s = size || 92, p = goal && spotted(now), at = p ? { x: clampX(p.x + s * .36, s), y: Math.max(4, Math.min(innerHeight - s - 4, p.y - s * (p.w && p.w < 260 ? 1.02 : .9))) } : h; if (goal && !p) rest();
     const dx = at.x - x, dy = at.y - y, d = Math.hypot(dx, dy), k = CALM() ? 1 : 1 - Math.exp(-dt * 5.2); x += dx * k; y += dy * k; vx = dx; const fly = d > 26; el.classList.toggle('fly', fly); el.classList.toggle('point', !!p && !fly); if (fly && Math.abs(dx) > 14) el.classList.toggle('r', dx > 0); else if (!fly) el.classList.toggle('r', p ? false : h.face !== 'l');
     const tr = `translate(${x.toFixed(1)}px,${(y - (fly ? Math.min(26, d * .12) : 0)).toFixed(1)}px)`; if (tr !== put) el.style.transform = put = tr;
+    /* he leans into his flight and straightens as he lands */
+    const lean = fly && !CALM() ? Math.round(Math.max(-14, Math.min(14, dx * .06))) : 0; if (lean !== tilt) el.firstElementChild.style.rotate = (tilt = lean) + 'deg';
     quiet += dt; if (quiet > api.wait * (nudges + 1) && nudges < 6 && !goal && !document.hidden) { nudges++; quiet = 0; nudge(false); }
   }
   const clampX = (v, s) => Math.max(4, Math.min(innerWidth - s - 4, v));

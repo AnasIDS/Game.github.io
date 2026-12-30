@@ -1,11 +1,13 @@
 /* Flow: start screen, map, visiting places, choices and sentences, errands, directory, shop. */
 let mode = 'start'; const BYPLACE = Object.fromEntries(QUESTS.map(q => [q.place, q])), ERR = { now: null }, U = TOWN_UI_PHRASES;
 const svg = n => `<svg><use href="#${n}"/></svg>`, ic = (id, i, l) => `<button class="ic" id="${id}" aria-label="${l}">${svg(i)}</button>`, way = (id, i, l) => `<button class="wayout" id="${id}" aria-label="${l}">${i.startsWith('i-') ? svg(i) : `<img src="${src(i)}" alt="">`}<b>${l}</b></button>`, ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]), G2 = (k) => U[k + (G.gender === 'boy' ? 'Boy' : 'Girl')];
-let lineT; function line(t) { const r = $('#ribbon'); if (!r) return; r.hidden = !t; if (t) r.querySelector('p').textContent = t; clearTimeout(lineT); if (mode !== 'task') lineT = setTimeout(() => { r.hidden = true; }, 2600 + t.length * 55); }
+let lineT; function line(t) { const r = $('#ribbon'); if (!r) return; r.classList.remove('bye'); r.hidden = !t; if (t) { const p = r.querySelector('p'); if (p.textContent !== t) { p.textContent = t; p.classList.remove('new'); void p.offsetWidth; p.classList.add('new'); } } clearTimeout(lineT); if (mode !== 'task') lineT = setTimeout(() => { r.classList.add('bye'); lineT = setTimeout(() => { r.hidden = true; r.classList.remove('bye'); }, 260); }, 2600 + t.length * 55); }
 const hintLine = line;
 const bump = () => {}; // the coin chip belongs to me.js and updates itself
-function sheet(h, cls = '') { const s = $('#sheet'), old = !s.hidden && s.querySelector('.page'), same = old && old.querySelector('h2')?.textContent, y = old ? old.scrollTop : 0; s.at = performance.now(); const from = s.hidden && document.activeElement; s.innerHTML = `<div class="page ${cls}">${ic('shX', 'i-x', 'إِغْلَاقٌ')}${h}</div>`; s.hidden = false; if (same && s.querySelector('h2')?.textContent === same) { const p = s.firstElementChild; p.style.animation = 'none'; p.scrollTop = y; } if (from !== false) { s.from = from; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); $('#shX').focus({ preventScroll: true }); } }
-const closeSheet = () => { const s = $('#sheet'), open = !s.hidden; s.hidden = true; s.innerHTML = ''; if (open && s.from?.isConnected) s.from.focus({ preventScroll: true }); };
+function sheet(h, cls = '') { document.querySelector('.sheet-out')?.remove(); const s = $('#sheet'), old = !s.hidden && s.querySelector('.page'), same = old && old.querySelector('h2')?.textContent, y = old ? old.scrollTop : 0; s.at = performance.now(); const from = s.hidden && document.activeElement; s.innerHTML = `<div class="page ${cls}">${ic('shX', 'i-x', 'إِغْلَاقٌ')}${h}</div>`; s.hidden = false; if (same && s.querySelector('h2')?.textContent === same) { const p = s.firstElementChild; p.style.animation = 'none'; p.classList.add('still'); p.scrollTop = y; } if (from !== false) { s.from = from; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); $('#shX').focus({ preventScroll: true }); } }
+/* the window that is closing fades where it stood; its copy takes no taps and keeps no names */
+function sheetOut(s) { const p = s.firstElementChild; if (!p || CALM) return; const y = p.scrollTop, g = document.createElement('div'); g.className = 'sheet-out'; g.setAttribute('aria-hidden', 'true'); p.querySelectorAll('[id]:not(#shX)').forEach(e => e.removeAttribute('id')); g.append(p); document.querySelector('.sheet-out')?.remove(); document.body.append(g); p.scrollTop = y; setTimeout(() => g.remove(), 220); }
+const closeSheet = () => { const s = $('#sheet'), open = !s.hidden; if (open) sheetOut(s); s.hidden = true; s.innerHTML = ''; if (open && s.from?.isConnected) s.from.focus({ preventScroll: true }); };
 
 /* ---------- start: the child wakes up at home ---------- */
 const siteBack = () => '';
@@ -75,7 +77,9 @@ function won(k, j) {
   document.body.classList.add('dim'); $('#ticket').innerHTML = ''; $('#ui').innerHTML = `<section id="win"><div class="mine">${Me.svg({ wave: 1, crop: 'bust' })}</div>${starsHTML(stars(k))}<h2 class="${j === 1 ? 'sm' : ''}">${j === 1 ? wordsAt(k).map(d => `<span>${d.w}</span>`).join('، ') : say}</h2><p class="stars">${Me.coin(n >= 10 ? 10 : 5, 52)}<b>+${ar(n)}</b></p>${gifts.length ? `<p>هَدِيَّةٌ جَدِيدَةٌ لِبَيْتِنَا!</p><div class="gifts">${gifts.map(g => `<figure><img src="${src(CAT[g].img)}" alt="">${CAT[g].name}</figure>`).join('')}</div>` : ''}${MAP.id === 'city' && !G.tour && frontier() ? zoneHTML('', [...ORDER()].find(z => zoneIds(z).includes(k))) : on ? pathHTML('joys') : ''}<div class="row"><button class="btn" id="wMap">${on ? 'هَيَّا نُكْمِلُ رِحْلَتَنَا' : 'إِلَى الْمَدِينَةِ'} ${svg('i-go')}</button>${more ? `<button class="btn soft" data-ch="${j + 1}" data-k="${k}">${CH[j + 1][0]}</button>` : ''}</div></section>`; const W = j === 1 ? [...document.querySelectorAll('#win h2 span')] : [], read = i => { const e = W[i]; if (!e?.isConnected) return; e.classList.add('hot'); speakThen(e.textContent, () => { e.classList.remove('hot'); read(i + 1); }); }; speak(G2('praise'), () => read(0));
   for (let i = 0; i < stars(k); i++) setTimeout(() => $('#win') && sfx.tick(i * 2), 300 + i * 250);
   $('#win').at = performance.now();
+  countUp($('#win p.stars b'), n);
 }
+function countUp(b, n) { if (!b || CALM) return; let v = 0; b.textContent = '+' + ar(0); setTimeout(function step() { if (!b.isConnected) return; b.textContent = '+' + ar(++v); if (v < n) setTimeout(step, Math.max(25, 600 / n)); }, 550); }
 const endTask = () => { document.body.classList.remove('dim'); if (Q?.rounds && !Q.done && Q.i < Q.rounds.length) { const { L, rounds, lock } = Q, i = lock && Q.i + 1 < rounds.length ? Q.i + 1 : Q.i; if (i) HALF[Q.k] = { L, rounds, i }; } Q = A = null; };
 
 /* ---------- one listener for every button ---------- */
@@ -86,8 +90,9 @@ const CLICK = {
   bShop() { shop('furn'); }, bSound() { S.on = !S.on; try { localStorage.setItem('friends_sound_v1', +S.on); } catch (x) {} if (!S.on) hush(); else sfx.pop(); soundIcon(); },
   bSky() { sfx.pop(); G.sky = mode === 'home' ? (G.sky === 'night' ? 'day' : 'night') : { day: 'dusk', dusk: 'night', night: 'day' }[G.sky]; skyIcon(); save(); if (mode === 'map') { const t = G.sky === 'day' ? U.dayMode : G.sky === 'night' ? U.nightMode : ''; if (t) { line(t); speak(t); } } },
 };
-const soundIcon = () => $('#bSound use')?.setAttribute('href', S.on ? '#i-on' : '#i-off');
-const skyIcon = () => { $('#bSky use').setAttribute('href', { day: '#i-sun', dusk: '#i-dusk', night: '#i-moon' }[G.sky]); sideUI(); };
+const spinIcon = id => { if (!CALM) document.querySelector(id + ' svg')?.animate([{ scale: .3, rotate: '-70deg' }, { scale: 1.2, rotate: '10deg', offset: .7 }, { scale: 1, rotate: '0deg' }], 360); };
+const soundIcon = () => { $('#bSound use')?.setAttribute('href', S.on ? '#i-on' : '#i-off'); spinIcon('#bSound'); };
+const skyIcon = () => { $('#bSky use').setAttribute('href', { day: '#i-sun', dusk: '#i-dusk', night: '#i-moon' }[G.sky]); spinIcon('#bSky'); sideUI(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) { /* a stray tap must not shut a card that has just opened, or a game half played */ if (e.target.id === 'sheet' && performance.now() - e.target.at > 600 && !e.target.querySelector('.mem, .bubs, #trace, .qz, .os, .dh')) { closeSheet(); hush(); sfx.pop(); } return; } const d = b.dataset; audio(); if (performance.now() - (b.closest('#win,.gw')?.at || -1e9) < 600) return;   /* a late tap from the task must not skip the reward */
   if (CLICK[b.id]) return CLICK[b.id](b); if (CLICK_LATE[b.id]) return CLICK_LATE[b.id](b); if (/^t[A-Z]/.test(b.id)) return tool(b.id);

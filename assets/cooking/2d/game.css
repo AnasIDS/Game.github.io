@@ -150,3 +150,38 @@ dialog h2{font-size:30px}
 .tiles button:not(.drag):active{transform:translateY(4px);box-shadow:0 2px 0 #a5662c;animation:none}#menu button.now:active{animation:none}
 .replies .btn.call{animation:breathe 1s infinite}
 #ticket li img{height:26px;vertical-align:middle;margin-inline-end:4px}#ticket li{cursor:pointer}#ticket li.new{animation:pop .45s}
+
+/* polish: nothing appears or leaves without a movement, every press answers */
+.replies .btn{transition:opacity .35s,transform .25s cubic-bezier(.3,1.5,.6,1),box-shadow .12s}
+.replies .btn.gone{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}
+.replies .btn.chosen{transform:scale(1.05)}
+.replies .btn+.btn:active{box-shadow:0 1px 0 #17534e}
+.tiles button{transition:transform .14s cubic-bezier(.3,1.6,.6,1),box-shadow .12s,opacity .3s,scale .3s,visibility 0s}
+.tiles button.used{opacity:0;scale:.3;transition:opacity .25s,scale .25s,visibility 0s .25s}
+.slots i{transition:background-color .25s,border-color .25s}
+.slots i.next:active{transform:scale(.92)}
+.tiles button.drag{box-shadow:0 14px 16px rgba(74,43,26,.35),0 4px 0 #a5662c}
+#ticket li.on{animation:dot 1.4s ease-in-out infinite}
+@keyframes dot{50%{transform:scale(1.7);box-shadow:0 0 0 3px rgba(242,171,46,.3)}}
+#ticket ul li{min-height:40px;transition:background-color .3s,color .3s,transform .12s}
+#ticket ul li:active{transform:scale(.92)}
+#ticket{animation:drop .4s backwards}
+@keyframes drop{from{opacity:0;translate:0 -30px}}
+#ribbon{transition:scale .12s}
+#ribbon:active,.bubble:active{scale:.985}
+.bubble{transition:scale .12s}
+#bHome.ask{outline:5px solid var(--gold);outline-offset:3px}
+#menu{scroll-snap-type:x proximity;--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+#menu button{scroll-snap-align:center}
+#menu img{transition:transform .2s cubic-bezier(.3,1.6,.6,1)}
+#menu button:active img{transform:scale(1.12) rotate(-4deg)}
+#menu .now img{animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{translate:0 -7px}}
+#menu .now:active img{animation:none}
+#serve .row .btn{animation:in .45s 2.5s backwards}
+#serve .row .btn+.btn{animation-delay:2.7s}
+#serve .row #bNext{animation:in .45s 2.5s backwards,breathe 1.6s 3.4s ease-in-out infinite}
+#serve .row #bNext:active{animation:none}
+.stars svg.got{animation:starin .7s cubic-bezier(.3,1.4,.6,1) backwards}
+@keyframes starin{from{transform:scale(0) rotate(-200deg)}70%{transform:scale(1.25) rotate(14deg)}}
+html.calm *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}

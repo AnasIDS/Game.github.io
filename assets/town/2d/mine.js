@@ -118,9 +118,9 @@ function meStep(q) {
   const w = q.walk; if (!w) return; if (q === H.held) { delete q.walk; return; }
   const u = clamp((H.t - w.at) / w.for, 0, 1), s = lerp(u, u * u * (3 - 2 * u), .5); q.x = lerp(w.from[0], w.x, s); q.y = lerp(w.from[1], w.y, s);
   const n = H.t / .28 | 0; if (w.run && u < .92 && n !== w.puff && !CALM) { w.puff = n; burst(q.x + (q.f ? 24 : -24), q.y, 2, { k: 'dot', col: '#d9c3a0', s: 9, v: 40, up: 0 }); }
-  if (!H.p && abs(q.x - H.x) > half() - 80) { H.x = lerp(H.x, q.x, .06); clampH(); }   /* the room follows the child */
+  if (!H.p && abs(q.x - H.x) > half() - 80) { H.x = lerp(H.x, q.x, 1 - Math.pow(.93, (H.dt || .016) * 60)); clampH(); }   /* the room follows the child */
   /* where it was sent, it uses what is there; a stroll of its own uses nothing */
-  if (u === 1) { delete q.walk; if (!w.stroll) interact(q); H.act[q.u] = H.t; save(); }
+  if (u === 1) { delete q.walk; fxOf(q).came = H.t; if (!w.stroll) interact(q); H.act[q.u] = H.t; save(); }
 }
 /* a tap on the character: a greeting first, and after that a new movement each time */
 function meTap(q) {
@@ -166,7 +166,10 @@ function drawMine(q, g, y) {
   if (hi) tilt += .06 * min(1, since * 3, (ME_WAVE - since) * 3);
   if (H.held && H.held !== q && !q.pose && !q.walk) tilt += clamp((H.held.x - q.x) / 3000, -.08, .08) * (flip ? -1 : 1);   /* it watches what is being moved */
   /* the shadow grows small as the feet leave the floor */
-  const floorShade = high => { const air = 1 - min(.4, high / 150); if (q.on == null) shadow(g.x, g.y, g.w * .3 * air, max(7, g.h * .035) * air, .28 * air); };
+  const floorShade = high => { const air = 1 - min(.4, high / 150); if (q.on == null) { shadow(g.x, g.y, g.w * .46 * air, max(10, g.h * .05) * air, .26 * air); shadow(g.x, g.y - 1, g.w * .26 * air, max(5, g.h * .022) * air, .34 * air * air); } };
+  /* turning round takes a moment, and arriving settles with a little dip */
+  const st = fxOf(q); if (st.mf !== flip) { if (st.mf != null) st.turn = H.t; st.mf = flip; }
+  const turn = CALM ? 1 : .3 + .7 * ease((H.t - (st.turn ?? -9)) / .2), came = (H.t - (st.came ?? -9)) / .34, dip = CALM || came >= 1 ? 0 : sin(PI * came) * .055;
   /* a drawn movement, when there is one for this moment */
   let doing = meDoing(q, t, since);
   /* a movement still loading shows the drawn standing figure, not the old painting */
@@ -184,7 +187,7 @@ function drawMine(q, g, y) {
     let face = doing === 'stand' ? (G.sky === 'night' ? [0, ME_YAWN, 0, ME_SMILE, 0, ME_YAWN] : [0, ME_SMILE, 0, ME_THINK, 0, ME_SMILE, 0, ME_YAWN])[(t / 3 | 0) % (G.sky === 'night' ? 6 : 8)] : how[3]; if (!face && t % 4.3 < .14) face = ME_BLINK;
     if (tap < 1.2 && q.pose && q.pose !== 'pray' || H.cheese) face = ME_JOY;
     floorShade(hop + up * per);
-    c.save(); c.translate(g.x, y - (posed ? 0 : g.h * 16 / 526) - (up + step) * per - hop); c.rotate(lean * .6); c.scale((flip ? -1 : 1) * per, per); c.scale(2 - squash, squash * settle);
+    c.save(); c.translate(g.x, y - (posed ? 0 : g.h * 16 / 526) - (up + step) * per - hop); c.rotate(lean * .6 + (q.walk && !CALM ? (flip ? -1 : 1) * (q.walk.run ? .07 : .03) : 0)); c.scale((flip ? -1 : 1) * per * turn, per); c.scale(2 - squash + dip, squash * settle * (1 - dip));
     meDraw(F.body, -F.pivot[0], -F.foot);
     /* one head, which travels from the old neck to the new one */
     const hy = lerp(W0.pivot[1] - W0.foot, F.pivot[1] - F.foot, e);
@@ -198,7 +201,7 @@ function drawMine(q, g, y) {
   if (hi) face = since % 1.4 < 1 ? ME_SMILE : ME_JOY;
   if (H.cheese) face = ME_JOY;
   floorShade(hop);
-  c.save(); c.translate(g.x, y - hop); c.scale((flip ? -1 : 1) * k, k); c.translate(0, -T);
+  c.save(); c.translate(g.x, y - hop); c.scale((flip ? -1 : 1) * k * turn * (1 + dip), k * (1 - dip)); c.translate(0, -T);
   c.translate(0, T); c.rotate(lean); c.scale(2 - squash, squash); c.translate(-W / 2, -T);
   meDraw(posed ? P.body : P.whole, 0, 0);
   const [hx, hy] = P.pivot;

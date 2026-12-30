@@ -22,6 +22,9 @@ function offerWhole() { if (!A || $('#wholeSay') || !$('#spell') || !recorded(A.
 let fresh = 0; const tidy = () => { fresh = 0; answerSpeakers(); giftSpeaker(); markSpeakers(); };
 for (const id of ['#ui', '#sheet']) new MutationObserver(() => { if (!fresh) fresh = requestAnimationFrame(tidy); }).observe($(id), { childList: true, subtree: true });
 
+/* a new round in a word game changes what is on the board; the board itself does not leave and come back */
+const board = {}; new MutationObserver(() => { for (const id of ['quiz', 'spell']) { const e = document.getElementById(id); if (e && board[id] && board[id] !== e) e.classList.add('again'); board[id] = e; } }).observe($('#ui'), { childList: true });
+
 /* tap a thing to hear it */
 document.addEventListener('click', e => {
   const t = e.target.closest?.('button.ic.say[data-say]'); if (t) { const btn = t.parentNode.matches('.reply') ? t.parentNode.firstChild : null; btn?.classList.add('hot'); speak(t.dataset.say, () => btn?.classList.remove('hot')); if (btn) document.querySelectorAll('.replies .btn').forEach(x => x !== btn && x.classList.remove('hot')); return; }
