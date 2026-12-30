@@ -42,11 +42,13 @@ const meURL = (n, fresh) => { if (fresh || !URLS[n]) { const o = n === 'mesleep'
 const IMG = {}, URLS = {}; let loading = 0;
 /* the child's character in a pose: a painted body with a blank head (assets/drawings/pose_boy_* and pose_girl_*), its shirt, trousers and shoes
    given the colours of what the child is wearing, and the child's own head on top. For each body: the middle of its neck (not of the
-   painted head, which leans forward), the chin, the head height. */
+   painted head, which leans forward), the bottom of the painted head, the head height. */
 const MEBODY = {
   boy: { sit: [107, 140, 135], tea: [86, 145, 140], read: [87, 146, 141], pet: [139, 146, 140], kick: [131, 138, 133], water: [91, 146, 140], play: [145, 147, 142] },
   girl: { sit: [108, 140, 135], tea: [87, 147, 142], read: [85, 148, 143], pet: [138, 148, 143], kick: [128, 136, 131], water: [91, 143, 138], play: [144, 145, 140] },
 };
+/* a head leans a little towards what the child is doing */
+const METILT = { read: .04, pet: -.08, water: .09, play: -.06 };
 const mePoses = () => !!(Me.st && MEBODY[Me.st.g]);
 const picture = u => new Promise((r, no) => { const i = new Image(); i.onload = () => r(i); i.onerror = no; i.src = u; });
 const paper = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
@@ -59,14 +61,20 @@ async function clothCol(name) {
   return L.length ? L.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2])[L.length >> 1] : null;
 }
 async function mePoseInto(q, pose) {
-  const g = Me.st.g, w = Me.st.wear, [hx, chin, hh] = MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
+  const g = Me.st.g, w = Me.st.wear, [hx, hb, hh] = MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
   const [body, head, top, low, shoe] = await Promise.all([picture(`assets/drawings/pose_${g}_${pose}.webp`), picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ head: 1, crop: '60 0 200 240' }))), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
   const px = 60, py = 70; q.width = body.width + px * 2; q.height = body.height + py; q.bodyH = body.height;
   /* the face's own skin colour, so that neck and hands match it */
   const probe = paper(1, 1).getContext('2d', { willReadFrequently: true }); probe.drawImage(head, 100 * head.width / 200, 140 * head.height / 240, 1, 1, 0, 0, 1, 1);
   const skin = [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)];
   const o = paper(body.width, body.height), og = o.getContext('2d', { willReadFrequently: true }); og.drawImage(body, 0, 0);
-  const id = og.getImageData(0, 0, o.width, o.height), d = id.data;
+  const id = og.getImageData(0, 0, o.width, o.height), d = id.data, cloth = i => d[i + 3] > 200 && d[i + 2] > d[i] * 1.4 && d[i + 2] > d[i + 1] * 1.2;
+  /* where the collar is, under the middle of the neck: the head is set just above it, the same on every body */
+  const dips = [];
+  for (let x = hx - 8; x <= hx + 8; x += 2) for (let y = hb - 25; y < hb + 40; y++) if (cloth((y * o.width + x) * 4)) { dips.push(y); break; }
+  const collar = dips.length ? dips.sort((a, b) => a - b)[dips.length >> 1] : hb + 9, chin = collar - 11;
+  /* what is left of the painted neck above the collar goes (it left pale specks): the neck drawn behind takes its place */
+  for (let y = max(0, hb - 30); y < collar + 2; y++) for (let x = max(0, hx - 34); x < min(o.width, hx + 34); x++) { const i = (y * o.width + x) * 4; if (!(d[i + 2] > d[i] * 1.12)) d[i + 3] = 0; }
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], gr = d[i + 1], b = d[i + 2]; let col, f;
     if (b > r * 1.6 && b > gr * 1.4) { col = top; f = b / 175; } else if (r > gr * 1.8 && b > gr * 1.8) { col = low; f = max(r, b) / 215; } else if (r > 190 && gr > b && r > gr * 1.12 && r < gr * 1.6 && b > r * .4) { col = skin; f = r / 238; } else if (max(r, gr, b) - min(r, gr, b) < 22 && r > 45 && r < 150) { col = shoe; f = r / 90; }
@@ -83,8 +91,8 @@ async function mePoseInto(q, pose) {
     fg.putImageData(fd, 0, y0);
   }
   /* the neck lies behind the collar */
-  c2.fillStyle = `rgb(${skin.map(v => v * .86 | 0)})`; c2.strokeStyle = '#5a2f1c'; c2.lineWidth = 2.5; c2.beginPath(); c2.roundRect(px + hx - 17 * s, py + chin - 30 * s, 34 * s, 40 * s, 9 * s); c2.fill(); c2.stroke();
-  c2.drawImage(o, px, py); c2.drawImage(face, px + hx - 100 * s, py + chin - 1 - 172 * s, 200 * s, 240 * s);
+  c2.fillStyle = `rgb(${skin.map(v => v * .86 | 0)})`; c2.strokeStyle = '#5a2f1c'; c2.lineWidth = 2.5; c2.beginPath(); c2.roundRect(px + hx - 17 * s, py + chin - 30 * s, 34 * s, 46 * s, 9 * s); c2.fill(); c2.stroke();
+  c2.drawImage(o, px, py); c2.translate(px + hx, py + chin); c2.rotate(METILT[pose] || 0); c2.drawImage(face, -100 * s, -172 * s, 200 * s, 240 * s);
 }
 function mePose(n) {
   const q = IMG[n] = paper(0, 0); q.use = NOWT; loading++;
