@@ -71,5 +71,5 @@ The empty lot beside the library becomes a garden. It links all nine, and the lo
 ## Before building
 - The nine were drawn in different art styles (watercolour, paper-cut, clay). They need one look in the game's style first.
 - Keep one voice per character from the start.
-- About 16,000 ElevenLabs characters remain this month, roughly two or three short episodes.
+- About 16,000 ElevenLabs characters remain this month; the drafted season is about 4,300, so it fits.
 - Religious phrases and any verse or hadith are checked by a reader, not only by tools.
