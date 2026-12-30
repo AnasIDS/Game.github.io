@@ -53,3 +53,8 @@
 /* the doorway's picture and name pop up once the circle has closed */
 #door>div{scale:.6;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}#door.shut>div{scale:1}
 html.calm #door>div,html.calm #hud svg{transition-duration:.01s}
+
+/* in flight the body rides the wingbeat: it dips as the wings lift and rises as they push down */
+#hud.fly .p-up,#hud.fly .p-down{animation-duration:.24s}
+#hud.fly .bob{animation:hud-wing .24s ease-in-out infinite}
+@keyframes hud-wing{0%,50%,100%{transform:none}25%{transform:translateY(3px) scaleY(.97)}75%{transform:translateY(-4px) scaleY(1.03)}}

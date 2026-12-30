@@ -5,7 +5,7 @@ const Guide = (() => {
   const RM = matchMedia('(prefers-reduced-motion:reduce)'), CALM = () => RM.matches || !!window.Me?.pref.calm, O = 'stroke="#4a2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
   const POSE = ['stand', 'blink', 'talk', 'up', 'down', 'point'];
   const SVG = `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="flip"><g class="bob">${POSE.map(p => `<image class="p-${p}" href="assets/drawings/art/hoopoe_${p}.webp" x="4" y="4" width="112" height="112" transform="matrix(-1 0 0 1 120 0)"/>`).join('')}</g></g></svg>`;
-  let el, x = -120, y = 200, vx = 0, goal = null, until = 0, quiet = 0, nudges = 0, ring = null, talkT, last = 0, shown = true;
+  let el, x = -120, y = 200, vx = 0, vy = 0, goal = null, until = 0, quiet = 0, nudges = 0, ring = null, talkT, last = 0, shown = true;
   const api = { home: null, ask: null, tap: null, wait: 11, svg: SVG, step, show, talk, point, rest, nudge, wipe, open, get el() { return el; } };
   function make() { if (el) return; el = document.createElement('button'); el.id = 'hud'; el.type = 'button'; el.setAttribute('aria-label', 'يَا هُدْهُدُ، أَحْتَاجُ إِلَى مُسَاعَدَةٍ'); el.innerHTML = SVG; el.hidden = true; document.body.append(el);
     el.onclick = e => { e.stopPropagation(); if (typeof audio === 'function') audio(); if (typeof sfx !== 'undefined') sfx.pop(); quiet = 0; el.classList.add('hi'); setTimeout(() => el.classList.remove('hi'), 900); api.tap ? api.tap() : nudge(true); };
@@ -16,10 +16,13 @@ const Guide = (() => {
   let hAt = 0, hWas = null, sAt = 0, sWas = null, sFor = null, size = 0, put = '', tilt = 0;
   const rested = n => { if (n - hAt > 120 || n < hAt) { hAt = n; hWas = shown && api.home ? api.home() : null; if (hWas) size = el.offsetWidth || size; } return hWas; }, spotted = n => { if (sFor !== goal || n - sAt > 60) { sAt = n; sFor = goal; sWas = spot(goal); } return sWas; };
   function step(dt) {
-    if (!el) return; const now = performance.now(), h = rested(now); if (!h) { el.hidden = true; return; } if (el.hidden) { el.hidden = false; x = h.x; y = h.y - 60; }
+    if (!el) return; const now = performance.now(), h = rested(now); if (!h) { el.hidden = true; return; } if (el.hidden) { el.hidden = false; x = h.x; y = h.y - 60; vx = vy = 0; }
     if (goal && now > until) rest(); const s = size || 92, p = goal && spotted(now), at = p ? { x: clampX(p.x + s * .36, s), y: Math.max(4, Math.min(innerHeight - s - 4, p.y - s * (p.w && p.w < 260 ? 1.02 : .9))) } : h; if (goal && !p) rest();
-    const dx = at.x - x, dy = at.y - y, d = Math.hypot(dx, dy), k = CALM() ? 1 : 1 - Math.exp(-dt * 5.2); x += dx * k; y += dy * k; vx = dx; const fly = d > 26; el.classList.toggle('fly', fly); el.classList.toggle('point', !!p && !fly); if (fly && Math.abs(dx) > 14) el.classList.toggle('r', dx > 0); else if (!fly) el.classList.toggle('r', p ? false : h.face !== 'l');
-    const tr = `translate(${x.toFixed(1)}px,${(y - (fly ? Math.min(26, d * .12) : 0)).toFixed(1)}px)`; if (tr !== put) el.style.transform = put = tr;
+    /* a soft spring: he gathers speed, glides and settles, instead of jumping off at full speed */
+    const dx = at.x - x, dy = at.y - y, d = Math.hypot(dx, dy), W = 6.5;
+    if (CALM()) { x = at.x; y = at.y; vx = vy = 0; } else { vx += (dx * W * W - 2 * W * vx) * dt; vy += (dy * W * W - 2 * W * vy) * dt; x += vx * dt; y += vy * dt; }
+    const fly = d > (el.classList.contains('fly') ? 12 : 30); el.classList.toggle('fly', fly); el.classList.toggle('point', !!p && !fly); if (fly && Math.abs(dx) > 14) el.classList.toggle('r', dx > 0); else if (!fly) el.classList.toggle('r', p ? false : h.face !== 'l');
+    const tr = `translate(${x.toFixed(1)}px,${(y - Math.min(26, d * .12)).toFixed(1)}px)`; if (tr !== put) el.style.transform = put = tr;
     /* he leans into his flight and straightens as he lands */
     const lean = fly && !CALM() ? Math.round(Math.max(-14, Math.min(14, dx * .06))) : 0; if (lean !== tilt) el.firstElementChild.style.rotate = (tilt = lean) + 'deg';
     quiet += dt; if (quiet > api.wait * (nudges + 1) && nudges < 6 && !goal && !document.hidden) { nudges++; quiet = 0; nudge(false); }
