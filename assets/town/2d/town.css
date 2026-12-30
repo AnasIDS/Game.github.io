@@ -280,3 +280,8 @@ body:has(#sheet:not([hidden]) .page:is(.wide,.book,.adult,.giftp)) #hud{z-index:
 .dir.gms button>i{position:static;transform:none;width:auto;height:64px}.dir.gms button>i>img{position:static;height:58px;width:auto;margin:0}@media(max-height:520px){.dir.gms button>i{height:42px}.dir.gms button>i>:is(img,svg){height:38px;width:auto}}
 @media(max-width:700px){.page.book .bq{margin-top:50px}}
 .page.book{overflow-x:hidden}
+#win .zbar i{pointer-events:none}#win .zbar .want em{animation:none}
+.paint span{grid-template-columns:repeat(6,44px);gap:4px}.paint button,.cols button{width:44px;height:44px}
+@media(max-height:520px){.paint span{grid-template-columns:repeat(12,34px)}.paint button{width:34px;height:34px}}
+.ic.in{width:44px;height:44px}
+@media(max-height:520px){.stabs button,#tabs button,#rooms button,#tools .ic{width:44px;height:44px}}

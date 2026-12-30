@@ -60,7 +60,7 @@ progress{appearance:none;-webkit-appearance:none;width:100%;height:14px;border:2
 .mecorner{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:flex;gap:9px;z-index:5}@media(max-width:480px){.me-map b{display:none}}
 #me .art,#me .cup{width:auto}.jars .art{height:84px}.lesson .art{height:110px}
 @media(max-width:720px){.mp>header:has(nav){flex-wrap:wrap}.mp nav{order:3;flex-basis:100%;justify-content:space-between}#me .kids button{padding:8px 6px 6px;border-radius:26px}.kids{gap:10px}.kids svg{max-width:40vw!important}}
-@media(max-width:480px){.me-chip{height:42px;padding:0 3px 0 9px;font-size:17px!important;gap:3px}.me-chip i,.me-chip i svg{width:34px;height:34px}.me-chip .coin{width:18px!important;height:19px!important}.me-out{width:42px;height:42px}#top .ic{width:42px;height:42px}#top .grp{gap:5px}}
+@media(max-width:480px){.me-chip{height:44px;padding:0 3px 0 9px;font-size:17px!important;gap:3px}.me-chip i,.me-chip i svg{width:34px;height:34px}.me-chip .coin{width:18px!important;height:19px!important}.me-out{width:42px;height:42px}#top .ic{width:42px;height:42px}#top .grp{gap:5px}}
 
 /* stories opened inside the city: only the story, the child and the way back */
 .in-town #siteHeader :is(#backHomeBtn,#siteVersionBadge,#navStoriesTabBtn,#navStoriesTabBtn~*){display:none!important}

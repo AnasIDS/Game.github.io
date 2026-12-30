@@ -31,7 +31,7 @@ addEventListener('message', e => {
 /* which story lives where */
 const STORY = { library: ['zayd_library'], park: ['yusuf_honesty'], garden: ['layla_patience'], lantern: ['maryam_sharing'], vet: ['omar_kindness'], lake: ['sama_hala_kindness'], bakery: ['sama_zeina'], sara: ['sara_parents'] };
 const EXTRA = {
-  kitchen: [['هَيَّا نَطْبُخْ!', () => openFrame('cooking.html?in=town', 'kitchen'), 'c/dish_soup']], bakery: [['هَيَّا نَخْبِزْ!', () => openFrame('cooking.html?in=town&place=bakery', 'bakery'), 'p_loaf']], art: [['لُعْبَةُ الصُّورِ', () => openFrame(STORY_PAGE + '?in=town&view=jigsaw', 'art'), 'f_blocks']],
+  kitchen: [['هَيَّا نَطْبُخْ!', () => openFrame('cooking.html?in=town', 'kitchen'), 'c/dish_soup']], bakery: [['هَيَّا نَخْبِزْ!', () => openFrame('cooking.html?in=town&place=bakery', 'bakery'), 'p_loaf']],
   shop: [['نَتَسَوَّقُ', () => shop('furn', true), 'f_sofa']], tailor: [['ثِيَابٌ لِي', () => { closeSheet(); Me.open('wear'); }, 'p_shirt']], garage: [['نَخْتَارُ مَرْكَبَةً', () => garage(null, true), 'v_car']], station: [['رِحْلَةٌ إِلَى الشَّاطِئِ', () => ticketSheet(), 'p_ticket']], market: [['دُكَّانِي الصَّغِيرُ', () => { closeSheet(); Me.open('learn'); }, 'p_oldcoin']],
 };
 for (const [k, [id]] of Object.entries(STORY)) (EXTRA[k] ||= []).push(['نَقْرَأُ قِصَّةً', () => openFrame(STORY_PAGE + '?in=town&story=' + id, k), 's/zl_1_2', 1]);
@@ -70,6 +70,7 @@ function pickFind(f) {
 function askRing() { sheet(`<img class="hero" src="${src('p_ring')}" alt=""><div><p class="talk">${U.ringAsk}</p><div class="row col"><button class="btn soft" data-ring="1">${U.ringGood}</button><button class="btn soft" data-ring="0">${U.ringBad}</button></div></div>`, 'card'); speak(U.ringAsk); }
 function ringAnswer(b) { if (b.dataset.ring === '0') { sfx.no(); b.disabled = true; $('#sheet .talk').textContent = U.ringNo; speak(U.ringNo); return; } G.finds.ring = 0; save(); closeSheet(); sfx.win(); Me.earn(15, 'الْأَمَانَةُ'); line(U.ringDone); speak(U.ringDone); }
 function sellFinds(hello) {
+  if (G.finds.ring) return askRing();
   const L = Object.entries(G.finds).filter(([k, n]) => n && SEA[k]?.[1]), total = L.reduce((s, [k, n]) => s + n * SEA[k][1], 0);
   sheet(`<h2>${PLACE_NAMES.finds}</h2>${L.length ? `<div class="dir">${L.map(([k, n]) => `<button data-sell="${k}"><img src="${src('p_' + k)}" alt=""><b>${SEA[k][0]}</b><em>${svg('i-coin')}${ar(SEA[k][1])}</em><i class="n">${ar(n)}</i></button>`).join('')}</div>` : `<p class="talk">${U.findNone}</p>`}`, 'wide'); if (hello) speak(L.length ? U.findHello : U.findNone);
 }

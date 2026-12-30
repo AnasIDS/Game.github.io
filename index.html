@@ -1010,7 +1010,7 @@
     </div>
 
     <!-- رسالة سريعة (Toast) -->
-    <div id="toastMsg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-purple-800 text-white font-bold px-6 py-3 rounded-2xl shadow-2xl z-50 text-base sm:text-lg text-center max-w-[92vw]"></div>
+    <div id="toastMsg" class="pointer-events-none hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-purple-800 text-white font-bold px-6 py-3 rounded-2xl shadow-2xl z-50 text-base sm:text-lg text-center max-w-[92vw]"></div>
 
     <script>
         /* =====================================================================
@@ -1207,11 +1207,10 @@
                 const manifest = await res.json();
                 const urls = Array.isArray(manifest.stories) ? manifest.stories : [];
                 const loaded = [];
-                for (const u of urls) {
-                    try {
-                        const r = await fetch(bust(`./${u}`), { cache: 'no-store' });
-                        if (r.ok) {
-                            const story = await r.json();
+                const got = await Promise.all(urls.map(u => fetch(bust(`./${u}`), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(e => { console.warn('Failed to load story:', u, e); return null; })));
+                for (const story of got) {
+                    {
+                        {
                             if (story && story.id && Array.isArray(story.pages) && story.pages.length) {
                                 story.pages.forEach(pg => {
                                     (pg.stickers || []).forEach(st => {
@@ -1221,7 +1220,7 @@
                                 loaded.push(story);
                             }
                         }
-                    } catch (e) { console.warn('Failed to load story:', u, e); }
+                    }
                 }
                 storiesCatalog = loaded;
                 if (storiesCatalog.length && !storiesCatalog.some(s => s.id === state.activeStoryId)) {
@@ -1240,7 +1239,7 @@
         function saveState() {
             state.storyPageMap[state.activeStoryId] = state.currentPageIdx;
             try {
-                localStorage.setItem('princess_story_puzzle_v1', JSON.stringify({
+                (window.Me?.keep || ((k, v) => localStorage.setItem(k, v)))('princess_story_puzzle_v1', JSON.stringify({
                     voiceVersion: 2,
                     activeStoryId: state.activeStoryId,
                     storyPageMap: state.storyPageMap,
@@ -1662,6 +1661,7 @@
         }
 
         function stopAllSpeech() {
+            state.activeAudioEl?.pause(); state.activeAudioEl = null;
             speechToken++;
             state.activeReadingToken++;
             if (activeWordRaf) {
@@ -2121,11 +2121,15 @@
             }).join('');
         }
 
+        let promptT = 0;
+        function readSoon(ms) { const s = state.activeStoryId, i = state.currentPageIdx; setTimeout(() => { if (s === state.activeStoryId && i === state.currentPageIdx && !document.getElementById('storyScreen').classList.contains('hidden')) readCurrentPageStory(); }, ms); }
+
         function startStoryAdventure(storyId = null) {
             initAudio();
             playPopSound();
             if (storyId && storiesCatalog.some(s => s.id === storyId)) {
                 state.activeStoryId = storyId;
+                if (state.storyMode === 'coloring') setStoryMode('stickers');
                 const pages = getActivePages();
                 const savedIdx = state.storyPageMap[storyId];
                 state.currentPageIdx = (typeof savedIdx === 'number') ? Math.min(pages.length - 1, Math.max(0, savedIdx)) : 0;
@@ -2495,7 +2499,7 @@
 
             if (state.storyMode === 'coloring') {
                 const pageKey = `${story.id}_${pg.page}`;
-                const colDone = Boolean(state.completedPages[pageKey]);
+                const colDone = Boolean(state.completedPages['color_' + pageKey]);
                 promptIconEl.textContent = '🎨';
                 promptTextEl.textContent = colDone
                     ? 'رائعة! أتممتِ تلوين هذه الصفحة، يمكنكِ المتابعة أو التعديل!'
@@ -2516,7 +2520,10 @@
             syncColoringModeUI(pg, false);
 
             if (shouldSpeakPrompt) {
-                setTimeout(() => {
+                const s0 = state.activeStoryId, i0 = state.currentPageIdx;
+                clearTimeout(promptT);
+                promptT = setTimeout(() => {
+                    if (s0 !== state.activeStoryId || i0 !== state.currentPageIdx || document.getElementById('storyScreen').classList.contains('hidden')) return;
                     if (allPlaced) {
                         readCurrentPageStory();
                     } else if (nextPiece) {
@@ -2647,9 +2654,10 @@
                 ghost.style.top = `${startY}px`;
 
                 activeDrag = { piece: pieceObj, cardEl, startX, startY, pointerId: e.pointerId };
+                const myId = e.pointerId;
 
                 const onMove = (ev) => {
-                    if (!activeDrag) return;
+                    if (!activeDrag || ev.pointerId !== myId) return;
                     const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
                     if (!moved && dist > 6) {
                         moved = true;
@@ -2665,6 +2673,7 @@
                 };
 
                 const onUp = (ev) => {
+                    if (ev.pointerId !== myId) return;
                     window.removeEventListener('pointermove', onMove);
                     window.removeEventListener('pointerup', onUp);
                     window.removeEventListener('pointercancel', onUp);
@@ -2672,6 +2681,7 @@
                     ghost.classList.add('hidden');
                     cardEl.classList.remove('opacity-35', 'scale-95');
                     activeDrag = null;
+                    if (ev.type === 'pointercancel') return;
 
                     if (!moved) {
                         playPopSound();
@@ -2768,7 +2778,7 @@
                     playFanfare();
                     launchConfetti();
                     showToast(`🎉 أحسنتِ! استمعي الآن لقصة الصفحة ${getArabicPageNum(pg.page)}!`);
-                    setTimeout(() => readCurrentPageStory(), 550);
+                    readSoon(550);
                 } else {
                     const nextPiece = getNextUnplacedPiece(pg);
                     if (nextPiece) {
@@ -2781,7 +2791,7 @@
             if (state.autoWritePopup && pieceObj.word && Array.isArray(pieceObj.letters) && pieceObj.letters.length) {
                 showToast(`🌟 ممتازة! هيا نتهجّى ونكتب كلمة «${pieceObj.word}» بالقلم!`);
                 setTimeout(() => {
-                    openStickerWriteModal(pieceObj, pg, runPostPlacementFlow);
+                    if (getActivePages()[state.currentPageIdx] === pg && !document.getElementById('storyScreen').classList.contains('hidden')) openStickerWriteModal(pieceObj, pg, runPostPlacementFlow);
                 }, 420);
                 return;
             }
@@ -2847,8 +2857,10 @@
             }, afterClose);
         }
 
+        let modalSayT = 0;
         function openWordPracticeModal(customTarget = null, afterClose = null) {
             playPopSound();
+            if (state.writePalmOnly) toggleWritePalm();
             activePracticeWord = customTarget || null;
             pendingAfterPracticeClose = typeof afterClose === 'function' ? afterClose : null;
             const data = getCurrentPracticeData();
@@ -2891,7 +2903,9 @@
                 clearWriteCanvas();
             });
 
-            setTimeout(() => {
+            clearTimeout(modalSayT);
+            modalSayT = setTimeout(() => {
+                if (document.getElementById('wordPracticeModal').classList.contains('hidden')) return;
                 if (data.autoSpell && data.phonetics && data.phonetics.length) {
                     speakSequence([nextPraisePhrase(), data.wordSpoken, ...data.phonetics, `اُكْتُبِي كَلِمَةَ ${data.wordSpoken} بِالْقَلَمِ!`], 210);
                 } else {
@@ -2912,7 +2926,7 @@
             }
         }
 
-        let writeHintCanvas = null;
+        let writeHintCanvas = null, wPid = null;
 
         function hideWriteFeedback() {
             const box = document.getElementById('writeFeedbackBanner');
@@ -2984,6 +2998,8 @@
 
             wCanvas.addEventListener('pointerdown', (e) => {
                 if (state.writePalmOnly && e.pointerType !== 'pen') return;
+                if (state.isWriting && e.pointerType !== 'pen') return;
+                wPid = e.pointerId;
                 e.preventDefault();
                 try { wCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 // Ensure backing store matches current unscaled layout before drawing
@@ -3001,7 +3017,7 @@
             }, { passive: false });
 
             wCanvas.addEventListener('pointermove', (e) => {
-                if (!state.isWriting || !state.currentWriteStroke) return;
+                if (!state.isWriting || !state.currentWriteStroke || e.pointerId !== wPid) return;
                 if (state.writePalmOnly && e.pointerType !== 'pen') return;
                 e.preventDefault();
                 const r = wCanvas.getBoundingClientRect();
@@ -3017,7 +3033,7 @@
                 redrawWriteCanvas();
             }, { passive: false });
 
-            const endW = () => { state.isWriting = false; state.currentWriteStroke = null; };
+            const endW = (e) => { if (e.pointerId !== wPid) return; state.isWriting = false; state.currentWriteStroke = null; };
             wCanvas.addEventListener('pointerup', endW);
             wCanvas.addEventListener('pointercancel', endW);
             wCanvas.addEventListener('lostpointercapture', endW);
@@ -3380,7 +3396,9 @@
             return { ok: true, reason: 'ok', coverage, precision, score, hintCanvas: null };
         }
 
+        let writeDoneT = 0;
         function celebrateWordWritten() {
+            if (writeDoneT) return;
             const data = getCurrentPracticeData();
             const res = evaluateArabicHandwriting(data.word);
             const checkBtn = document.getElementById('checkWriteBtn');
@@ -3428,14 +3446,17 @@
             const cb = pendingAfterPracticeClose;
             pendingAfterPracticeClose = null;
             speakArabic(`مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ ${data.wordSpoken} بِخَطٍّ جَمِيلٍ!`);
-            setTimeout(() => {
+            writeDoneT = setTimeout(() => {
+                writeDoneT = 0;
                 closeWordPracticeModal(false);
                 if (typeof cb === 'function') setTimeout(cb, 350);
             }, 1250);
         }
 
         // تسجيل صوت الطفلة في نافذة الكلمة
+        let recPending = false;
         async function toggleWordRecording() {
+            if (recPending) return;
             if (state.activeRecorder && state.activeRecorder.state === 'recording') {
                 stopWordRecording();
                 return;
@@ -3446,7 +3467,9 @@
             }
             try {
                 stopAllSpeech();
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recPending = true;
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).finally(() => { recPending = false; });
+                if (document.getElementById('wordPracticeModal').classList.contains('hidden')) { stream.getTracks().forEach(t => t.stop()); return; }
                 const rec = new MediaRecorder(stream);
                 const chunks = [];
                 const data = getCurrentPracticeData();
@@ -3485,6 +3508,7 @@
             if (!url) return;
             stopAllSpeech();
             const a = new Audio(url);
+            state.activeAudioEl = a;
             a.play().catch(() => {});
         }
 
@@ -3813,8 +3837,9 @@
             const im = new Image();
             im.onload = () => {
                 if (colState.pageKey !== pageKey) return;
-                ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+                ctx.save(); ctx.globalCompositeOperation = 'destination-over';
                 ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
+                ctx.restore();
             };
             im.src = url;
         }
@@ -3830,6 +3855,7 @@
             const ctx = paintCanvas.getContext('2d');
             const im = new Image();
             im.onload = () => {
+                if (colState.pageKey !== k) return;
                 ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
                 ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
                 persistColoringArt();
@@ -3850,6 +3876,7 @@
             const ctx = paintCanvas.getContext('2d');
             const im = new Image();
             im.onload = () => {
+                if (colState.pageKey !== k) return;
                 ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
                 ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
                 persistColoringArt();
@@ -4017,6 +4044,7 @@
             lineCanvas.width = COL_INTERNAL_W;
             lineCanvas.height = COL_INTERNAL_H;
             const lctx = lineCanvas.getContext('2d');
+            colState.barrierMask = null;
 
             if (colState.lineCache[cacheKey]) {
                 const cached = colState.lineCache[cacheKey];
@@ -4040,6 +4068,7 @@
                 });
                 if (token !== colState.renderToken) return;
                 const built = buildColoringFromSourceImage(im, colState.style);
+                const ks = Object.keys(colState.lineCache); if (ks.length >= 6) delete colState.lineCache[ks[0]];
                 colState.lineCache[cacheKey] = built;
                 lctx.clearRect(0, 0, COL_INTERNAL_W, COL_INTERNAL_H);
                 lctx.drawImage(built.canvas, 0, 0);
@@ -4226,7 +4255,8 @@
             };
 
             paintCanvas.addEventListener('pointerdown', (e) => {
-                if (state.storyMode !== 'coloring') return;
+                if (state.storyMode !== 'coloring' || (colState.drawing && e.pointerId !== colState.pid)) return;
+                colState.pid = e.pointerId;
                 e.preventDefault();
                 try { paintCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 const pos = toCanvasPos(e);
@@ -4245,6 +4275,7 @@
             });
 
             paintCanvas.addEventListener('pointermove', (e) => {
+                if (colState.drawing && e.pointerId !== colState.pid) return;
                 if (state.storyMode !== 'coloring') return;
                 const pos = toCanvasPos(e);
                 updateCursor(pos.lx, pos.ly, pos.scaleX);
@@ -4264,16 +4295,16 @@
                 colState.lastY = pos.cy;
             });
 
-            const stopDrawing = () => {
-                if (colState.drawing) {
+            const stopDrawing = (e) => {
+                if (colState.drawing && (!e || e.pointerId === colState.pid)) {
                     colState.drawing = false;
                     persistColoringArt();
                 }
             };
             paintCanvas.addEventListener('pointerup', stopDrawing);
             paintCanvas.addEventListener('pointercancel', stopDrawing);
-            paintCanvas.addEventListener('pointerleave', () => {
-                stopDrawing();
+            paintCanvas.addEventListener('pointerleave', (e) => {
+                stopDrawing(e);
                 if (cursorEl) cursorEl.classList.add('hidden');
             });
         }
@@ -4311,7 +4342,9 @@
             const pg = pages[state.currentPageIdx];
             if (!pg) return;
             const pageKey = getColoringPageKey(pg);
-            state.completedPages[pageKey] = true;
+            if (Date.now() - (colState.doneAt || 0) < 4000) return;
+            colState.doneAt = Date.now();
+            state.completedPages['color_' + pageKey] = true;
             Me.earn(5, 'لَوَّنْتُ صَفْحَةً', 'color_' + pageKey, 1);
             persistColoringArt();
             saveState();
@@ -4326,7 +4359,7 @@
             renderHighlightedStoryText(pg.storyText);
             renderPagesNavStrip();
             updateGlobalCounters();
-            setTimeout(() => readCurrentPageStory(), 350);
+            readSoon(350);
         }
 
         // اختصارات لوحة المفاتيح للتراجع والإعادة في وضع التلوين (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y)

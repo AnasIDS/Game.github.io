@@ -55,7 +55,7 @@ function gather() {
   ribbon(v, v); later(() => speak(v), 350);
 }
 function grab(s) {
-  if (s.out) return; idle = 0; s.j = 1;
+  if (s.out || food.got.length === 3) return; idle = 0; s.j = 1;
   if (s.good) { s.out = .001; food.got.push(s.id); sfx.tick(food.got.length * 2); burst(s.x, s.y, 10); ticket(); const all = food.got.length === 3; if (all) tok++; all ? sayThen(POOL[s.id], () => { const t = tx('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!'); cheer(who()); sfx.win(); sayThen(t, () => cook(0), 3500); }, 2500) : speak(POOL[s.id]); }
   else { s.no = 1; sfx.no(); speak(POOL[s.id]); }
 }
@@ -65,7 +65,7 @@ function cook(i) {
   ribbon(meta.hint, meta.speak); later(() => speak(meta.speak), 300);
 }
 function cooked() {
-  const m = mini; m.over = true; PTR.down = false; m.up?.(); food.q.push(m.q); sfx.win(); cheer(who()); burst(0, 380, 26, { v: 620, col: ['#ffc93c', '#fff3d6', '#ff9d3a'] }); $('#ribbon p').textContent = m.meta.doneMsg;
+  const m = mini; m.over = true; PTR.down = false; m.up?.(); food.q.push(m.q); sfx.win(); cheer(who()); burst(0, 380, 26, { v: 620, col: ['#ffc93c', '#fff3d6', '#ff9d3a'] }); $('#ribbon p').textContent = line = m.meta.doneMsg;
   sayThen(m.meta.doneMsg, () => G.si < D().steps.length - 1 ? cook(G.si + 1) : spell(), 5500, 1500);
 }
 /* ---------- spell ---------- */
@@ -81,7 +81,7 @@ function spell() {
 /* tap a letter, or drag it onto the word */
 function tile(b, l) {
   let s = null; const reset = () => { b.classList.remove('drag'); b.style.transform = ''; };
-  b.onpointerdown = e => { audio(); s = { x: e.clientX, y: e.clientY, far: false }; try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+  b.onpointerdown = e => { audio(); b.dataset.skip = ''; s = { x: e.clientX, y: e.clientY, far: false }; try { b.setPointerCapture(e.pointerId); } catch (_) {} };
   b.onpointermove = e => { if (!s) return; const x = e.clientX - s.x, y = e.clientY - s.y; if (hypot(x, y) > 12) s.far = true; if (s.far) { b.classList.add('drag'); b.style.transform = `translate(${x}px,${y}px) scale(1.1)`; } };
   b.onpointerup = e => { if (!s) return; const far = s.far; s = null; b.dataset.skip = far ? 1 : ''; if (far) { const r = $('.slots').getBoundingClientRect(); reset(); if (e.clientY > r.top - 60 && e.clientY < r.bottom + 40) put(b, l); } };
   b.onpointercancel = () => { s = null; reset(); };
@@ -104,7 +104,7 @@ function serve() {
   const paid = (G.done.includes(d.id) ? 2 : 6) + n; G.stars += n; if (!G.done.includes(d.id)) G.done.push(d.id); G.best[d.id] = max(G.best[d.id] || 0, n); store.set('cooking_stars', String(G.stars)); store.set('cooking_completed', G.done); store.set('cooking_best', G.best);
   $('.stars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < n ? 'got' : ''}" style="animation-delay:${1.9 + i * .3}s"><use href="#i-star"/></svg>`).join('');
   line = tx(cu.thanksBoy, cu.thanksGirl); $('#serve p').textContent = line; $('#bNext').innerHTML = `${AT.get('give') ? 'نُوصِلُ الطَّبَقَ إِلَى جِيرَانِنَا' : 'إِلَى الْمَدِينَةِ'} ${ico('go')}`; if (Me.inTown) parent.postMessage('town:cooked:' + d.id, '*');
-  later(() => { sfx.serve(); confetti(); cheer(who()); speak(line); }, 1300); for (let i = 0; i < n; i++) later(() => sfx.tick(i * 2 + 2), 1900 + i * 300); later(() => Me.earn(paid, (BAKERY ? 'خَبَزْتُ ' : 'طَبَخْتُ ') + d.title), 2300);
+  later(() => { sfx.serve(); confetti(); cheer(who()); speak(line); }, 1300); for (let i = 0; i < n; i++) later(() => sfx.tick(i * 2 + 2), 1900 + i * 300); Me.earn(paid, (BAKERY ? 'خَبَزْتُ ' : 'طَبَخْتُ ') + d.title);
   for (let i = 0; i < 4; i++) later(() => cheer(who()), 2600 + i * 1500);
 }
 /* ---------- scene painting ---------- */
@@ -133,10 +133,10 @@ const SCENE = {
       const i = IMG['ing_' + s.id], w = 185 * min(1, 1.1 * i.width / i.height), f = ease(s.out), x = lerp(s.x, 0, f) + sin(s.no * 26) * s.no * 14, y = lerp(s.y, V.T, f) - sin(s.out * PI) * 60, k = a * (1 - f * .7) * (1 + sin(s.j * PI) * .12); if (!s.out) shadow(x, s.y + 62, w * .55 * a, 22);
       if (s.out && random() < .5) add({ x, y, k: 'star', col: '#ffd84a', s: 8, life: .5, vx: rnd(-60, 60), vy: rnd(-20, 60) }); spr('ing_' + s.id, x, y + 74, w * k, { ay: 1 }); if (!s.out) { c.save(); c.globalAlpha = clamp(s.t * 3); label(POOL[s.id], x, s.y + 108, 38); c.restore(); } }
   },
-  cook(t, dt) { room(); side(t); counter(); c.save(); const e = back(enter * 2); c.translate(0, (1 - e) * 60); c.globalAlpha = clamp(enter * 4); if (!mini.over) { mini.update(dt); if (helping > 0) { helping -= dt; mini.auto(dt); } } mini.draw(t); c.restore(); if (mini.p >= 1 && !mini.over) cooked(); if (!mini.over && idle > 2.6 && helping <= 0) { const h = mini.hint(t); if (h) { c.globalAlpha = clamp((idle - 2.6) * 3); hand(h.x, h.y, h.down); c.globalAlpha = 1; } } },
+  cook(t, dt) { room(); side(t); counter(); c.save(); const e = back(enter * 2); c.translate(0, (1 - e) * 60); c.globalAlpha = clamp(enter * 4); if (!mini.over) { mini.update(dt); if (helping > 0) { helping -= dt; mini.auto(dt); if (helping <= 0 && !PTR.down) mini.up?.(); } } mini.draw(t); c.restore(); if (mini.p >= 1 && !mini.over) cooked(); if (!mini.over && idle > 2.6 && helping <= 0) { const h = mini.hint(t); if (h) { c.globalAlpha = clamp((idle - 2.6) * 3); hand(h.x, h.y, h.down); c.globalAlpha = 1; } } },
   spell(t) { room(); counter(); const x = V.short ? V.R * .66 : 0, y = V.short ? 380 : V.wide ? 195 : 290, w = V.short ? 480 : V.wide ? 430 : 560, k = back(enter * 1.6); rays(x, y, w * .85 * k, t); shadow(x, y + w * .3, w * .5, w * .1); spr('dish_' + D().id, x, y, w * k); if (random() < .12) steam(x + rnd(-60, 60), y - w * .2, 46); },
   serve(t) {
-    room(); const f = enter > 1.2, x = V.wide ? V.R * .5 : 0, h = V.wide ? 560 : 430, ty = V.wide ? 0 : -150; if (!V.wide) tableTo = 360; friend(who(), x, table + 24, h * (who() === 'omar' ? .8 : 1), t, { happy: f && t % 5 > 1.6 }); counter();
+    room(); const f = enter > 1.2, x = V.wide ? V.R * .5 : 0, h = V.wide ? 560 : 430, ty = V.wide ? 0 : -150; tableTo = V.wide ? TABLE.serve : 360; friend(who(), x, table + 24, h * (who() === 'omar' ? .8 : 1), t, { happy: f && t % 5 > 1.6 }); counter();
     const e = ease(enter), w = V.wide ? 400 : 420, y = lerp(V.B + 250, table + 105, e); rays(x, y, w * .7 * e, t); shadow(x, y + w * .28, w * .5, w * .1); spr('dish_' + D().id, x, y, w); if (random() < .12) steam(x + rnd(-60, 60), y - 70, 46); if (f && random() < .06) add({ k: 'heart', x: x + pick([-1, 1]) * rnd(150, 230), y: table - rnd(120, 380), vy: -90, life: 1.6, s: rnd(12, 24), col: pick(['#e4574b', '#f08a9b']) });
   },
 };
@@ -148,9 +148,9 @@ function side(t) {
 
 let prev = 0;
 function frame(now) {
-  const dt = clamp((now - prev) / 1000 || 0, 0, .05); prev = now; G.T += dt; enter += dt; if (!PTR.down) idle += dt;
+  requestAnimationFrame(frame); const dt = clamp((now - prev) / 1000 || 0, 0, .05); prev = now; G.T += dt; enter += dt; if (!PTR.down) idle += dt;
   const k = 1 - Math.pow(.002, dt); table = lerp(table, tableTo, k); blur = lerp(blur, ['cook', 'spell', 'gather'].includes(G.stage) ? 1 : 0, k); jolt = max(0, jolt - dt * 30); for (const h in hop) hop[h] = max(0, hop[h] - dt * 1.1);
-  c.setTransform(V.d * V.s, 0, 0, V.d * V.s, V.d * V.ox, V.d * V.oy + sin(now) * jolt * V.d); SCENE[G.stage](G.T, dt); stepParts(dt); drawParts(); stepAmb(); requestAnimationFrame(frame);
+  c.setTransform(V.d * V.s, 0, 0, V.d * V.s, V.d * V.ox, V.d * V.oy + sin(now) * jolt * V.d); SCENE[G.stage](G.T, Me.busy || document.getElementById('rpBox') ? 0 : dt); stepParts(dt); drawParts(); stepAmb();
 }
 
 /* ---------- input ---------- */
@@ -163,14 +163,14 @@ addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('
 document.querySelectorAll('.say').forEach(b => b.onclick = () => speak(line));
 const leave = () => Me.inTown ? parent.postMessage('town:back', '*') : location.assign('town.html');
 $('#bNext').onclick = () => { sfx.pop(); leave(); }; $('#bAgain').onclick = () => { sfx.pop(); home(); }; $('#bAgain').textContent = 'طَبَقٌ آخَرُ'; $('#bHome').onclick = () => { sfx.pop(); G.stage === 'home' ? leave() : home(); };
-S.on = localStorage.getItem('friends_sound_v1') !== '0'; $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off');
-$('#bSound').onclick = () => { S.on = !S.on; try { localStorage.setItem('friends_sound_v1', +S.on); } catch (x) {} $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off'); S.on ? sfx.pop() : hush(); };
+S.on = localStorage.getItem('friends_sound_v1') !== '0'; $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off'); $('#bSound').setAttribute('aria-pressed', S.on);
+$('#bSound').onclick = () => { S.on = !S.on; $('#bSound').setAttribute('aria-pressed', S.on); try { localStorage.setItem('friends_sound_v1', +S.on); } catch (x) {} $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off'); S.on ? sfx.pop() : hush(); };
 
 /* ---------- the hoopoe helps here too ---------- */
 const onScreen = (x, y) => ({ x: x * V.s + V.ox, y: y * V.s + V.oy });
 Guide.home = () => { if (!G.ready || Me.busy) return null; const s = Guide.el?.offsetWidth || 92, r = $('#ribbon'); if (!r.hidden) { const q = r.getBoundingClientRect(); return { x: q.left - 6, y: q.bottom - s + 4, face: 'r' }; } return innerWidth > 900 && G.stage !== 'spell' ? { x: 14, y: innerHeight - s - 14, face: 'r' } : null; };
 Guide.line = speak;
-Guide.ask = asked => { if (G.stage === 'home') return { at: $('#menu .now'), text: line }; if (G.stage === 'gather') { const s = shelf.find(s => s.good && !s.out); return s && { at: onScreen(s.x, s.y - 40), text: asked ? line : '' }; } if (G.stage === 'order') return { at: $('#order .replies .btn'), text: line }; if (G.stage === 'serve') return { at: $('#bNext'), text: line }; return { text: line }; };
+Guide.ask = asked => { if (G.stage === 'spell') { const b = [...document.querySelectorAll('.tiles button')].find(b => !b.classList.contains('used') && b.textContent === D().letters[sp.at]?.ch); if (b) return { at: b, text: asked ? line : '' }; } if (G.stage === 'home') return { at: $('#menu .now'), text: line }; if (G.stage === 'gather') { const s = shelf.find(s => s.good && !s.out); return s && { at: onScreen(s.x, s.y - 40), text: asked ? line : '' }; } if (G.stage === 'order') return { at: $('#order .replies .btn'), text: line }; if (G.stage === 'serve') return { at: $('#bNext'), text: line }; return { text: line }; };
 Guide.tap = () => { if (G.stage === 'cook' && !mini.over) help(); Guide.nudge(true); };
 
 /* ---------- start ---------- */

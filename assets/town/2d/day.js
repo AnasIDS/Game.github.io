@@ -14,7 +14,7 @@ function untidy() { H.mess = null; if (H.id !== 'play' || LF().tidyDay === dayKe
 function homeTap(p) {
   if (giftTap(p)) return true;
   if (H.open || !H.mess) return false; const q = H.mess.T.find(q => !q.f && hypot(q.x - p.x, q.y - q.h * .4 - p.y) < max(62, 26 / hs())); if (!q) return false; q.f = .001; sfx.pop(); play('whoosh', { v: .4 });
-  if (H.mess.T.every(q => q.f)) { const l = LF(); l.tidyDay = dayKey(); l.tidy++; MUR = []; setTimeout(() => { if (mode !== 'home') return; sfx.win(); burst(H.x, 560, 24, { s: 15 }); Me.earn(5, 'غُرْفَةٌ مُرَتَّبَةٌ'); deed(); line(U.tidyDone); speak(U.tidyDone); H.mess = null; }, 800); save(); } else sfx.tick(H.mess.T.filter(q => q.f).length);
+  if (H.mess.T.every(q => q.f)) { const l = LF(); l.tidyDay = dayKey(); l.tidy++; MUR = []; Me.earn(5, 'غُرْفَةٌ مُرَتَّبَةٌ'); deed(); setTimeout(() => { if (mode !== 'home') return; sfx.win(); burst(H.x, 560, 24, { s: 15 }); line(U.tidyDone); speak(U.tidyDone); H.mess = null; }, 800); save(); } else sfx.tick(H.mess.T.filter(q => q.f).length);
   return true;
 }
 function homeLife(dt) {
@@ -29,7 +29,7 @@ function bedtime() {
 }
 function sleepNow(n) {
   const l = LF(), e = $('#night'); if (!e || e.classList.contains('zz')) return; l.grat.unshift({ d: dayKey(), n }); l.grat.length = min(l.grat.length, 30); save(); sfx.ding(); const bed = room().items.find(q => BEDS.includes(q.k)) || { k: G.gender === 'boy' ? 'carbed' : 'canopy', c: '#5b9fd0' };
-  speak(U.thankSay, () => { if (!e.isConnected) return; e.classList.add('zz'); e.innerHTML = `<i class="moon"></i>${Array.from({ length: 22 }, (_, i) => `<s style="left:${(i * 61.8 + 7) % 100 | 0}%;top:${(i * i * 7.3 + i * 11) % 60 | 0}%;--i:${i % 5}"></s>`).join('')}<div class="bed">${thumb(CAT[bed.k].img, bed.c || '#5b9fd0')}<u>ز</u><u>ز</u><u>ز</u></div><p class="talk">${U.duaSleep}</p><button class="btn" id="bWake">${svg('i-sun')} صَبَاحُ الْخَيْرِ</button>`; paintThumbs(e); speak(U.duaSleep); });
+  speakThen(U.thankSay, () => { if (!e.isConnected || e.classList.contains('zz')) return; e.classList.add('zz'); e.innerHTML = `<i class="moon"></i>${Array.from({ length: 22 }, (_, i) => `<s style="left:${(i * 61.8 + 7) % 100 | 0}%;top:${(i * i * 7.3 + i * 11) % 60 | 0}%;--i:${i % 5}"></s>`).join('')}<div class="bed">${thumb(CAT[bed.k].img, bed.c || '#5b9fd0')}<u>ز</u><u>ز</u><u>ز</u></div><p class="talk">${U.duaSleep}</p><button class="btn" id="bWake">${svg('i-sun')} صَبَاحُ الْخَيْرِ</button>`; paintThumbs(e); speak(U.duaSleep); });
 }
 CLICK_LATE.bSleep = bedtime; CLICK_LATE.bWake = () => { const l = LF(); $('#night')?.remove(); document.body.classList.remove('dim', 'treat'); G.sky = 'day'; skyIcon(); if (l.sleepDay !== dayKey()) { l.sleepDay = dayKey(); Me.earn(5, 'نِمْنَا مُبَكِّرِينَ'); } save(); sfx.win(); line(U.duaWake); speak(U.duaWake); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-bless]'); if (b && !b.disabled) { document.querySelectorAll('[data-bless]').forEach(x => { x.disabled = true; }); b.classList.add('yes'); sleepNow(+b.dataset.bless); } });
@@ -38,7 +38,7 @@ const sideHTML = () => `<div id="side">${ic('bSleep', 'i-moon', 'نَنَامُ'
 function sideUI() { const s = $('#bSleep'); if (s) s.hidden = G.sky !== 'night'; const u = $('#bBook u'); if (u) u.hidden = !bookNews(); }
 
 /* ---------- a pause after playing long ---------- */
-let PLAY = 0; setInterval(() => { if (document.hidden || !Me.st || mode === 'start') return; const l = LF(), k = dayKey(); l.time[k] = (l.time[k] || 0) + 1; PLAY++; if (PLAY % 30 === 0) { const K = Object.keys(l.time); while (K.length > 14) delete l.time[K.shift()]; save(); } if (Me.pref.rest && PLAY >= Me.pref.rest * 60 && quietNow() && !me.path && !H.held && !H.open) showRest(); }, 1000);
+let PLAY = 0; setInterval(() => { if (document.hidden || !Me.st || mode === 'start') return; const l = LF(), k = dayKey(); l.time[k] = (l.time[k] || 0) + 1; PLAY++; if (PLAY % 30 === 0) { const K = Object.keys(l.time); while (K.length > 14) delete l.time[K.shift()]; save(); } if (Me.pref.rest && PLAY >= Me.pref.rest * 60 && quietNow() && !me.path && !H.held && !(mode === 'home' && H.open)) showRest(); }, 1000);
 function showRest() { PLAY = 0; if ($('#rest')) return; const e = document.createElement('section'); e.id = 'rest'; e.innerHTML = `<div class="card2">${Guide.svg.replace(/\bh([BCW])\b/g, 'r$1')}<h2>نَسْتَرِيحُ قَلِيلًا؟</h2><p class="talk">${U.restNow}</p><div class="row"><button class="btn" id="bRestBye">أَرَاكُمْ لَاحِقًا</button><button class="btn soft" id="bRestGo">نُكْمِلُ قَلِيلًا</button></div></div>`; document.body.append(e); speak(U.restNow); }
 CLICK_LATE.bRestGo = () => { $('#rest')?.remove(); hush(); PLAY = 0; }; CLICK_LATE.bRestBye = () => { $('#rest')?.remove(); hush(); save(); Me.exit(); };
 

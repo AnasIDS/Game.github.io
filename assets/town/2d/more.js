@@ -98,7 +98,7 @@ function quiz(k, r, miss, was) {
 }
 function quizTap(b) {
   const m = BOOK.game; if (!m || m.t !== 'qz' || m.lock) return; if (+b.dataset.qz) { m.miss++; b.disabled = true; b.classList.add('no'); sfx.no(); return; }
-  m.lock = 1; b.classList.add('yes'); sfx.tick(m.r + 3); speak(m.q.say); setTimeout(() => { if (BOOK.game !== m) return; m.r < 4 ? quiz(m.k, m.r + 1, m.miss, m.q.say) : gameEnd(m.k, m.miss, () => quiz(m.k, 0, 0)); }, 1500);
+  m.lock = 1; b.classList.add('yes'); sfx.tick(m.r + 3); speak(m.q.say); setTimeout(() => { if (BOOK.game !== m || !$('#sheet [data-qz]')) return; m.r < 4 ? quiz(m.k, m.r + 1, m.miss, m.q.say) : gameEnd(m.k, m.miss, () => quiz(m.k, 0, 0)); }, 1500);
 }
 /* a clean game goes one step up, a hard one goes a step down */
 function gameEnd(k, miss, again) { const l = LF(), v = gl(k); l.glv[k] = miss < 2 ? min(3, v + 1) : miss > 5 ? max(0, v - 1) : v; l.played = (l.played || 0) + 1; badgeCheck(); gameWon('games', 6, again); }

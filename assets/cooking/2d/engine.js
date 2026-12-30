@@ -162,7 +162,7 @@ function audio() {
       S.out = S.ctx.createGain(); S.out.connect(k).connect(S.ctx.destination);
       for (const [n, [len, b64]] of Object.entries(window.COOK_SFX || {})) { const raw = Uint8Array.from(atob(b64), q => q.charCodeAt(0)); S.ctx.decodeAudioData(raw.buffer, b => { S.buf[n] = b; }, () => {}); }
     }
-    if (S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
+    if (S.ctx.state !== 'running') S.ctx.resume().catch(() => {});
   } catch (e) {}
 }
 const talking = () => !!(vo && !vo.paused && !vo.ended);
@@ -199,7 +199,7 @@ function hush() { voTok++; Guide.talk(''); if (vo) { vo.onended = vo.onerror = n
 function speak(text, done) {
   hush(); Guide.talk(text); const tok = voTok; let fired = false;
   const fin = () => { if (!fired && tok === voTok) { fired = true; done && done(); } };
-  if (!S.on) { setTimeout(fin, 900); return; }
+  if (!S.on || document.hidden) { setTimeout(fin, 900); return; }
   const file = window.COOK_VOICE?.[GENDER()]?.[text] || window.EXTRA_VOICE?.[GENDER()]?.[text];
   const device = () => setTimeout(fin, 900 + text.length * 34); /* no recording yet: the words stay on screen long enough to be read */
   if (!file) return device();

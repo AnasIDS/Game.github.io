@@ -3,13 +3,13 @@
    on the map, at the edge of the screen when it is out of sight. Nothing here adds words to be read. */
 'use strict';
 const frontier = () => [...ORDER()].find(z => !zoneDone(z));
-const zonePlaces = () => { const z = frontier(); return z ? zoneIds(z).filter(hasCh) : []; };
+const zonePlaces = (z = frontier()) => { return z ? zoneIds(z).filter(hasCh) : []; };
 const waiting = () => zonePlaces().filter(id => !stars(id));
 /* after a neighbourhood opens, the journey (cook, carry, read, chest) has its turn before the next one */
 const helping = () => MAP.id === 'city' && !G.tour && waiting().length > 0;
 const nearest = () => waiting().map(k => [hypot(PL(k).x - me.x, PL(k).y - me.y), k]).sort((a, b) => a[0] - b[0])[0]?.[1];
-function zoneHTML(cls = '') {
-  return `<span class="zbar ${cls}">${zonePlaces().map(k => `<i data-go="${k}" class="${stars(k) ? 'ok' : 'want'}" role="button" aria-label="${PLACE_NAMES[k]}"><img src="${src(bpic(k))}" alt=""><em>${svg(stars(k) ? 'i-check' : 'i-heart')}</em></i>`).join('')}${svg('i-go')}<i class="shut">${CLOUD}</i></span>`;
+function zoneHTML(cls = '', zone) {
+  return `<span class="zbar ${cls}">${zonePlaces(zone).map(k => `<i data-go="${k}" class="${stars(k) ? 'ok' : 'want'}" role="button" aria-label="${PLACE_NAMES[k]}"><img src="${src(bpic(k))}" alt=""><em>${svg(stars(k) ? 'i-check' : 'i-heart')}</em></i>`).join('')}${svg('i-go')}<i class="shut">${CLOUD}</i></span>`;
 }
 /* the rest waits until the game's own scripts are in */
 addEventListener('DOMContentLoaded', () => {
@@ -25,8 +25,8 @@ addEventListener('DOMContentLoaded', () => {
     if (key !== made) { made = key; layer.innerHTML = list.map(k => `<button data-k="${k}" aria-label="${PLACE_NAMES[k]}">${svg('i-heart')}<img src="${src(bpic(k))}" alt=""></button>`).join(''); }
     list.forEach((k, n) => {
       const b = layer.children[n], p = PL(k), i = im(bpic(k)), h = i.width ? p.w * i.height / i.width : 260;
-      const x = (p.x - CAM.x) * CAM.z + V.w / 2, y = (p.y - h * .85 - CAM.y) * CAM.z + V.h / 2, cx = clamp2(x, 40, V.w - 40), cy = clamp2(y, 190, V.h - 200), far = Math.hypot(x - cx, y - cy) > 30;
-      b.classList.toggle('far', far); b.style.transform = `translate(${cx.toFixed(0)}px,${cy.toFixed(0)}px)`;
+      const x = (p.x - CAM.x) * CAM.z + V.w / 2, y = (p.y - h * .85 - CAM.y) * CAM.z + V.h / 2, cx = clamp2(x, 40, V.w - 40), cy = clamp2(y, Math.min(190, V.h * .35), Math.max(Math.min(190, V.h * .35), V.h - Math.min(200, V.h * .35))), far = Math.hypot(x - cx, y - cy) > 30;
+      const at = `translate(${cx.toFixed(0)}px,${cy.toFixed(0)}px)`; b.classList.toggle('far', far); if (b.dataset.at !== at) b.style.transform = b.dataset.at = at;
     });
   })();
   /* asking for a neighbourhood still under cloud: show who to help to open it */

@@ -154,8 +154,8 @@ const Me = (() => {
   const PARTS = [['skin', 'الْوَجْهُ'], ['eyes', 'الْعَيْنَانِ'], ['mouth', 'الْفَمُ'], ['hair', 'الشَّعْرُ'], ['glass', 'النَّظَّارَةُ']];
   function builder(first) {
     const me = first ? draft : st, L = AVATAR_LOOK, k = me.look; const vw = { skin: '92 56 136 136', eyes: '116 96 88 58', mouth: '122 124 76 56', hair: '74 30 172 190', glass: '106 96 108 60' };
-    const opt = (key, v, crop) => { const m = { g: me.g, look: { ...k, [key]: v }, wear: { ...me.wear, head: '', extra: '' }, dye: me.dye }; return `<button class="opt" data-a="set:${key}:${v}" aria-pressed="${k[key] === v}">${avatarSVG(m, { crop })}</button>`; };
-    const dots = (key, cols) => `<div class="dots">${cols.map((c, i) => `<button data-a="set:${key}:${i}" aria-pressed="${k[key] === i}" style="background:${c}" aria-label="${AR(i + 1)}"></button>`).join('')}</div>`, grid = (key, list, crop) => `<div class="opts">${list.map(v => opt(key, v, crop)).join('')}</div>`;
+    const opt = (key, v, crop, n) => { const m = { g: me.g, look: { ...k, [key]: v }, wear: { ...me.wear, head: '', extra: '' }, dye: me.dye }; return `<button class="opt" aria-label="${AR(n)}" data-a="set:${key}:${v}" aria-pressed="${k[key] === v}">${avatarSVG(m, { crop })}</button>`; };
+    const dots = (key, cols) => `<div class="dots">${cols.map((c, i) => `<button data-a="set:${key}:${i}" aria-pressed="${k[key] === i}" style="background:${c}" aria-label="${AR(i + 1)}"></button>`).join('')}</div>`, grid = (key, list, crop) => `<div class="opts">${list.map((v, i) => opt(key, v, crop, i + 1)).join('')}</div>`;
     const body = { skin: () => grid('mark', L.mark, vw.skin), eyes: () => grid('eyes', L.eyes, vw.eyes), mouth: () => grid('mouth', L.mouth, vw.mouth), hair: () => grid('hair', L.hair[me.g], vw.hair), glass: () => grid('glass', L.glass, vw.glass) }[part]();
     act = {
       part: p => { part = p; fx('pop'); builder(first); }, set: s => { const [key, v] = s.split(':'); k[key] = /skin|Col/.test(key) ? +v : v; fx('pop'); if (!first) { save(); tell(); } builder(first); $('.stage svg', root)?.classList.add('hop'); },
@@ -198,10 +198,10 @@ const Me = (() => {
 
   /* ================= wallet: spend, save, give ================= */
   function wallet() {
-    tab = 'purse'; const g = WEAR[st.goal], total = st.coins + st.save;
+    tab = 'purse'; const g = WEAR[st.goal], total = st.coins + st.save, t0 = performance.now();
     act = {
       put: () => { if (st.coins < 5) { fx('no'); return; } st.coins -= 5; st.save += 5; save(); tell(); fx('coin'); wallet(); toast(line('saved')); say(line('saved')); }, take: () => { if (st.save < 5) { fx('no'); return; } st.save -= 5; st.coins += 5; save(); tell(); fx('pop'); wallet(); },
-      give: id => { const q = GIVE.find(p => p.id === id), have = st.proj[id] || 0, n = Math.min(5, q.need - have); if (n <= 0) return; if (st.coins < n) { fx('no'); toast(line('poor')); say(line('poor')); return; } spend(n, 'صَدَقَةٌ: ' + q.name); st.proj[id] = have + n; st.given += n; save(); const full = st.proj[id] >= q.need, t = line(full ? 'project' : 'gave'); fx(full ? 'win' : 'coin'); tell(); wallet(); toast(t); say(t); },
+      give: id => { if (performance.now() - t0 < 400) return; const q = GIVE.find(p => p.id === id), have = st.proj[id] || 0, n = Math.min(5, q.need - have); if (n <= 0) return; if (st.coins < n) { fx('no'); toast(line('poor')); say(line('poor')); return; } spend(n, 'صَدَقَةٌ: ' + q.name); st.proj[id] = have + n; st.given += n; save(); const full = st.proj[id] >= q.need, t = line(full ? 'project' : 'gave'); fx(full ? 'win' : 'coin'); tell(); wallet(); toast(t); say(t); },
       goalgo: () => { slot = g.slot; tryOn = g.id; wardrobe(); },
     };
     frame(`<div class="jars"><section><h3>لِلْإِنْفَاقِ</h3><b class="num">${AR(st.coins)}</b>${pile(st.coins, 32, 16)}<p class="small">أَشْتَرِي بِهِ مَا أَحْتَاجُ إِلَيْهِ وَمَا أُحِبُّهُ</p></section>
@@ -220,7 +220,7 @@ const Me = (() => {
   function run(k) { R = { k, i: 0, n: k === 'stall' ? 1 : 5, miss: 0, order: mixup(ME_CHOICES.map((_, i) => i)) }; step(); }
   const shell = (h, key, t) => { frame(`<div class="lesson"><div class="dotsp">${R.n > 1 ? [...Array(R.n)].map((_, i) => `<i class="${i < R.i ? 'on' : i === R.i ? 'now' : ''}"></i>`).join('') : ''}</div>${sayBar(key, t)}${h}</div>`); };
   const step = () => R.i >= R.n ? finish() : ({ count: qCount, pay: qPay, change: qChange, stall: () => stall(0), need: qNeed })[R.k]();
-  const next = (ms = 1300) => { const r = R; r.lock = true; setTimeout(() => { if (R !== r || !root) return; r.lock = false; r.i++; step(); }, ms); };
+  const next = (ms = 1300) => { const r = R, el = $('.lesson', root); r.lock = true; setTimeout(() => { if (R !== r || !root || !el?.isConnected) return; r.lock = false; r.i++; step(); }, ms); };
   const hint = (k, t) => { const s = t || line(k), p = $('.sayb', root); if (p) { p.querySelector('span').textContent = s; p.querySelector('button').dataset.a = 'say:' + (k || s); p.classList.remove('nudge'); void p.offsetWidth; p.classList.add('nudge'); } say(s); };
   const three = v => { const s = new Set([v]); while (s.size < 3) { const d = v + pickOff(); if (d >= 0) s.add(d); } return mixup([...s]); }, pickOff = () => [-5, -3, -2, -1, 1, 2, 3, 5][rnd(8)];
   function qCount() {
@@ -259,7 +259,7 @@ const Me = (() => {
   }
 
   /* ================= leaving: continue or start over ================= */
-  const MINE = k => k === KEY || k === 'child_gender' || /^(friends_town|goodness_town|cooking_|princess_story|coloring_art_|friends_)/.test(k);
+  const MINE = k => k !== 'friends_reports_v1' && (k === KEY || k === 'child_gender' || /^(friends_town|goodness_town|cooking_|princess_story|coloring_art_|friends_)/.test(k));
   function exit() {
     if (!st) return hello(); st.out = 1; save(); act = { go: () => { delete st.out; save(); fx('pop'); close(); }, over: sure };
     panel(`<div class="hello bye">${avatarSVG(st, { wave: 1 })}<div><h2>${line('bye')}</h2><p class="me-who">${nick()}</p>${btn('go', 'أُتَابِعُ', 'go big')}${btn('over', 'أَبْدَأُ مِنْ جَدِيدٍ', 'soft')}</div></div>`, 'full'); say(line('bye'));

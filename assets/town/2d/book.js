@@ -54,7 +54,7 @@ function dab(a, b) {
   /* following every dot writes the letter; the rest is filled in for the child */
   if ((done > .93 || (TR.D.length && TR.D.every(p => p.on))) && TR.P.length) { TR.ok = true; const l = LF(), first = !l.traced.includes(TR.l); k.fillStyle = '#2c8780'; k.fillRect(0, 0, 640, 560); paintTrace(); sfx.win(); const r = TR.e.getBoundingClientRect(); if (first) { l.traced.push(TR.l); Me.earn(3, 'كَتَبْنَا حَرْفًا'); badgeCheck(); save(); } TR.e.classList.add('yes'); speak(LNAME[TR.l]); $('#bNextL')?.classList.add('hint'); }
 }
-function paintTrace() { const { g, m, ink, P, D, ok } = TR; g.clearRect(0, 0, 640, 560); const q = document.createElement('canvas'); q.width = 640; q.height = 560; const h = q.getContext('2d'); h.drawImage(ink, 0, 0); h.globalCompositeOperation = 'destination-in'; h.drawImage(m, 0, 0); g.drawImage(m, 0, 0); g.drawImage(q, 0, 0); if (ok) return; g.fillStyle = '#8a5a34'; for (const p of D) if (!p.on) { g.beginPath(); g.arc(p.x, p.y, 7, 0, TAU); g.fill(); } /* the start mark sits on the dotted line while any of it is left */ const s = (D.some(p => !p.on) ? D : P).filter(p => !p.on).sort((a, b) => b.x - a.x || a.y - b.y)[0]; if (s) { g.beginPath(); g.arc(s.x, s.y, 17, 0, TAU); g.fillStyle = '#2c8780'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke(); } }
+function paintTrace() { const { g, m, ink, P, D, ok } = TR; g.clearRect(0, 0, 640, 560); const q = TR.q || (TR.q = Object.assign(document.createElement('canvas'), { width: 640, height: 560 })); const h = q.getContext('2d'); h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, 640, 560); h.drawImage(ink, 0, 0); h.globalCompositeOperation = 'destination-in'; h.drawImage(m, 0, 0); g.drawImage(m, 0, 0); g.drawImage(q, 0, 0); if (ok) return; g.fillStyle = '#8a5a34'; for (const p of D) if (!p.on) { g.beginPath(); g.arc(p.x, p.y, 7, 0, TAU); g.fill(); } /* the start mark sits on the dotted line while any of it is left */ const s = (D.some(p => !p.on) ? D : P).filter(p => !p.on).sort((a, b) => b.x - a.x || a.y - b.y)[0]; if (s) { g.beginPath(); g.arc(s.x, s.y, 17, 0, TAU); g.fillStyle = '#2c8780'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke(); } }
 
 /* ---------- memory: a picture and its word ---------- */
 const someWords = n => { const l = LF().words.filter(k => DICT[k]), L = shuffle([...new Set(l)]).slice(0, n); for (const k of shuffle(Object.keys(DICT))) { if (L.length >= n) break; if (!L.includes(k)) L.push(k); } const seen = new Set(); return L.map(wordOf).filter(d => !seen.has(d.w) && seen.add(d.w)); };
@@ -64,7 +64,7 @@ function memory2() {
 }
 function memTap(b) {
   const m = BOOK.game; if (!m || m.t !== 'mem' || m.lock || b.classList.contains('up')) return; const q = m.K[+b.dataset.mc]; b.classList.add('up'); sfx.pop(); m.open.push([q, b]); if (m.open.length < 2) { if (recorded(q.d.w)) speak(q.d.w); return; } const [[a, x], [z, y]] = m.open; m.open = [];
-  if (a.d === z.d) { x.classList.add('ok'); y.classList.add('ok'); m.left--; sfx.tick(6 - m.left); speak(a.d.w); if (!m.left) setTimeout(() => { if (BOOK.game === m) gameWon('memory', 6, memory2); }, 1100); return; }
+  if (a.d === z.d) { x.classList.add('ok'); y.classList.add('ok'); m.left--; sfx.tick(6 - m.left); speak(a.d.w); if (!m.left) setTimeout(() => { if (BOOK.game === m && $('#sheet [data-mc]')) gameWon('memory', 6, memory2); }, 1100); return; }
   m.lock = 1; setTimeout(() => { x.classList.remove('up'); y.classList.remove('up'); m.lock = 0; }, 1000);
 }
 /* ---------- letter bubbles: hear a letter, pop every bubble that has it ---------- */
@@ -74,7 +74,7 @@ function bubbles(r = 0) {
 }
 function bubTap(b) {
   const m = BOOK.game; if (!m || m.t !== 'bub' || b.classList.contains('gone') || !m.left) return; if (b.dataset.bub !== m.l) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.no(); if (++m.bad > 1) document.querySelectorAll('[data-bub]').forEach(x => x.classList.toggle('hint', x.dataset.bub === m.l && !x.classList.contains('gone'))); return; }
-  b.classList.add('gone'); play('pop', { v: 1, rate: 1.1 }); sfx.tick(5 - m.left); if (--m.left) return; learnt('first', m.bad); sfx.win(); speak(LNAME[m.l]); setTimeout(() => { if (BOOK.game !== m) return; if (m.r < 2) bubbles(m.r + 1); else gameWon('abc', 6, () => bubbles()); }, 1300);
+  b.classList.add('gone'); play('pop', { v: 1, rate: 1.1 }); sfx.tick(5 - m.left); if (--m.left) return; learnt('first', m.bad); sfx.win(); speak(LNAME[m.l]); setTimeout(() => { if (BOOK.game !== m || !$('#sheet [data-bub]')) return; if (m.r < 2) bubbles(m.r + 1); else gameWon('abc', 6, () => bubbles()); }, 1300);
 }
 /* small prizes: full pay for the first three games of a day, then one coin */
 function gameWon(back, n, again) { const l = LF(), k = dayKey(); if (l.gday !== k) { l.gday = k; l.gn = 0; } l.gn++; const pay = l.gn > 3 ? 1 : n; Me.earn(pay, 'لُعْبَةُ التَّعَلُّمِ'); save(); confetti(); sfx.win(); BOOK.again = again; BOOK.game = null; sheet(`<div class="gw">${Me.svg({ wave: 1, crop: 'bust' })}<h2>${G2('praise')}</h2><div class="row"><button class="btn" id="bAgain">مَرَّةً أُخْرَى</button><button class="btn soft" data-bk="${['abc', 'games'].includes(back) ? back : 'words'}">إِلَى كِتَابِي</button></div></div>`, 'book'); speak(G2('praise')); }

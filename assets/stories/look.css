@@ -70,3 +70,6 @@ body:not(.can-next) #nextPageBtn,body:not([data-screen=story]) #nextPageBtn{disp
 @media(min-width:600px) and (max-width:1100px) and (orientation:portrait){#storyScreen .grid>.order-1,#storyScreen .grid>.order-3{grid-column:1/-1!important}#storyScreen .grid>.order-2{grid-column:1/-1!important;grid-row:auto!important;position:static!important}#piecesTray{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 /* a gold ribbon on every story read to the end */
 .sbook.finished>span::after{content:'★';position:absolute;top:-4px;left:10px;width:30px;height:46px;background:var(--gold);border:3px solid var(--line);border-top:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);display:grid;place-items:start center;color:#7a4306;font:700 20px/34px sans-serif}
+@media(max-width:639px){#piecesTray{flex-wrap:wrap!important;justify-content:center;overflow:visible!important}}
+#wordPracticeModal .color-swatch{width:40px!important;height:40px!important}#wordPracticeModal h3+button{width:44px!important;height:44px!important}#writePalmBtn,#writePalmBtn+button{min-height:44px}
+.col-size-btn,#coloringToolsPanel button[title]{width:44px!important;height:44px!important}#colStyleLine,#colStyleGray{min-height:44px;padding-inline:12px}#coloringPalette .col-swatch{width:36px!important;height:36px!important}

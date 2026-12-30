@@ -46,7 +46,7 @@
     let L = []; try { L = JSON.parse(localStorage.getItem('coloring_art_wall') || '[]'); } catch (x) {} L = L.filter(k => k !== key); if (!Me.keep('coloring_art_wall_' + key, url)) return ''; L.push(key); while (L.length > 24) localStorage.removeItem('coloring_art_wall_' + L.shift()); Me.keep('coloring_art_wall', JSON.stringify(L)); tell('art:' + key); return url;
   }
   const done0 = completeColoringPage; window.completeColoringPage = () => {
-    done0(); let url = ''; try { url = framePicture(); } catch (x) {} if (!url) return; document.querySelector('.hung')?.remove(); const b = document.createElement('div'); b.className = 'hung'; b.innerHTML = `<img src="${url}" alt=""><b>نُعَلِّقُ رَسْمَتَنَا عَلَى حَائِطِ غُرْفَتِنَا!</b>`; document.body.append(b); setTimeout(() => b.remove(), 4200);
+    done0(); document.body.classList.add('can-next'); let url = ''; try { url = framePicture(); } catch (x) {} if (!url) return; document.querySelector('.hung')?.remove(); const b = document.createElement('div'); b.className = 'hung'; b.innerHTML = `<img src="${url}" alt=""><b>نُعَلِّقُ رَسْمَتَنَا عَلَى حَائِطِ غُرْفَتِنَا!</b>`; document.body.append(b); setTimeout(() => b.remove(), 4200);
   };
   /* ---------- the page is done: tell the city ---------- */
   const earn0 = Me.earn; Me.earn = (n, why, key, again) => { if (/^(page|color|story)_/.test(key || '')) tell('read'); return earn0(n, why, key, again); };
