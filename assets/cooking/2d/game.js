@@ -15,7 +15,9 @@ let shelf = [];
 const shake = v => { if (!CALM) jolt = v; };
 /* timers and speech callbacks die when the stage changes */
 const later = (fn, ms) => { const k = tok; setTimeout(() => k === tok && fn(), ms); };
-const sayThen = (t, fn, cap = 5200, floorMs = 900) => { const k = tok, t0 = performance.now(); let once = false; const go = () => { if (once || k !== tok) return; once = true; setTimeout(() => k === tok && fn(), max(0, floorMs - (performance.now() - t0))); }; speak(t, go); setTimeout(go, cap); };
+const sayThen = (t, fn, cap = 5200, floorMs = 900) => { const k = tok, t0 = performance.now(); let once = false; const go = () => { if (once || k !== tok) return; once = true; setTimeout(() => k === tok && fn(), max(0, floorMs - (performance.now() - t0))); }; speak(t, go); setTimeout(function end() { if (document.hidden) return void setTimeout(end, 1500); go(); }, cap); };
+/* locked in the middle of a sentence: it is said again on coming back */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && line && G.stage !== 'home') speak(line); });
 
 const TABLE = { home: 540, order: 590, gather: 215, cook: 150, spell: 40, serve: 520 };
 function show(stage) {
@@ -43,22 +45,24 @@ function setGender(g) { G.gender = g; document.body.dataset.gender = g; }
 function order(i) {
   G.di = i; const d = D(), cu = d.customer; food = { dish: d, tops: [], got: [], q: [], broth: '#f59e0b' }; show('order'); parts = []; cheer(who());
   const t = tx(cu.orderBoy, cu.orderGirl); line = t; $('#order h2').textContent = cu.name; const p = $('#order p'); p.replaceChildren(); t.split(/[«»]/).forEach((s, i) => p.append(i % 2 ? el('mark', '', s) : s));
-  const r = $('#order .replies'); r.replaceChildren(); cu.replies.forEach(a => { const s = tx(a.boy, a.girl), b = el('button', 'btn', s); b.onclick = () => { if (r.dataset.t == tok) return; r.dataset.t = tok; sfx.pop(); cheer(who()); [...r.children].forEach(x => x !== b && (x.style.visibility = 'hidden')); sayThen(s, gather, 6500); }; r.append(b); });
-  later(() => speak(t), 650);
+  const r = $('#order .replies'); r.replaceChildren(); cu.replies.forEach(a => { const s = tx(a.boy, a.girl), b = el('button', 'btn', s); b.onclick = () => { if (r.dataset.t == tok) return; r.dataset.t = tok; sfx.pop(); cheer(who()); [...r.children].forEach(x => x !== b && (x.style.visibility = 'hidden')); sayThen(s, gather, 8500); }; r.append(b); });
+  later(() => { if (r.dataset.t != tok) speak(t); }, 650);
 }
 /* ---------- gather: three right items among six ---------- */
 /* 0 the first time a dish is cooked, 1 after that, 2 once it has earned three stars */
 const level = () => !G.done.includes(D().id) ? 0 : (G.best[D().id] || 0) >= 3 ? 2 : 1;
 function gather() {
   const want = D().ingredients.map(g => bare(g.id)), others = Object.keys(POOL).filter(k => !want.includes(k)).sort(() => random() - .5).slice(0, level() ? 6 : 3); /* a dish already cooked has a fuller shelf */
-  show('gather'); const all = [...want, ...others].sort(() => random() - .5);
+  show('gather'); wrongs = 0; const all = [...want, ...others].sort(() => random() - .5);
   const wide5 = V.wide && all.length > 6; /* a wide screen is short: two rows, not three */
   shelf = all.map((id, i) => ({ id, good: want.includes(id), x: wide5 ? (i % 5 - (i < 5 ? 2 : 1.5)) * 215 : [-250, 0, 250][i % 3], y: wide5 ? (i < 5 ? 330 : 590) : all.length > 6 ? 270 + 230 * Math.floor(i / 3) : i < 3 ? 330 : 590, t: -i * .08, out: 0, no: 0, j: 0 }));
   const gt = d => d.title.replace(/^(\S+)ُ /, '$1ِ '), v = `هَيَّا نَجْمَعُ مُكَوِّنَاتِ ${gt(D())}! ${tx('اِضْغَطْ', 'اِضْغَطِي')} عَلَى كُلِّ مُكَوِّنٍ لِسَمَاعِ اسْمِهِ.`;
-  ribbon(v, v); later(() => speak(v), 350);
+  placeShelf(); ribbon(v, v); later(() => { if (!food.got.length && !shelf.some(s => s.j)) speak(v); }, 350);
 }
+function placeShelf() { const n = shelf.length, five = V.wide && n > 6; shelf.forEach((s, i) => { s.x = five ? (i % 5 - (i < 5 ? 2 : 1.5)) * 215 : [-250, 0, 250][i % 3]; s.y = five ? (i < 5 ? 330 : 590) : n > 6 ? 270 + 230 * Math.floor(i / 3) : i < 3 ? 330 : 590; }); }
+addEventListener('resize', () => setTimeout(() => G.stage === 'gather' && placeShelf(), 150));
 function grab(s) {
-  if (s.out || food.got.length === 3) return; idle = 0; s.j = 1;
+  if (s.out || food.got.length === 3) return; idle = 0; s.j = 1; if (!s.good && ++wrongs >= 2) idle = 9;
   if (s.good) { s.out = .001; food.got.push(s.id); sfx.tick(food.got.length * 2); burst(s.x, s.y, 10); ticket(); const all = food.got.length === 3; if (all) tok++; all ? sayThen(POOL[s.id], () => { const t = tx('أَحْسَنْتَ يَا بَطَلُ!', 'أَحْسَنْتِ يَا بَطَلَةُ!'); cheer(who()); sfx.win(); sayThen(t, () => cook(0), 3500); }, 2500) : speak(POOL[s.id]); }
   else { s.no = 1; sfx.no(); speak(POOL[s.id]); }
 }
@@ -69,7 +73,7 @@ function cook(i) {
 }
 function cooked() {
   const m = mini; m.over = true; PTR.down = false; m.up?.(); food.q.push(m.q); sfx.win(); cheer(who()); burst(0, 380, 26, { v: 620, col: ['#ffc93c', '#fff3d6', '#ff9d3a'] }); $('#ribbon p').textContent = line = m.meta.doneMsg;
-  sayThen(m.meta.doneMsg, () => G.si < D().steps.length - 1 ? cook(G.si + 1) : spell(), 5500, 1500);
+  sayThen(m.meta.doneMsg, () => G.si < D().steps.length - 1 ? cook(G.si + 1) : spell(), 8500, 1500);
 }
 /* ---------- spell ---------- */
 let sp = null;
@@ -81,14 +85,14 @@ function spell() {
   const extra = []; for (const q of DISHES.flatMap(x => [...x.letters, ...x.distractors]).sort(() => random() - .5)) { if (extra.length >= Math.min(2, (G.best[d.id] || 0) - 1)) break; if (![...d.letters, ...d.distractors, ...extra].some(z => z.ch === q.ch)) extra.push(q); }
   const mixd = [...d.letters, ...d.distractors, ...extra].map(l => ({ l, r: random() })).sort((a, b) => a.r - b.r);
   ti.replaceChildren(...mixd.map(({ l }) => { const b = el('button', '', l.ch); tile(b, l); return b; }));
-  line = tx(`رَائِعٌ! الْآنَ رَكِّبِ اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`, `رَائِعَةٌ! الْآنَ رَكِّبِي اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`); later(() => speak(line), 400);
+  line = tx(`رَائِعٌ! الْآنَ رَكِّبِ اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`, `رَائِعَةٌ! الْآنَ رَكِّبِي اسْمَ الطَّبَقِ بِالْحُرُوفِ الْعَرَبِيَّةِ: ${d.word}!`); later(() => { if (!sp.at && !sp.miss) speak(line); }, 400);
 }
 /* tap a letter, or drag it onto the word */
 function tile(b, l) {
   let s = null; const reset = () => { b.classList.remove('drag'); b.style.transform = ''; };
   b.onpointerdown = e => { audio(); b.dataset.skip = ''; s = { x: e.clientX, y: e.clientY, far: false }; try { b.setPointerCapture(e.pointerId); } catch (_) {} };
   b.onpointermove = e => { if (!s) return; const x = e.clientX - s.x, y = e.clientY - s.y; if (hypot(x, y) > 12) s.far = true; if (s.far) { b.classList.add('drag'); b.style.transform = `translate(${x}px,${y}px) scale(1.1)`; } };
-  b.onpointerup = e => { if (!s) return; const far = s.far; s = null; b.dataset.skip = far ? 1 : ''; if (far) { const r = $('.slots').getBoundingClientRect(); reset(); if (e.clientY > r.top - 60 && e.clientY < r.bottom + 40) put(b, l); } };
+  b.onpointerup = e => { if (!s) return; const far = s.far, at0 = s; s = null; b.dataset.skip = far ? 1 : ''; if (far) { const r = $('.slots').getBoundingClientRect(); reset(); if (e.clientY > r.top - 60 && e.clientY < r.bottom + 40 || hypot(e.clientX - at0.x, e.clientY - at0.y) < 50) put(b, l); } };
   b.onpointercancel = () => { s = null; reset(); };
   b.onclick = () => { if (b.dataset.skip) { b.dataset.skip = ''; return; } put(b, l); };
 }
@@ -137,8 +141,10 @@ const SCENE = {
     for (const s of shelf) { s.t += dt; s.no = max(0, s.no - dt * 2); s.j = max(0, s.j - dt * 3); if (s.out) s.out += dt * 1.5; const a = back(s.t * 2.4); if (s.t < 0 || s.out > 1) continue;
       const i = IMG['ing_' + s.id], w = 185 * min(1, 1.1 * i.width / i.height), f = ease(s.out), x = lerp(s.x, 0, f) + sin(s.no * 26) * s.no * 14, y = lerp(s.y, V.T, f) - sin(s.out * PI) * 60, k = a * (1 - f * .7) * (1 + sin(s.j * PI) * .12); if (!s.out) shadow(x, s.y + 62, w * .55 * a, 22);
       if (s.out && random() < .5) add({ x, y, k: 'star', col: '#ffd84a', s: 8, life: .5, vx: rnd(-60, 60), vy: rnd(-20, 60) }); spr('ing_' + s.id, x, y + 74, w * k, { ay: 1 }); if (!s.out) { c.save(); c.globalAlpha = clamp(s.t * 3); label(POOL[s.id], x, s.y + 108, 38); c.restore(); } }
+    /* stuck: the hand shows a right one */
+    if (idle > 7) { const s = shelf.find(s => s.good && !s.out); if (s) hand(s.x + 30, s.y + 40, sin(G.T * 6) > 0); }
   },
-  cook(t, dt) { room(); side(t); counter(); c.save(); const e = back(enter * 2); c.translate(0, (1 - e) * 60); c.globalAlpha = clamp(enter * 4); if (!mini.over) { mini.update(dt); if (helping > 0) { helping -= dt; mini.auto(dt); if (helping <= 0 && !PTR.down) mini.up?.(); } } mini.draw(t); c.restore(); if (mini.p >= 1 && !mini.over) cooked(); if (!mini.over && idle > 2.6 && helping <= 0) { const h = mini.hint(t); if (h) { c.globalAlpha = clamp((idle - 2.6) * 3); hand(h.x, h.y, h.down); c.globalAlpha = 1; } } },
+  cook(t, dt) { room(); side(t); counter(); c.save(); const e = back(enter * 2); c.translate(0, (1 - e) * 60); c.globalAlpha = clamp(enter * 4); if (!mini.over) { mini.update(dt); if (mini.p !== mini.was) { mini.was = mini.p; idle = 0; } if (helping > 0) { helping -= dt; mini.auto(dt); if (helping <= 0 && !PTR.down) mini.up?.(); } } mini.draw(t); c.restore(); if (mini.p >= 1 && !mini.over) cooked(); if (!mini.over && idle > 2.6 && helping <= 0) { const h = mini.hint(t); if (h) { c.globalAlpha = clamp((idle - 2.6) * 3); hand(h.x, h.y, h.down); c.globalAlpha = 1; } } },
   spell(t) { room(); counter(); const x = V.short ? V.R * .66 : 0, y = V.short ? 380 : V.wide ? 195 : 290, w = V.short ? 480 : V.wide ? 430 : 560, k = back(enter * 1.6); rays(x, y, w * .85 * k, t); shadow(x, y + w * .3, w * .5, w * .1); spr('dish_' + D().id, x, y, w * k); if (random() < .12) steam(x + rnd(-60, 60), y - w * .2, 46); },
   serve(t) {
     room(); const f = enter > 1.2, x = V.wide ? V.R * .5 : 0, h = V.wide ? 560 : 430, ty = V.wide ? 0 : -150; tableTo = V.wide ? TABLE.serve : 360; friend(who(), x, table + 24, h * (who() === 'omar' ? .8 : 1), t, { happy: f && t % 5 > 1.6 }); counter();
@@ -159,15 +165,16 @@ function frame(now) {
 }
 
 /* ---------- input ---------- */
-cv.addEventListener('pointerdown', e => { audio(); if (PTR.down) return; const q = toWorld(e); Object.assign(PTR, { ...q, ox: q.x, oy: q.y, down: true, id: e.pointerId }); idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (G.stage === 'cook' && !mini.over) { helping = 0; mini.down?.(q); } if (G.stage === 'gather') { const s = shelf.find(s => !s.out && abs(s.x - q.x) < 115 && q.y > s.y - 110 && q.y < s.y + 135); if (s) grab(s); } if (G.stage === 'home' || G.stage === 'order') { cheer(G.stage === 'order' ? who() : pick(Object.values(ROW))); sfx.pop(); } });
-cv.addEventListener('pointermove', e => { const q = toWorld(e); if (PTR.down && e.pointerId !== PTR.id) return; if (PTR.down) { PTR.x = q.x; PTR.y = q.y; idle = 0; if (G.stage === 'cook' && !mini.over) mini.move?.(q); } else cv.style.cursor = G.stage === 'cook' || (G.stage === 'gather' && shelf.some(s => !s.out && abs(s.x - q.x) < 115 && abs(s.y - q.y) < 125)) ? 'pointer' : ''; });
+cv.addEventListener('pointerdown', e => { audio(); const q = toWorld(e); if (G.stage === 'gather') { const s = shelf.find(s => s.t > 0 && !s.out && abs(s.x - q.x) < 115 && q.y > s.y - 110 && q.y < s.y + 135); if (s) return void grab(s); } if (PTR.down) return; Object.assign(PTR, { ...q, ox: q.x, oy: q.y, down: true, id: e.pointerId }); if (G.stage !== 'cook') idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (G.stage === 'cook' && !mini.over) { helping = 0; mini.down?.(q); } if (G.stage === 'home' || G.stage === 'order') { cheer(G.stage === 'order' ? who() : pick(Object.values(ROW))); sfx.pop(); } });
+cv.addEventListener('pointermove', e => { const q = toWorld(e); if (PTR.down && e.pointerId !== PTR.id) return; if (PTR.down) { PTR.x = q.x; PTR.y = q.y; if (G.stage !== 'cook' || abs(PTR.x - PTR.ox) + abs(PTR.y - PTR.oy) > 60) idle = 0; if (G.stage === 'cook' && !mini.over) mini.move?.(q); } else cv.style.cursor = G.stage === 'cook' || (G.stage === 'gather' && shelf.some(s => !s.out && abs(s.x - q.x) < 115 && abs(s.y - q.y) < 125)) ? 'pointer' : ''; });
 const lift = e => { if (!PTR.down || e.pointerId !== PTR.id) return; PTR.down = false; if (G.stage === 'cook' && !mini.over) mini.up?.(); };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 const help = () => { sfx.pop(); idle = 0; if (G.stage === 'cook' && !mini.over) helping = 1.6; if (G.stage === 'gather') { const s = shelf.find(s => s.good && !s.out); if (s) grab(s); } };
 addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('button,a,dialog') && ['cook', 'gather'].includes(G.stage)) { e.preventDefault(); audio(); if (!e.repeat) help(); } });
 document.querySelectorAll('.say').forEach(b => b.onclick = () => speak(line));
 const leave = () => Me.inTown ? parent.postMessage('town:back', '*') : location.assign('town.html');
-$('#bNext').onclick = () => { sfx.pop(); leave(); }; $('#bAgain').onclick = () => { sfx.pop(); home(); }; $('#bAgain').textContent = 'طَبَقٌ آخَرُ'; $('#bHome').onclick = () => { sfx.pop(); G.stage === 'home' ? leave() : home(); };
+$('#bNext').onclick = () => { sfx.pop(); leave(); }; $('#bAgain').onclick = () => { sfx.pop(); home(); }; $('#bAgain').textContent = 'طَبَقٌ آخَرُ'; /* half a dish is not thrown away by one stray tap: the button asks to be pressed again */
+let askedAt = 0; $('#bHome').onclick = e => { sfx.pop(); if (G.stage === 'home') return leave(); if (['gather', 'cook', 'spell'].includes(G.stage) && Date.now() - askedAt > 3000) { askedAt = Date.now(); e.currentTarget.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 4 }); return; } askedAt = 0; home(); };
 S.on = localStorage.getItem('friends_sound_v1') !== '0'; $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off'); $('#bSound').setAttribute('aria-pressed', S.on);
 $('#bSound').onclick = () => { S.on = !S.on; $('#bSound').setAttribute('aria-pressed', S.on); try { localStorage.setItem('friends_sound_v1', +S.on); } catch (x) {} $('#bSound use').setAttribute('href', S.on ? '#i-on' : '#i-off'); S.on ? sfx.pop() : hush(); };
 

@@ -15,9 +15,9 @@ function planTrip(n = 0) {
 const step = () => { if (!G.trip) planTrip(); return G.trip.s[G.trip.at]; };
 /* where to go now: a parcel already on the car, then the journey; other lands have their own next place */
 function goal() {
-  if (ERR.now) return { t: 'give', k: ERR.now.to }; if (MAP.id !== 'city') { const k = nextPlace(); return k ? { t: 'help', k } : null; } return helping() ? { t: 'help', k: nearest() } : step();
+  if (ERR.now && MAP.id === 'city') return { t: 'give', k: ERR.now.to }; if (MAP.id !== 'city') { const k = nextPlace(); return k ? { t: 'help', k } : null; } return helping() ? { t: 'help', k: nearest() } : step();
 }
-const goalLine = g => ERR.now ? U.tripGift : !g ? '' : { help: U.tripHelp, cook: U.tripCook, bake: U.tripBake, give: G.trip.carry?.k.startsWith('c/') ? U.tripGive : U.tripGift, read: U.tripRead, home: U.tripHome }[g.t];
+const goalLine = g => ERR.now && MAP.id === 'city' ? U.tripGift : !g ? '' : { help: U.tripHelp, cook: U.tripCook, bake: U.tripBake, give: G.trip.carry?.k.startsWith('c/') ? U.tripGive : U.tripGift, read: U.tripRead, home: U.tripHome }[g.t];
 /* anything of the right kind counts, wherever the child chose to do it */
 function didStep(t, carry) {
   const s = step(); if (!s || !(s.t === t || t === 'cook' && s.t === 'bake')) return false; const T0 = G.trip; T0.at++; if (carry) T0.carry = carry; else if (t === 'give') T0.carry = null; else if (t === 'help' && step().t === 'give') T0.carry = GIFTBOX; if (T0.carry) im(T0.carry.k); JOY = performance.now(); save(); return true;
@@ -32,7 +32,7 @@ function goNext() { const g = goal(); if (!g) return; sfx.pop(); if (mode === 'h
 function arriveStep(k) {
   if (MAP.id !== 'city') return false; const s = step(); if (!s || s.k !== k) return false;
   if (s.t === 'give') { const q = BYPLACE[k], c0 = G.trip.carry || GIFTBOX, food = c0.k.startsWith('c/'); didStep('give'); befriend(k, food ? 'dish' : 'gift'); Me.earn(8, 'هَدِيَّةٌ لِلْجَارِ'); sfx.win(); confetti(); ticket(); nextBtn();
-    sheet(`<div class="given"><img class="hero" src="${src(q.who)}" alt=""><img class="dish" src="${src(c0.k)}" alt=""></div><div><h2>${PLACE_NAMES[k]}</h2>${heartsHTML(k)}<p class="talk">${food ? U.tripGiven : U.errandDone}</p>${pathHTML()}<div class="row"><button class="btn" id="jNext">${KIND[step().t][0]} ${svg('i-go')}</button></div></div>`, 'card give'); speak(food ? U.tripGiven : U.errandDone); return true; }
+    sheet(`<div class="given"><img class="hero" src="${src(q.who)}" alt=""><img class="dish" src="${src(c0.k)}" alt=""></div><div><h2>${PLACE_NAMES[k]}</h2>${heartsHTML(k)}<p class="talk">${food ? U.tripGiven : U.errandDone}</p>${pathHTML()}<div class="row"><button class="btn" id="jNext">${KIND[(goal() || step()).t][0]} ${svg('i-go')}</button></div></div>`, 'card give'); speak(food ? U.tripGiven : U.errandDone); return true; }
   if ((s.t === 'cook' || s.t === 'bake' || s.t === 'read') && !s.tried) { s.tried = 1; save(); if (s.t === 'read') EXTRA[k].find(x => x[3])[1](); else EXTRA[k][0][1](); return true; } return false;   /* a child who backed out gets the place's card next time */
 }
 /* now and then a building has a parcel for somebody: a present floats over it */

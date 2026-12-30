@@ -42,8 +42,8 @@ function catchLetters() {
 }
 function lifeTap(p) {
   const r = max(62, 30 / CAM.z), cat = CATS.find(q => hypot(q.x - p.x, q.y - 40 - p.y) < r + 12 || (!q.fed && hypot(q.x + 34 - p.x, q.y - 66 - 38 * clamp(.6 / CAM.z, 1, 1.7) - p.y) < r)), m = MESS.find(q => hypot(q.x - p.x, q.y - 14 - p.y) < r);
-  if (cat) { if (cat.fed) { sfx.tick(5); cat.hop = 1; return true; } cat.fed = 1; cat.hop = 1; LF().cats++; sfx.serve(); for (let i = 0; i < 9; i++) mparts.push({ x: cat.x + rnd(-30, 30), y: cat.y - 50, vx: rnd(-90, 90), vy: rnd(-240, -120), t: 0, col: '#e2566a', k: 'star' }); Me.earn(2, 'أَطْعَمْنَا قِطَّةً'); deed(); line(U.catFed); speak(U.catFed); return true; }
-  if (m) { MESS = MESS.filter(q => q !== m); LF().clean++; sfx.whoosh(); mapBurst(m, '#7cb857', 'star'); floatUp(m.x, m.y, () => spr(m.n, 0, 0, 0, { h: 34 })); if (!MESS.length) { Me.earn(5, 'طَرِيقٌ نَظِيفٌ'); sfx.win(); line(U.roadClean); speak(U.roadClean); } else sfx.tick(3 - MESS.length); deed(); return true; }
+  if (cat) { if (cat.fed) { sfx.tick(5); cat.hop = 1; return true; } cat.fed = 1; cat.hop = 1; LF().cats++; sfx.serve(); const pay = kindPay(); for (let i = 0; i < 9; i++) mparts.push({ x: cat.x + rnd(-30, 30), y: cat.y - 50, vx: rnd(-90, 90), vy: rnd(-240, -120), t: 0, col: '#e2566a', k: 'star' }); if (pay) Me.earn(2, 'أَطْعَمْنَا قِطَّةً'); deed(); line(U.catFed); speak(U.catFed); return true; }
+  if (m) { MESS = MESS.filter(q => q !== m); LF().clean++; sfx.whoosh(); mapBurst(m, '#7cb857', 'star'); floatUp(m.x, m.y, () => spr(m.n, 0, 0, 0, { h: 34 })); if (!MESS.length) { if (kindPay()) Me.earn(5, 'طَرِيقٌ نَظِيفٌ'); sfx.win(); line(U.roadClean); speak(U.roadClean); } else sfx.tick(3 - MESS.length); deed(); return true; }
   return false;
 }
 /* things that stand on the ground take their place among the houses and trees */
@@ -82,3 +82,6 @@ function badgeCheck() {
   for (const b of BADGES) { const n = badgeLv(b); if (n > (l.lv[b[0]] || 0)) { l.lv[b[0]] = n; l.fresh = 1; badgeQ.push(b); if (badgeQ.length === 1) setTimeout(badgeShow, 3000); } }
 }
 function badgeShow() { const b = badgeQ[0]; if (!b) return; if (Me.busy || FRAME) return void setTimeout(badgeShow, 2500); badgeQ.shift(); sfx.win(); Me.earn(10, 'وِسَامٌ: ' + b[1]); sideUI(); if (badgeQ.length) setTimeout(badgeShow, 3200); }
+
+/* cats and litter come back with every trip out: they are paid for a few times a day, and welcome always */
+function kindPay() { const l = LF(), k = dayKey(); if (l.kday !== k) { l.kday = k; l.kn = 0; } return ++l.kn <= 6; }

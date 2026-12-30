@@ -15,10 +15,10 @@ function drawFrame(g, col) {
 /* find a free place on the wall: first the bedroom, then the play room, then the sitting room */
 function hangArt(k) {
   const id = 'art:' + k, name = 'art:' + k; delete IMG[name]; delete URLS[name]; if (!loadArt().includes(k)) return; G.newArt = null; if (Object.values(G.rooms).some(r => r.items.some(q => q.k === id))) { G.newArt = { k, r: Object.keys(G.rooms).find(r => G.rooms[r].items.some(q => q.k === id)) }; save(); return; }
-  const keep = H.id; for (const r of ['bedroom', 'play', 'majlis']) {
+  const keep = H.id; let hung = false; for (const strict of [1, 0]) for (const r of ['bedroom', 'play', 'majlis']) { if (hung) break;
     H.id = r; const L = room().items.filter(q => CAT[q.k]); if (L.filter(q => CAT[q.k].art).length >= 4) continue; const boxes = L.filter(q => CAT[q.k].at !== 'rug' && CAT[q.k].cat !== 'friend' && CAT[q.k].cat !== 'pet').map(q => { const g = geo(q); return [g.x - g.w / 2, g.y - g.h * g.base, g.x + g.w / 2, g.y + g.h * (1 - g.base)]; });
     let best = null, bd = 1e9; for (const y of [222, 205, 240]) for (let x = 0; x <= 460; x += 20) for (const sx of x ? [x, -x] : [0]) { const a = [sx - 134, y - 104, sx + 134, y + 80], over = boxes.reduce((s, b) => s + max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])), 0) + x * .5; if (over < bd) { bd = over; best = [sx, y]; } }
-    if (bd > 11000 && r !== 'majlis') continue; const q = I(id, best[0], best[1], { c: ['#b9793f', '#2c8780', '#d3553c', '#f2c23e'][L.length % 4] }); room().items.push(q); G.newArt = { k, r }; break;
+    if (strict && bd > 11000 && r !== 'majlis') continue; hung = true; const q = I(id, best[0], best[1], { c: ['#b9793f', '#2c8780', '#d3553c', '#f2c23e'][L.length % 4] }); room().items.push(q); G.newArt = { k, r };
   } H.id = keep; save();
 }
 /* back at home: walk to the wall and look at it together */

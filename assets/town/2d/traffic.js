@@ -32,6 +32,7 @@ const roadBtn = (() => {
   const b = document.createElement('button'); b.id = 'roadBtn'; b.hidden = true; document.body.append(b);
   const css = document.createElement('style'); css.textContent = '#roadBtn{position:fixed;left:50%;bottom:calc(196px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;min-width:190px;min-height:96px;padding:10px 36px;border:6px solid #fff6e2;border-radius:999px;background:#d3553c;color:#fff;font:700 40px/1.4 inherit;font-family:inherit;box-shadow:0 8px 0 rgba(60,30,15,.35);animation:roadPulse .7s ease-in-out infinite alternate;touch-action:manipulation}#roadBtn.slow{background:#e5941f}#roadBtn.done{animation:none;background:#4f9a45}@keyframes roadPulse{to{transform:translateX(-50%) scale(1.09)}}@media (prefers-reduced-motion:reduce){#roadBtn{animation:none}}'; document.head.append(css);
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (RULE && !RULE.missed && !RULE.pressed) { RULE.pressed = 1; b.className = 'done'; sfx.ding(); } });
+  b.addEventListener('click', e => { if (e.detail === 0 && RULE && !RULE.missed && !RULE.pressed) { RULE.pressed = 1; b.className = 'done'; sfx.ding(); } });   /* a key or a switch */
   return b;
 })();
 const boyGirl = () => G.gender === 'boy' ? 0 : 1;
@@ -67,7 +68,7 @@ const redNow = s => RULE && RULE.s === s;
 const roadHolds = (x, y) => !!RULE && RULE.s.kind !== 'school' && hypot(RULE.s.x - x, RULE.s.y - y) < 130;
 function drawRoad(t) {
   if (MAP.id !== 'city') return;
-  if (RULE && !me.path) { if (RULE.s.kind === 'school' && RULE.pressed) roadPay();   /* the drive ended at the school gate */ roadEnd(); }
+  if (RULE && !me.path) { if (RULE.s.kind === 'school' && RULE.pressed) { roadPay(); setTimeout(() => roadTell(ROAD_SAY.school.good[boyGirl()]), 2500); }   /* the drive ended at the school gate */ roadEnd(); }
   for (const s of roadSpots()) {
     if (abs(s.x - CAM.x) > V.w / CAM.z / 2 + 300 || abs(s.y - CAM.y) > V.h / CAM.z / 2 + 300) continue;
     const red = redNow(s); const go = s.greenAt && performance.now() - s.greenAt < 2500; if (s.kind !== 'school' && (red || go)) { c.save(); c.globalAlpha = .55 + .35 * sin(t * 6); c.lineWidth = 8; c.strokeStyle = red ? '#ff5a3c' : '#5fd14f'; ell(s.x + (s.kind === 'light' ? 96 : 0), s.y - (s.kind === 'light' ? 58 : 0), 58 + sin(t * 6) * 6, 24); c.stroke(); c.restore(); }

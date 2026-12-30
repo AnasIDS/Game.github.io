@@ -58,7 +58,7 @@ function fairRound() {
   let body = '';
   if (k === 'wheel') {
     const L = shuffle([ls[0], ...shuffle(ABC.filter(x => x !== ls[0] && !(x === 'ا' && /[أإآ]/.test(ls[0])))).slice(0, 5)]);
-    body = `<div class="stage wheel">${thumb('fair_wheel')}${L.map((l, i) => `<button class="cab" data-fr="${l}" data-a="${i / 6}" style="--hue:${HUES[i]}">${l}</button>`).join('')}</div>`;
+    body = `<div class="stage wheel">${thumb('fair_wheel')}${L.map((l, i) => `<button class="cab" data-fr="${l}" data-a="${i / 6}" style="--hue:${HUES[i]}"><span style="display:block">${l}</span></button>`).join('')}</div>`;
   } else if (k === 'carousel') {
     const L = shuffle([...ls, ...wrongFor(ls).slice(0, Math.max(0, 5 - ls.length))]);
     body = `<b class="bigw ghost">${d.w}</b><div class="letters">${ls.map((_, i) => `<i class="${i ? '' : 'next'}"></i>`).join('')}</div><div class="stage round"><span class="post"></span>${L.map((l, i) => `<button class="horse" data-fr="${l}" data-a="${i / L.length}">${thumb('f_horse', HUES[i % 6])}<em>${l}</em></button>`).join('')}</div>`;
@@ -78,9 +78,9 @@ function fairMove(dt) {
   RIDE.a = (RIDE.a + dt * (CALM ? .012 : k === 'ducks' ? .09 : .06) * (RIDE.lock && k === 'wheel' && !CALM ? 6 : RIDE.miss > 1 && !RIDE.lock ? .4 : 1)) % 1;
   for (const b of stage.querySelectorAll('[data-a]')) {
     const f = (RIDE.a + +b.dataset.a) % 1, q = f * TAU; let x, y, s = 1;
-    if (k === 'wheel') { const r = Math.min(w, h) / 2 - b.offsetHeight / 2; x = w / 2 + cos(q) * r; y = h / 2 + sin(q) * r; }
+    if (k === 'wheel') { const r = Math.min(w, h) / 2 - b.offsetHeight / 2 - 10; x = w / 2 + cos(q) * r; y = h / 2 + sin(q) * r; }
     else if (k === 'carousel') { x = w / 2 + cos(q) * (w / 2 - b.offsetWidth / 2 - 6); y = h / 2 + sin(q) * (h / 2 - b.offsetHeight / 2 - 8) + sin(q * 4) * 7; s = .86 + .14 * (sin(q) + 1) / 2; b.style.zIndex = Math.round(y); }
-    else { x = w - 52 - f * (w - 104); y = h / 2 + sin(q * 3) * 12; s = Math.min(1, f * 8, (1 - f) * 8); if (w - 104 < 330) { y = h * (.22 + .28 * Math.round(+b.dataset.a * 3)) + sin(q * 3) * 6; s *= .8; }   /* a narrow pond: each duck has its own lane */ }
+    else { x = w - 52 - f * (w - 104); y = h / 2 + sin(q * 3) * 12; s = Math.max(.55, Math.min(1, f * 8, (1 - f) * 8)); if (w - 104 < 330) { y = h * (.22 + .28 * Math.round(+b.dataset.a * 3)) + sin(q * 3) * 6; s *= .8; }   /* a narrow pond: each duck has its own lane */ }
     b.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s}) rotate(${k === 'ducks' && !CALM ? sin(q * 9) * 4 : 0}deg)`;
   }
   const wheel = $('#quiz .stage.wheel>img'); if (wheel) wheel.style.transform = `rotate(${RIDE.a}turn)`;
