@@ -18,11 +18,14 @@ const cv = $('#cv'); let c = cv.getContext('2d');
 const swap = (e, fn) => { const keep = c; c = e.getContext('2d'); try { fn(c); } finally { c = keep; } };
 const V = { w: 0, h: 0, s: 1, ox: 0, oy: 0, L: 0, R: 0, T: 0, B: 0, wide: true, short: false };
 /* sharpness: full on fast devices; it steps down by itself when frames come late (grown-ups can fix it in the settings) */
-const QUAL = { k: +sessionStorage.getItem('friends_sharp') || 1, sum: 0, n: 0, bad: 0 };
+const QUAL = { k: max(.7, +sessionStorage.getItem('friends_sharp') || 1), sum: 0, n: 0, bad: 0, good: 0 };
 const sharp = () => { const p = Me.pref.pic; return p === 1 ? 1 : p === 2 ? .6 : QUAL.k; };
 function pace(gap) {
-  if (gap > 200 || Me.pref.pic) return; QUAL.sum += gap; QUAL.low = min(QUAL.low || 999, gap); if (++QUAL.n < 80) return; const a = QUAL.sum / QUAL.n, low = QUAL.low; QUAL.sum = QUAL.n = QUAL.low = 0; QUAL.bad = a > 22 && !(low > 30) ? QUAL.bad + 1 : 0;   /* a steady 30 a second is power saving, not a slow tablet */
-  if (QUAL.bad > 1 && QUAL.k > .5) { QUAL.bad = 0; QUAL.k = max(.5, QUAL.k * .8); try { sessionStorage.setItem('friends_sharp', QUAL.k); } catch (e) {} layout(); CACHE = {}; }
+  if (gap > 80 || loading || Me.pref.pic) return;   /* a single pause, or pictures arriving, says nothing about the tablet */
+  QUAL.sum += gap; QUAL.low = min(QUAL.low || 999, gap); if (++QUAL.n < 80) return; const a = QUAL.sum / QUAL.n, low = QUAL.low; QUAL.sum = QUAL.n = QUAL.low = 0;
+  QUAL.bad = a > 24 && !(low > 30) ? QUAL.bad + 1 : 0; QUAL.good = a < 18 ? QUAL.good + 1 : 0;   /* a steady 30 a second is power saving, not a slow tablet */
+  const next = QUAL.bad > 2 ? max(.7, QUAL.k * .85) : QUAL.good > 6 ? min(1, QUAL.k / .85) : QUAL.k;
+  if (next !== QUAL.k) { QUAL.k = next; QUAL.bad = QUAL.good = 0; try { sessionStorage.setItem('friends_sharp', next); } catch (e) {} layout(); CACHE = {}; }
 }
 function layout() {
   const d = max(.75, min(devicePixelRatio || 1, 2) * sharp()), w = innerWidth, h = innerHeight;
@@ -74,6 +77,7 @@ function meSkin(d, w, h) {
   }
   return skin;
 }
+ME_MOVES.girl = ME_MOVES.boy;
 const mePoses = () => !!(Me.st && MEBODY[Me.st.g]);
 const picture = u => new Promise((r, no) => { const i = new Image(); i.onload = () => r(i); i.onerror = no; i.src = u; });
 const paper = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
@@ -96,9 +100,20 @@ function meFaceSet() {
     g.putImageData(fd, 0, y0); return face;
   })).catch(e => { ME_SET = null; throw e; });
 }
+/* the drawings are small for a big screen: the body is made twice as big, and its edges and black lines made crisp again */
+function meCrisp(q) {
+  const o = paper(q.width * 2, q.height * 2), g = o.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, o.width, o.height);
+  const id = g.getImageData(0, 0, o.width, o.height), d = id.data, was = d.slice(), W = o.width * 4;
+  for (let i = W + 4; i < d.length - W - 4; i += 4) {
+    if (!was[i + 3]) continue;
+    if (was[i + 3] > 245 && was[i - 1] > 245 && was[i + 7] > 245 && was[i - W + 3] > 245 && was[i + W + 3] > 245) for (let k = 0; k < 3; k++) d[i + k] = was[i + k] * 2.4 - (was[i + k - 4] + was[i + k + 4] + was[i + k - W] + was[i + k + W]) * .35;
+    d[i + 3] = (was[i + 3] - 128) * 1.7 + 128;
+  }
+  g.putImageData(id, 0, 0); o.z = 2; return o;
+}
 async function mePoseInto(q, pose) {
   const g = Me.st.g, w = Me.st.wear, mv = pose.startsWith('mv_') && pose.split('_'), [hx, hb, hh] = mv ? ME_MOVES[g][mv[1]][mv[2]] : MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
-  const [body, heads, top, low, shoe] = await Promise.all([picture(mv ? `assets/drawings/mv_${g}_${mv[1]}_${mv[2]}.webp` : `assets/drawings/pose_${g}_${pose}.webp`), meFaceSet(), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
+  const [body, heads, top, low, shoe] = await Promise.all([picture(mv ? `assets/drawings/mv_boy_${mv[1]}_${mv[2]}.webp` : `assets/drawings/pose_${g}_${pose}.webp`), meFaceSet(), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
   const px = 60, py = 70; q.width = body.width + px * 2; q.height = body.height + py; q.bodyH = body.height;
   const head = heads[0];
   /* the face's own skin colour, so that neck and hands match it */
@@ -111,12 +126,12 @@ async function mePoseInto(q, pose) {
   for (let x = hx - 8; x <= hx + 8; x += 2) for (let y = hb - 25; y < hb + 40; y++) if (cloth((y * o.width + x) * 4)) { dips.push(y); break; }
   const dip = dips.length ? dips.sort((a, b) => a - b)[dips.length >> 1] : hb + 9, collar = dip > hb + 22 || dip < hb - 6 ? hb + 9 : dip, chin = collar - 11;
   /* what is left of the painted neck above the collar goes (it left pale specks): the neck drawn behind takes its place */
-  const lean = mv && ME_LEAN[g]?.[pose];
+  const lean = mv && ME_LEAN.boy[pose];
   if (!lean) for (let y = max(0, hb - 30); y < collar + 2; y++) for (let x = max(0, hx - 34); x < min(o.width, hx + 34); x++) { const i = (y * o.width + x) * 4; if (!(d[i + 2] > d[i] * 1.12) && !(mv && !(d[i] > 185 && d[i + 1] > 125 && d[i + 2] > 95))) d[i + 3] = 0; }   /* in the movements, things held near the chin stay */
   for (const p of meSkin(d, o.width, o.height)) { const i = p * 4, f = d[i] / 238; for (let k = 0; k < 3; k++) d[i + k] = min(255, skin[k] * f); d[i + 3] = d[i + 3] || 0; }
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], gr = d[i + 1], b = d[i + 2]; let col, f;
-    if (b > r * 1.6 && b > gr * 1.4) { col = top; f = b / 175; } else if (r > gr * 1.8 && b > gr * 1.8) { col = low; f = max(r, b) / 215; } else if (max(r, gr, b) - min(r, gr, b) < 22 && r > 45 && r < 150) { col = shoe; f = r / 90; }
+    if (b > r * 1.6 && b > gr * 1.4) { col = top; f = b / (mv ? 232 : 175); } else if (r > gr * 1.8 && b > gr * 1.8) { col = low; f = max(r, b) / 215; } else if (max(r, gr, b) - min(r, gr, b) < 22 && r > 45 && r < 150) { col = shoe; f = r / 90; }
     if (col) for (let k = 0; k < 3; k++) d[i + k] = min(255, col[k] * f);
   }
   og.putImageData(id, 0, 0);
@@ -128,7 +143,7 @@ async function mePoseInto(q, pose) {
   if (!lean) { c2.fillStyle = `rgb(${skin.map(v => v * .86 | 0)})`; c2.strokeStyle = '#5a2f1c'; c2.lineWidth = 2.5; c2.beginPath(); c2.roundRect(px + hx - 17 * s, py + chin - 30 * s, 34 * s, 46 * s, 9 * s); c2.fill(); c2.stroke(); }
   else { c2.lineCap = 'round'; const neck = (width, colour) => { c2.strokeStyle = colour; c2.lineWidth = width; c2.beginPath(); c2.moveTo(px + lean[0], py + lean[1] - 14); c2.lineTo(px + lean[2], py + lean[3]); c2.stroke(); }; neck(27 * s + 2.4, '#6b4030'); neck(27 * s, `rgb(${skin.map(v => v * .86 | 0)})`); }
   c2.drawImage(o, px, py);
-  const under = paper(q.width, q.height); under.getContext('2d').drawImage(q, 0, 0);
+  const under = meCrisp(q);
   /* the lowest painted row is where the feet (or the seat) touch the floor */
   let foot = o.height - 1; rows: for (; foot > 0; foot--) for (let x = 0; x < o.width; x++) if (d[(foot * o.width + x) * 4 + 3] > 140) break rows;
   q.parts = { body: under, heads: cut, s, pivot: [px + nx, py + ny], foot: py + foot + 1 };

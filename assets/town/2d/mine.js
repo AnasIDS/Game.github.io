@@ -1,10 +1,9 @@
 /* The child's own character in the house is alive: it breathes, blinks, smiles, moves its head, does a little of what its pose is
    about, and it waves with its right hand and says «السَّلَامُ عَلَيْكُمْ» when the child comes home or taps it.
-   The pictures are split into a body and a head (and, meStanding, a forearm) and put together again in every frame. */
+   The pictures are split into a body and a head and put together again in every frame. */
 'use strict';
 const ME_GREET = 'السَّلَامُ عَلَيْكُمْ!', ME_WAVE = 2.8;
-/* meStanding figure, in the avatar's own units: the elbow of its right arm, and the outline of everything below it */
-const ME_ELBOW = [93.5, 239], ME_FOREARM = [[115, 252], [72, 227], [22, 305], [22, 345], [80, 345], [99, 289]], ME_STAND = '26 -16 268 526';
+const ME_STAND = '26 -16 268 526';   /* the painted standing figure, in the avatar's own units */
 /* the meFaces: as chosen, a blink, a wide smile, joy (eyes shut and smiling), surprise */
 const ME_FACES = [{}, { eyes: 'happy' }, { face: 'grin' }, { face: 'laugh' }, { face: 'wow' }, { face: 'sad' }, { face: 'shy' }, { face: 'think' }, { face: 'yawn' }];
 const ME_BLINK = 1, ME_SMILE = 2, ME_JOY = 3, ME_WOW = 4, ME_SAD = 5, ME_SHY = 6, ME_THINK = 7, ME_YAWN = 8;
@@ -29,16 +28,12 @@ function meStanding() {
   if (ME_PARTS) return ME_PARTS.ok ? ME_PARTS : null;
   const q = ME_PARTS = { ok: 0 };
   (async () => {
-    const [body, extra, ...heads] = await Promise.all([picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ body: 1, noExtra: 1, crop: ME_STAND }))), picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ only: Me.st.wear.extra || 'none', crop: ME_STAND }))), ...(await meFaces(ME_STAND)).map(i => i)]);
+    const [body, ...heads] = await Promise.all([picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ body: 1, crop: ME_STAND }))), ...await meFaces(ME_STAND)]);
     const w = 536, h = 1052, X = x => (x - 26) * 2, Y = y => (y + 16) * 2;
     const layer = f => { const l = paper(w, h), g = l.getContext('2d'); f(g); return l; };
-    const outline = g => { g.beginPath(); ME_FOREARM.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); };
-    const joint = g => { g.beginPath(); g.arc(X(ME_ELBOW[0]), Y(ME_ELBOW[1]), 27, 0, TAU); };
-    q.extra = layer(g => g.drawImage(extra, 0, 0, w, h)); q.whole = layer(g => g.drawImage(body, 0, 0, w, h));
-    q.rest = layer(g => { g.drawImage(body, 0, 0, w, h); g.globalCompositeOperation = 'destination-out'; outline(g); g.fill(); g.globalCompositeOperation = 'source-over'; g.save(); joint(g); g.clip(); g.drawImage(body, 0, 0, w, h); g.restore(); });
-    q.arm = layer(g => { outline(g); const a = new Path2D(); ME_FOREARM.forEach(([x, y], i) => i ? a.lineTo(X(x), Y(y)) : a.moveTo(X(x), Y(y))); a.closePath(); a.moveTo(X(ME_ELBOW[0]) + 27, Y(ME_ELBOW[1])); a.arc(X(ME_ELBOW[0]), Y(ME_ELBOW[1]), 27, 0, TAU); g.clip(a); g.drawImage(body, 0, 0, w, h); });
+    q.whole = layer(g => g.drawImage(body, 0, 0, w, h));
     q.heads = heads.map(i => layer(g => g.drawImage(i, 0, 0, w, h)));
-    q.w = w; q.h = h; q.pivot = [X(160), Y(172)]; q.elbow = [X(ME_ELBOW[0]), Y(ME_ELBOW[1])]; q.ok = 1;
+    q.w = w; q.h = h; q.pivot = [X(160), Y(172)]; q.ok = 1;
   })().catch(() => { setTimeout(() => { if (ME_PARTS === q) ME_PARTS = null; }, 5000); });
   return null;
 }
@@ -57,14 +52,15 @@ const ME_CLIPS = {
   kick: [8, 0, .35, ME_JOY], throw: [8, 1, .45, ME_SMILE], swing: [8, 2, .7, ME_JOY], blocks: [8, 3, .6, 0],
 };
 const ME_TAPS = ['clap', 'jump', 'dance', 'cheer', 'throw', 'proud', 'excited', 'hop', 'shake', 'wow', 'bow', 'sweep', 'box', 'wipe', 'shy', 'tiptoe'], ME_IDLE = ['shy', 'proud', 'point', 'excited', 'cheer', 'tiptoe'];
-/* the drawn movements wear shirt and trousers: a child in a long garment, short trousers or with something extra keeps the painted figure */
-const meClips = () => !!(Me.st && ME_MOVES[Me.st.g]) && !AVATAR_LONG.includes(Me.st.wear.top) && !Me.st.wear.extra && Me.st.wear.bottom !== 'shorts';
+/* the drawn movements are used for every child, in the colours of its clothes */
+const meClips = () => !!Me.st;
 /* what is being done now: the name of a movement, or nothing (the still pose) */
 function meDoing(q, t, since) {
   if (!meClips()) return null;
   if (q.walk) return q.walk.run ? 'run' : 'walk';
   /* between movements the drawn standing figure is used, so the clothes do not change shape; a long garment keeps its own painting */
-  const rest = q.pose || AVATAR_LONG.includes(Me.st.wear.top) ? null : 'stand';
+  /* a long garment or something extra is not on the drawings: that child stands in its own painting */
+  const rest = q.pose || AVATAR_LONG.includes(Me.st.wear.top) || Me.st.wear.extra ? null : 'stand';
   if (since < ME_WAVE) return q.pose ? null : 'wave';
   if (q.clip && H.t - q.clip.at < 3.2) return q.clip.n;
   if (CALM) return q.pose === 'pray' ? 'dua' : rest;
@@ -120,6 +116,15 @@ function meTap(q) {
   meWarm(ME_TAPS[(H.tapN + 1) % ME_TAPS.length]);
 }
 
+/* a picture much bigger than it is shown loses its lines when shrunk in one step: it is halved ahead of time, and the nearest
+   size is drawn. img.z is how many of its pixels make one unit (2 for a sharpened body). */
+function meHalf(s) { const o = paper((s.width + 1) >> 1, (s.height + 1) >> 1), g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, o.width, o.height); return o; }
+function meDraw(img, x, y, w = img.width / (img.z || 1), h = img.height / (img.z || 1)) {
+  const m = c.getTransform(); let s = img, k = hypot(m.a, m.b) * w / img.width;
+  while (k < .65 && s.width > 96) { s = s.half ||= meHalf(s); k *= 2; }
+  c.imageSmoothingQuality = 'high'; c.drawImage(s, x, y, w, h);
+}
+
 /* draws the living character in the place g; false while its pictures are not ready (the still picture is drawn then) */
 function drawMine(q, g, y) {
   if (!Me.st || g.abed || q === H.held) return false;
@@ -154,15 +159,14 @@ function drawMine(q, g, y) {
   if (f) {
     const F = f.i.parts, W0 = f.was.parts, how = ME_CLIPS[doing], per = posed ? k : g.h / 432;
     const up = (doing === 'jump' || doing === 'hop') && f.n ? sin(PI * f.ph) * 46 : 0, step = doing === 'walk' || doing === 'run' ? abs(sin(PI * f.ph)) * 6 : 0;
-    const mix = CALM ? 1 : clamp(f.gone / min(.14, how[2] * .45), 0, 1), e = mix * mix * (3 - 2 * mix), settle = CALM ? 1 : 1 - .016 * sin(PI * min(1, f.gone / .18));
+    /* the new drawing takes the old one's place at once (two shown together gave double lines); a small settle softens the change */
+    const e = CALM ? 1 : min(1, f.gone / .1), settle = CALM ? 1 : 1 - .014 * sin(PI * min(1, f.gone / .16));
     let face = doing === 'stand' ? (G.sky === 'night' ? [0, ME_YAWN, 0, ME_SMILE, 0, ME_YAWN] : [0, ME_SMILE, 0, ME_THINK, 0, ME_SMILE, 0, ME_YAWN])[(t / 3 | 0) % (G.sky === 'night' ? 6 : 8)] : how[3]; if (!face && t % 4.3 < .14) face = ME_BLINK;
     c.save(); c.translate(g.x, y - (posed ? 0 : g.h * 16 / 526) - (up + step) * per - hop); c.rotate(lean * .6); c.scale((flip ? -1 : 1) * per, per); c.scale(2 - squash, squash * settle * breath);
-    /* the drawing before stays under the new one while that one comes in; both stand on their necks */
-    if (e < 1) c.drawImage(W0.body, -W0.pivot[0], -W0.foot);
-    c.globalAlpha *= .35 + .65 * e; c.drawImage(F.body, -F.pivot[0], -F.foot); c.globalAlpha /= .35 + .65 * e;
+    meDraw(F.body, -F.pivot[0], -F.foot);
     /* one head, which travels from the old neck to the new one */
     const hy = lerp(W0.pivot[1] - W0.foot, F.pivot[1] - F.foot, e);
-    c.translate(0, hy + nod * .5); c.rotate(tilt * .7); c.drawImage(F.heads[face], -100 * F.s, -172 * F.s, 200 * F.s, 240 * F.s);
+    c.translate(0, hy + nod * .5); c.rotate(tilt * .7); meDraw(F.heads[face], -100 * F.s, -172 * F.s, 200 * F.s, 240 * F.s);
     c.restore(); return true;
   }
   let face = CALM ? 0 : meFeeling(q.pose || 'stand', t);
@@ -171,14 +175,11 @@ function drawMine(q, g, y) {
   if (hi) face = since % 1.4 < 1 ? ME_SMILE : ME_JOY;
   c.save(); c.translate(g.x, y - hop); c.scale((flip ? -1 : 1) * k, k); c.translate(0, -T);
   c.translate(0, T); c.rotate(lean); c.scale(2 - squash, squash * breath); c.translate(-W / 2, -T);
-  const arm = !posed && hi;
-  c.drawImage(arm ? P.rest : posed ? P.body : P.whole, 0, 0);
-  if (!posed && !arm) c.drawImage(P.extra, 0, 0);
+  meDraw(posed ? P.body : P.whole, 0, 0);
   const [hx, hy] = P.pivot;
   c.save(); c.translate(hx, hy + nod); c.rotate(tilt + (posed ? METILT[q.pose] || 0 : 0));
-  if (posed) { const s = P.s; c.drawImage(P.heads[face], -100 * s, -172 * s, 200 * s, 240 * s); } else c.drawImage(P.heads[face], -hx, -hy);
+  if (posed) { const s = P.s; meDraw(P.heads[face], -100 * s, -172 * s, 200 * s, 240 * s); } else meDraw(P.heads[face], -hx, -hy);
   c.restore();
-  if (arm) { const up = min(1, since / .35, (ME_WAVE - since) / .35), e = up * up * (3 - 2 * up), a = e * (2.36 + .3 * sin(since * 11)), [ex, ey] = P.elbow; c.save(); c.translate(ex, ey); c.rotate(a); c.drawImage(P.arm, -ex, -ey); c.restore(); c.drawImage(P.extra, 0, 0); }
   c.restore();
   return true;
 }
