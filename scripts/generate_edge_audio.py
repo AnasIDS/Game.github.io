@@ -112,8 +112,6 @@ def collect_ui_priority_phrases() -> list[str]:
         "مَرْحَبًا يَا أَمِيرَةُ! أَنَا صَوْتُ الْقِصَّةِ.",
         "مَرْحَبًا يَا أَمِيرَةُ! هَيَّا نَبْدَأُ الْقِصَّةَ.",
         # index.html puzzle, praises & tracing prompts
-        "هَيَّا نُرَكِّبْ أُحْجِيَةَ الْخَمْسِينَ قِطْعَةً الْكَبِيرَةَ مَعًا!",
-        "مَا شَاءَ اللَّهُ! أَكْمَلْتِ أُحْجِيَةَ الْخَمْسِينَ قِطْعَةً بِكَامِلِهَا! أَنْتِ رَائِعَةٌ!",
         "أَحْسَنْتِ يَا بَطَلَةُ!",
         "أَحْسَنْتَ يَا بَطَلُ!",
         "حَاوِلْ مَرَّةً أُخْرَى يَا بَطَلُ!",
@@ -226,7 +224,6 @@ def collect_phrases() -> list[str]:
     # 1. Fixed UI & system prompts from index.html and cooking.html (both boy & girl forms)
     for p in collect_ui_priority_phrases():
         add(p)
-    add_both_genders("مَا شَاءَ اللَّهُ! أَكْمَلْتِ قِصَّةَ الْأَمِيرَةُ لَيْلَى وَغَابَةُ الْحُرُوفِ بِنَجَاحٍ رَائِعٍ!")
 
     # 2. Extract Princess Layla story texts, prompts, names, keywords, phonetics from index.html
     html = (ROOT / "index.html").read_text(encoding="utf-8")

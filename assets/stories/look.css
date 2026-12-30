@@ -41,7 +41,7 @@ main{padding-bottom:112px!important;max-width:1240px!important;justify-content:f
 #storyReaderCard:has(#readerAudioControls.hidden){display:none}#storyReaderCard h3{color:var(--main2)}#storyTextContainer{background:#fffdf6!important;border:3px solid var(--line)!important;color:var(--ink)!important}
 .sticker-placed-pill{background:var(--paper)!important;border:2.5px solid var(--line)!important;color:var(--ink)!important}
 #piecesTray>.col-span-full{background:#dff0d0!important;border:3px solid #4f7a26!important}
-/* writing, finishing, colouring, jigsaw */
+/* writing, finishing, colouring */
 #wordPracticeModal,#storyFinishModal,#voiceModal{background:rgba(50,28,14,.55)!important;backdrop-filter:none!important}:is(#wordPracticeModal,#storyFinishModal,#voiceModal)>div{background:var(--paper)!important;border:4px solid var(--line)!important;border-radius:30px!important;box-shadow:0 9px 0 rgba(40,20,8,.5)!important}
 #wordPracticeModal [class*=from-pink-50]{background:#fffdf6!important}#writeCanvasContainer{border-color:var(--line)!important}#modalWordBig{font-family:var(--font-title);color:var(--main2)!important}
 #wordPracticeModal h3+button,#wordPracticeModal .rounded-full.bg-slate-100,#voiceModal .rounded-full{border:3px solid var(--line)!important;background:#fffdf6!important;box-shadow:0 3px 0 var(--line)}
@@ -58,7 +58,6 @@ body:not(.can-next) #nextPageBtn,body:not([data-screen=story]) #nextPageBtn{disp
 #pagesNavStrip button.bg-purple-600 .em{display:none}#pagesNavStrip button.bg-purple-600 span:first-child{display:block!important}
 .btn-bubbly.gold{background:var(--gold)!important}#sceneCompleteBadge{background:var(--teal)!important;border:3px solid #17534e;box-shadow:none!important}
 #coloringToolsPanel .flex.items-center.justify-between{flex-wrap:wrap;justify-content:center}#writeCanvasContainer{height:min(42vh,24rem)!important;min-height:190px!important}
-#bigJigsawScreen button[onclick*="showScreen('story')"]{display:none!important}
 .page-done #storyScreen .grid>.order-2{display:none}#prevPageBtn:disabled{visibility:hidden}
 @media(min-width:900px){.page-done #storyScreen .grid>.order-1{grid-column:span 7/span 7}.page-done #storyReaderCard{grid-column:span 5/span 5;align-self:stretch}.page-done #storyTextContainer{font-size:clamp(19px,1.9vw,25px)!important;flex:1}}
 @media(max-width:700px){#pagePiecesStatus,.coloring #voicePromptBanner{display:none!important}.coloring.can-next #voicePromptBanner{display:flex!important}.can-next #promptText{font-size:0!important;flex:0}#nextPageBtn{flex:1;justify-content:center}#bigJigsawScreen>.storybook-card:first-child{padding:8px!important}#bigJigsawScreen .btn-bubbly{font-size:13px!important;padding:4px 10px!important}#storyTextContainer{line-height:1.9!important}}

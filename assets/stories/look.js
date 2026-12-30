@@ -32,7 +32,7 @@
   $('wayOut').onclick = () => { playPopSound(); stopAllSpeech(); if (at === 'story' && shelf) showScreen('stories'); else out(); };
   const show0 = showScreen;
   window.showScreen = name => {
-    if (name === 'welcome') name = 'stories'; if (name === 'story' && at === 'bigJigsaw') { out(); return; } if (name === 'stories') shelf = true; at = name; show0(name); document.body.dataset.screen = name; const home = !(name === 'story' && shelf);
+    if (name === 'welcome') name = 'stories'; if (name === 'stories') shelf = true; at = name; show0(name); document.body.dataset.screen = name; const home = !(name === 'story' && shelf);
     $('wayOut').innerHTML = home ? `${IC.map}<b>الْمَدِينَةُ</b>` : `${IC.book}<b>الْقِصَصُ</b>`; $('ticketName').textContent = name === 'story' ? getActiveStory().title : name === 'bigJigsaw' ? 'لُعْبَةُ الصُّورِ' : 'رَفُّ الْقِصَصِ'; scrollTo(0, 0);
     if (name === 'stories') { const t = 'نَخْتَارُ قِصَّةً مِنَ الرَّفِّ لِنَقْرَأَهَا مَعًا!'; $('promptText').textContent = t; $('voicePromptBanner').hidden = false; setTimeout(() => at === 'stories' && speakArabic(t), 500); }
   };
@@ -65,6 +65,6 @@
   /* ---------- begin ---------- */
   addEventListener('load', () => {
     document.body.append($('voicePromptBanner')); $('voicePromptBanner').append($('nextPageBtn')); $('storyFinishModal').querySelector('.btn-pink').parentNode.insertAdjacentHTML('afterbegin', `<button class="btn-bubbly gold px-6 py-3 text-lg" id="toTown">الْمَدِينَةُ ${IC.go}</button>`); $('toTown').onclick = out; $('corner').append($('autoWriteToggleBtn'), $('resetPageBtn')); Me.mount($('corner')); dress(document.body); eyes.observe(document.body, { childList: true, characterData: true, subtree: true }); Guide.show(true); document.body.classList.add('dressed');
-    let n = 0; (function wait() { const im = document.querySelector(at === 'story' ? '#sceneBackground img' : '.sbook img'), ok = at === 'bigJigsaw' || im?.complete && im.naturalWidth; if (ok || n++ > 60) { if (at === 'stories') document.querySelector('.sbook.now')?.scrollIntoView({ block: 'center' }); tell('ready'); if (!town) Guide.open(); } else setTimeout(wait, 80); })();
+    let n = 0; (function wait() { const im = document.querySelector(at === 'story' ? '#sceneBackground img' : '.sbook img'), ok = im?.complete && im.naturalWidth; if (ok || n++ > 60) { if (at === 'stories') document.querySelector('.sbook.now')?.scrollIntoView({ block: 'center' }); tell('ready'); if (!town) Guide.open(); } else setTimeout(wait, 80); })();
   });
 }
