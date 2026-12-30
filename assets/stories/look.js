@@ -29,7 +29,7 @@
   /* ---------- header and way out ---------- */
   let shelf = false, at = 'stories'; const town = Me.inTown, tell = m => town && parent.postMessage('town:' + m, '*');
   const out = () => town ? tell('back') : location.assign('town.html');
-  $('wayOut').onclick = () => { playPopSound(); stopAllSpeech(); if (at === 'story' && shelf) showScreen('stories'); else out(); };
+  $('wayOut').onclick = () => { playPopSound(); stopAllSpeech(); flushColoringArt();if (at === 'story' && shelf) showScreen('stories'); else out(); };
   const show0 = showScreen;
   window.showScreen = name => {
     if (name === 'welcome') name = 'stories'; if (name === 'stories' && !(window.fromBuilding && at !== 'story')) shelf = true; at = name; show0(name); document.body.dataset.screen = name; const home = !(name === 'story' && shelf);
@@ -58,9 +58,20 @@
   Guide.line = speakArabic;
   Guide.ask = asked => {
     if (at === 'stories') return { at: document.querySelector('.sbook.now') || document.querySelector('.sbook'), text: $('promptText').textContent }; if (at !== 'story' || state.storyMode === 'coloring') return { text: $('promptText').textContent };
-    const pg = getActivePages()[state.currentPageIdx], p = getNextUnplacedPiece(pg); return p ? { at: document.querySelector(`#piecesTray [data-piece-id="${p.id}"]`), text: p.prompt } : { at: $('nextPageBtn'), text: '' };
+    const pg = getActivePages()[state.currentPageIdx], p = getNextUnplacedPiece(pg); if (p && !asked) demoDrag(p); return p ? { at: document.querySelector(`#piecesTray [data-piece-id="${p.id}"]`), text: p.prompt } : { at: $('nextPageBtn'), text: '' };
   };
   Guide.tap = () => { if (at === 'story' && state.storyMode !== 'coloring') { Guide.nudge(false); repeatCurrentPrompt(); } else if (at === 'story') Guide.point($('colCompleteBtn')); else Guide.nudge(true); };
+
+  /* a tap on the written words says them */
+  $('voicePromptBanner').addEventListener('click', e => { if (!e.target.closest('button') && document.body.dataset.screen === 'story' && state.storyMode !== 'coloring') repeatCurrentPrompt(); });
+
+  /* a finished page turns like a book: swipe the picture to the right for the next one */
+  { const f = $('storyFrame'); let from = null, swiped = 0;
+    f.addEventListener('pointerdown', e => { from = e.isPrimary && document.body.classList.contains('page-done') ? [e.clientX, e.clientY, e.pointerId] : null; });
+    f.addEventListener('pointercancel', () => { from = null; });
+    f.addEventListener('pointerup', e => { if (!from || e.pointerId !== from[2]) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (Math.abs(dx) <= 70 || Math.abs(dx) <= 2 * Math.abs(dy)) return; swiped = Date.now(); if (dx > 0) goNextPageOrCelebrate(); else goToPage(state.currentPageIdx - 1); });
+    f.addEventListener('click', e => { if (Date.now() - swiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
 
   /* ---------- begin ---------- */
   addEventListener('load', () => {

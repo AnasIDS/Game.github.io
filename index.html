@@ -796,7 +796,7 @@
                                 <div class="flex items-center gap-1">
                                     <button id="colUndoBtn" onclick="coloringUndo()" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-black disabled:opacity-35" title="تراجع">↩️</button>
                                     <button id="colRedoBtn" onclick="coloringRedo()" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-black disabled:opacity-35" title="إعادة">↪️</button>
-                                    <button onclick="coloringClear()" class="w-7 h-7 rounded-lg bg-white border border-rose-200 text-rose-600 text-xs font-black" title="مسح">🗑️</button>
+                                    <button onclick="askClear(this)" class="w-7 h-7 rounded-lg bg-white border border-rose-200 text-rose-600 text-xs font-black" title="مسح">🗑️</button>
                                     <button onclick="coloringDownloadPNG()" class="w-7 h-7 rounded-lg bg-white border border-teal-200 text-teal-700 text-xs font-black" title="حفظ الرسمة PNG">💾</button>
                                 </div>
                             </div>
@@ -925,18 +925,18 @@
                     <button onclick="clearWriteCanvas()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold border-2 border-rose-200 bg-white text-rose-600">
                         🧽 مسح
                     </button>
+                    <button id="writeUndoBtn" onclick="undoWriteStroke()" class="px-3 py-1 sm:py-1.5 rounded-xl text-base font-bold border-2 border-slate-200 bg-white text-slate-600" aria-label="تراجع" title="تراجع">↩️</button>
                 </div>
             </div>
 
-            <!-- شريط حالة التحقّق من صحة الكتابة -->
-            <div id="writeFeedbackBanner" class="hidden shrink-0 rounded-2xl px-4 py-2 text-sm sm:text-base font-extrabold flex items-center justify-between gap-2 border-2 transition-all">
-                <span id="writeFeedbackText"></span>
-                <span id="writeFeedbackScore" class="shrink-0 font-black"></span>
-            </div>
-
-            <!-- دفتر الكتابة -->
+            <!-- دفتر الكتابة وشريط حالة التحقّق -->
             <div id="writeCanvasContainer" class="relative shrink-0 w-full h-64 min-h-[240px] sm:h-80 sm:min-h-[300px] md:h-96 notebook-bg rounded-2xl border-4 border-purple-200 overflow-hidden">
                 <canvas id="writeCanvas"></canvas>
+                <!-- lies over the sheet, so the letters never move under the finger -->
+                <div id="writeFeedbackBanner" class="hidden shrink-0 rounded-2xl px-4 py-2 text-sm sm:text-base font-extrabold flex items-center justify-between gap-2 border-2 transition-all">
+                    <span id="writeFeedbackText"></span>
+                    <span id="writeFeedbackScore" class="shrink-0 font-black"></span>
+                </div>
             </div>
 
             <div class="shrink-0 flex flex-wrap justify-center gap-2.5 sm:gap-3">
@@ -954,7 +954,7 @@
     <!-- ============ نافذة الاحتفال بإنهاء القصة كاملة ============ -->
     <div id="storyFinishModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-amber-300 shadow-2xl animate-pop text-center flex flex-col gap-4">
-            <div class="text-6xl">👑🏆🦋🎉</div>
+            <div id="storyFinishPic" class="text-6xl">👑🏆🦋🎉</div>
             <h3 class="font-title text-3xl text-purple-700">أنتِ بطلة القصة!</h3>
             <p id="storyFinishDesc" class="text-lg font-bold text-slate-600 leading-relaxed">
                 ما شاء الله! أكملتِ جميع صفحات هذه القصة بذكاء وإبداع!
@@ -2138,12 +2138,20 @@
             const next = storiesCatalog.find(st => st.id === state.activeStoryId && left(st)) || storiesCatalog.find(left);
             grid.innerHTML = storiesCatalog.map(story => {
                 const q = getStoryStats(story);
-                return `<button class="sbook${story === next ? ' now' : ''}${(q.pageCount && q.pagesDone >= q.pageCount) || state.completedPages['story_' + story.id] ? ' finished' : ''}" onclick="startStoryAdventure('${story.id}')"><span><em>${story.valueBadge || 'قِصَّةٌ'}</em><i>${story.coverImage ? `<img src="${story.coverImage}" alt="">` : ART.princess}</i><b>${story.title}</b><progress max="${q.pageCount}" value="${q.pagesDone}"></progress></span></button>`;
+                return `<button class="sbook${story === next ? ' now' : ''}${(q.pageCount && q.pagesDone >= q.pageCount) || state.completedPages['story_' + story.id] ? ' finished' : ''}" onclick="openBook('${story.id}', event)"><span><em>${story.valueBadge || 'قِصَّةٌ'}</em><i>${story.coverImage ? `<img src="${story.coverImage}" alt="">` : ART.princess}</i><b>${story.title}</b><progress max="${q.pageCount}" value="${q.pagesDone}"></progress></span></button>`;
             }).join('');
         }
 
         let promptT = 0;
         function readSoon(ms) { const s = state.activeStoryId, i = state.currentPageIdx; setTimeout(() => { if (s === state.activeStoryId && i === state.currentPageIdx && !document.getElementById('storyScreen').classList.contains('hidden') && document.getElementById('wordPracticeModal').classList.contains('hidden')) readCurrentPageStory(); }, ms); }
+
+        /* a book opens through the same doorway as the town, with its cover */
+        function openBook(id, e) {
+            const story = storiesCatalog.find(s => s.id === id);
+            if (!story || typeof Guide === 'undefined') return startStoryAdventure(id);
+            initAudio();
+            Guide.wipe(() => startStoryAdventure(id), { label: story.title, pic: story.coverImage, at: e.clientX ? { x: e.clientX, y: e.clientY } : null });
+        }
 
         function startStoryAdventure(storyId = null) {
             initAudio();
@@ -2284,7 +2292,12 @@
                     const unit = story.mode === 'illustrated' ? 'ملصقاً' : 'قطعة أُحْجِيَة';
                     descEl.innerHTML = `ما شاء الله! أكملتِ قصة <span class="text-purple-700 font-black">«${story.title}»</span> ووضعتِ <span class="text-pink-600 font-black">${stats.placed} ${unit}</span> بذكاء وإبداع!`;
                 }
-                document.getElementById('storyFinishModal').classList.remove('hidden');
+                const pic = document.getElementById('storyFinishPic');   /* the book just finished, big */
+                if (story.coverImage) pic.innerHTML = `<img src="${story.coverImage}" alt="" class="rounded-2xl" style="max-height:34vh;max-width:80%;display:inline-block;vertical-align:middle"> ${window.LOOK?.IC.star || ''}`;
+                const modal = document.getElementById('storyFinishModal');
+                modal.classList.remove('hidden');
+                /* a child still tapping "next" must not skip the celebration */
+                modal.querySelectorAll('button').forEach(b => { b.style.pointerEvents = 'none'; setTimeout(() => { b.style.pointerEvents = ''; }, 900); });
                 speakArabic(`مَا شَاءَ اللَّهُ! أَكْمَلْتِ قِصَّةَ ${story.title} بِنَجَاحٍ رَائِعٍ!`);
             }
         }
@@ -2339,14 +2352,14 @@
             const piece = getPageItems(getActivePages()[state.currentPageIdx]).find(x => x.id === state.selectedTapPieceId);
             if (!piece || state.placedPieces[piece.id]) return;
             const r = document.getElementById('storyFrame').getBoundingClientRect();
-            if (isPointInStickerTarget((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, piece)) placePieceSuccess(piece); else flashPlace(piece.id);
+            if (isPointInStickerTarget((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, piece)) placeFromTray(piece); else flashPlace(piece.id);
         }
 
         /* a tap on a shadow with a sticker in hand: if it is the right spot for that sticker, it goes there, whatever lies over it */
         function tapSlot(e, slotId) {
             const piece = getPageItems(getActivePages()[state.currentPageIdx]).find(x => x.id === state.selectedTapPieceId);
             const r = document.getElementById('storyFrame').getBoundingClientRect();
-            if (piece && !state.placedPieces[piece.id] && e?.clientX && isPointInStickerTarget((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, piece)) { e.stopPropagation(); placePieceSuccess(piece); }
+            if (piece && !state.placedPieces[piece.id] && e?.clientX && isPointInStickerTarget((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, piece)) { e.stopPropagation(); placeFromTray(piece); }
             else attemptPlacePiece(state.selectedTapPieceId, slotId);
         }
 
@@ -2380,9 +2393,13 @@
             // تحديث العناوين وشريط الصفحات
             document.getElementById('pageNumberBadge').textContent = `الصفحة ${getArabicPageNum(pg.page)} من ${getArabicPageNum(pages.length)}`;
             document.getElementById('pageTitleText').textContent = pg.title;
-            document.getElementById('pagePiecesStatus').textContent = state.storyMode === 'coloring'
-                ? '🎨 تلوين حر'
-                : `${placedCount} / ${items.length} ${unitLabel}`;
+            /* one pip for each sticker, filled when it is in its place */
+            const pips = document.getElementById('pagePiecesStatus');
+            if (state.storyMode === 'coloring') { pips.textContent = '🎨 تلوين حر'; pips.removeAttribute('aria-label'); pips.removeAttribute('role'); }
+            else {
+                pips.innerHTML = items.map((pc, i) => `<i class="pip${i < placedCount ? ' on' : ''}"></i>`).join('');
+                pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', `${placedCount} / ${items.length} ${unitLabel}`);
+            }
             document.getElementById('pageKeywordDisplay').textContent = pg.keyword;
             document.getElementById('practiceWordBtnLabel').textContent = `اكتبي كلمة «${pg.keyword}»`;
 
@@ -2412,6 +2429,7 @@
                     ? `<img src="${pg.image}" alt="${pg.title}" class="w-full h-full object-fill select-none pointer-events-none" draggable="false" onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>this.src=this.getAttribute('src'),2000)}">`
                     : buildSceneBackdrop(pg.theme);
                 const nx = getActivePages()[state.currentPageIdx + 1]; if (nx && nx.image) new Image().src = nx.image;
+                getPageItems(nx).forEach(s => s.cutoutImage && (new Image().src = s.cutoutImage));
             }
             document.getElementById('sceneCompleteBadge').classList.toggle('hidden', !allPlaced);
 
@@ -2623,8 +2641,29 @@
             container.innerHTML = words
                 .map((w, idx) => `<span class="story-word" data-word-idx="${idx}">${w}</span>`)
                 .join(' ');
-            container.onclick = () => { if (container.querySelector('.story-word')) { playPopSound(); readCurrentPageStory(); } };
+            /* a tap on a word says that word; elsewhere in the box reads the whole page */
+            container.onclick = e => { const w = e.target.closest('.story-word'); if (w && sayStoryWord(w)) return; if (container.querySelector('.story-word')) { playPopSound(); readCurrentPageStory(); } };
         }
+
+        /* one word cut out of the page's recording; false when the recording has no word timings */
+        function sayStoryWord(el) {
+            const pg = getActivePages()[state.currentPageIdx], clip = pg && state.edgeStatus === 'ready' && lookupEdgeClip(pg.storyText);
+            const words = (clip && Array.isArray(clip.words) ? clip.words : []).filter(w => !/^\[.*\]$/.test(w.text));
+            if (words.length !== el.parentElement.querySelectorAll('.story-word').length) return false;
+            const w = words[+el.dataset.wordIdx], start = w.start !== undefined ? w.start : (w.o || 0), end = w.end !== undefined ? w.end : start + (w.d || 0);
+            stopAllSpeech();
+            const a = new Audio(`./${clip.file}`);
+            activeEdgeAudio = a;   /* so any other sound stops it */
+            el.classList.add('reading-now');
+            const done = () => { a.pause(); el.classList.remove('reading-now'); if (activeEdgeAudio === a) activeEdgeAudio = null; };
+            const watch = () => { if (activeEdgeAudio !== a) return; if (a.ended || a.currentTime >= end + 0.05) done(); else activeWordRaf = requestAnimationFrame(watch); };
+            a.onloadedmetadata = () => { a.currentTime = start; };
+            a.play().then(watch).catch(done);
+            return true;
+        }
+
+        /* the reading is over: the hoopoe shows the way on */
+        function pointNext(token) { if (token === state.activeReadingToken && typeof Guide !== 'undefined' && document.body.classList.contains('can-next')) Guide.point(document.getElementById('nextPageBtn'), 4); }
 
         // قراءة القصة مع تظليل تفاعلي دقيق للكلمات (Edge-TTS WordBoundary -> Nutuq -> iPadOS)
         async function readCurrentPageStory() {
@@ -2658,6 +2697,7 @@
                     if (myReadToken === state.activeReadingToken) {
                         wordEls.forEach(el => el.classList.remove('reading-now'));
                     }
+                    if (ok) pointNext(myReadToken);
                     if (ok || myReadToken !== state.activeReadingToken) return;
                 }
             }
@@ -2691,25 +2731,68 @@
             if (myReadToken === state.activeReadingToken) {
                 wordEls.forEach(el => el.classList.remove('reading-now'));
             }
+            pointNext(myReadToken);
         }
 
         /* =====================================================================
            8. نظام السحب والإفلات السلس لقلم Apple Pencil واللمس
            ===================================================================== */
         let activeDrag = null;
+        const dropMisses = {};   /* near misses per sticker: after two the target grows */
+
+        const calmMotion = () => window.Me?.pref?.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+        /* a copy of a picture glides from one place on the screen to another */
+        function flyPicture(src, from, to, ms, { fade, done } = {}) {
+            if (calmMotion() || !src || !from?.width || !to?.width) { done?.(); return; }
+            const im = new Image(); im.src = src; im.alt = '';
+            im.style.cssText = `position:fixed;z-index:60;pointer-events:none;margin:0;max-width:none;object-fit:contain;transform-origin:0 0;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`;
+            document.body.append(im);
+            const end = () => { im.remove(); done?.(); };
+            im.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${to.left - from.left}px,${to.top - from.top}px) scale(${to.width / from.width},${to.height / from.height})`, opacity: fade ? 0.2 : 1 }], { duration: ms, easing: 'ease-in-out' }).finished.then(end, end);
+        }
+
+        /* shows how: the sticker travels from the tray to its place */
+        function demoDrag(p) {
+            const card = trayCard(p.id)?.querySelector('img'), slot = document.querySelector(`[data-slot-id="${p.id}"] img`);
+            if (card && slot && !activeDrag) flyPicture(p.cutoutImage, card.getBoundingClientRect(), slot.getBoundingClientRect(), 1200, { fade: true });
+        }
+
+        /* placed by tapping: it still travels from the tray into the picture */
+        function placeFromTray(p) {
+            const sel = `[data-slot-id="${p.id}"] img`, from = trayCard(p.id)?.querySelector('img')?.getBoundingClientRect(), to = document.querySelector(sel)?.getBoundingClientRect();
+            placePieceSuccess(p);
+            const im = document.querySelector(sel);
+            if (!im) return;
+            im.style.visibility = 'hidden';
+            flyPicture(p.cutoutImage, from, to, 350, { done: () => { im.style.visibility = ''; } });
+        }
+
+        function starBurst(el) {
+            if (!el || calmMotion()) return;
+            const r = el.getBoundingClientRect();
+            for (let i = 0; i < 6; i++) {
+                const s = document.createElement('i'), a = i * Math.PI / 3;
+                s.className = 'spark'; s.style.left = `${r.left + r.width / 2}px`; s.style.top = `${r.top + r.height / 2}px`;
+                document.body.append(s);
+                const end = () => s.remove();
+                s.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * 70}px),calc(-50% + ${Math.sin(a) * 70}px)) scale(1)`, opacity: 0 }], { duration: 500, easing: 'ease-out' }).finished.then(end, end);
+            }
+        }
 
         function isPointInStickerTarget(relX, relY, target) {
+            const easy = dropMisses[target.id] >= 2;
             const box = (Array.isArray(target.cutoutBox) && target.cutoutBox.length === 4)
                 ? target.cutoutBox
                 : ((Array.isArray(target.box) && target.box.length === 4) ? target.box : null);
             if (box) {
                 const [x1, y1, x2, y2] = box;
-                const pad = 6;
+                const pad = easy ? 14 : 6;
                 if (relX >= x1 - pad && relX <= x2 + pad && relY >= y1 - pad && relY <= y2 + pad) {
                     return true;
                 }
             }
-            return Math.hypot(relX - target.x, relY - target.y) <= 18;
+            return Math.hypot(relX - target.x, relY - target.y) <= (easy ? 28 : 18);
         }
 
         function wiggle(el) { if (!el) return; el.classList.remove('animate-wiggle'); void el.offsetWidth; el.classList.add('animate-wiggle'); setTimeout(() => el.classList.remove('animate-wiggle'), 380); }
@@ -2735,8 +2818,10 @@
                 ghost.style.left = `${startX}px`;
                 ghost.style.top = `${startY}px`;
 
-                activeDrag = { piece: pieceObj, cardEl, startX, startY, pointerId: e.pointerId };
+                /* the time is set at once: a second finger must not swap the picture under the first */
+                activeDrag = { piece: pieceObj, cardEl, startX, startY, pointerId: e.pointerId, at: performance.now() };
                 const myId = e.pointerId;
+                let lit = null, wasNear = false;
 
                 const onMove = (ev) => {
                     if (!activeDrag || ev.pointerId !== myId) return;
@@ -2745,12 +2830,17 @@
                         moved = true;
                         ghost.classList.remove('hidden');
                         cardEl.classList.add('opacity-35', 'scale-95');
+                        /* its place stands out as soon as the sticker lifts */
+                        const s = document.querySelector(`[data-slot-id="${pieceObj.id}"]`);
+                        if (s && !s.classList.contains('slot-box-active-pulse')) { s.classList.add('slot-box-active-pulse'); lit = s; }
                     }
                     if (moved) {
                         ev.preventDefault();
                         ghost.style.left = `${ev.clientX}px`;
                         ghost.style.top = `${ev.clientY - lift}px`;
-                        highlightNearestSlot(ev.clientX, ev.clientY - lift, pieceObj.id);
+                        const near = highlightNearestSlot(ev.clientX, ev.clientY - lift, pieceObj.id);
+                        if (near && !wasNear) playTone(880, 0.06, 'sine', 0.1);   /* a click: let go now */
+                        wasNear = near;
                         if (activeDrag) activeDrag.at = performance.now();
                     }
                 };
@@ -2761,6 +2851,10 @@
                     window.removeEventListener('pointerup', onUp);
                     window.removeEventListener('pointercancel', onUp);
                     clearSlotHoverHighlights();
+                    lit?.classList.remove('slot-box-active-pulse');
+                    const dropped = moved ? ghost.querySelector('img')?.getBoundingClientRect() : null;
+                    /* a missed sticker flies home, so the child sees where it went */
+                    const goHome = () => flyPicture(pieceObj.cutoutImage, dropped, cardEl.querySelector('img')?.getBoundingClientRect(), 300);
                     cardEl.classList.remove('opacity-35', 'scale-95');
                     cardEl.style.scale = '';
                     if (!activeDrag || activeDrag.pointerId === myId) { ghost.classList.add('hidden'); activeDrag = null; }
@@ -2769,7 +2863,7 @@
                     if (!moved) {
                         playPopSound();
                         state.selectedTapPieceId = pieceObj.id;
-                        speakArabic(pieceObj.name);
+                        speakSequence([pieceObj.name, pieceObj.prompt], 200);
                         renderCurrentPage(false);
                         return;
                     }
@@ -2788,11 +2882,12 @@
                             placePieceSuccess(pieceObj);
                         } else {
                             playWrongSound();
-                            wiggle(cardEl); flashPlace(pieceObj.id);
+                            wiggle(cardEl); flashPlace(pieceObj.id); goHome();
                             showToast(`اقتربتِ! ضعي «${pieceObj.name}» في مكانها الفارغ المضيء ✨`);
                             speakArabic(pieceObj.prompt);
+                            if ((dropMisses[pieceObj.id] = (dropMisses[pieceObj.id] || 0) + 1) >= 2) setTimeout(() => demoDrag(pieceObj), 350);
                         }
-                    } else { playPopSound(); wiggle(cardEl); }
+                    } else { playPopSound(); wiggle(cardEl); goHome(); }
                 };
 
                 window.addEventListener('pointermove', onMove, { passive: false });
@@ -2814,7 +2909,9 @@
             if (isPointInStickerTarget(relX, relY, target)) {
                 const slotEl = document.querySelector(`[data-slot-id="${pieceId}"]`);
                 if (slotEl) slotEl.classList.add('hover-near');
+                return true;
             }
+            return false;
         }
 
         function clearSlotHoverHighlights() {
@@ -2827,7 +2924,7 @@
             if (!pieceObj) return;
 
             if (selectedId === slotId) {
-                placePieceSuccess(pieceObj);
+                placeFromTray(pieceObj);
             } else {
                 playWrongSound();
                 showToast(`حاولي مرة أخرى! ابحثي عن مكان «${pieceObj.name}» ✨`);
@@ -2838,6 +2935,7 @@
         function placePieceSuccess(pieceObj) {
             state.placedPieces[pieceObj.id] = true;
             state.selectedTapPieceId = null;
+            delete dropMisses[pieceObj.id];
 
             const story = getActiveStory();
             const isIllustrated = story.mode === 'illustrated';
@@ -2851,9 +2949,11 @@
             saveState();
             if (allDone) Me.earn(4, 'قَرَأْتُ صَفْحَةً', `page_${story.id}_${pg.page}`);   /* paid at once, so leaving cannot lose it */
             playSnapSound();
+            playTone(880 + 110 * items.filter(pc => state.placedPieces[pc.id]).length, 0.18, 'sine', 0.12, 0.24);   /* higher with every sticker */
             renderCurrentPage(false);
 
             const placedSlot = document.querySelector(`[data-slot-id="${pieceObj.id}"]`);
+            starBurst(placedSlot);
             if (placedSlot) placedSlot.classList.add(isIllustrated ? 'animate-snap-box' : 'animate-snap');
 
             const runPostPlacementFlow = () => {
@@ -2876,7 +2976,7 @@
                 showToast(`🌟 ممتازة! هيا نتهجّى ونكتب كلمة «${pieceObj.word}» بالقلم!`);
                 setTimeout(() => {
                     if (getActivePages()[state.currentPageIdx] === pg && !document.getElementById('storyScreen').classList.contains('hidden')) openStickerWriteModal(pieceObj, pg, runPostPlacementFlow);
-                }, 420);
+                }, 1100);
                 return;
             }
 
@@ -2976,6 +3076,8 @@
                 b.onclick = () => {
                     playPopSound();
                     speakArabic((data.phonetics && data.phonetics[idx]) || ch);
+                    lightLetter(idx);   /* after speaking: stopping the last sound clears the light */
+                    setTimeout(() => b.classList.remove('spelling'), 1200);
                 };
                 lBox.appendChild(b);
             });
@@ -3009,7 +3111,7 @@
             stopWordRecording();
             window.stopEar?.();
             stopAllSpeech();
-            writeSeq++; writeDoneT = 0;
+            writeSeq++; writeDoneT = 0; clearTimeout(writeAutoT);
             document.getElementById('wordPracticeModal').classList.add('hidden');
             const cb = pendingAfterPracticeClose;
             pendingAfterPracticeClose = null;
@@ -3019,7 +3121,39 @@
             }
         }
 
-        let writeHintCanvas = null, wPid = null, wType = '';
+        let writeHintCanvas = null, wPid = null, wType = '', writeWipeNext = false, writeAutoT = 0;
+
+        function readyWrite() { document.getElementById('checkWriteBtn')?.classList.toggle('ready', state.writeStrokes.reduce((n, s) => n + s.pts.length, 0) > 40); }
+
+        /* take back one stroke */
+        function undoWriteStroke() {
+            if (state.isWriting || !state.writeStrokes.length) return;
+            playPopSound();
+            clearTimeout(writeAutoT); writeWipeNext = false;
+            state.writeStrokes.pop();
+            hideWriteFeedback(); readyWrite(); redrawWriteCanvas();
+        }
+
+        /* the dots the finger has passed turn green */
+        function lightDots(word, fs, pts) {
+            wCtx.save(); wCtx.fillStyle = '#16a34a';
+            for (const q of getWriteDots(word, fs)) {
+                if (q.on || !pts.some(p => Math.hypot(p.nx * wWidth - q.x, p.ny * wHeight - q.y) < fs * 0.09)) continue;
+                q.on = true;
+                wCtx.beginPath(); wCtx.arc(q.x, q.y, Math.max(2.6, fs * 0.022), 0, Math.PI * 2); wCtx.fill();
+            }
+            wCtx.restore();
+        }
+
+        /* a word traced well celebrates by itself after a short rest */
+        function autoCheckSoon() {
+            clearTimeout(writeAutoT);
+            writeAutoT = setTimeout(() => {
+                if (writeDoneT || state.isWriting || state.activeRecorder || document.getElementById('wordPracticeModal').classList.contains('hidden')) return;
+                const r = evaluateArabicHandwriting(getCurrentPracticeData().word);
+                if (r.ok && r.coverage >= 0.75) celebrateWordWritten();   /* stricter than the button, so half a word is left alone */
+            }, 2200);
+        }
 
         function hideWriteFeedback() {
             const box = document.getElementById('writeFeedbackBanner');
@@ -3106,7 +3240,8 @@
                 if (wCanvas.clientWidth > 10 && (Math.abs(wCanvas.clientWidth - wWidth) > 1 || Math.abs(wCanvas.clientHeight - wHeight) > 1)) {
                     resizeWriteCanvas();
                 }
-                writeHintCanvas = null;
+                clearTimeout(writeAutoT);
+                if (writeWipeNext) { state.writeStrokes = []; writeWipeNext = false; document.getElementById('checkWriteBtn').classList.remove('ready'); }
                 hideWriteFeedback();
                 const r = wCanvas.getBoundingClientRect();
                 const { nx, ny, p } = getWritePointFromEvent(e, r);
@@ -3132,15 +3267,17 @@
                     state.currentWriteStroke.pts.push({ nx, ny, p, h: state.writeHue });
                 }
                 wCtx.lineCap = 'round';   /* draw only the new ink: redrawing everything lags behind the finger */
+                const word = getCurrentPracticeData().word, fs = getWriteGuideFontSize(word, wWidth, wHeight), thick = Math.max(1, fs / 110);
                 for (let i = from; i < st.pts.length; i++) {
                     const a = st.pts[i - 1], b = st.pts[i];
                     wCtx.beginPath(); wCtx.moveTo(a.nx * wWidth, a.ny * wHeight); wCtx.lineTo(b.nx * wWidth, b.ny * wHeight);
-                    wCtx.lineWidth = getWriteStrokeWidth((a.p + b.p) / 2, false);
+                    wCtx.lineWidth = getWriteStrokeWidth((a.p + b.p) / 2, false) * thick;
                     wCtx.strokeStyle = st.rainbow ? `hsl(${b.h}, 92%, 55%)` : st.color; wCtx.stroke();
                 }
+                lightDots(word, fs, st.pts.slice(from));
             }, { passive: false });
 
-            const endW = (e) => { if (e.pointerId !== wPid) return; state.isWriting = false; state.currentWriteStroke = null; document.getElementById('checkWriteBtn').classList.toggle('ready', state.writeStrokes.reduce((n, s) => n + s.pts.length, 0) > 40); };
+            const endW = (e) => { if (e.pointerId !== wPid) return; state.isWriting = false; state.currentWriteStroke = null; readyWrite(); autoCheckSoon(); };
             wCanvas.addEventListener('pointerup', endW);
             wCanvas.addEventListener('pointercancel', endW);
             wCanvas.addEventListener('lostpointercapture', endW);
@@ -3199,6 +3336,7 @@
             // no outline: the child follows the dotted line down the middle of the letters
             wCtx.fillStyle = 'rgba(109, 40, 217, 0.8)';
             for (const q of getWriteDots(data.word, fs)) {
+                q.on = false;
                 wCtx.beginPath();
                 wCtx.arc(q.x, q.y, Math.max(2.2, fs * 0.017), 0, Math.PI * 2);
                 wCtx.fill();
@@ -3214,13 +3352,14 @@
 
             wCtx.lineCap = 'round';
             wCtx.lineJoin = 'round';
+            const thick = Math.max(1, fs / 110);
             for (const st of state.writeStrokes) {
                 const pts = st.pts;
                 if (!pts.length) continue;
                 if (pts.length === 1) {
                     const pt = pts[0];
                     wCtx.beginPath();
-                    wCtx.arc(pt.nx * wWidth, pt.ny * wHeight, getWriteStrokeWidth(pt.p, true) / 2, 0, Math.PI * 2);
+                    wCtx.arc(pt.nx * wWidth, pt.ny * wHeight, getWriteStrokeWidth(pt.p, true) * thick / 2, 0, Math.PI * 2);
                     wCtx.fillStyle = st.rainbow ? `hsl(${pt.h}, 92%, 55%)` : st.color;
                     wCtx.fill();
                     continue;
@@ -3230,11 +3369,12 @@
                     wCtx.beginPath();
                     wCtx.moveTo(a.nx * wWidth, a.ny * wHeight);
                     wCtx.lineTo(b.nx * wWidth, b.ny * wHeight);
-                    wCtx.lineWidth = getWriteStrokeWidth((a.p + b.p) / 2, false);
+                    wCtx.lineWidth = getWriteStrokeWidth((a.p + b.p) / 2, false) * thick;
                     wCtx.strokeStyle = st.rainbow ? `hsl(${b.h}, 92%, 55%)` : st.color;
                     wCtx.stroke();
                 }
             }
+            lightDots(data.word, fs, state.writeStrokes.flatMap(s => s.pts));
         }
 
         function setWritePen(color, isRainbow, btn) {
@@ -3258,6 +3398,7 @@
         function clearWriteCanvas() {
             playPopSound();
             state.writeStrokes = [];
+            clearTimeout(writeAutoT); writeWipeNext = false;
             document.getElementById('checkWriteBtn')?.classList.remove('ready');
             writeHintCanvas = null;
             hideWriteFeedback();
@@ -3535,6 +3676,7 @@
                     showWriteFeedback('warn', '📏 ارسمي الحروف كاملةً من الأعلى إلى الأسفل فوق الخط المنقّط!', `الاكتمال ${Math.round(res.coverage * 100)}%`);
                     speakArabic('تَتَبَّعِي الْحُرُوفَ كَامِلَةً مِنَ الْأَعْلَى إِلَى الْأَسْفَلِ!');
                 } else if (res.reason === 'messy') {
+                    writeWipeNext = true;   /* the next touch starts on a clean sheet */
                     writeHintCanvas = res.hintCanvas;
                     redrawWriteCanvas();
                     showWriteFeedback('error', '🖍️ توجد خطوط خارج الحروف! اضغطي «مسح» وتتبّعي الخط المنقّط بهدوء.', `الدقّة ${Math.round(res.precision * 100)}%`);
@@ -3630,6 +3772,9 @@
             stopAllSpeech();
             const a = new Audio(url);
             state.activeAudioEl = a;
+            document.getElementById('playWordRecBtn').classList.add('spelling');
+            /* me, then the right way */
+            a.onended = () => { if (state.activeAudioEl === a && !document.getElementById('wordPracticeModal').classList.contains('hidden')) speakModalWord(); };
             a.play().catch(() => {});
         }
 
@@ -3667,11 +3812,14 @@
             if (window.Me?.pref?.calm || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
             const c = document.getElementById('confettiCanvas');
             const g = c.getContext('2d');
-            c.width = window.innerWidth;
-            c.height = window.innerHeight;
+            /* drawn at the screen's own sharpness, placed in CSS pixels */
+            const dpr = Math.min(window.devicePixelRatio || 1, 2), vw = window.innerWidth, vh = window.innerHeight;
+            c.width = vw * dpr;
+            c.height = vh * dpr;
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
             const colors = ['#ec4899', '#facc15', '#2dd4bf', '#8b5cf6', '#4ade80', '#f97316'];
             confettiParticles = Array.from({ length: 85 }, () => ({
-                x: Math.random() * c.width,
+                x: Math.random() * vw,
                 y: -20 - Math.random() * 100,
                 s: 7 + Math.random() * 8,
                 c: colors[Math.floor(Math.random() * colors.length)],
@@ -3683,11 +3831,11 @@
 
             if (confettiAnim) cancelAnimationFrame(confettiAnim);
             function tick() {
-                g.clearRect(0, 0, c.width, c.height);
+                g.clearRect(0, 0, vw, vh);
                 let alive = 0;
                 for (const p of confettiParticles) {
                     p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += p.vr;
-                    if (p.y < c.height + 25) {
+                    if (p.y < vh + 25) {
                         alive++;
                         g.save();
                         g.translate(p.x, p.y);
@@ -3698,7 +3846,7 @@
                     }
                 }
                 if (alive > 0) confettiAnim = requestAnimationFrame(tick);
-                else g.clearRect(0, 0, c.width, c.height);
+                else g.clearRect(0, 0, vw, vh);
             }
             tick();
         }
@@ -3778,8 +3926,8 @@
             lastX: 0,
             lastY: 0,
             pageKey: '',
-            history: {},          // { pageKey: [ImageData/dataURL, ...] }
-            redoStack: {},        // { pageKey: [dataURL, ...] }
+            history: {},          // { pageKey: [canvas, ...] }  only the open page
+            redoStack: {},        // { pageKey: [canvas, ...] }
             savedArt: {},         // { pageKey: dataURL }
             lineCache: {},        // { `${pageKey}_${style}`: HTMLCanvasElement }
             barrierMask: null,    // Uint8Array for smart flood fill boundary
@@ -3792,7 +3940,7 @@
 
         const COL_INTERNAL_W = 1024;
         let COL_INTERNAL_H = 576;
-        const COL_MAX_UNDO = 18;
+        const COL_MAX_UNDO = 12;   /* each step is a whole sheet held in memory */
 
         function getColoringPageKey(pg) {
             const story = getActiveStory();
@@ -3838,8 +3986,11 @@
             picker.type = 'color';
             picker.value = colState.color;
             picker.className = 'opacity-0 absolute w-0 h-0';
+            /* a colour the child chose shows on its swatch */
+            if (!COLORING_PALETTE.includes(colState.color)) { customWrap.style.background = colState.color; customWrap.classList.add('active'); }
             picker.oninput = (e) => {
                 colState.color = e.target.value;
+                customWrap.style.background = colState.color;
                 saveColTool();
                 box.querySelectorAll('.col-swatch').forEach(s => s.classList.remove('active'));
                 customWrap.classList.add('active');
@@ -3910,21 +4061,41 @@
             if (rb) rb.disabled = r.length === 0;
         }
 
+        function snapColoring(canvas) {
+            const c = document.createElement('canvas');
+            c.width = canvas.width; c.height = canvas.height;
+            c.getContext('2d').drawImage(canvas, 0, 0);
+            return c;
+        }
+
         function pushColoringUndo() {
             const paintCanvas = document.getElementById('coloringPaintCanvas');
             if (!paintCanvas || !colState.pageKey) return;
             const k = colState.pageKey;
             if (!colState.history[k]) colState.history[k] = [];
-            const snap = (!colState.drawing && colState.savedArt[k]) || paintCanvas.toDataURL('image/png');
-            colState.history[k].push(snap);
+            colState.history[k].push(snapColoring(paintCanvas));
             if (colState.history[k].length > COL_MAX_UNDO) colState.history[k].shift();
             colState.redoStack[k] = [];
             updateColoringUndoRedoBtns();
         }
 
+        /* encoding the sheet is slow: wait for a pause, so the next quick stroke is not lost */
+        function saveColoringSoon() {
+            colState.dirty = colState.pageKey;
+            clearTimeout(colState.saveT);
+            colState.saveT = setTimeout(flushColoringArt, 600);
+        }
+        function flushColoringArt() {
+            if (colState.drawing) colState.dirty = colState.pageKey;
+            if (colState.dirty && colState.dirty === colState.pageKey) persistColoringArt();
+        }
+        document.addEventListener('visibilitychange', flushColoringArt);
+        addEventListener('pagehide', flushColoringArt);
+
         function persistColoringArt() {
             const paintCanvas = document.getElementById('coloringPaintCanvas');
             if (!paintCanvas || !colState.pageKey) return;
+            clearTimeout(colState.saveT); colState.dirty = '';
             const url = paintCanvas.toDataURL('image/png');
             colState.savedArt[colState.pageKey] = url;
             try {
@@ -3963,20 +4134,10 @@
             const k = colState.pageKey;
             const h = colState.history[k];
             const paintCanvas = document.getElementById('coloringPaintCanvas');
-            if (colState.busy || !h || !h.length || !paintCanvas) return;
+            if (!h || !h.length || !paintCanvas) return;
             if (!colState.redoStack[k]) colState.redoStack[k] = [];
-            colState.redoStack[k].push(paintCanvas.toDataURL('image/png'));
-            const prev = h.pop();
-            const ctx = paintCanvas.getContext('2d');
-            const im = new Image();
-            im.onload = () => {
-                if (colState.pageKey !== k) return;
-                ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
-                ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
-                persistColoringArt();
-            };
-            colState.busy = true; im.addEventListener('load', () => { colState.busy = false; }); im.addEventListener('error', () => { colState.busy = false; });
-            im.src = prev;
+            colState.redoStack[k].push(snapColoring(paintCanvas));
+            showColoringSnap(paintCanvas, h.pop());
             updateColoringUndoRedoBtns();
             playPopSound();
         }
@@ -3985,22 +4146,27 @@
             const k = colState.pageKey;
             const r = colState.redoStack[k];
             const paintCanvas = document.getElementById('coloringPaintCanvas');
-            if (colState.busy || !r || !r.length || !paintCanvas) return;
+            if (!r || !r.length || !paintCanvas) return;
             if (!colState.history[k]) colState.history[k] = [];
-            colState.history[k].push(paintCanvas.toDataURL('image/png'));
-            const next = r.pop();
-            const ctx = paintCanvas.getContext('2d');
-            const im = new Image();
-            im.onload = () => {
-                if (colState.pageKey !== k) return;
-                ctx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
-                ctx.drawImage(im, 0, 0, paintCanvas.width, paintCanvas.height);
-                persistColoringArt();
-            };
-            colState.busy = true; im.addEventListener('load', () => { colState.busy = false; }); im.addEventListener('error', () => { colState.busy = false; });
-            im.src = next;
+            colState.history[k].push(snapColoring(paintCanvas));
+            showColoringSnap(paintCanvas, r.pop());
             updateColoringUndoRedoBtns();
             playPopSound();
+        }
+
+        function showColoringSnap(canvas, snap) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(snap, 0, 0, canvas.width, canvas.height);
+            saveColoringSoon();
+        }
+
+        /* the bin asks twice: one tap must not wipe a whole painting */
+        function askClear(btn) {
+            if (btn.dataset.sure) { clearTimeout(+btn.dataset.sure); delete btn.dataset.sure; coloringClear(); return; }
+            playPopSound();
+            wiggle(btn);
+            btn.dataset.sure = setTimeout(() => { delete btn.dataset.sure; }, 3000);
         }
 
         function coloringClear() {
@@ -4027,10 +4193,16 @@
             ctx.globalCompositeOperation = 'multiply';
             ctx.drawImage(lineCanvas, 0, 0);
             ctx.restore();
-            const a = document.createElement('a');
-            a.download = `${colState.pageKey || 'story'}_coloring.png`;
-            a.href = out.toDataURL('image/png');
-            a.click();
+            const name = `${colState.pageKey || 'story'}_coloring.png`, url = out.toDataURL('image/png');
+            /* the iPad's share sheet is easy to leave; the raw download view is not. Built at once, while the tap still counts */
+            const file = new File([Uint8Array.from(atob(url.split(',')[1]), ch => ch.charCodeAt(0))], name, { type: 'image/png' });
+            if (navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
+            else {
+                const a = document.createElement('a');
+                a.download = name;
+                a.href = url;
+                a.click();
+            }
             playPopSound();
         }
 
@@ -4212,6 +4384,19 @@
             return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
         }
 
+        let fillStack = null;
+        /* the nearest spot that is not a black line, up to 14px away */
+        function nearestPaintable(x, y) {
+            const m = colState.barrierMask, w = COL_INTERNAL_W, h = COL_INTERNAL_H;
+            if (!m) return null;
+            x = Math.floor(x); y = Math.floor(y);
+            for (let r = 0; r <= 14; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+                const px = x + dx, py = y + dy;
+                if (Math.max(Math.abs(dx), Math.abs(dy)) === r && px >= 0 && py >= 0 && px < w && py < h && !m[py * w + px]) return { cx: px, cy: py };
+            }
+            return null;
+        }
+
         function coloringFloodFill(startX, startY) {
             const paintCanvas = document.getElementById('coloringPaintCanvas');
             if (!paintCanvas) return;
@@ -4232,33 +4417,22 @@
                 const startIdx = sy * w + sx;
                 if (barrier[startIdx]) return;
 
-                const stack = [startIdx];
+                /* one preallocated stack: no new array for every pixel */
+                if (!fillStack || fillStack.length < n) fillStack = new Int32Array(n);
+                const stack = fillStack;
+                let top = 0;
+                const paint = i => { const k = i * 4; d[k] = fr; d[k + 1] = fg; d[k + 2] = fb; d[k + 3] = 240; };
+                /* paint on a barrier: 1px bleed under ink edge to prevent white halos */
+                const spread = nb => { if (barrier[nb]) paint(nb); else if (!visited[nb]) { visited[nb] = 1; stack[top++] = nb; } };
+                stack[top++] = startIdx;
                 visited[startIdx] = 1;
-                let filled = 0;
-                const MAX_PIXELS = n;
-                while (stack.length && filled < MAX_PIXELS) {
-                    const i = stack.pop();
-                    const k = i * 4;
-                    d[k] = fr; d[k + 1] = fg; d[k + 2] = fb; d[k + 3] = 240;
-                    filled++;
-
-                    const x = i % w;
-                    const y = (i - x) / w;
-                    const neighbors = [];
-                    if (x > 0) neighbors.push(i - 1);
-                    if (x + 1 < w) neighbors.push(i + 1);
-                    if (y > 0) neighbors.push(i - w);
-                    if (y + 1 < h) neighbors.push(i + w);
-                    for (const nb of neighbors) {
-                        if (barrier[nb]) {
-                            // 1px bleed under ink edge to prevent white halos
-                            const nk = nb * 4;
-                            d[nk] = fr; d[nk + 1] = fg; d[nk + 2] = fb; d[nk + 3] = 240;
-                        } else if (!visited[nb]) {
-                            visited[nb] = 1;
-                            stack.push(nb);
-                        }
-                    }
+                while (top) {
+                    const i = stack[--top], x = i % w;
+                    paint(i);
+                    if (x > 0) spread(i - 1);
+                    if (x + 1 < w) spread(i + 1);
+                    if (i >= w) spread(i - w);
+                    if (i + w < n) spread(i + w);
                 }
                 ctx.putImageData(img, 0, 0);
             } else {
@@ -4368,7 +4542,8 @@
             const updateCursor = (lx, ly, scaleX) => {
                 if (!cursorEl) return;
                 if (colState.brush === 'fill') { cursorEl.classList.add('hidden'); return; }
-                const d = Math.max(10, colState.size * scaleX);
+                /* the ring is as wide as what the brush paints */
+                const d = Math.max(10, colState.size * 1.08 * scaleX * ({ eraser: 1.5, watercolor: 1.9, glitter: 0.85 }[colState.brush] || 1));
                 cursorEl.style.width = `${d}px`;
                 cursorEl.style.height = `${d}px`;
                 cursorEl.style.left = `${lx}px`;
@@ -4379,18 +4554,25 @@
 
             paintCanvas.addEventListener('pointerdown', (e) => {
                 if (state.storyMode !== 'coloring' || (colState.drawing && e.pointerId !== colState.pid && !(e.pointerType === 'pen' && colState.ptype !== 'pen'))) return;
+                const takeover = colState.drawing && e.pointerType === 'pen' && colState.ptype !== 'pen';
                 colState.ptype = e.pointerType;
                 colState.pid = e.pointerId;
                 e.preventDefault();
                 try { paintCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 const pos = toCanvasPos(e);
-                /* the bucket on a black line, or before the drawing has arrived, does nothing */
-                if (colState.brush === 'fill' && (!colState.barrierMask || colState.barrierMask[Math.round(pos.cy) * COL_INTERNAL_W + Math.round(pos.cx)])) return;
-                pushColoringUndo();
+                /* the bucket on a black line fills the nearest area; with none, or before the drawing has arrived, it wiggles */
+                const spot = colState.brush === 'fill' ? nearestPaintable(pos.cx, pos.cy) : null;
+                if (colState.brush === 'fill' && !spot) { wiggle(document.getElementById('storyFrame')); return; }
+                clearTimeout(colState.saveT);
+                /* the pencil takes over from a resting palm: the palm's paint goes with it, and no second undo step */
+                const before = takeover && colState.history[colState.pageKey]?.at(-1);
+                if (before) { const c = paintCanvas.getContext('2d'); c.clearRect(0, 0, paintCanvas.width, paintCanvas.height); c.drawImage(before, 0, 0); }
+                else pushColoringUndo();
 
-                if (colState.brush === 'fill') {
-                    coloringFloodFill(pos.cx, pos.cy);
-                    persistColoringArt();
+                if (spot) {
+                    colState.drawing = false;
+                    coloringFloodFill(spot.cx, spot.cy);
+                    saveColoringSoon();
                     return;
                 }
                 colState.drawing = true;
@@ -4408,23 +4590,24 @@
                 if (!colState.drawing) return;
                 e.preventDefault();
                 const ctx = paintCanvas.getContext('2d');
-                const dx = pos.cx - colState.lastX;
-                const dy = pos.cy - colState.lastY;
-                const dist = Math.hypot(dx, dy);
                 const step = colState.brush === 'glitter' ? 10 : Math.max(2, colState.size * 0.14);
-                const steps = Math.max(1, Math.ceil(dist / step));
-                for (let i = 1; i <= steps; i++) {
-                    const t = i / steps;
-                    stampColoringBrush(ctx, colState.lastX + dx * t, colState.lastY + dy * t, e.pressure || 0.7);
+                /* every point the pencil reported, so fast curves stay round (Safari sometimes adds (0, 0) ones) */
+                const evs = (e.getCoalescedEvents?.() || []).filter(ev => !(ev.clientX === 0 && ev.clientY === 0 && (e.clientX !== 0 || e.clientY !== 0)));
+                for (const ev of (evs.length ? evs : [e])) {
+                    const at = toCanvasPos(ev), dx = at.cx - colState.lastX, dy = at.cy - colState.lastY;
+                    const steps = Math.floor(Math.hypot(dx, dy) / step);   /* evenly spaced, however many points arrive */
+                    if (!steps) continue;
+                    const sx = colState.lastX, sy = colState.lastY, ux = dx / Math.hypot(dx, dy) * step, uy = dy / Math.hypot(dx, dy) * step;
+                    for (let i = 1; i <= steps; i++) stampColoringBrush(ctx, sx + ux * i, sy + uy * i, ev.pressure || 0.7);
+                    colState.lastX = sx + ux * steps;
+                    colState.lastY = sy + uy * steps;
                 }
-                colState.lastX = pos.cx;
-                colState.lastY = pos.cy;
             });
 
             const stopDrawing = (e) => {
                 if (colState.drawing && (!e || e.pointerId === colState.pid)) {
                     colState.drawing = false;
-                    persistColoringArt();
+                    saveColoringSoon();
                 }
             };
             paintCanvas.addEventListener('pointerup', stopDrawing);
@@ -4441,6 +4624,7 @@
             const trayPanel = document.getElementById('stickersTrayPanel');
             const toolsPanel = document.getElementById('coloringToolsPanel');
             if (!colLayer || !slotsLayer || !trayPanel || !toolsPanel) return;
+            flushColoringArt();   /* before the sheet changes page or shape */
 
             colLayer.classList.toggle('hidden', !active);
             slotsLayer.classList.toggle('hidden', active);
@@ -4457,7 +4641,10 @@
                 paintCanvas.width = COL_INTERNAL_W;
                 paintCanvas.height = COL_INTERNAL_H;
             }
-            colState.pageKey = getColoringPageKey(pg);
+            const key = getColoringPageKey(pg);
+            /* undo steps are kept for the open page only: whole sheets for every page can make iPad Safari reload */
+            if (key !== colState.pageKey) { colState.history = {}; colState.redoStack = {}; colState.drawing = false; }
+            colState.pageKey = key;
             restoreColoringArt(colState.pageKey);
             updateColoringUndoRedoBtns();
             renderColoringLineArt(pg);

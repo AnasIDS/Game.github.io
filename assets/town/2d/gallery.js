@@ -24,5 +24,5 @@ function hangArt(k) {
 /* back at home: walk to the wall and look at it together */
 function showArt() {
   const a = G.newArt; if (!a || !CAT['art:' + a.k]) return false; G.newArt = null; save(); if (H.id !== a.r) { H.id = a.r; homeUI(); } const q = room().items.find(q => q.k === 'art:' + a.k); if (!q) return false; H.x = q.x; clampH(); H.act[q.u] = H.t;
-  setTimeout(() => { if (mode !== 'home') return; const g = geo(q); H.act[q.u] = H.t; burst(g.x, g.y, 22, { s: 14, col: ['#ffc93c', '#e58aa5', '#5b9fd0'] }); sfx.win(); line(U.artHung); speak(U.artHung); }, 600); return true;
+  setTimeout(() => { if (mode !== 'home') return; const g = geo(q); H.act[q.u] = H.t; burst(g.x, g.y, 22, { s: 14, col: ['#ffc93c', '#e58aa5', '#5b9fd0'] }); sfx.win(); line(U.artHung); speak(U.artHung); meCheer('point', g.x); }, 600); return true;
 }

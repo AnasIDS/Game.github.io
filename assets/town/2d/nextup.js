@@ -8,32 +8,40 @@ const waiting = () => zonePlaces().filter(id => !stars(id));
 /* after a neighbourhood opens, the journey (cook, carry, read, chest) has its turn before the next one */
 const helping = () => MAP.id === 'city' && !G.tour && waiting().length > 0;
 const nearest = () => waiting().map(k => [hypot(PL(k).x - me.x, PL(k).y - me.y), k]).sort((a, b) => a[0] - b[0])[0]?.[1];
+/* a place helped since the bar was last drawn */
+let SEEN_DONE = null;
+const newlyDone = k => { SEEN_DONE ||= new Set(Object.keys(G.ch).filter(stars)); if (!stars(k) || SEEN_DONE.has(k)) return false; SEEN_DONE.add(k); return true; };
 function zoneHTML(cls = '', zone) {
-  return `<span class="zbar ${cls}">${zonePlaces(zone).map(k => `<i data-go="${k}" class="${stars(k) ? 'ok' : 'want'}" role="button" aria-label="${PLACE_NAMES[k]}"><img src="${src(bpic(k))}" alt=""><em>${svg(stars(k) ? 'i-check' : 'i-heart')}</em></i>`).join('')}${svg('i-go')}<i class="shut">${CLOUD}</i></span>`;
+  return `<span class="zbar ${cls}">${zonePlaces(zone).map(k => `<i data-go="${k}" class="${stars(k) ? 'ok' : 'want'}${newlyDone(k) ? ' joy' : ''}"role="button" aria-label="${PLACE_NAMES[k]}"><img src="${src(bpic(k))}" alt=""><em>${svg(stars(k) ? 'i-check' : 'i-heart')}</em></i>`).join('')}${svg('i-go')}<i class="shut">${CLOUD}</i></span>`;
 }
 /* the rest waits until the game's own scripts are in */
 addEventListener('DOMContentLoaded', () => {
   const layer = document.createElement('div'); layer.id = 'pins'; document.body.append(layer);
-  let made = '', was = [], listAt = 0, near = null;
+  let made = '', was = [], listAt = 0, near = null, dockAt = 0;
+  /* the two buttons below show what a press will do */
+  const dock = () => {
+    const a = $('#bAll'); if (a) { const lost = abs(me.x - CAM.x) > V.w / 2 / CAM.z || abs(me.y - CAM.y) > V.h / 2 / CAM.z || CAM.z <= Z().lo * 1.25; if (lost !== a.classList.contains('back')) { if (lost) a.style.setProperty('--car', `url(${rideShot(G.ride)})`); a.classList.toggle('back', lost); } }
+    $('#bNext')?.classList.toggle('going', !!me.to && me.to === near);
+  };
   layer.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audio(); sfx.pop(); CAM.follow = true; visit(b.dataset.k); };
-  document.addEventListener('click', e => { const i = e.target.closest('.zbar i[data-go]'); if (!i || mode !== 'map') return; e.stopPropagation(); audio(); sfx.pop(); CAM.follow = true; visit(i.dataset.go); }, true);
+  document.addEventListener('click', e => { const i = e.target.closest('.zbar i[data-go], #ticket .path i.now[data-go]'); if (!i || mode !== 'map') return; e.stopPropagation(); audio(); sfx.pop(); CAM.follow = true; visit(i.dataset.go); }, true);
   const clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
   (function tick() {
     requestAnimationFrame(tick);
     const on = typeof mode === 'string' && mode === 'map' && MAP.id === 'city' && !FRAME && !Me.busy && $('#sheet').hidden && !$('#door');
-    const now = performance.now(); if (!on || now - listAt > 250) { listAt = on ? now : 0; was = on ? waiting() : []; near = on ? goal()?.k : null; } const list = was, key = list.join();
+    const now = performance.now(); if (!on || now - listAt > 250) { listAt = on ? now : 0; was = on ? waiting() : []; near = on ? goal()?.k : null; } if (now - dockAt > 250 && typeof mode === 'string' && mode === 'map' && !FRAME) { dockAt = now; dock(); } const list = was, key = list.join();
     if (key !== made) { made = key; layer.innerHTML = list.map(k => `<button data-k="${k}" aria-label="${PLACE_NAMES[k]}">${svg('i-heart')}<img src="${src(bpic(k))}" alt=""></button>`).join(''); }
     list.forEach((k, n) => {
       
       const b = layer.children[n], p = PL(k), i = im(bpic(k)), h = i.width ? p.w * i.height / i.width : 260;
       const x = (p.x - CAM.x) * CAM.z + V.w / 2, y = (p.y - h * .85 - CAM.y) * CAM.z + V.h / 2, cx = clamp2(x, 40, V.w - 40), cy = clamp2(y, Math.min(190, V.h * .35), Math.max(Math.min(190, V.h * .35), V.h - Math.min(200, V.h * .35))), far = Math.hypot(x - cx, y - cy) > 30;
-      const at = `translate(${cx.toFixed(0)}px,${cy.toFixed(0)}px)`; b.classList.toggle('far', far); b.classList.toggle('near', k === near); if (b.dataset.at !== at) b.style.transform = b.dataset.at = at;
+      const at = `translate(${cx.toFixed(0)}px,${cy.toFixed(0)}px)`; b.classList.toggle('far', far); if (far) b.style.setProperty('--a', Math.atan2(y - cy, x - cx).toFixed(2) + 'rad'); b.classList.toggle('near', k === near); if (b.dataset.at !== at) b.style.transform = b.dataset.at = at;
     });
   })();
   /* asking for a neighbourhood still under cloud: show who to help to open it */
   const say = line; line = function (t) { say(t); if (t === U.cloudy) { layer.classList.remove('shake'); void layer.offsetWidth; layer.classList.add('shake'); setTimeout(() => { if (mode === 'map' && layer.firstChild) Guide.point(layer.firstChild, 4); }, 300); } };
   /* the list of places marks the one to go to next */
-  const dir = directory; directory = function () { dir(); const g = goal(), b = g && $(`#sheet [data-go="${g.k}"]`); if (b) { b.classList.add('dome'); b.scrollIntoView({ block: 'nearest' }); } };
+  const dir = directory; directory = function () { dir(); const g = goal(), b = g && $(`#sheet [data-go="${g.k}"]`); if (b) { b.classList.add('dome'); b.scrollIntoView({ block: 'nearest' }); } const at = $(`#sheet [data-go="${G.at}"]`); if (at) { at.classList.add('here'); at.style.setProperty('--car', `url(${rideShot(G.ride)})`); } };
   /* on a place that still needs help, that button stands out */
   const card = placeCard; placeCard = function (k) { const r = card(k); if (!stars(k)) $('#sheet [data-ch="0"]')?.classList.add('dome'); return r; };
   const css = document.createElement('style'); css.textContent = `

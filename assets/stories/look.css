@@ -68,6 +68,10 @@ body:not(.can-next) #nextPageBtn,body:not([data-screen=story]) #nextPageBtn{disp
 @media(prefers-reduced-motion:reduce){@keyframes hung{0%,100%{opacity:0}10%,90%{opacity:1}}}
 /* a tablet held upright: the picture takes the whole width, its pieces wait underneath */
 @media(min-width:600px) and (max-width:1100px) and (orientation:portrait){#storyScreen .grid>.order-1,#storyScreen .grid>.order-3{grid-column:1/-1!important}#storyScreen .grid>.order-2{grid-column:1/-1!important;grid-row:auto!important;position:static!important}#piecesTray{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.pip{display:inline-block;width:14px;height:14px;margin:0 2px;vertical-align:-1px;border-radius:50%;border:2px solid var(--line);background:#fffdf6}.pip.on{background:var(--teal)}
+.spark{position:fixed;width:20px;height:20px;z-index:60;pointer-events:none;background:var(--gold);clip-path:polygon(50% 0,63% 36%,100% 38%,71% 61%,81% 98%,50% 76%,19% 98%,29% 61%,0 38%,37% 36%)}
+@media(min-width:900px){#pagesNavStrip button{width:34px;height:34px;font-size:16px!important;line-height:28px!important}}
+#coloringToolsPanel button[data-sure]{background:#fda4af!important;border-color:var(--main2)!important}
 /* a gold ribbon on every story read to the end */
 .sbook.finished>span::after{content:'★';position:absolute;top:-4px;left:10px;width:30px;height:46px;background:var(--gold);border:3px solid var(--line);border-top:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);display:grid;place-items:start center;color:#7a4306;font:700 20px/34px sans-serif}
 @media(max-width:639px){#piecesTray{flex-wrap:wrap!important;justify-content:center;overflow:visible!important}}
@@ -87,7 +91,10 @@ body:has(.me-toast:not(.me-hail)) #toastMsg{top:140px!important}
 body:has(#wordPracticeModal:not(.hidden)) #rpFlag{display:none}
 @media(max-height:520px){.wayout b{display:none}#storyScreen>.storybook-card:first-child{right:76px}}
 @keyframes lk-bob{50%{translate:0 -5px}}@keyframes lk-shake{25%{translate:-7px}75%{translate:7px}}.btn-bubbly.animate-wiggle{animation:lk-shake .35s}
-@keyframes lk-rec{0%{outline:0 solid #ec4899}70%{outline:12px solid rgba(236,72,153,0)}100%{outline:0 solid transparent}}#recWordBtn.recording-pulse{animation:lk-rec 1.3s infinite}
+@keyframes lk-rec{0%{outline:0 solid #ec4899}70%{outline:12px solid rgba(236,72,153,0)}100%{outline:0 solid transparent}}
+/* the button fills while it records: five seconds, then it stops */
+@property --rec{syntax:'<percentage>';inherits:false;initial-value:0%}@keyframes lk-fill{to{--rec:100%}}#recWordBtn.recording-pulse{background-image:linear-gradient(to left,rgba(0,0,0,.3) var(--rec),transparent var(--rec))!important;animation:lk-rec 1.3s infinite,lk-fill 5s linear forwards}
+#writeFeedbackBanner{position:absolute;inset:6px 8px auto;pointer-events:none;z-index:2}#writeUndoBtn{min-height:44px;min-width:44px}#playWordRecBtn.spelling{background:var(--gold)!important;scale:1.12}
 .jigsaw-tray-piece.selected-tap{border-color:var(--teal)!important;box-shadow:0 0 0 5px var(--gold),0 4px 0 5px var(--line)!important}
 .sticker-box-slot::after{content:'';position:absolute;inset:-9px}
 #modalWordLetters .spelling{background:var(--gold)!important;scale:1.15}

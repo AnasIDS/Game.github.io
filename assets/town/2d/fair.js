@@ -105,6 +105,7 @@ function fairTap(b) {
     if (RIDE.at < ls.length) { boxes[RIDE.at].classList.add('next'); const nm = LNAME[ls[RIDE.at - 1]]; if (nm && recorded(nm)) speak(nm); return; }
   }
   RIDE.lock = true; sfx.win(); $('#quiz .ghost')?.classList.remove('ghost');
+  const dot = document.querySelectorAll('#ticket li')[RIDE.i]; flyStar(b, dot); setTimeout(() => dot?.classList.add('ok'), 750);
   if (!LF().words.includes(d.id)) { LF().words.push(d.id); badgeCheck(); save(); }
   const now = RIDE; let gone = false; const on = () => { if (gone || RIDE !== now) return; gone = true; now.i++; fairRound(); };
   speak(d.w, () => setTimeout(on, 600)); setTimeout(on, 5000);
@@ -113,13 +114,13 @@ function fairTap(b) {
 /* full pay for the first three games of a day, shared with the other games, then one coin */
 function fairWon() {
   const k = RIDE.k, l = LF(), day = dayKey(); if (l.gday !== day) { l.gday = day; l.gn = 0; } l.gn++; const pay = l.gn > 3 ? 1 : 6;
-  RIDE = null; Me.earn(pay, FAIR.name); save(); toMapMode(); confetti(); sfx.win();
+  const got = RIDE.words.map(wordOf); RIDE = null; Me.earn(pay, FAIR.name); save(); toMapMode(); confetti(); sfx.win();
   const ride = FAIR_GAMES.find(r => r[0] === k);
-  sheet(`<div class="fair"><h2>${FAIR.done}</h2><p class="day"><i class="pay">${svg('i-coin')}<b>${AR_(pay)}</b></i> ${fairSay(FAIR.done)}</p><div class="rides two"><button data-fride="${k}">${thumb(ride[3])}<b>${ride[1]}</b></button><button data-fair="1">${thumb(k === 'wheel' ? 'f_horse' : 'fair_wheel')}<b>${FAIR.name}</b></button></div></div>`);
+  sheet(`<div class="fair"><h2>${FAIR.done}</h2><p class="day"><i class="pay">${svg('i-coin')}<b>${AR_(pay)}</b></i> ${fairSay(FAIR.done)}</p><div class="got">${got.map(d => `<button data-bsay="${d.w}" aria-label="${d.w}">${picEl(d)}</button>`).join('')}</div><div class="rides two"><button data-fride="${k}">${thumb(ride[3])}<b>${ride[1]}</b></button><button data-fair="1">${thumb(k === 'wheel' ? 'f_horse' : 'fair_wheel')}<b>${FAIR.name}</b></button></div></div>`);
   paintThumbs($('#sheet')); speak(FAIR.done);
 }
 
-document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-fr]'); if (b) fairTap(b); else if (RIDE && !RIDE.lock && e.target.closest('#quiz.ride .bigw, #quiz.ride .target .pic')) speak(RIDE.d.w);   /* tap the word to hear it again */ });
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-fr]'); if (b) fairTap(b); else if (e.target.matches('#quiz.ride .stage.pond')) { /* a ripple where the water is touched */ sfx.splash(); const s = document.createElement('s'); s.style.left = e.offsetX + 'px'; s.style.top = e.offsetY + 'px'; e.target.append(s); setTimeout(() => s.remove(), 600); } else if(RIDE && !RIDE.lock && e.target.closest('#quiz.ride .bigw, #quiz.ride .target .pic')) speak(RIDE.d.w);   /* tap the word to hear it again */ });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.fr && e.detail === 0) fairTap(b);            // the keyboard

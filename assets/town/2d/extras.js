@@ -29,11 +29,17 @@ document.addEventListener('click', e => {
   const at = s => e.target.closest?.(s);
   if (at('#quiz .bigw, #quiz .pic.big')) { if (Q?.d && (Q.kind !== 'read' || Q.lock)) heard(Q.d.w); return; } /* reading rounds stay silent until solved */
   const li = at('.lrow li[data-r]'); if (li) return heard(Q?.need?.[+li.dataset.r]?.d.w);
+  if (at('#spell > p')) return heard(SENTENCE);
+  const box = at('.letters i.ok, .ql i'); if (box) return heard(LNAME[box.textContent]);
+  const li2 = at('.os li.ok'); if (li2) return heard(li2.textContent);
+  const pic = at('.qa .qn > *'); if (pic && BOOK.game?.q && BOOK.game.k === 'count') { const m = BOOK.game; if (!pic.dataset.n) { m.counted = (m.counted || 0) + 1; pic.dataset.n = m.counted; } return heard(NUMS[pic.dataset.n]); }
+  const wd = at('#win h2 span'); if (wd) return heard(wd.textContent);
   if (at('#ask .hero')) return readChoice();
   if (at('.page.place .hero')) return heard($('#qSay')?.parentNode.firstChild.data);
   const h = at('#win h2'); if (h) return heard(h.textContent);
   const g = at('.gifts figure'); if (g) return heard(g.textContent);
   if (at('#sheet .qa')) return heard(BOOK.game?.q?.said); if (at('#sheet .bq > b')) return heard(LNAME[BOOK.game?.l]); if (at('.lp .shapes')) return heard(LNAME[BOOK.l]);
+  const h2 = at('#sheet .page h2, .stand>b'); if (h2) return heard(h2.textContent);
   const r = at('#ribbon p'); if (r && recorded(r.textContent)) { const s = r.textContent; line(s); speak(s); }
 });
 
@@ -48,8 +54,8 @@ function flyStar(from, to) {
 const wonPlain = won; won = (k, j) => { wonPlain(k, j); cheerGuide(); };
 
 /* waiting a while in a word game: the speaker breathes, to say "press me" */
-let still = performance.now(); addEventListener('pointerdown', () => { still = performance.now(); $('#lSay')?.classList.remove('nag'); }, true);
-setInterval(() => { if (mode === 'learn' && Q && !Q.lock && !document.hidden && performance.now() - still > 10000) $('#lSay:not(.mute)')?.classList.add('nag'); }, 1000);
+let still = performance.now(); addEventListener('pointerdown', () => { still = performance.now(); $('#lSay')?.classList.remove('nag'); $('#sheet .bq .say')?.classList.remove('nag'); }, true);
+setInterval(() => { if (document.hidden || performance.now() - still <= 10000) return; if (mode === 'learn' && Q && !Q.lock) $('#lSay:not(.mute)')?.classList.add('nag'); if (BOOK.game?.t === 'qz') $('#sheet .bq .say:not(.mute)')?.classList.add('nag'); }, 1000);
 
 /* the phone's Back button closes what is open; with nothing open it leaves the game as usual */
 const openThing = () => !Me.st ? null : $('#rest') ? () => CLICK_LATE.bRestGo() : $('#chest') ? () => { if ($('#jEnd')) endChest(); } : $('#guest') ? () => guestGone() : mode === 'trip' ? () => {} : Me.busy ? () => Me.close() : FRAME ? closeFrame : !$('#sheet').hidden ? () => { closeSheet(); hush(); } : $('#night') ? () => { if ($('#night').classList.contains('zz')) CLICK_LATE.bWake(); else { $('#night').remove(); document.body.classList.remove('dim', 'treat'); hush(); } } : mode === 'learn' && Q?.back ? () => CLICK_LATE.bRevBack() : mode === 'task' || mode === 'learn' ? toCity : mode === 'home' && H.open ? () => deco(false) : null;

@@ -49,7 +49,7 @@ function roadLimit(dt) {
     while (AHEAD.length && me.d > AHEAD[0].at - 200) AHEAD.shift();
     const n = AHEAD[0]; if (!n || n.at - me.d > 760) return 1e9; AHEAD.shift();
     if (now < roadRest) return 1e9; /* not one rule straight after another: this light stays green */
-    RULE = { ...n, pressed: 0, missed: 0, wait: 0, go: 0 }; roadBtn.textContent = ROAD_SAY[n.s.kind].btn[boyGirl()]; roadBtn.className = n.s.kind === 'school' ? 'slow' : ''; roadBtn.hidden = false;
+    RULE = { ...n, pressed: 0, missed: 0, wait: 0, go: 0 }; roadBtn.innerHTML = `<img src="${src(n.s.kind === 'school' ? 'road_school' : 'road_red')}" alt="">${ROAD_SAY[n.s.kind].btn[boyGirl()]}`; roadBtn.className = n.s.kind === 'school' ? 'slow' : ''; roadBtn.hidden = false; play('ding', { v: .5, rate: .85 });
   }
   const r = RULE, left = r.at - me.d, school = r.s.kind === 'school';
   if (!r.pressed && !r.missed && left < 110) { r.missed = 1; roadBtn.hidden = true; roadTell(ROAD_SAY[r.s.kind].coach); }
@@ -61,7 +61,7 @@ function roadLimit(dt) {
   if (left > 6 && !r.wait) return min(270, Math.sqrt(left * 2 * 420));
   r.wait += dt; if (r.wait < 2.6) return 0;
   if (r.pressed) { roadTell(ROAD_SAY[r.s.kind].good[boyGirl()]); roadPay(); }
-  r.s.greenAt = now; roadRest = now + 5000; roadEnd(); return 1e9;
+  r.s.greenAt = now; sfx.tick(7); roadRest = now + 5000; roadEnd(); return 1e9;
 }
 const redNow = s => RULE && RULE.s === s;
 /* other drivers wait at a red light too */
@@ -69,6 +69,8 @@ const roadHolds = (x, y) => !!RULE && RULE.s.kind !== 'school' && hypot(RULE.s.x
 function drawRoad(t) {
   if (MAP.id !== 'city') return;
   if (RULE && !me.path) { if (RULE.s.kind === 'school' && RULE.pressed) { roadPay(); setTimeout(() => roadTell(ROAD_SAY.school.good[boyGirl()]), 2500); }   /* the drive ended at the school gate */ roadEnd(); }
+  /* how nearly the wait is over, above the car */
+  if (RULE && RULE.wait > 0 && RULE.s.kind !== 'school') { c.save(); c.lineWidth = 12; c.lineCap = 'round'; for (const [col, f] of [['#fff', 1], ['#5fd14f', min(1, RULE.wait / 2.6)]]) { c.strokeStyle = col; c.beginPath(); c.arc(me.x, me.y - 190, 46, -PI / 2, -PI / 2 + TAU * f); c.stroke(); } c.restore(); }
   for (const s of roadSpots()) {
     if (abs(s.x - CAM.x) > V.w / CAM.z / 2 + 300 || abs(s.y - CAM.y) > V.h / CAM.z / 2 + 300) continue;
     const red = redNow(s); const go = s.greenAt && performance.now() - s.greenAt < 2500; if (s.kind !== 'school' && (red || go)) { c.save(); c.globalAlpha = .55 + .35 * sin(t * 6); c.lineWidth = 8; c.strokeStyle = red ? '#ff5a3c' : '#5fd14f'; ell(s.x + (s.kind === 'light' ? 96 : 0), s.y - (s.kind === 'light' ? 58 : 0), 58 + sin(t * 6) * 6, 24); c.stroke(); c.restore(); }

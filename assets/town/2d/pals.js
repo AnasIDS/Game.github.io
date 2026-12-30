@@ -27,7 +27,14 @@ function guestDue() {
 }
 function knock() {
   const k = guestDue(); if (!k || mode !== 'home') return false; const q = BYPLACE[k]; GUEST = { k, q, say: U.guestKnock }; im(q.who); G.guest = { n: G.trip.n, k }; save();
-  $('#guest')?.remove(); const e = document.createElement('section'); e.id = 'guest'; e.innerHTML = `<div class="gdoor"><button id="gOpen" aria-label="نَفْتَحُ الْبَابَ"><span class="in"><img src="${src(q.who)}" alt=""></span><span class="leaf"><i></i><i></i><u></u></span></button></div><div class="gsay" hidden></div>`; $('#ui').append(e); document.body.classList.add('dim', 'treat'); play('chop0', { v: .5, rate: .7 }); play('chop1', { v: .5, rate: .7, at: .28 }); play('chop0', { v: .5, rate: .72, at: .56 }); line(U.guestKnock); speak(U.guestKnock); return true;
+  $('#guest')?.remove(); const e = document.createElement('section'); e.id = 'guest'; e.innerHTML = `<div class="gdoor"><button id="gOpen" aria-label="نَفْتَحُ الْبَابَ"><span class="in"><img src="${src(q.who)}" alt=""></span><span class="leaf"><i></i><i></i><u></u></span></button></div><div class="gsay" hidden></div>`; $('#ui').append(e); document.body.classList.add('dim', 'treat'); play('chop0', { v: .5, rate: .7 }); play('chop1', { v: .5, rate: .7, at: .28 }); play('chop0', { v: .5, rate: .72, at: .56 }); line(U.guestKnock); speak(U.guestKnock); reknock(); return true;
+}
+/* the friend knocks again, three times at most, for a child who was looking elsewhere */
+function reknock() {
+  const g = GUEST; let n = 0; const id = setInterval(() => {
+    const b = $('#gOpen:not([disabled])'); if (!b || GUEST !== g || n > 2) return clearInterval(id); if (document.hidden) return; n++;
+    play('chop0', { v: .5, rate: .7 }); play('chop1', { v: .5, rate: .7, at: .28 }); play('chop0', { v: .5, rate: .72, at: .56 }); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  }, 9000);
 }
 const guestBox = h => { const b = $('#guest .gsay'); b.hidden = false; b.innerHTML = h; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
 CLICK_LATE.gOpen = () => {

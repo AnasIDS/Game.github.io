@@ -111,9 +111,12 @@ function meCrisp(q) {
   }
   g.putImageData(id, 0, 0); o.z = 2; return o;
 }
+let meQ = Promise.resolve(); const meTurn = () => meQ = meQ.then(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))));
+const WAS = {};   /* the child's pictures in the old clothes, shown until the new ones are made */
 async function mePoseInto(q, pose) {
   const g = Me.st.g, w = Me.st.wear, mv = pose.startsWith('mv_') && pose.split('_'), [hx, hb, hh] = mv ? ME_MOVES[g][mv[1]][mv[2]] : MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
   const [body, heads, top, low, shoe] = await Promise.all([picture(mv ? `assets/drawings/mv_boy_${mv[1]}_${mv[2]}.webp` : `assets/drawings/pose_${g}_${pose}.webp`), meFaceSet(), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
+  await meTurn();   /* one figure is built in a frame, so the screen does not stop */
   const px = 60, py = 70; q.width = body.width + px * 2; q.height = body.height + py; q.bodyH = body.height;
   const head = heads[0];
   /* the face's own skin colour, so that neck and hands match it */
@@ -154,14 +157,14 @@ function mePose(n) {
   if (n.startsWith('mepose_mv_')) { const old = Object.keys(IMG).filter(k => k.startsWith('mepose_mv_')).sort((a, b) => IMG[a].use - IMG[b].use); while (old.length > 19) delete IMG[old.shift()]; }
   const q = IMG[n] = paper(0, 0); q.use = NOWT; loading++;
   const end = () => { q.fin = 1; loading--; q.dispatchEvent(new Event('fin')); };
-  mePoseInto(q, n.slice(7)).then(() => { q.ok = 1; q.at = performance.now(); end(); }, () => { end(); setTimeout(() => { if (IMG[n] === q) delete IMG[n]; }, 5000); });
-  return NONE;
+  mePoseInto(q, n.slice(7)).then(() => { q.ok = 1; q.at = performance.now(); delete WAS[n]; end(); }, () => { end(); setTimeout(() => { if (IMG[n] === q) delete IMG[n]; }, 5000); });
+  return WAS[n] || NONE;
 }
 const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('coloring_art_wall_' + n.slice(4)) || '' : /^me(bust|sleep)?$/.test(n) ? meURL(n) : window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/drawings/${n.slice(2)}.webp` : n.startsWith('c/') ? `assets/cooking/2d/${n.slice(2)}.webp` : `${DIR}${n}.webp`;
 /* a picture counts as there only when it is unpacked, so drawing it never holds up a frame */
 const WEB = location.protocol.startsWith('http') && !!window.createImageBitmap, SMALL = min(innerWidth, innerHeight) * min(devicePixelRatio || 1, 2) < 1000; const BIGB = /^b_/; let HELD = 0;
 function im(n) {
-  let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : NONE); } if (n.startsWith('mepose_')) return mePose(n); i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
+  let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : WAS[n] || NONE); } if (n.startsWith('mepose_')) return mePose(n); i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
   const end = () => { if (i.fin) return; i.fin = 1; loading--; i.dispatchEvent(new Event('fin')); }, plain = () => { const u = src(n); if (u) i.src = u; else end(); };
   /* online a picture is unpacked beside the game into a bitmap that is ready to draw */
   const go = async () => { if (!WEB || n.startsWith('art:') || /^me(bust|sleep)?$/.test(n)) return plain(); try {
@@ -311,7 +314,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) Object.assign(G, s
 /* places helped before there were three challenges keep their first star */
 if (!G.ch) { G.ch = {}; for (const q of QUESTS) if (G.done.includes(q.id)) G.ch[q.place] = 1; }
 /* what a figure is doing this minute is not saved: its times are counted from when the game opened */
-const BRIEF = ['walk', 'clip', 'doing', 'doingAt'], lean = (k, v) => BRIEF.includes(k) ? undefined : v;
+const BRIEF = ['walk', 'clip', 'doing', 'doingAt', 'drip'], lean = (k, v) => BRIEF.includes(k) ? undefined : v;
 for (const r of Object.values(G.rooms || {})) for (const q of r.items || []) { if (q.walk) { q.x = q.walk.x; q.y = q.walk.y; } for (const k of BRIEF) delete q[k]; }
 const GENDER = () => G.gender, saveNow = () => { clearTimeout(saveT); saveT = 0; try { if (Me.st && G) Me.keep(KEY, JSON.stringify(G, lean)); } catch (e) {} };
 /* many small changes come together: they are written once, and always before the page goes away */
@@ -320,7 +323,7 @@ addEventListener('pagehide', () => { if (saveT) saveNow(); }); document.addEvent
 /* the child's character is a picture like any other: 'me' (whole) and 'mebust' (in the car) */
 const HERO = () => 'me';
 { const old = G.coins; delete G.coins; delete G.gender; Object.defineProperty(G, 'coins', { get: () => Me.coins, set: v => { Me.coins = v; } }); Object.defineProperty(G, 'gender', { get: () => Me.g }); }
-let meKey; function redrawMe() { const key = JSON.stringify(Me.st && [Me.st.g, Me.st.look, Me.st.wear]); if (key === meKey) return; meKey = key; ME_SET = null; for (const n in IMG) if (n.startsWith('mepose_')) delete IMG[n]; for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
+let meKey; function redrawMe() { const key = JSON.stringify(Me.st && [Me.st.g, Me.st.look, Me.st.wear]); if (key === meKey) return; meKey = key; ME_SET = null; for (const n in IMG) if (n.startsWith('mepose_')) { if (IMG[n].ok) WAS[n] = IMG[n]; delete IMG[n]; } for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
 addEventListener('me:change', redrawMe);
 /* like speak, but the game still moves on when another line cuts this one off */
 function speakThen(text, done) { let ran = false, w; const go = () => { if (ran) return; ran = true; clearInterval(w); done(); }; speak(text, go); const tok = voTok; w = setInterval(() => { if (tok !== voTok && !document.hidden && (!vo || vo.paused || vo.ended)) go(); }, 700); }

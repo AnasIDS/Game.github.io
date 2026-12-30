@@ -339,4 +339,33 @@ body.drop #bin svg{animation:no .45s infinite}
 .th:active,.sw:active,#tabs button:active,#rooms button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 @media(min-width:700px) and (min-height:521px){#tools .cols button{width:42px;height:42px}}
 #quiz.ride [data-fr].yes>*{animation:pop .5s}#quiz.ride [data-fr]:active:not(:disabled)>*{transform:scale(.9)}
+/* town map and outings */
+#pins button.far::after{content:'';position:absolute;left:50%;top:50%;margin:-9px;border:9px solid transparent;border-left-color:var(--line);transform:rotate(var(--a)) translateX(42px)}
+.dir button.here{border-color:var(--teal);background:#d9f0e6}.dir button.here::after{content:'';position:absolute;top:-8px;right:-8px;width:52px;height:40px;background:var(--car) center/contain no-repeat}
+#dock #bAll.back svg{opacity:0}#dock #bAll.back{background:var(--gold) var(--car) center/86% no-repeat}
+#dock #bNext.going{animation:none;opacity:.6}#dock #bNext.going>svg:last-child{animation-duration:.4s}
+#roadBtn img{height:64px;vertical-align:middle;margin-inline-end:10px;pointer-events:none}@media(max-height:520px){#roadBtn img{height:46px}}
+.zbar i.joy{animation:pop .8s .3s backwards}
+.dir.rides button.mine{border-color:#a86d08;box-shadow:0 4px 0 #a86d08}.dir.rides button.mine em{background:var(--gold);color:var(--ink)}.stand .btn.poor{filter:grayscale(1);opacity:.7}
+.week .ok{animation:pop .4s backwards}.week span:nth-child(2){animation-delay:.1s}.week span:nth-child(3){animation-delay:.2s}.week span:nth-child(4){animation-delay:.3s}.week span:nth-child(5){animation-delay:.4s}.week span:nth-child(6){animation-delay:.5s}.week span:nth-child(7){animation-delay:.6s}#tkGo{animation:breathe 1.2s infinite}
+.row .btn.hot{background:var(--gold)}.dir .n.pop{animation:pop .4s}
+.fair .got{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}.fair .got button{border:3px solid var(--line);border-radius:16px;background:var(--paper);padding:2px 4px;box-shadow:0 4px 0 var(--line)}.fair .got .pic{display:block;width:70px;height:60px}.fair .got .pic :is(img,canvas){display:block;position:static;width:100%;height:100%;object-fit:contain}
+#quiz.ride .stage.pond>s{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border:4px solid #fff;border-radius:50%;pointer-events:none;animation:ripple .6s forwards}@keyframes ripple{from{transform:scale(.3)}to{transform:scale(1.6);opacity:0}}
+#jChest[data-n="1"] .chest:not(.open) .lid{transform:rotate(-5deg)}#jChest[data-n="2"] .chest:not(.open) .lid{transform:rotate(-11deg)}
+.card.give .hearts .on:not(:has(~.on)) svg,.gsay .ggift~.hearts .on:not(:has(~.on)) svg{animation:pop .8s .4s backwards}
+.fair .rides button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}.cols button:active{scale:.88}
+.dir button:disabled:active{transform:none;box-shadow:0 4px 0 var(--line)}
 .treats .yes{background:#ffe29a;animation:pop .5s}.treats button:disabled:not(.yes){opacity:.45}.treats button:active:not(:disabled),.bless button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.bless .yes{animation:pop .5s}
+/* learning: memory hint, words to review, next letter, counting, lit words, level up */
+.mem button.hint .bk{box-shadow:0 0 0 5px #ffb300,0 0 18px #ffb300}
+.dir.ws button.again::after{content:'';position:absolute;top:7px;left:7px;width:13px;height:13px;border-radius:50%;background:#e2566a;border:2px solid #fff6e1}
+.abcg button.hint{animation:breathe 1.2s infinite;border-color:var(--main)}
+.qn s{position:relative;display:block;text-decoration:none}.qn s>:is(img,canvas){width:100%;height:100%;object-fit:contain}.qn s[data-n]::after{content:attr(data-n);position:absolute;top:-4px;right:-2px;min-width:26px;border-radius:13px;background:var(--teal);color:#fff;font:700 18px/26px Marhey,sans-serif;text-align:center}
+#win h2 span.hot{background:#ffe29a;border-radius:10px}.os li.hot{background:#ffe29a;animation:pop .4s}
+.lv3.up{justify-content:center;gap:10px;height:30px}.lv3.up u{width:24px;height:24px}.lv3.up .new{animation:pop .7s .3s 2}
+.gw .rv .wday{padding:4px 10px 6px}.gw .rv .wday>:is(img,canvas){height:min(64px,10vh)}.gw .rv .wday b{font-size:21px}.gw .rv .wday svg{width:20px;height:20px}
+.bdg progress{width:80%;height:8px;accent-color:var(--gold)}
+/* the shelf: not enough coins yet, or already in this room */
+.th.poor em{filter:grayscale(1);opacity:.6}.th.used>:is(img,canvas){opacity:.4}.th.used::after{content:'✓';position:absolute;top:2px;left:8px;font-size:22px;color:#4f7a26}
+/* living here, a tapped thing's name shows above its tools */
+[data-mode=home].bare:has(#tools:not([hidden])) #ribbon{visibility:visible;bottom:150px}
