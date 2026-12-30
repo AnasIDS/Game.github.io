@@ -23,7 +23,7 @@
   function show(n) {
     document.getElementById('sayStars')?.remove();
     const e = document.createElement('div'); e.id = 'sayStars'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', '⭐'.repeat(n));
-    e.innerHTML = [1, 2, 3].map(k => k <= n ? '⭐' : '<i>⭐</i>').join('');
+    e.innerHTML = [1, 2, 3].map(k => `<img alt="" style="width:1.15em;height:1.15em" src="assets/drawings/art/${k <= n ? 'star' : 'star_off'}.webp">`).join('');
     document.body.append(e); setTimeout(() => e.remove(), 2500);
   }
 
