@@ -151,7 +151,7 @@ function pickThing(id) {
     if (once(k) || k.price < 0) { const q = room().items.find(t => t.k === id); sfx.no(); if (q) { H.act[q.u] = H.t; select(q); } if (recorded(k.name)) speak(k.name); return hintLine(k.name); }
     return buyCopy(k, () => addThing(id));
   }
-  if (k.price < 0) { const q = QUESTS.find(q => q.gift.includes(id)); sfx.no(); return hintLine(`هَدِيَّةٌ لِمَنْ يُسَاعِدُ فِي: ${PLACE_NAMES[q.place]}`); } buy(k, () => { fillShelf(); addThing(id); }); }
+  if (k.price < 0) { const q = QUESTS.find(q => q.gift.includes(id)); sfx.no(); const m = 'هَدِيَّةٌ لِمَنْ يُسَاعِدُ هُنَا'; hintLine(m); return speak(m, () => { const n = PLACE_NAMES[q.place]; hintLine(n); speak(n); }); } buy(k, () => { fillShelf(); addThing(id); }); }
 function buy(k, then) { Me.deal({ name: k.name, price: k.price, src: src(k.img) }, () => { G.own.push(k.id); save(); then(); }); }
 function select(q) {
   H.sel = q; const t = $('#tools'); if (!t) return; if (!q) { t.hidden = true; return; } const k = CAT[q.k]; t.hidden = false;
@@ -162,5 +162,5 @@ function tool(id) { const q = H.sel; if (!q) return; if (id === 'tBin') return r
   snap(); if (id === 'tFlip') q.f = q.f ? 0 : 1; if (id === 'tMinus') q.s = max(.55, q.s - .12); if (id === 'tPlus') q.s = min(1.7, q.s + .12); sfx.pop(); H.act[H.sel.u] = H.t; if (!q.on) settle(q); save(); }
 function photo() {
   const e = document.createElement('canvas'); e.width = 1240; e.height = 760; const keep = H.sel, keepX = H.x; H.sel = null; let url = null; try { swap(e, g => { g.translate(620, 0); drawRoom(G.sky === 'night', true); }); url = e.toDataURL('image/jpeg', .92); } catch (x) {} H.sel = keep; H.x = keepX; delete CACHE.homep; sfx.ding(); const f = document.createElement('div'); f.id = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 600);
-  if (url) sheet(`<h2>${SPACES[H.id].name}</h2><img class="photo" src="${url}" alt="${SPACES[H.id].name}">${window.TOWN_SOLO ? '' : `<div class="row"><a class="btn" download="my-room.jpg" href="${url}">حِفْظُ الصُّورَةِ</a></div>`}`); else hintLine('حِفْظُ الصُّوَرِ يَعْمَلُ عِنْدَمَا تَكُونُ اللُّعْبَةُ عَلَى الْمَوْقِعِ.');
+  if (url) sheet(`<h2>${SPACES[H.id].name}</h2><img class="photo" src="${url}" alt="${SPACES[H.id].name}">${window.TOWN_SOLO ? '' : `<div class="row"><a class="btn" download="my-room.jpg" href="${url}">حِفْظُ الصُّورَةِ</a></div>`}`); else (hintLine('حِفْظُ الصُّوَرِ يَعْمَلُ عِنْدَمَا تَكُونُ اللُّعْبَةُ عَلَى الْمَوْقِعِ.'), speak('حِفْظُ الصُّوَرِ يَعْمَلُ عِنْدَمَا تَكُونُ اللُّعْبَةُ عَلَى الْمَوْقِعِ.'));
 }

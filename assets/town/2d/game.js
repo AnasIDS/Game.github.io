@@ -34,7 +34,7 @@ function ticket() {
   if (MAP.id === 'city') { t.innerHTML = `<button id="bList" aria-label="رِحْلَتُنَا وَأَمَاكِنُ الْمَدِينَةِ">${helping() ? zoneHTML() : pathHTML()}</button>`; return; }
   const [n, m] = starSum(); t.innerHTML = `<button id="bList" aria-label="دَلِيلُ الْأَمَاكِنِ"><i class="tst">${svg('i-star')}</i><b>${ar(n)} / ${ar(m)}</b></button>`;
 }
-function visit(k) { if (mode !== 'map') return; if (!PL(k) || landOf(k) !== MAP.id) return; if (!placeOpen(PL(k))) { sfx.no(); line(U.cloudy); speak(U.cloudy); return; } if (me.path) me.stop = nearStop(me, edgeOpen); closeSheet(); drive(k, () => arrive(k)); }
+function visit(k) { if (mode !== 'map') return; if (!PL(k) || landOf(k) !== MAP.id) return; if (!placeOpen(PL(k))) { sfx.no(); line(U.cloudy); speak(U.cloudy); return; } if (me.path) me.stop = nearStop(me, edgeOpen); closeSheet(); if (PLACE_NAMES[k]) speak(PLACE_NAMES[k]); drive(k, () => arrive(k)); }
 function arrive(k) {
   if (mode !== 'map' || !$('#sheet').hidden) return; const e = ERR.now, at = PL(k); if (at.gate) return gate(k);
   if (GIFT && !e && GIFT.from === k) return takeGift(); if (e && e.to === k) { ERR.now = null; G.errands++; befriend(k, 'gift'); Me.earn(8, 'تَوْصِيلُ هَدِيَّةٍ'); save(); sfx.win(); mapBurst(at, '#f6c02f', 'star'); mapBurst(at, '#e2566a', 'star'); ticket(); nextBtn(); line(U.errandDone); speak(U.errandDone); return; }
