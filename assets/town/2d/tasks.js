@@ -100,7 +100,7 @@ const TASKS = {
   },
   hospital() {
     const need = [['p_bandage', 's/yh_4_1', -260], ['p_syrup', 's/ok_1_2', 0], ['p_thermo', 's/sp_1_1', 260]], ok = {};
-    need.forEach(([n, , x], i) => slot(n, x, 400, 110, { max: 1, eat: 1, ok: () => { ok[i] = T.t; } })); ['p_thermo', 'p_blanket', 'p_bandage', 'p_specs', 'p_syrup'].forEach((n, i) => item(n, -280 + i * 140, 680, 100, n, { c: n === 'p_blanket' ? '#8a6db5' : null }));
+    need.forEach(([n, , x], i) => slot(n, x, 400, 110, { max: 1, eat: 1, ok: () => { ok[i] = T.t; } })); ['p_thermo', 'p_blanket', 'p_bandage', 'p_specs', 'p_syrup'].forEach((n, i) => item(n, -280 + i * 140, 680, n === 'p_specs' ? 62 : 100, n, { c: n === 'p_blanket' ? '#8a6db5' : null }));
     return { need: 3, count: () => T.placed, bg() { indoors({ wall: 'sky', floor: 'marble' }, () => { c.fillStyle = '#fff'; rr(-70, 44, 140, 100, 18); c.fill(); c.lineWidth = 4; c.strokeStyle = INK; c.stroke(); pinHeart(0, 92, 30, '#e2566a', 0); spr('f_win', -330, 160, 230, { c: '#5fa8b8' }); spr('f_win', 330, 160, 230, { c: '#5fa8b8' }); spr('f_mons', -570, 470, 0, { h: 280, ay: 1, c: '#5b86c9' }); spr('f_drawers', 580, 470, 0, { h: 220, ay: 1, c: '#dfe5e8' }); }); need.forEach(([n, p, x], i) => { spr('f_stool', x, 590, 130, { ay: 1, c: '#5fa8b8' }); who(p, x, 588, i === 1 ? 310 : 270, { hop: ok[i] && T.t - ok[i] < 1.4 }); thought(x + 66, 246, 104, 100); if (ok[i]) pinHeart(x + 66, 246, 26, '#e2566a', 0); else spr(n, x + 66, 246, 0, { h: 76 }); }); counter(612, '#e6eef0'); } };
   },
   vet() {
@@ -121,7 +121,7 @@ const TASKS = {
   },
   grandpa() {
     const W = ['f_cushion', 'p_tray', 'ing_date', 'p_blanket'], C = { f_cushion: '#2c8780', p_blanket: '#d3553c' }; let k = 0; slot(W[0], 70, 420, 170, { eat: 1, ok(q) { k++; T.slots[0].key = W[k]; T.slots[0].off = k > 3; got.push(q.n); } }); const got = [];
-    ['p_specs', 'p_blanket', 'ing_date', 'f_cushion', 'p_tray'].forEach((n, i) => item(n, -290 + i * 145, 682, n === 'f_cushion' ? 66 : 92, n, { c: C[n] }));
+    ['p_specs', 'p_blanket', 'ing_date', 'f_cushion', 'p_tray'].forEach((n, i) => item(n, -290 + i * 145, 682, n === 'f_cushion' ? 66 : n === 'p_specs' ? 58 : 92, n, { c: C[n] }));
     return { need: 4, count: () => k, bg() { indoors({ wall: 'arab', floor: 'dark' }, () => { spr('f_pic2', -230, 130, 250); spr('f_clock', 300, 130, 110, { c: '#f2ab2e' }); spr('f_books', -540, 450, 0, { h: 350, ay: 1 }); spr('f_olive', 560, 480, 0, { h: 380, ay: 1, c: '#d3553c' }); spr('f_rugp', 0, 590, 700, { c: '#d3553c' }); spr('f_lamp', -290, 540, 0, { h: 370, ay: 1, c: '#f2ab2e' }); }); spr('f_chair', 70, 590, 330, { ay: 1, c: '#8a6db5' }); if (got.includes('f_cushion')) spr('f_cushion', 70, 470, 160, { c: C.f_cushion }); who('s/ok_8_2', 70, 580, 330, { hop: T.over }); if (got.includes('p_blanket')) spr('p_blanket', 70, 480, 130, { c: C.p_blanket }); spr('f_table', -170, 600, 200, { ay: 1 }); if (got.includes('p_tray')) spr('p_tray', -205, 510, 100, { ay: 1 }); if (got.includes('ing_date')) spr('ing_date', -120, 512, 70, { ay: 1 }); if (k < 4) { thought(250, 210, 150, 130); spr(W[k], 250, 210, 0, { h: k ? 90 : 64, c: C[W[k]] }); } } };
   },
   mosque() {

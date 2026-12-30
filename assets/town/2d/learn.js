@@ -11,7 +11,7 @@ function taskFrom(q) {
     const L = (T.lv ? shuffle([...a]) : a).map(([w, it, col], i) => ({ w, it, col, x: -250 + i * 215, key: it + (col || '') })), order = shuffle([...L.map(l => [l.it, l.w === 'p_parrot' ? null : l.col, l.key]), ...b.map(x => Array.isArray(x) ? [x[0], x[1], null] : [x, null, null])]), got = [];
     L.forEach((l, i) => slot(l.key, l.x, 410, 108, { max: 1, h: 76, oy: 56, ox: 34, ok() { got[i] = T.t; } }));
     order.forEach(([n, col, key], i) => item(n, (i - (order.length - 1) / 2) * 175, 690, 104, key, { c: col }));
-    return { bg() { back(360, 0); guest(); L.forEach((l, i) => { const animal = l.w[0] === 'p'; who(l.w, l.x, 545, animal ? 150 : 240, { hop: got[i] && T.t - got[i] < 1.4 }); if (l.w === 'p_shirt' || l.w === 'p_parrot') spr(l.w, l.x, 545, 0, { h: 150, ay: 1, c: l.col }); if (!got[i]) { thought(l.x + 6, animal ? 318 : 240, 112, 98); spr(l.it, l.x + 6, animal ? 318 : 240, 0, { h: 70, c: l.w === 'p_shirt' ? '#ffffff' : l.w === 'p_parrot' ? null : l.col }); } }); } };
+    return { bg() { back(360, 0); guest(); L.forEach((l, i) => { const animal = l.w[0] === 'p'; who(l.w, l.x, 545, animal ? 150 : 240, { hop: got[i] && T.t - got[i] < 1.4 }); if (l.w === 'p_shirt' || l.w === 'p_parrot') spr(l.w, l.x, 545, 0, { h: 150, ay: 1, c: l.col }); if (!got[i]) { thought(l.x + 6, animal ? 318 : 240, 112, 98); spr(l.it, l.x + 6, animal ? 318 : 240, 0, { h: 70, c: l.w === 'p_parrot' ? null : l.col }); } }); } };
   }
   if (k === 'sort') {
     const n = a.length, X = i => (i - (n - 1) / 2) * (n > 2 ? 205 : 270) - 40;
