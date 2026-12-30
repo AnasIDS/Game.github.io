@@ -69,13 +69,23 @@ function wake(q) {
   if (k.lamp) { q.l = !q.l; sfx.ding(); save(); } else if (k.cat === 'friend') { sfx.pop(); burst(g.x, cy, 8, { col: ['#f6c02f', '#e58aa5'], s: 13 }); } else if (k.act === 'pet') { sfx.tick(4); for (let i = 0; i < 5; i++) add({ k: 'heart', x: g.x + rnd(-40, 40), y: cy, vy: rnd(-140, -70), life: rnd(1, 1.6), s: rnd(12, 20), col: '#e2566a' }); } else if (k.act === 'fish') { play('water', { v: .3 }); for (let i = 0; i < 12; i++) add({ k: 'bub', x: g.x + rnd(-60, 60), y: g.y - g.h * .3, vy: rnd(-130, -60), life: rnd(.7, 1.3), s: rnd(4, 10) }); } else if (k.act === 'water') { sfx.splash(); burst(g.x, cy, 16, { k: 'drop', col: '#bfe8f4', s: 11 }); } else if (k.act === 'gift') { sfx.win(); confetti(); } else if (k.act === 'train') sfx.whoosh(); else sfx.pop();
   if (recorded(k.name)) speak(k.name); hintLine(k.name);
 }
+/* People and the child's own pictures stand once in a room. Every other thing is paid for copy by copy:
+   what is owned can be moved between rooms, and one more of it costs coins again. */
+const once = k => k.cat === 'friend' || !!k.art;
+const placed = id => Object.values(G.rooms).reduce((n, r) => n + r.items.filter(q => q.k === id).length, 0);
+const spare = k => once(k) ? !room().items.some(q => q.k === k.id) : placed(k.id) < 1 + (G.more?.[k.id] || 0);
+const another = k => k.price > 0 ? k.price : 5;
+function buyCopy(k, then) { Me.deal({ name: k.name, price: another(k), src: src(k.img) }, () => { (G.more ||= {})[k.id] = (G.more[k.id] || 0) + 1; save(); then(); }); }
+function copyThing(q) {
+  snap(); const n = { ...q, u: I('x').u, x: geo(q).x + 80, y: q.on ? byU(q.on).y + 20 : q.y + 16, on: null }; room().items.push(n); settle(n); H.act[n.u] = H.t; select(n); sfx.pop(); restock(); save();
+}
 function addThing(id, e) {
   const k = CAT[id]; snap(); const fy = SPACES[H.id].fy, q = I(id, H.x + rnd(-70, 70), k.at === 'wall' ? 190 + rnd(-30, 30) : k.at === 'rug' ? 620 : 640 + rnd(-40, 50), k.art ? { c: '#b9793f' } : k.col ? { c: shownCol(k) } : {}); if (k.lamp) q.l = 1;
-  room().items.push(q); if (e) { const p = toRoom(e), h = geo(q).h; q.x = p.x; q.y = p.y + (k.at === 'wall' || k.at === 'rug' ? 0 : h * .5); H.held = q; H.p = { q, gx: q.x - p.x, gy: q.y - p.y, far: 99, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, id: e.pointerId, fresh: 1 }; select(null); sfx.pop(); } else { settle(q); H.act[q.u] = H.t; const g = geo(q); burst(g.x, g.y - g.h * (g.base - .5), 14, { s: 13 }); sfx.serve(); select(q); if (recorded(k.name)) speak(k.name); hintLine(k.name); } save(); return q;
+  room().items.push(q); if (e) { const p = toRoom(e), h = geo(q).h; q.x = p.x; q.y = p.y + (k.at === 'wall' || k.at === 'rug' ? 0 : h * .5); H.held = q; H.p = { q, gx: q.x - p.x, gy: q.y - p.y, far: 99, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, id: e.pointerId, fresh: 1 }; select(null); sfx.pop(); } else { settle(q); H.act[q.u] = H.t; const g = geo(q); burst(g.x, g.y - g.h * (g.base - .5), 14, { s: 13 }); sfx.serve(); select(q); if (recorded(k.name)) speak(k.name); hintLine(k.name); } restock(); save(); return q;
 }
-function removeThing(q) { const L = room().items; if (!L.includes(q)) return; snapIf(q); for (const k of L) if (k.on === q.u) { const g = geo(k); k.x = g.x; k.y = max(SPACES[H.id].fy + 14, q.y); k.on = null; } L.splice(L.indexOf(q), 1); sfx.whoosh(); select(null); save(); }
+function removeThing(q) { const L = room().items; if (!L.includes(q)) return; snapIf(q); for (const k of L) if (k.on === q.u) { const g = geo(k); k.x = g.x; k.y = max(SPACES[H.id].fy + 14, q.y); k.on = null; } L.splice(L.indexOf(q), 1); sfx.whoosh(); select(null); restock(); save(); }
 const snapIf = q => { if (L_has(q) && H.held !== q && !H.justDragged) snap(); }, L_has = q => room().items.includes(q);
-function undoHome() { const s = H.undo.pop(); if (!s) return sfx.no(); G.rooms[H.id] = JSON.parse(s); select(null); sfx.pop(); save(); }
+function undoHome() { const s = H.undo.pop(); if (!s) return sfx.no(); G.rooms[H.id] = JSON.parse(s); select(null); sfx.pop(); restock(); save(); }
 
 /* ---------- panels ---------- */
 function openHome(id) { mode = 'home'; hush(); H.id = id || H.id; tidyRoom(); H.sel = null; H.held = null; H.p = null; H.undo = []; parts = []; CACHE.task = null; badgeCheck(); post(); clampH(); untidy(); homeUI(); }
@@ -89,11 +99,13 @@ function homeUI() {
 function deco(on) { H.open = on; $('#tray').hidden = !on; document.body.classList.toggle('bare', !on); select(null); measure(); clampH(); }
 const measure = () => { H.tray = $('#tray')?.offsetHeight || 190; document.body.style.setProperty('--tray', H.tray + 'px'); };
 function swatch(kind, o) { const e = document.createElement('canvas'); e.width = 150; e.height = 108; swap(e, g => { g.scale(.5, .5); if (kind === 'wall') { g.fillStyle = o.base; g.fillRect(0, 0, 300, 216); if (o.fn) { g.fillStyle = tilePat('w' + o.id, 80, o.fn); g.fillRect(0, 0, 300, 216); } else { g.fillStyle = H.id === 'roof' ? '#b5e2ee' : '#a9d3a0'; g.fillRect(0, 0, 300, 216); g.translate(150, 0); H.id === 'roof' ? (g.fillStyle = o.base, o.id === 'lattice' ? paintFence({ ...o, id: 'planks' }, 190, -150, 150) : g.fillRect(-150, 80, 300, 140)) : paintFence(o, 190, -150, 150); } } else { g.translate(150, 0); if (o.k) paintFloor(o, 0, -150, 150, 216); else paintGround(o, 0, -150, 150, 216); } }); return e; }
+/* the shelf shows what is free to place, without sliding back to its start */
+const restock = () => { const s = $('#shelf'); if (!s) return; const x = s.scrollLeft; fillShelf(); s.scrollLeft = x; };
 function fillShelf() {
   const s = $('#shelf'); s.innerHTML = ''; s.scrollLeft = 0; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === H.tab));
   if (H.tab === 'style') { const sp = SPACES[H.id], r = room(); for (const [kind, list] of [['wall', sp.walls], ['floor', sp.floors]]) { for (const o of list) { const b = document.createElement('button'); b.className = 'sw'; b.setAttribute('aria-pressed', r[kind] === o.id); b.setAttribute('aria-label', kind === 'wall' ? 'جِدَارٌ' : 'أَرْضِيَّةٌ'); b.append(swatch(kind, o)); b.onclick = () => { snap(); room()[kind] = o.id; sfx.serve(); save(); s.querySelectorAll(`.sw[data-k=${kind}]`).forEach(q => q.setAttribute('aria-pressed', q === b)); }; b.dataset.k = kind; s.append(b); } const i = document.createElement('i'); s.append(i); }
     for (const [key, icon, label] of [['roof', 'b_home', 'لَوْنُ السَّقْفِ'], ]) { const d = document.createElement('div'); d.className = 'paint'; d.innerHTML = `${thumb(icon, G[key])}<span>${COLORS.map(q => `<button style="--c:${q}" data-c="${q}" aria-label="${label}" aria-pressed="${G[key] === q}"></button>`).join('')}</span>`; d.onclick = e => { const q = e.target.dataset.c; if (!q) return; G[key] = q; d.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === q)); fillShelf.keep = s.scrollLeft; sfx.pop(); save(); fillShelf(); s.scrollLeft = fillShelf.keep; }; s.append(d); } paintThumbs(s); return; }
-  for (const k of [...(H.tab === 'wall' ? loadArt().map(k => CAT['art:' + k]) : []), ...mineFirst(SANDBOX_CATALOG)].filter(q => q.cat === H.tab && (!q.only || owned(q)))) { const b = document.createElement('button'), o = owned(k); b.className = 'th' + (o ? '' : ' lock'); b.dataset.id = k.id; b.innerHTML = `${thumb(k.img, shownCol(k))}<b>${k.name}</b>${o ? '' : k.price < 0 ? `<em class="gift">${giftFrom(k.id)}</em>` : `<em>${svg('i-coin')}${ar(k.price)}</em>`}`; s.append(b); }
+  for (const k of [...(H.tab === 'wall' ? loadArt().map(k => CAT['art:' + k]) : []), ...mineFirst(SANDBOX_CATALOG)].filter(q => q.cat === H.tab && (!q.only || owned(q)))) { const b = document.createElement('button'), o = owned(k), more = o && k.price >= 0 && !once(k) && !spare(k); b.className = 'th' + (o ? '' : ' lock'); b.dataset.id = k.id; b.innerHTML = `${thumb(k.img, shownCol(k))}<b>${k.name}</b>${more ? `<em>${svg('i-coin')}${ar(another(k))}</em>` : o ? '' : k.price < 0 ? `<em class="gift">${giftFrom(k.id)}</em>` : `<em>${svg('i-coin')}${ar(k.price)}</em>`}`; s.append(b); }
   paintThumbs(s);
 }
 /* recolourable things are shown in a real colour, not white */
@@ -106,16 +118,26 @@ const giftFrom = id => { const q = QUESTS.find(q => q.gift.includes(id)); return
 /* pull a thing up out of the tray to place it, slide sideways to see more, or just tap it */
 let pull = null;
 document.addEventListener('pointerdown', e => { const b = mode === 'home' && e.target.closest?.('.th'); if (b) pull = { b, x: e.clientX, y: e.clientY, id: e.pointerId, sl: $('#shelf').scrollLeft, far: 0 }; });
-document.addEventListener('pointermove', e => { if (!pull || e.pointerId !== pull.id) { if (H.held && H.p?.fresh && mode === 'home') H_IN.move(e); return; } const dx = e.clientX - pull.x, dy = e.clientY - pull.y; pull.far = max(pull.far, hypot(dx, dy)); if (dy < -16 && -dy > abs(dx) * .8 && owned(CAT[pull.b.dataset.id])) { const id = pull.b.dataset.id; pull = null; addThing(id, e); } else if (pull.far > 6) $('#shelf').scrollLeft = pull.sl - dx; });
+document.addEventListener('pointermove', e => { if (!pull || e.pointerId !== pull.id) { if (H.held && H.p?.fresh && mode === 'home') H_IN.move(e); return; } const dx = e.clientX - pull.x, dy = e.clientY - pull.y; pull.far = max(pull.far, hypot(dx, dy)); if (dy < -16 && -dy > abs(dx) * .8 && owned(CAT[pull.b.dataset.id]) && spare(CAT[pull.b.dataset.id])) { const id = pull.b.dataset.id; pull = null; addThing(id, e); } else if (pull.far > 6) $('#shelf').scrollLeft = pull.sl - dx; });
 const pullUp = e => { if (pull && e.pointerId === pull.id) { const p = pull; pull = null; if (p.far < 9 && e.type === 'pointerup') pickThing(p.b.dataset.id); } else if (H.held && H.p?.fresh) H_IN.up(e); };
 document.addEventListener('pointerup', pullUp); document.addEventListener('pointercancel', pullUp);
-function pickThing(id) { const k = CAT[id]; if (owned(k)) return addThing(id); if (k.price < 0) { const q = QUESTS.find(q => q.gift.includes(id)); sfx.no(); return hintLine(`هَدِيَّةٌ لِمَنْ يُسَاعِدُ فِي: ${PLACE_NAMES[q.place]}`); } buy(k, () => { fillShelf(); addThing(id); }); }
+function pickThing(id) {
+  const k = CAT[id];
+  if (owned(k)) {
+    if (spare(k)) return addThing(id);
+    /* already in this room: show which one it is */
+    if (once(k) || k.price < 0) { const q = room().items.find(t => t.k === id); sfx.no(); if (q) { H.act[q.u] = H.t; select(q); } if (recorded(k.name)) speak(k.name); return hintLine(k.name); }
+    return buyCopy(k, () => addThing(id));
+  }
+  if (k.price < 0) { const q = QUESTS.find(q => q.gift.includes(id)); sfx.no(); return hintLine(`هَدِيَّةٌ لِمَنْ يُسَاعِدُ فِي: ${PLACE_NAMES[q.place]}`); } buy(k, () => { fillShelf(); addThing(id); }); }
 function buy(k, then) { Me.deal({ name: k.name, price: k.price, src: src(k.img) }, () => { G.own.push(k.id); save(); then(); }); }
 function select(q) {
   H.sel = q; const t = $('#tools'); if (!t) return; if (!q) { t.hidden = true; return; } const k = CAT[q.k]; t.hidden = false;
-  t.innerHTML = (k.col ? `<div class="cols">${COLORS.map(o => `<button style="--c:${o}" data-c="${o}" aria-label="لَوْنٌ" aria-pressed="${(q.c || COLORS[0]) === o}"></button>`).join('')}</div>` : '') + `<div class="acts">${ic('tFlip', 'i-flip', 'قَلْبٌ')}${ic('tMinus', 'i-minus', 'أَصْغَرُ')}${ic('tPlus', 'i-plus', 'أَكْبَرُ')}${ic('tCopy', 'i-copy', 'نُسْخَةٌ')}${ic('tBin', 'i-bin', 'إِزَالَةٌ')}</div>`;
+  t.innerHTML = (k.col ? `<div class="cols">${COLORS.map(o => `<button style="--c:${o}" data-c="${o}" aria-label="لَوْنٌ" aria-pressed="${(q.c || COLORS[0]) === o}"></button>`).join('')}</div>` : '') + `<div class="acts">${ic('tFlip', 'i-flip', 'قَلْبٌ')}${ic('tMinus', 'i-minus', 'أَصْغَرُ')}${ic('tPlus', 'i-plus', 'أَكْبَرُ')}${once(k) || k.price < 0 ? '' : ic('tCopy', 'i-copy', 'نُسْخَةٌ')}${ic('tBin', 'i-bin', 'إِزَالَةٌ')}</div>`;
 }
-function tool(id) { const q = H.sel; if (!q) return; if (id === 'tBin') return removeThing(q); snap(); if (id === 'tFlip') q.f = q.f ? 0 : 1; if (id === 'tMinus') q.s = max(.55, q.s - .12); if (id === 'tPlus') q.s = min(1.7, q.s + .12); if (id === 'tCopy') { const n = { ...q, u: I('x').u, x: geo(q).x + 80, y: q.on ? byU(q.on).y + 20 : q.y + 16, on: null }; room().items.push(n); settle(n); H.act[n.u] = H.t; select(n); } sfx.pop(); H.act[H.sel.u] = H.t; if (id !== 'tCopy' && !q.on) settle(q); save(); }
+function tool(id) { const q = H.sel; if (!q) return; if (id === 'tBin') return removeThing(q);
+  if (id === 'tCopy') { const k = CAT[q.k]; if (once(k) || k.price < 0) return; if (spare(k)) return copyThing(q); return buyCopy(k, () => copyThing(q)); }
+  snap(); if (id === 'tFlip') q.f = q.f ? 0 : 1; if (id === 'tMinus') q.s = max(.55, q.s - .12); if (id === 'tPlus') q.s = min(1.7, q.s + .12); sfx.pop(); H.act[H.sel.u] = H.t; if (!q.on) settle(q); save(); }
 function photo() {
   const e = document.createElement('canvas'); e.width = 1240; e.height = 760; const keep = H.sel, keepX = H.x; H.sel = null; let url = null; try { swap(e, g => { g.translate(620, 0); drawRoom(G.sky === 'night', true); }); url = e.toDataURL('image/jpeg', .92); } catch (x) {} H.sel = keep; H.x = keepX; delete CACHE.homep; sfx.ding(); const f = document.createElement('div'); f.id = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 600);
   if (url) sheet(`<h2>${SPACES[H.id].name}</h2><img class="photo" src="${url}" alt="${SPACES[H.id].name}">${window.TOWN_SOLO ? '' : `<div class="row"><a class="btn" download="my-room.jpg" href="${url}">حِفْظُ الصُّورَةِ</a></div>`}`); else hintLine('حِفْظُ الصُّوَرِ يَعْمَلُ عِنْدَمَا تَكُونُ اللُّعْبَةُ عَلَى الْمَوْقِعِ.');
