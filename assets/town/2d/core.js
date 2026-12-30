@@ -38,16 +38,16 @@ const toWorld = e => ({ x: (e.clientX - V.ox) / V.s, y: (e.clientY - V.oy) / V.s
 /* ---------- pictures: loaded on first use. 's/name' is one of the drawings in assets/drawings ---------- */
 const NONE = { width: 0, height: 0, complete: false }; let SPARE = 1e9; /* how many costly pictures may still be made in this frame */
 const bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
-const meURL = (n, fresh) => { if (fresh || !URLS[n]) URLS[n] = 'data:image/svg+xml,' + encodeURIComponent(Me.st ? Me.svg({ crop: n === 'me' ? '' : 'bust' }) : avatarSVG({ g: 'girl', ...AVATAR_START.girl })); return URLS[n]; };
+const meURL = (n, fresh) => { if (fresh || !URLS[n]) { const o = n === 'mesleep' ? { crop: '56 20 208 208', eyes: 'happy' } : { crop: n === 'me' ? '' : 'bust' }; URLS[n] = 'data:image/svg+xml,' + encodeURIComponent(Me.st ? Me.svg(o) : avatarSVG({ g: 'girl', ...AVATAR_START.girl }, n === 'mesleep' ? o : {})); } return URLS[n]; };
 const IMG = {}, URLS = {}; let loading = 0;
-const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('coloring_art_wall_' + n.slice(4)) || '' : n === 'me' || n === 'mebust' ? meURL(n) : window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/drawings/${n.slice(2)}.webp` : n.startsWith('c/') ? `assets/cooking/2d/${n.slice(2)}.webp` : `${DIR}${n}.webp`;
+const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('coloring_art_wall_' + n.slice(4)) || '' : /^me(bust|sleep)?$/.test(n) ? meURL(n) : window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/drawings/${n.slice(2)}.webp` : n.startsWith('c/') ? `assets/cooking/2d/${n.slice(2)}.webp` : `${DIR}${n}.webp`;
 /* a picture counts as there only when it is unpacked, so drawing it never holds up a frame */
 const WEB = location.protocol.startsWith('http') && !!window.createImageBitmap, SMALL = min(innerWidth, innerHeight) * min(devicePixelRatio || 1, 2) < 1000; const BIGB = /^b_/; let HELD = 0;
 function im(n) {
   let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : NONE); } i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
   const end = () => { if (i.fin) return; i.fin = 1; loading--; i.dispatchEvent(new Event('fin')); }, plain = () => { const u = src(n); if (u) i.src = u; else end(); };
   /* online a picture is unpacked beside the game into a bitmap that is ready to draw */
-  const go = async () => { if (!WEB || n.startsWith('art:') || n === 'me' || n === 'mebust') return plain(); try {
+  const go = async () => { if (!WEB || n.startsWith('art:') || /^me(bust|sleep)?$/.test(n)) return plain(); try {
     const f = window.PACK?.has(n) ? PACK.blob(n) : await fetch(src(n)).then(r => r.ok ? r.blob() : Promise.reject()), b = await (SMALL && BIGB.test(n) ? createImageBitmap(f, { resizeWidth: 620, resizeQuality: 'medium' }) : createImageBitmap(f));
     b.at = performance.now(); if (IMG[n] !== i) { b.close(); return end(); } i.bmp = b; i.ok = 1; HELD += b.width * b.height * 4; end(); if (HELD > (SMALL ? 14e7 : 24e7)) setTimeout(tidyPics, 0); } catch (e) { window.PACK?.has(n) || i.fin ? plain() : end(); } };
   /* a picture that failed (weak network) is asked for again later, not lost for the whole visit */
@@ -200,7 +200,7 @@ addEventListener('pagehide', () => { if (saveT) saveNow(); }); document.addEvent
 /* the child's character is a picture like any other: 'me' (whole) and 'mebust' (in the car) */
 const HERO = () => 'me';
 { const old = G.coins; delete G.coins; delete G.gender; Object.defineProperty(G, 'coins', { get: () => Me.coins, set: v => { Me.coins = v; } }); Object.defineProperty(G, 'gender', { get: () => Me.g }); }
-function redrawMe() { for (const n of ['me', 'mebust']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
+function redrawMe() { for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
 addEventListener('me:change', redrawMe);
 /* like speak, but the game still moves on when another line cuts this one off */
 function speakThen(text, done) { let ran = false, w; const go = () => { if (ran) return; ran = true; clearInterval(w); done(); }; speak(text, go); const tok = voTok; w = setInterval(() => { if (tok !== voTok && !document.hidden && (!vo || vo.paused || vo.ended)) go(); }, 700); }

@@ -25,7 +25,7 @@
   let uid = 0;
 
   function avatarSVG(me, o = {}) {
-    const k = me.look, w = me.wear, set = ART[me.g] || ART.boy;
+    const k = o.eyes ? { ...me.look, eyes: o.eyes } : me.look, w = me.wear, set = ART[me.g] || ART.boy;
     const img = (n, at = '') => { const a = set[n]; return a ? `<image href="${a[4]}" x="${(X0 + a[0] * S).toFixed(2)}" y="${(Y0 + a[1] * S).toFixed(2)}" width="${(a[2] * S).toFixed(2)}" height="${(a[3] * S).toFixed(2)}" preserveAspectRatio="none" ${at}/>` : ''; };
     let hair = w.head === 'hijab' ? '' : img('hair_' + (set['hair_' + k.hair] ? k.hair : LOOK.hair[me.g][0])), defs = '';
     if (hair && COVERS.includes(w.head)) { const id = 'mh' + ++uid; defs = `<clipPath id="${id}"><rect x="-40" y="${(Y0 + 600 * S).toFixed(1)}" width="400" height="600"/></clipPath>`; hair = `<g clip-path="url(#${id})">${hair}</g>`; }
