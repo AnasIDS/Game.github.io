@@ -161,8 +161,8 @@ dialog h2{font-size:30px}
 .slots i{transition:background-color .25s,border-color .25s}
 .slots i.next:active{transform:scale(.92)}
 .tiles button.drag{box-shadow:0 14px 16px rgba(74,43,26,.35),0 4px 0 #a5662c}
-#ticket li.on{animation:dot 1.4s ease-in-out infinite}
-@keyframes dot{50%{transform:scale(1.7);box-shadow:0 0 0 3px rgba(242,171,46,.3)}}
+#ticket li.on{box-shadow:0 0 0 2px rgba(242,171,46,.3);animation:dot 1.4s ease-in-out infinite}
+@keyframes dot{50%{transform:scale(1.7)}}
 #ticket ul li{min-height:40px;transition:background-color .3s,color .3s,transform .12s}
 #ticket ul li:active{transform:scale(.92)}
 #ticket{animation:drop .4s backwards}

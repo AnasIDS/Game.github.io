@@ -54,7 +54,7 @@ addEventListener('DOMContentLoaded', () => {
 #pins button img{display:none;width:46px;height:40px;object-fit:contain}
 #pins button.far img{display:block}#pins button.far svg{position:absolute;right:-6px;top:-8px;width:24px;height:24px}
 #pins.shake button{animation:pinshake .5s 3}
-@keyframes pinhop{50%{transform:translateY(-6px) scale(1.15)}}@keyframes pinshake{25%{margin-left:-7px}75%{margin-left:7px}}
+@keyframes pinhop{50%{transform:translateY(-6px) scale(1.15)}}@keyframes pinshake{25%{translate:-7px}75%{translate:7px}}
 .zbar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
 .zbar i{position:relative;display:grid;place-items:center;width:46px;height:44px;cursor:pointer;font-style:normal}
 .zbar img{width:44px!important;height:40px!important;object-fit:contain}

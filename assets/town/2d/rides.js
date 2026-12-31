@@ -124,11 +124,11 @@ function coat(k, h, col) {
   const A = ART[k], z = min(1, A.w * 2.7 / A.sw); e = document.createElement('canvas'); e.width = Math.round(i.width * z); e.height = Math.round(i.height * z); e.nw = i.width; e.nh = i.height;
   const g = e.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, e.width, e.height);
   try { repaint(g, e.width, e.height, col); } catch (x) {}
-  const q = document.createElement('canvas'); q.width = e.width; q.height = e.height; q.nw = e.nw; q.nh = e.nh; q.getContext('2d').drawImage(e, 0, 0); e = q;   /* a canvas that was read from is slow to draw from */
+  const q = document.createElement('canvas'); q.width = e.width; q.height = e.height; q.nw = e.nw; q.nh = e.nh; q.getContext('2d').drawImage(e, 0, 0); e.width = e.height = 0; e = q;   /* a canvas that was read from is slow to draw from */
   if (COATS.size > 96) COATS.delete(COATS.keys().next().value); COATS.set(key, e); return e;
 }
 /* the chosen vehicle is made ready in every direction, one picture in a quiet frame */
-function warmRide(k, col) { if (SPARE < 1 || !ART[k]) return; for (let h = 0; h < 8; h++) if (!COATS.has(k + h + col)) { coat(k, h, col); return; } }
+function warmRide(k, col) { if (SPARE < 1 || !ART[k]) return; for (let h = 0; h < 8; h++) if (!COATS.has(k + h + col) && (coat(k, h, col) || SPARE < 1)) return; }   /* a direction still on its way does not hold back the others */
 /* a heading is held until the vehicle has clearly turned past it, so it never flickers between two pictures */
 function heading(st, a) {
   const q = a / (PI / 4); if (st && st.hh != null) { let d = q - st.hh; d -= Math.round(d / 8) * 8; if (abs(d) < .62) return st.hh; }

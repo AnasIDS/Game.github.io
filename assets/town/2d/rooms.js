@@ -108,8 +108,8 @@ function paintSpace(id, look, night, L, R, T, B) {
 }
 /* still pictures are painted once and reused until something changes */
 let CACHE = {};
-function cached(slot, key, L, R, T, B, k, fn) {
-  key += ',' + PICS;   /* a background is painted again when a picture arrives, however fast */
-  let q = CACHE[slot]; if (!q || q.key !== key) { const e = document.createElement('canvas'); e.width = max(1, Math.ceil((R - L) * k - .001)); e.height = max(1, Math.ceil((B - T) * k - .001)); q = CACHE[slot] = { key, e }; swap(e, g => { g.scale(k, k); g.translate(-L, -T); fn(); }); }
+function cached(slot, key, L, R, T, B, k, fn, pics = PICS) {
+  key += ',' + pics;   /* painted again when a picture it shows arrives; the caller may name them, or every arrival counts */
+  let q = CACHE[slot]; if (!q || q.key !== key) { const e = q?.e || document.createElement('canvas'); e.width = max(1, Math.ceil((R - L) * k - .001)); e.height = max(1, Math.ceil((B - T) * k - .001)); q = CACHE[slot] = { key, e }; swap(e, g => { g.scale(k, k); g.translate(-L, -T); fn(); }); }
   c.drawImage(q.e, L, T, R - L, B - T);
 }

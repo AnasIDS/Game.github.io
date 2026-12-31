@@ -28,17 +28,20 @@ const MOOD = {};
 const MOODPIC = { '❤️': 'm_heart', '⚽': 'm_ball', '💧': 'm_drop', '🍵': 'm_tea', '✨': 'm_sparkle', '😄': 'm_smile', '💤': 'm_sleep', '🎉': 'm_party' };
 /* characters with painted poses (assets/drawings/pose_<name>_<pose>.webp): the number is their standing height on the sheet, in pixels */
 const POSES = { omar: 500, me: 520 };   /* the child's own character: see mePose in core.js; in bed it is the head on the pillow */
-const poseFor = k => ['sofa', 'chair', 'bean', 'stool', 'cushion', 'deskchair', 'swing'].includes(k.id) ? 'sit' : ['bed', 'bunk'].includes(k.id) ? 'sleep' : ['teaset', 'cake', 'tray', 'basket', 'table', 'cloth', 'picnic'].includes(k.id) ? 'tea' : ['book', 'books', 'desk'].includes(k.id) ? 'read' : k.cat === 'pet' && k.act !== 'fish' ? 'pet' : k.act === 'ball' ? 'kick' : k.cat === 'plant' || k.id === 'wash' ? 'water' : k.cat === 'toy' ? 'play' : k.id === 'prayer' ? 'pray' : null;
+const poseFor = k => ['sofa', 'chair', 'bean', 'stool', 'cushion', 'deskchair', 'swing', 'shellchair'].includes(k.id) ? 'sit' : ['bed', 'bunk', 'carbed', 'canopy', 'hammock'].includes(k.id) ? 'sleep' : ['teaset', 'cake', 'tray', 'basket', 'table', 'cloth', 'picnic'].includes(k.id) ? 'tea' : ['book', 'books', 'desk'].includes(k.id) ? 'read' : k.cat === 'pet' && k.act !== 'fish' ? 'pet' : k.act === 'ball' ? 'kick' : k.cat === 'plant' || k.id === 'wash' ? 'water' : k.cat === 'toy' ? 'play' : k.id === 'prayer' ? 'pray' : null;
 const SEATED = { sit: .74, sleep: .82 };   /* how far down the pose picture the part that rests on the seat is */
-const SEAT_AT = { cushion: .5, deskchair: .55, swing: .68 };   /* seat height, from the top of things that hold nothing on top */
+const SEATS = { sofa: 2 };   /* how many can sit side by side; everything else holds one */
+const SEAT_AT = { cushion: .5, deskchair: .55, swing: .68, shellchair: .66, carbed: .5, canopy: .62, hammock: .55 };   /* seat height, from the top of things that hold nothing on top */
 function poseWith(q, near, rank) {
-  const fy = SPACES[H.id].fy, busy = t => room().items.some(o => o !== q && o.at === t.u && o.pose);
+  const fy = SPACES[H.id].fy, sitting = t => room().items.filter(o => o !== q && o.at === t.u && o.pose), busy = t => sitting(t).length >= (SEATS[t.k] || 1);
   const o = near.map(o => ({ ...o, p: poseFor(CAT[o.t.k]) })).filter(o => o.p && (q.k !== 'me' || o.p === 'sleep' || mePoses()) && (o.p !== 'pray' || q.k === 'me' && Me.st && ME_MOVES[Me.st.g]) && !(SEATED[o.p] && busy(o.t))).sort((a, b) => !!SEATED[b.p] - !!SEATED[a.p] || rank(a) - rank(b))[0];
   if (!o) return false;
   if (q.k === 'me') { im('mesleep'); if (mePoses()) for (const n in MEBODY[Me.st.g]) im('mepose_' + n); } else for (const n of Object.keys(SEATED).concat('tea', 'read', 'pet', 'kick', 'water', 'play')) im(`s/pose_${q.k}_${n}`);
   const t = o.t; q.pose = o.p; q.at = t.u; q.use = 0; delete q.walk; delete q.clip;
   if (q.k === 'me') meWarm(...{ tea: ['drink', 'date', 'soup', 'biscuits'], read: ['page', 'write'], kick: ['kick'], pray: ['dua'], water: ['wash'], play: ['blocks'], sit: ['swing'] }[o.p] || []);
-  if (SEATED[o.p]) { q.on = t.u; q.dx = 0; q.y = t.y; q.f = 0; }
+  if (SEATED[o.p]) { q.on = t.u; q.dx = 0; q.y = t.y; q.f = 0;
+    /* a sofa: each takes a cushion, the one nearer to where it was put unless someone is there */
+    if (SEATS[t.k] === 2) { const [other] = sitting(t); let side = q.x >= o.b.x ? 1 : -1; if (other && other.dx) side = -Math.sign(other.dx); q.dx = side * .17; if (other && !other.dx) other.dx = -q.dx; } }
   else { const right = q.x >= o.b.x; q.on = null; q.x = clamp(o.b.x + (right ? 1 : -1) * (o.b.w / 2 + 34), -HS + 40, HS - 40); q.y = clamp(t.y + 8, fy + 14, 752); q.f = o.p === 'kick' || o.p === 'water' ? +right : +!right; if (o.p === 'pray') { q.x = o.b.x; q.y = t.y; q.f = 0; } }
   H.act[t.u] = H.t; MOOD[q.u] = { e: o.p === 'sleep' ? '💤' : moodOf(CAT[t.k]) || '🎉', t: H.t }; sfx.tick(4);
   if (o.p === 'water') burst(o.b.x, o.b.y - o.b.h * .6, 14, { k: 'drop', col: '#bfe8f4', s: 10 });
@@ -59,8 +62,11 @@ function poseGeo(q) {
   if (abed) { const at = CAT[t.k].top ?? .55, seat = tg.y - tg.h * tg.base + tg.h * at; return { x: tg.x - tg.w * .06, y: seat + 16 * z, h: 100 * z, w: tg.w * .7, z, base: 1, img: name, abed: { x: tg.x - tg.w * .2, y: seat - 26 * z, to: tg.x + tg.w * .36, seat, z, col: t.c } }; }
   if (!seated) return { x: q.x, y: q.y, h, w, z, base: 1, img: name };
   const at = CAT[t.k].top ?? SEAT_AT[t.k] ?? .55, seat = tg.y - tg.h * tg.base + tg.h * at;
-  return { x: tg.x, y: seat + h * (1 - SEATED[q.pose]) * (i.bodyH || i.height) / i.height, h, w, z, base: 1, img: name };
+  return { x: tg.x + (q.dx || 0) * tg.w, y: seat + h * (1 - SEATED[q.pose]) * (i.bodyH || i.height) / i.height, h, w, z, base: 1, img: name };
 }
+/* what the child does with a thing that is not sat on, slept in or held: a drawn movement for each, so that nothing is just stood beside */
+const ME_WITH = { mirror: 'dance', vanity: 'proud', wardrobe: 'proud', drawers: 'box', chest: 'box', treasure: 'wow', clock: 'point', win: 'wave', fount: 'wash', sand: 'blocks', birdbox: 'excited', aqua: 'wow', fish: 'excited', brolly: 'cheer', pergola: 'dance', arch: 'bow', tramp: 'jump' };
+const meWith = k => ME_WITH[k.id] || (k.lamp ? 'point' : k.cat === 'rug' ? 'dance' : k.at === 'wall' ? 'point' : 'clap');
 /* a person let go by a thing, or tapped beside it, uses it: sits, sleeps, jumps, or plays with it */
 function interact(q) {
   if (CAT[q.k].cat !== 'friend') return;
@@ -73,6 +79,13 @@ function interact(q) {
   if (seat) {
     const taken = room().items.some(o => o !== q && o.on === seat.t.u && o.use);
     if (!taken) { q.on = seat.t.u; q.use = 1; if (q.k === 'me') meWarm('jump'); q.dx = 0; q.y = seat.t.y; H.act[seat.t.u] = H.t; MOOD[q.u] = { e: '🎉', t: H.t }; sfx.tick(3); return; }
+  }
+  if (q.k === 'me' && meClips()) {
+    /* a rug is always underfoot: anything else beside the child comes first */
+    const by = near.sort((a, b) => (CAT[a.t.k].cat === 'rug') - (CAT[b.t.k].cat === 'rug') || rank(a) - rank(b))[0];
+    if (by) { const k = CAT[by.t.k], n = meWith(k); q.clip = { n, at: H.t, f: +(by.b.x < q.x) }; meWarm(n); H.act[by.t.u] = H.act[q.u] = H.t; MOOD[q.u] = { e: moodOf(k) || '🎉', t: H.t }; sfx.tick(4);
+      if (k.lamp && !by.t.l) { by.t.l = 1; sfx.ding(); save(); } if (moodOf(k) === '💧') burst(by.b.x, by.b.y - by.b.h * .6, 14, { k: 'drop', col: '#bfe8f4', s: 10 }); }
+    return;
   }
   const thing = near.filter(o => moodOf(CAT[o.t.k])).sort((a, b) => rank(a) - rank(b))[0]; if (!thing) return;
   H.act[thing.t.u] = H.act[q.u] = H.t; MOOD[q.u] = { e: moodOf(CAT[thing.t.k]), t: H.t }; sfx.tick(4);
@@ -115,7 +128,7 @@ function silhouette(n) {
 const FOOTPAD = new WeakMap();
 function footPad(n) {
   const i = im(n); if (!i.width) return 0; let p = FOOTPAD.get(i); if (p != null) return p; p = 0;
-  try { const e = silhouette(n), d = e.getContext('2d').getImageData(0, 0, e.width, e.height).data; let y = e.height - 1; for (; y > 0; y--) { let x = 0; while (x < e.width && d[(y * e.width + x) * 4 + 3] < 90) x++; if (x < e.width) break; } p = min(.2, (e.height - 1 - y) / e.height); } catch (x) {}
+  try { const e = paper(max(2, i.width >> 3), max(2, i.height >> 3)), c2 = e.getContext('2d', { willReadFrequently: true }); c2.drawImage(i, 0, 0, e.width, e.height); const d = c2.getImageData(0, 0, e.width, e.height).data; let y = e.height - 1; for (; y > 0; y--) { let x = 0; while (x < e.width && d[(y * e.width + x) * 4 + 3] < 90) x++; if (x < e.width) break; } p = min(.2, (e.height - 1 - y) / e.height); } catch (x) {}
   FOOTPAD.set(i, p); return p;
 }
 /* what shows that a thing touches the floor, the table or the wall */
@@ -162,7 +175,7 @@ function windowLight(L2, rgb, a) {
 }
 function drawRoom(night, clean) {
   /* the still picture lies on whole device pixels, so its lines stay sharp */
-  const k = clean ? 1.6 : hs() * V.d, L = -Math.ceil((max(HS, half()) + 2) * k) / k, R = -L, B = clean ? 760 : Math.ceil((V.h / hs() + 2) * k) / k, r = room(); cached('home' + (clean ? 'p' : ''), [H.id, r.wall, r.floor, night, R | 0, B | 0, k.toFixed(3)].join(), L, R, 0, B, k, () => paintSpace(H.id, r, night, L, R, 0, B));
+  const k = clean ? 1.6 : hs() * V.d, L = -Math.ceil((max(HS, half()) + 2) * k) / k, R = -L, B = clean ? 760 : Math.ceil((V.h / hs() + 2) * k) / k, r = room(); cached('home' + (clean ? 'p' : ''), [H.id, r.wall, r.floor, night, R | 0, B | 0, k.toFixed(3)].join(), L, R, 0, B, k, () => paintSpace(H.id, r, night, L, R, 0, B), !SPACES[H.id].out ? '' : (night ? ['moon'] : ['sun', 'cloud']).map(n => im('s/art/' + n).width).join());
   const L2 = drawOrder();
   /* dusk falls and lifts gently */
   const nk = H.nk = CALM || clean || H.nk == null ? +night : toward(H.nk, +night, 4);
@@ -181,7 +194,7 @@ function driftPetals() {
   for (let i = 0; i < 9; i++) { const x = (i * 211 + H.t * (20 + i % 3 * 8)) % 1300 - 650 + sin(H.t * .9 + i) * 26, y = 110 + (i * 137 + H.t * (15 + i % 4 * 4)) % 560, a = H.t * (1 + i % 3 * .4) + i; ell(x, y, 8, 4.4 * (.35 + .65 * abs(cos(a * 1.3))), a); c.fillStyle = ['rgba(255,188,208,.85)', 'rgba(255,255,255,.85)', 'rgba(255,218,110,.85)'][i % 3]; c.fill(); }
 }
 function stepHome(dt) {
-  H.t += dt; H.dt = dt; if (H.glide && !H.p) { H.x += H.glide; H.glide *= Math.pow(.92, dt * 60); if (abs(H.glide) < .4) H.glide = 0; }
+  H.t += dt; H.dt = dt; if (H.glide && !H.p) { H.x += H.glide * dt * 60; H.glide *= Math.pow(.92, dt * 60); if (abs(H.glide) < .4) H.glide = 0; }
   /* the view travels to what is to be looked at */
   if (H.panTo != null) { const to = clamp(H.panTo, -max(0, HS - half()), max(0, HS - half())); H.x = toward(H.x, to, 5); if (H.p || abs(H.x - to) < 1) H.panTo = null; }
   homeIdle(); clampH(); c.setTransform(V.d * hs(), 0, 0, V.d * hs(), Math.round(V.d * (V.w / 2 - H.x * hs())), 0); drawRoom(G.sky === 'night'); if (!CALM && SPACES[H.id].out && G.sky !== 'night') driftPetals(); if (!CALM && SPACES[H.id].out && G.sky === 'night') { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 10; i++) glow((i * 137) % 1200 - 600 + sin(H.t * .5 + i) * 50, 200 + (i * 91) % 360 + cos(H.t * .7 + i * 2) * 36, 12, '210,255,120', .7 * max(0, sin(H.t * 1.7 + i * 1.9))); c.restore(); } homeLife(dt); stepMurmur(); stepParts(dt); drawParts();
@@ -249,6 +262,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .th.lock>:is(img,canvas){filter:saturate(.45) opacity(.75)}
 .th b.long{font-size:11.5px;line-height:2.25}
 #shelf{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);padding-top:3px}
+#shelf>*{animation:none}
 #shelf.deal>*{animation:dealin .34s cubic-bezier(.3,1.5,.5,1) calc(var(--i,0)*30ms) backwards}
 @keyframes dealin{from{opacity:0;transform:translateY(26px) scale(.8)}}
 #tabs button[aria-pressed=true],#rooms button[aria-pressed=true]{animation:cpop .34s}
@@ -275,18 +289,21 @@ function openHome(id) { if (mode === 'home' && id && id !== H.id && !CALM) slide
   const m = room().items.find(o => o.k === 'me'); if (m && abs(m.x - H.x) > half() - 100) H.x = m.x;   /* the child is in view on coming in */
   clampH(); untidy(); homeUI(); hailHome(); if (H.newLook) { H.newLook = 0; setTimeout(() => meCheer('proud'), 1200); } }
 function homeUI() {
+  const again = !!$('#tray');   /* a change of room: the bars are already there */
   document.body.dataset.mode = 'home'; $('#tl').innerHTML = way('bMap', 'i-map', 'الْمَدِينَةُ');
   $('#ticket').innerHTML = '<nav id="rooms">' + Object.entries(SPACES).map(([k, s]) => `<button data-r="${k}" aria-label="${s.name}" aria-pressed="${k === H.id}">${thumb(s.ic, TABCOL[s.ic])}</button>`).join('') + '</nav>';
   $('#ui').innerHTML = `<div id="tools" hidden></div><div id="deco"><button class="btn" id="bEye">${svg('i-check')} تَمَّ</button>${ic('bUndo', 'i-undo', 'تَرَاجُعٌ')}${ic('bCam', 'i-cam', 'صُورَةٌ')}</div><div id="dock"><button id="bNext" aria-label="نَخْرُجُ إِلَى الْمَدِينَةِ">${nextHTML()}</button><button class="btn soft" id="bDeco">${svg('i-paint')}<b>أُزَيِّنُ بَيْتِي</b></button></div>${sideHTML()}<section id="tray"><nav id="tabs">${TABS.map(([k, n, i]) => `<button data-t="${k}" aria-label="${n}" aria-pressed="${k === H.tab}">${i.startsWith('i-') ? svg(i) : thumb(i, TABCOL[i])}</button>`).join('')}</nav><div id="shelf"></div><p id="bin">${svg('i-bin')}</p></section><div id="ribbon" hidden><p aria-live="polite"></p></div>`;
-  $('#tray').hidden = !H.open; document.body.classList.toggle('bare', !H.open); fillShelf(); paintThumbs($('#tabs')); paintThumbs($('#rooms')); measure(); bump(); sideUI(); undoState();
+  $('#tray').hidden = !H.open; document.body.classList.toggle('bare', !H.open); if (H.open) fillShelf(); paintThumbs($('#tabs')); paintThumbs($('#rooms')); measure(); bump(); sideUI(); undoState();
+  if (again) document.querySelectorAll('#tray,#dock,#dock>*,#deco,#deco>*').forEach(e => e.getAnimations?.().forEach(a => { if (a.effect.getTiming().iterations !== Infinity) a.finish(); }));
 }
 /* two ways to be at home: just living in it, or decorating it */
-function deco(on) { if (!on && H.mess) murmur(U.tidyAsk); H.open = on; showTray(on); document.body.classList.toggle('bare', !on); select(null); measure(); clampH(); }
+function deco(on) { if (!on && H.mess) murmur(U.tidyAsk); H.open = on; if (on && $('#shelf') && !$('#shelf').children.length) fillShelf(); showTray(on); document.body.classList.toggle('bare', !on); select(null); measure(); clampH(); }
 /* the shelf comes up from below and goes down again */
 function showTray(on) {
   const t = $('#tray'); if (!t) return; H.trayAnim?.cancel(); H.trayAnim = null;
   if (CALM) return void (t.hidden = !on);
-  if (on) { t.hidden = false; H.trayAnim = t.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,1.15,.4,1)' }); dealShelf(); }
+  /* coming out of hiding, the style sheet brings it up by itself; a second movement on top made it jump */
+  if (on) { const was = t.hidden; t.hidden = false; if (!was) H.trayAnim = t.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,1.15,.4,1)' }); dealShelf(); }
   else if (!t.hidden) { H.trayAnim = t.animate([{ transform: 'none' }, { transform: 'translateY(105%)' }], { duration: 190, easing: 'ease-in', fill: 'forwards' }); const a = H.trayAnim; after(a, 200, () => { if (H.trayAnim !== a) return; t.hidden = true; a.cancel(); H.trayAnim = null; }); }
 }
 /* an animation's end, told by the clock too: a tablet that is busy elsewhere may not report it */
@@ -298,25 +315,39 @@ const measure = () => { H.tray = $('#tray')?.offsetHeight || 190; document.body.
 function roofSwatch(g, base) { g.fillStyle = base; g.fillRect(-150, 80, 300, 140); g.fillStyle = 'rgba(60,28,10,.16)'; g.fillRect(-150, 108, 300, 14); for (let x = -130; x < 150; x += 100) { rr(x, 134, 70, 54, 24); g.fillStyle = shadeHex(base, -.2); g.fill(); rr(x + 9, 181, 52, 5, 2); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); } rr(-160, 70, 320, 40, 16); g.fillStyle = shadeHex(base, .35); g.fill(); g.lineWidth = 5; g.strokeStyle = 'rgba(122,70,36,.4)'; g.stroke(); }
 function swatch(kind, o) { const e = document.createElement('canvas'); e.width = 150; e.height = 108; swap(e, g => { g.scale(.5, .5); if (kind === 'wall') { g.fillStyle = o.base; g.fillRect(0, 0, 300, 216); if (o.fn) { g.fillStyle = tilePat('w' + o.id, 80, o.fn); g.fillRect(0, 0, 300, 216); } else { g.fillStyle = H.id === 'roof' ? '#b5e2ee' : '#a9d3a0'; g.fillRect(0, 0, 300, 216); g.translate(150, 0); H.id === 'roof' ? (o.id === 'lattice' ? paintFence({ ...o, id: 'planks' }, 190, -150, 150) : roofSwatch(g, o.base)) : paintFence(o, 190, -150, 150); } } else { g.translate(150, 0); if (o.k) paintFloor(o, 0, -150, 150, 216); else paintGround(o, 0, -150, 150, 216); } }); return e; }
 /* the shelf shows what is free to place, without sliding back to its start */
-const restock = () => { const s = $('#shelf'); if (!s) return; const x = s.scrollLeft; fillShelf(); s.scrollLeft = x; };
+const restock = () => {
+  const s = $('#shelf'); if (!s) return;   /* the things stay where they are; only their marks change */
+  s.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', room()[b.dataset.k] === b.dataset.o));
+  s.querySelectorAll('.th').forEach(b => { const k = CAT[b.dataset.id]; if (!k) return; const m = thMarks(k); b.className = m.cls; if (b.tag !== m.tag) { b.tag = m.tag; b.querySelector(':scope>em')?.remove(); b.insertAdjacentHTML('beforeend', m.tag); } });
+};
+function thMarks(k) {
+  const o = owned(k), more = o && k.price >= 0 && !once(k) && !spare(k);
+  return { cls: 'th' + (o ? '' : ' lock') + (!o && k.price > G.coins ? ' poor' : '') + (o && once(k) && !spare(k) ? ' used' : ''), tag: more ? `<em>${svg('i-coin')}${ar(another(k))}</em>` : o ? '' : k.price < 0 ? `<em class="gift">${giftFrom(k.id)}</em>` : `<em>${svg('i-coin')}${ar(k.price)}</em>` };
+}
 function fillShelf() {
   const s = $('#shelf'), fresh = s.dataset.tab !== H.tab; s.dataset.tab = H.tab; if (fresh) setTimeout(dealShelf, 0); s.innerHTML = ''; s.scrollLeft = 0; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === H.tab));
-  if (H.tab === 'style') { const sp = SPACES[H.id], r = room(); for (const [kind, list] of [['wall', sp.walls], ['floor', sp.floors]]) { for (const o of list) { const b = document.createElement('button'); b.className = 'sw'; b.setAttribute('aria-pressed', r[kind] === o.id); b.setAttribute('aria-label', kind === 'wall' ? 'جِدَارٌ' : 'أَرْضِيَّةٌ'); b.append(swatch(kind, o)); b.onclick = () => { snap(); room()[kind] = o.id; sfx.serve(); save(); s.querySelectorAll(`.sw[data-k=${kind}]`).forEach(q => q.setAttribute('aria-pressed', q === b)); }; b.dataset.k = kind; s.append(b); } const i = document.createElement('i'); s.append(i); }
-    for (const [key, icon, label] of [['roof', 'b_home', 'لَوْنُ السَّقْفِ'], ]) { const d = document.createElement('div'); d.className = 'paint'; d.innerHTML = `${thumb(icon, G[key])}<span>${COLORS.map(q => `<button style="--c:${q}" data-c="${q}" aria-label="${label}" aria-pressed="${G[key] === q}"></button>`).join('')}</span>`; d.onclick = e => { const q = e.target.dataset.c; if (!q) return; G[key] = q; d.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === q)); fillShelf.keep = s.scrollLeft; sfx.pop(); save(); fillShelf(); s.scrollLeft = fillShelf.keep; }; s.append(d); } paintThumbs(s); return; }
-  for (const k of [...(H.tab === 'wall' ? loadArt().map(k => CAT['art:' + k]) : []), ...mineFirst(SANDBOX_CATALOG)].filter(q => q.cat === H.tab && (!q.only || owned(q)))) { const b = document.createElement('button'), o = owned(k), more = o && k.price >= 0 && !once(k) && !spare(k); b.className = 'th' + (o ? '' : ' lock'); b.dataset.id = k.id; b.innerHTML = `${thumb(k.img, shownCol(k))}<b${k.name.replace(/[\u064B-\u0652]/g, '').length > 11 ? ' class="long"' : ''}>${k.name}</b>${more ? `<em>${svg('i-coin')}${ar(another(k))}</em>` : o ? '' : k.price < 0 ? `<em class="gift">${giftFrom(k.id)}</em>` : `<em>${svg('i-coin')}${ar(k.price)}</em>`}`; if (!o && k.price > G.coins) b.classList.add('poor'); if (o && once(k) && !spare(k)) b.classList.add('used'); s.append(b); }
+  if (H.tab === 'style') { const sp = SPACES[H.id], r = room(); for (const [kind, list] of [['wall', sp.walls], ['floor', sp.floors]]) { for (const o of list) { const b = document.createElement('button'); b.className = 'sw'; b.setAttribute('aria-pressed', r[kind] === o.id); b.setAttribute('aria-label', kind === 'wall' ? 'جِدَارٌ' : 'أَرْضِيَّةٌ'); b.append(swatch(kind, o)); b.onclick = () => { snap(); room()[kind] = o.id; sfx.serve(); save(); s.querySelectorAll(`.sw[data-k=${kind}]`).forEach(q => q.setAttribute('aria-pressed', q === b)); }; b.dataset.k = kind; b.dataset.o = o.id; s.append(b); } const i = document.createElement('i'); s.append(i); }
+    for (const [key, icon, label] of [['roof', 'b_home', 'لَوْنُ السَّقْفِ'], ]) { const d = document.createElement('div'); d.className = 'paint'; d.innerHTML = `${thumb(icon, G[key])}<span>${COLORS.map(q => `<button style="--c:${q}" data-c="${q}" aria-label="${label}" aria-pressed="${G[key] === q}"></button>`).join('')}</span>`; d.onclick = e => { const q = e.target.dataset.c; if (!q) return; G[key] = q; d.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === q)); sfx.pop(); save(); ready([icon, icon + '_t']).then(() => { const e = G[key] === q && d.isConnected && smallPic(icon, q); if (e) d.firstElementChild.replaceWith(e); }); }; s.append(d); } paintThumbs(s); return; }
+  for (const k of [...(H.tab === 'wall' ? loadArt().map(k => CAT['art:' + k]) : []), ...mineFirst(SANDBOX_CATALOG)].filter(q => q.cat === H.tab && (!q.only || owned(q)))) { const b = document.createElement('button'), m = thMarks(k); b.className = m.cls; b.dataset.id = k.id; b.tag = m.tag; b.innerHTML = `${thumb(k.img, shownCol(k))}<b${k.name.replace(/[\u064B-\u0652]/g, '').length > 11 ? ' class="long"' : ''}>${k.name}</b>${m.tag}`; s.append(b); }
   paintThumbs(s);
 }
 /* recolourable things are shown in a real colour, not white */
 const thumb = (n, col) => `<img src="${src(n)}" alt="" draggable="false" decoding="async"${col ? ` data-n="${n}" data-c="${col}"` : ''}>`;
-function paintThumbs(root) { root.querySelectorAll('img[data-n]').forEach((i, k) => { const { n, c: col } = i.dataset; ready([n, n + '_t']).then(() => later(() => { if (!i.isConnected) return; const p = pic(n, col); if (!p) return; const e = document.createElement('canvas'); e.width = p.width / 2; e.height = p.height / 2; e.getContext('2d').drawImage(p, 0, 0, e.width, e.height); e.className = 'thumb'; i.replaceWith(e); })); }); }
+const THUMBS = new Map();   /* each small picture is recoloured once; after that it is copied at once, with no white flash */
+function smallPic(n, col) {
+  let t = THUMBS.get(n + col);
+  if (!t) { const p = pic(n, col); if (!p || !p.width) return null; t = paper(p.width >> 1, p.height >> 1); t.getContext('2d').drawImage(p, 0, 0, t.width, t.height); if (THUMBS.size > 80) THUMBS.delete(THUMBS.keys().next().value); THUMBS.set(n + col, t); }
+  const e = paper(t.width, t.height); e.getContext('2d').drawImage(t, 0, 0); e.className = 'thumb'; return e;
+}
+function paintThumbs(root) { root.querySelectorAll('img[data-n]').forEach(i => { const { n, c: col } = i.dataset, put = () => { const e = smallPic(n, col); if (e) i.replaceWith(e); }; if (THUMBS.has(n + col)) put(); else ready(col ? [n, n + '_t'] : [n]).then(() => later(() => { if (i.isConnected) put(); })); }); }
 /* small jobs that can wait: a few milliseconds of them between frames */
 const JOBS = []; function later(f) { if (JOBS.push(f) === 1) setTimeout(doJobs, 0); } function doJobs() { const t = performance.now(), k = SPARE; SPARE = 1e9; while (JOBS.length && performance.now() - t < 5) { try { JOBS[0](); } finally { JOBS.shift(); } } SPARE = k; if (JOBS.length) setTimeout(doJobs, 12); }
 const shownCol = k => k.art ? null : k.col ? COLORS[(SANDBOX_CATALOG.indexOf(k) * 5) % 9] : null;
 const giftFrom = id => { const q = QUESTS.find(q => q.gift.includes(id)); return q ? `<img src="${src('b_' + q.place)}" alt="${PLACE_NAMES[q.place]}">` : ''; };
 /* pull a thing up out of the tray to place it, slide sideways to see more, or just tap it */
 let pull = null;
-document.addEventListener('pointerdown', e => { const b = mode === 'home' && e.target.closest?.('.th'); if (b) pull = { b, x: e.clientX, y: e.clientY, id: e.pointerId, sl: $('#shelf').scrollLeft, far: 0 }; });
-document.addEventListener('pointermove', e => { if (!pull || e.pointerId !== pull.id) { if (H.held && H.p?.fresh && mode === 'home') H_IN.move(e); return; } const dx = e.clientX - pull.x, dy = e.clientY - pull.y; pull.far = max(pull.far, hypot(dx, dy)); if (dy < -16 && -dy > abs(dx) * .8 && owned(CAT[pull.b.dataset.id]) && spare(CAT[pull.b.dataset.id])) { const id = pull.b.dataset.id; pull = null; addThing(id, e); } else if (dy < -16 && -dy > abs(dx) * .8) { const id = pull.b.dataset.id; pull = null; pickThing(id);   /* locked or already in the room: it answers, as a tap does */ } else if (pull.far > 6) { const s = $('#shelf'), was = s.scrollLeft; s.scrollLeft = pull.sl - dx; pull.v = s.scrollLeft - was; pull.at = performance.now(); } });
+document.addEventListener('pointerdown', e => { const b = mode === 'home' && e.target.closest?.('.th'); if (mode === 'home' && e.target.closest?.('#shelf')) cancelAnimationFrame(flung); if (b) pull = { b, x: e.clientX, lx: e.clientX, y: e.clientY, id: e.pointerId, sl: $('#shelf').scrollLeft, far: 0 }; });
+document.addEventListener('pointermove', e => { if (!pull || e.pointerId !== pull.id) { if (H.held && H.p?.fresh && mode === 'home') H_IN.move(e); return; } const dx = e.clientX - pull.x, dy = e.clientY - pull.y; pull.far = max(pull.far, hypot(dx, dy)); if (dy < -16 && -dy > abs(dx) * .8 && owned(CAT[pull.b.dataset.id]) && spare(CAT[pull.b.dataset.id])) { const id = pull.b.dataset.id; pull = null; addThing(id, e); } else if (dy < -16 && -dy > abs(dx) * .8) { const id = pull.b.dataset.id; pull = null; pickThing(id);   /* locked or already in the room: it answers, as a tap does */ } else if (pull.far > 6) { $('#shelf').scrollLeft = pull.sl - dx; pull.v = pull.lx - e.clientX; pull.at = performance.now(); } if (pull) pull.lx = e.clientX; });
 const pullUp = e => { if (pull && e.pointerId === pull.id) { const p = pull; pull = null; if (p.far < 16 && e.type === 'pointerup') pickThing(p.b.dataset.id); else if (p.v && performance.now() - p.at < 80) flingShelf(p.v); } else if (H.held && H.p?.fresh) H_IN.up(e); };
 document.addEventListener('pointerup', pullUp); document.addEventListener('pointercancel', pullUp);
 function pickThing(id) {
@@ -344,7 +375,17 @@ function tool(id) { const q = H.sel; if (!q) return; if (id === 'tBin') return r
   if (id === 'tCopy') { const k = CAT[q.k]; if (once(k) || k.price < 0) return; if (spare(k)) return copyThing(q); return buyCopy(k, () => copyThing(q)); }
   if ((id === 'tPlus' && q.s >= 1.7) || (id === 'tMinus' && q.s <= .55)) return sfx.no(); snap(); if (id === 'tFlip') q.f = q.f ? 0 : 1; if (id === 'tMinus') q.s = max(.55, q.s - .12); if (id === 'tPlus') q.s = min(1.7, q.s + .12); sfx.pop(); H.act[H.sel.u] = H.t; if (!q.on && !q.pose) settle(q); sizeBtns(q); toolsLater(); save(); }
 function photo() {
-  const e = document.createElement('canvas'); e.width = 1240; e.height = 760; const keep = H.sel, keepX = H.x; H.sel = null; H.cheese = 1; let url = null; try { swap(e, g => { g.translate(620, 0); drawRoom(G.sky === 'night', true); }); url = e.toDataURL('image/jpeg', .92); } catch (x) {} H.cheese = 0; H.sel = keep; H.x = keepX; H.nk = null; delete CACHE.homep; sfx.ding(); const f = document.createElement('div'); f.id = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 600);
+  if (H.snapping) return; H.snapping = 1; sfx.ding(); const f = document.createElement('div'); f.id = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 600);
+  setTimeout(snapPhoto, 60);   /* the flash is on the screen before the slow work of saving starts */
+}
+function snapPhoto() {
+  H.snapping = 0; if (mode !== 'home') return;
+  const e = document.createElement('canvas'); e.width = 1240; e.height = 760; const keep = H.sel, keepX = H.x; H.sel = null; H.cheese = 1; let url = null; try { swap(e, g => { g.translate(620, 0); drawRoom(G.sky === 'night', true); }); url = e.toDataURL('image/jpeg', .92); } catch (x) {} H.cheese = 0; H.sel = keep; H.x = keepX; H.nk = null; delete CACHE.homep;
   if (url) sheet(`<h2>${SPACES[H.id].name}</h2><img class="photo" src="${url}" alt="${SPACES[H.id].name}">${window.TOWN_SOLO ? '' : `<div class="row"><a class="btn" download="my-room.jpg" href="${url}">حِفْظُ الصُّورَةِ</a></div>`}`); else (hintLine('حِفْظُ الصُّوَرِ يَعْمَلُ عِنْدَمَا تَكُونُ اللُّعْبَةُ عَلَى الْمَوْقِعِ.'), speak('حِفْظُ الصُّوَرِ يَعْمَلُ عِنْدَمَا تَكُونُ اللُّعْبَةُ عَلَى الْمَوْقِعِ.'));
 }
-function flingShelf(v) { const s = $('#shelf'); if (!s || pull || abs(v) < 2 || mode !== 'home') return; s.scrollLeft += v; requestAnimationFrame(() => flingShelf(v * .92)); }
+let flung = 0;
+function flingShelf(v) {   /* by the clock, so it goes as far on a tablet that draws half as often */
+  cancelAnimationFrame(flung); let was = performance.now();
+  const go = f => { const s = $('#shelf'); if (!s || pull || abs(v) < 2 || mode !== 'home') return; s.scrollLeft += v * f; v *= Math.pow(.92, f); flung = requestAnimationFrame(now => { const g = clamp((now - was) / 16.7, 0, 4); was = max(was, now); go(g); }); };
+  go(1);
+}

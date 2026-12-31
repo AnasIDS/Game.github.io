@@ -4,17 +4,19 @@
 #hud:focus-visible{outline:4px solid #f2ab2e;border-radius:40px}
 #hud svg{width:100%;height:100%;display:block;overflow:visible;stroke-width:initial;fill:initial;stroke:none;filter:drop-shadow(0 5px 3px rgba(50,24,8,.32))}
 #hud .flip{transition:transform .25s;transform-origin:50% 50%}#hud.r .flip{transform:scaleX(-1)}
-#hud .bob{animation:hud-bob 2.6s ease-in-out infinite;transform-origin:60px 104px}
+/* he bobs as one piece outside the drawing: moving a part inside the svg repaints it, shadow and all, every frame */
+#hud .bobw{display:block;width:100%;height:100%;animation:hud-ride 2.6s ease-in-out infinite;transform-origin:50% 86.7%;will-change:transform}#hud.r .bobw{animation-name:hud-ride-r}
 #hud .crest{transition:transform .3s;transform-origin:66px 38px;transform:scaleX(.62) rotate(16deg)}#hud.talk .crest,#hud.fly .crest,#hud.hi .crest{transform:none}
 #hud .wing{transform-origin:74px 62px}#hud.fly .wing{animation:hud-flap .2s ease-in-out infinite alternate}#hud .wing2{opacity:0;transform-origin:70px 60px}#hud.fly .wing2{opacity:1;animation:hud-flap2 .2s ease-in-out infinite alternate}
 #hud.fly .legs{opacity:0}#hud.fly svg{filter:none}
 #hud .lid{animation:hud-blink 4.4s infinite;transform-origin:47px 45px;transform:scaleY(0)}
 #hud.talk .jaw{animation:hud-jaw .26s ease-in-out infinite alternate;transform-origin:36px 51px}
-#hud.point .bob{animation:hud-point .55s ease-in-out infinite}
+#hud.point .bobw{animation:hud-point .55s ease-in-out infinite}#hud.r.point .bobw{animation-name:hud-point-r}
 #hud::after{content:'';position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:50%;border:2.5px solid #6b412a;background:#f2ab2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a2b1a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12.500 19V5L7.500 9.500ZM16 9c1.500 1.700 1.500 4.300 0 6M18.500 6.500c3 3.200 3 7.800 0 11'/%3E%3C/svg%3E") center/19px no-repeat;transition:scale .2s}
 #hud.fly::after,#hud.point::after{scale:0}
 @keyframes hud-bob{50%{transform:translateY(-3px) rotate(-2deg)}}
-@keyframes hud-point{50%{transform:translateY(9px) rotate(-7deg)}}
+@keyframes hud-ride{50%{transform:translateY(-2.5%) rotate(-2deg)}}@keyframes hud-ride-r{50%{transform:translateY(-2.5%) rotate(2deg)}}
+@keyframes hud-point{50%{transform:translateY(7.5%) rotate(-7deg)}}@keyframes hud-point-r{50%{transform:translateY(7.5%) rotate(7deg)}}
 @keyframes hud-flap{from{transform:rotate(-58deg)}to{transform:rotate(26deg)}}
 @keyframes hud-flap2{from{transform:rotate(-40deg)}to{transform:rotate(34deg)}}
 @keyframes hud-blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
@@ -56,5 +58,5 @@ html.calm #door>div,html.calm #hud svg{transition-duration:.01s}
 
 /* in flight the body rides the wingbeat: it dips as the wings lift and rises as they push down */
 #hud.fly .p-up,#hud.fly .p-down{animation-duration:.24s}
-#hud.fly .bob{animation:hud-wing .24s ease-in-out infinite}
-@keyframes hud-wing{0%,50%,100%{transform:none}25%{transform:translateY(3px) scaleY(.97)}75%{transform:translateY(-4px) scaleY(1.03)}}
+#hud.fly .bobw{animation:hud-wing .24s ease-in-out infinite}
+@keyframes hud-wing{0%,50%,100%{transform:none}25%{transform:translateY(2.5%) scaleY(.97)}75%{transform:translateY(-3.33%) scaleY(1.03)}}

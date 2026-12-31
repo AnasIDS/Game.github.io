@@ -7,10 +7,11 @@
   const seen = new WeakSet();
   /* the answers wake softly and one after another; meanwhile the speaker sends out rings, to say "listening" */
   document.head.insertAdjacentHTML('beforeend', `<style>
-:where(.replies) .btn,:where(#quiz) button,:where(.qz .qo) button{transition:opacity .35s ease,filter .35s ease,transform .12s ease}
+:where(.replies) .btn,:where(#quiz) button,:where(.qz .qo) button{transition:opacity .35s ease,transform .12s ease}
 .lheard button:not(.say):nth-child(2){animation-delay:.09s!important}.lheard button:not(.say):nth-child(3){animation-delay:.18s!important}.lheard button:not(.say):nth-child(n+4){animation-delay:.27s!important}
-.say.lhearing{animation:lhear 1.15s ease-out infinite}.say.lhearing.nudge{animation:nudge .5s}
-@keyframes lhear{0%{box-shadow:0 0 0 0 rgba(242,171,46,.85)}100%{box-shadow:0 0 0 16px rgba(242,171,46,0)}}
+.say.lhearing{position:relative}.say.lhearing::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:4px solid rgba(242,171,46,.85);pointer-events:none;animation:lhear 1.15s ease-out infinite}
+.say.lhearing.nudge{animation:nudge .5s}
+@keyframes lhear{to{transform:scale(1.55);opacity:0}}
 </style>`);
   const speaker = () => [...document.querySelectorAll('#aSay, #quiz .say, .qz ~ * .say, #sheet .say')].find(x => x.offsetParent);
   let shut = [], since = 0, quiet = 0, timer = 0;
@@ -21,7 +22,8 @@
     const heard = !S.on ? now - since > 700 : now - since > 900 && quiet && now - quiet > 450;
     if (heard || now - since > 15000 || !shut.some(g => g.isConnected)) open();
   };
-  new MutationObserver(() => {
+  new MutationObserver(list => {
+    if (!list.some(m => [...m.addedNodes].some(n => n.nodeType === 1))) return;   /* only new words: nothing new to hold shut */
     const fresh = [...document.querySelectorAll(GROUPS)].filter(g => !seen.has(g)); if (!fresh.length) return;
     for (const g of fresh) { seen.add(g); g.classList.add('lwait'); shut.push(g); }
     since = performance.now(); quiet = 0; timer ||= setInterval(tick, 120); speaker()?.classList.add('lhearing');

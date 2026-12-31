@@ -13,9 +13,11 @@ function post() { const l = LF(), n = G.trip?.n || 0; if (l.postN === n) return;
 const bookNews = () => { const l = LF(); return l.mail.some(m => m.new) || l.fresh || l.word !== dayKey(); };
 const bIcon = i => i[0] === '#' ? `<b class="gl">${i[1]}</b>` : i.startsWith('i-') ? svg(i) : `<img src="${src(i)}" alt="">`, sayBtn = t => `<button class="ic say in" data-bsay="${t}" aria-label="اِسْتِمَاعٌ">${svg('i-on')}</button>`;
 function book(tab = BOOK.tab) {
-  BOOK.tab = tab; BOOK.game = null; const l = LF(); post(); const body = { day: pgDay, words: pgWords, abc: pgAbc, games: pgGames, mail: pgMail, tree: pgTree }[tab]();
-  sheet(`<nav class="btabs">${BTABS.map(([k, n, i]) => `<button data-bk="${k}" aria-pressed="${k === tab}"><i>${bIcon(i)}</i><b>${n}</b>${k === 'mail' && l.mail.some(m => m.new) || k === 'tree' && l.fresh || k === 'day' && l.word !== dayKey() ? '<u></u>' : ''}</button>`).join('')}</nav><div class="bpage ${tab}">${body}</div>`, 'wide book'); paintThumbs($('#sheet')); arrive$($('#sheet .bpage')); if (tab === 'tree') { l.fresh = 0; save(); } sideUI();
+  BOOK.tab = tab; BOOK.game = null; const l = LF(); post(); const open = !$('#sheet').hidden && $('#sheet .btabs'); const body = { day: pgDay, words: pgWords, abc: pgAbc, games: pgGames, mail: pgMail, tree: pgTree }[tab]();
+  sheet(`<nav class="btabs">${BTABS.map(([k, n, i]) => `<button data-bk="${k}" aria-pressed="${k === tab}"><i>${bIcon(i)}</i><b>${n}</b>${k === 'mail' && l.mail.some(m => m.new) || k === 'tree' && l.fresh || k === 'day' && l.word !== dayKey() ? '<u></u>' : ''}</button>`).join('')}</nav><div class="bpage ${tab}">${body}</div>`, 'wide book'); if (open) steady(); paintThumbs($('#sheet')); arrive$($('#sheet .bpage')); if (tab === 'tree') { l.fresh = 0; save(); } sideUI();
 }
+/* the window is already open: only what is inside it changes */
+const steady = () => { const p = $('#sheet .page'); if (p) p.style.animation = 'none'; };
 function pgDay() { const d = dayWord(), l = LF(), done = l.realDay === dayKey(); return `${dateHTML()}<section><h3>كَلِمَةُ الْيَوْمِ</h3><button class="wday" data-bw="${d.id}">${thumb(d.pic, d.col)}<b>${d.w}</b>${svg('i-on')}</button></section><section><h3>مَعْرُوفٌ فِي بَيْتِي</h3><p class="talk">${dayDeed()} ${sayBtn(dayDeed())}</p>${done ? `<p class="done">${svg('i-check')} بَارَكَ اللَّهُ فِيكُمْ!</p>` : `<button class="btn" id="bReal">${svg('i-heart')} فَعَلْتُهُ!</button><small>نَضْغَطُ بَعْدَ أَنْ نَفْعَلَهُ حَقًّا.</small>`}</section>`; }
 function pgWords() {
   const l = LF(), K = Object.keys(DICT), have = K.filter(k => l.words.includes(k)), no = K.filter(k => !l.words.includes(k)), miss = Object.keys(SK().again).length;
@@ -29,7 +31,7 @@ function pgTree() {
 /* leaves fill the crown from the middle outwards; every tenth deed flowers and every twenty-fifth bears fruit */
 function treeSVG(n) {
   let s = ''; const m = min(n, 150), art = (p, x, y, w, rot = 0) => `<image href="assets/drawings/art/${p}.webp" x="${(x - w / 2).toFixed(1)}" y="${(y - w / 2).toFixed(1)}" width="${w}" height="${w}"${rot ? ` transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"` : ''}/>`; for (let i = 0; i < m; i++) { const a = i * 2.39996, r = Math.sqrt(i / 150), x = 150 + cos(a) * r * 118, y = 112 + sin(a) * r * 88; s += `<g class="lf" style="--i:${(i / max(1, m) * 40).toFixed(1)}">${i % 25 === 24 ? art('fruit', x, y, 27) : i % 10 === 9 ? art('blossom', x, y, 26) : art('leaf', x, y, 27, a * 57 % 360)}</g>`; }
-  return `<svg viewBox="0 0 300 290" role="img" aria-label="شَجَرَةُ الْخَيْرِ"><ellipse cx="150" cy="272" rx="96" ry="13" fill="#8a5a2c" opacity=".3"/><image href="assets/drawings/art/trunk.webp" x="30" y="40" width="240" height="234" preserveAspectRatio="none"/><g class="crown">${s}</g></svg>`;
+  return `<div class="treebox" role="img" aria-label="شَجَرَةُ الْخَيْرِ"><svg viewBox="0 0 300 290" aria-hidden="true"><ellipse cx="150" cy="272" rx="96" ry="13" fill="#8a5a2c" opacity=".3"/><image href="assets/drawings/art/trunk.webp" x="30" y="40" width="240" height="234" preserveAspectRatio="none"/></svg><svg class="crown" viewBox="0 0 300 290" aria-hidden="true">${s}</svg></div>`;
 }
 
 /* ---------- one letter: its shapes, a word that has it, and writing it with a finger ---------- */
@@ -40,17 +42,29 @@ const nextLetter = l => { const i = ABC.indexOf(l), T = LF().traced; return [...
 function letterPage(l) {
   hush(); BOOK.l = l; BOOK.game = null; const d = wordWith(l); sheet(`<button class="ic bk" data-bk="abc" aria-label="رُجُوعٌ">${svg('i-back')}</button><h2>${LNAME[l]}</h2><div class="lp"><canvas id="trace" width="640" height="560" aria-label="نَكْتُبُ الْحَرْفَ"></canvas><div><div class="shapes">${[['أَوَّلٌ', JOINS(l) ? l + 'ـ' : l], ['وَسَطٌ', JOINS(l) ? 'ـ' + l + 'ـ' : 'ـ' + l], ['آخِرٌ', 'ـ' + l]].map(([n, t]) => `<span><b>${t}</b><small>${n}</small></span>`).join('')}</div>${d ? `<button class="wday" data-bsay="${d.w}">${thumb(d.pic, d.col)}<b>${d.w}</b>${svg('i-on')}</button>` : ''}<div class="row"><button class="btn soft" id="bWipe">${svg('i-undo')} مِنْ جَدِيدٍ</button><button class="btn" id="bNextL">${nextLetter(l)}${svg('i-go')}</button></div></div></div>`, 'wide book lpage'); paintThumbs($('#sheet')); speak(LNAME[l], () => { if (BOOK.l === l && $('#trace')) speak(U.traceIt); }); startTrace(l);
 }
-let TR = null, traceNag = 0;
+let TR = null, traceNag = 0, dotsT = 0;
+const DOTS = {};   /* the dots of a letter are worked out once: thinning its strokes is slow */
+function traceDots() {
+  const q = TR; if (!q || q.dotted) return; q.dotted = 1; clearTimeout(dotsT); let d = DOTS[q.l];
+  if (!d) {
+    const px = q.m.getContext('2d').getImageData(0, 0, 640, 560).data, P = []; for (let y = 8; y < 560; y += 12) for (let x = 8; x < 640; x += 12) if (px[(y * 640 + x) * 4 + 3] > 128) P.push({ x, y });
+    d = { P, D: dotLine(q.m, 26) }; if (q.had) DOTS[q.l] = d;
+  }
+  q.P = d.P.map(p => ({ x: p.x, y: p.y, on: 0 })); q.D = d.D.map(p => ({ x: p.x, y: p.y, on: 0 })); paintTrace(); startMark();
+}
 function startTrace(l) {
   const e = $('#trace'), g = e.getContext('2d'), W = 640, H0 = 560, R = max(1, min(2.5, e.clientWidth * min(devicePixelRatio || 1, 2) / W));
   /* stored as sharp as it is shown, and drawn in the same 640 by 560 */
   const size = (q, k) => { q.width = Math.round(W * k); q.height = Math.round(H0 * k); q.getContext('2d', { willReadFrequently: k === 1 }).setTransform(k, 0, 0, k, 0, 0); return q; }, layer = k => size(document.createElement('canvas'), k); size(e, R); const go = () => {
-    if (!e.isConnected) return; const glyph = k => { const m = layer(k), a = m.getContext('2d'); let z = 400; a.textAlign = 'center'; a.textBaseline = 'alphabetic'; a.font = `700 ${z}px Marhey,'Baloo Bhaijaan 2',sans-serif`; let b = a.measureText(l); z *= min(1.25, 500 / (b.actualBoundingBoxLeft + b.actualBoundingBoxRight), 440 / (b.actualBoundingBoxAscent + b.actualBoundingBoxDescent)); a.font = `700 ${z | 0}px Marhey,'Baloo Bhaijaan 2',sans-serif`; b = a.measureText(l); a.fillStyle = '#e9cf9c'; a.fillText(l, W / 2 + (b.actualBoundingBoxLeft - b.actualBoundingBoxRight) / 2, H0 / 2 + (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2); return m; }, m = glyph(1), big = R > 1 ? glyph(R) : m, a = m.getContext('2d');
-    const px = a.getImageData(0, 0, W, H0).data, P = []; for (let y = 8; y < H0; y += 12) for (let x = 8; x < W; x += 12) if (px[(y * W + x) * 4 + 3] > 128) P.push({ x, y, on: 0 }); TR = { l, e, g, m: big, R, ink: layer(R), P, D: dotLine(m, 26), p: null, ok: false }; paintTrace(); startMark();
-  }; go(); clearTimeout(traceNag); traceNag = setTimeout(() => { if (TR?.e === e && e.isConnected && !TR.ok && !TR.P.some(p => p.on)) speak(U.traceIt); }, 9000); document.fonts?.load(`700 300px Marhey`, l).then(() => { if (TR?.e === e && !TR.P.some(p => p.on)) go(); }).catch(() => {});
-  const at = v => { const r = e.getBoundingClientRect(); return { x: (v.clientX - r.left) * W / r.width, y: (v.clientY - r.top) * H0 / r.height }; };
+    if (!e.isConnected) return; const glyph = k => { const m = layer(k), a = m.getContext('2d'); let z = 400; a.textAlign = 'center'; a.textBaseline = 'alphabetic'; a.font = `700 ${z}px Marhey,'Baloo Bhaijaan 2',sans-serif`; let b = a.measureText(l); z *= min(1.25, 500 / (b.actualBoundingBoxLeft + b.actualBoundingBoxRight), 440 / (b.actualBoundingBoxAscent + b.actualBoundingBoxDescent)); a.font = `700 ${z | 0}px Marhey,'Baloo Bhaijaan 2',sans-serif`; b = a.measureText(l); a.fillStyle = '#e9cf9c'; a.fillText(l, W / 2 + (b.actualBoundingBoxLeft - b.actualBoundingBoxRight) / 2, H0 / 2 + (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2); return m; }, m = glyph(1), big = R > 1 ? glyph(R) : m;
+    TR = { l, e, g, m, big, R, ink: layer(R), P: [], D: [], p: null, ok: false, had }; paintTrace(); startMark();
+    /* the letter is seen at once; its dots are worked out when the window has finished arriving */
+    clearTimeout(dotsT); if (DOTS[l]) traceDots(); else dotsT = setTimeout(traceDots, CALM ? 30 : 380);
+  }; const face = '700 300px Marhey', had = document.fonts ? document.fonts.check(face, l) : true; go(); clearTimeout(traceNag); traceNag = setTimeout(() => { if (TR?.e === e && e.isConnected && !TR.ok && !TR.P.some(p => p.on)) speak(U.traceIt); }, 9000);
+  if (!had) document.fonts.load(face, l).then(() => { if (TR?.e === e && !TR.P.some(p => p.on)) { delete DOTS[l]; go(); } }).catch(() => {});
+  let box; const at = v => ({ x: (v.clientX - box.left) * W / box.width, y: (v.clientY - box.top) * H0 / box.height });
   /* one finger writes; a resting palm draws nothing */
-  e.onpointerdown = v => { audio(); if (TR?.ok) return void speak(LNAME[TR.l]); if (!TR || TR.p && !(v.pointerType === 'pen' && TR.pt !== 'pen')) return; TR.pt = v.pointerType; TR.id = v.pointerId; try { e.setPointerCapture(v.pointerId); } catch (x) {} TR.p = at(v); dab(TR.p, TR.p); startMark(); }; e.onpointermove = v => { if (!TR?.p || TR.ok || v.pointerId !== TR.id) return; const q = at(v); dab(TR.p, q); if (TR) TR.p = q; glitter(v); }; e.onpointerup = e.onpointercancel = v => { if (TR && v.pointerId === TR.id) { TR.p = null; startMark(); } };
+  e.onpointerdown = v => { audio(); if (TR?.ok) return void speak(LNAME[TR.l]); if (!TR || TR.p && !(v.pointerType === 'pen' && TR.pt !== 'pen')) return; TR.pt = v.pointerType; TR.id = v.pointerId; try { e.setPointerCapture(v.pointerId); } catch (x) {} traceDots(); box = e.getBoundingClientRect(); TR.p = at(v); dab(TR.p, TR.p); startMark(); }; e.onpointermove = v => { if (!TR?.p || TR.ok || v.pointerId !== TR.id) return; const q = at(v); dab(TR.p, q); if (TR) TR.p = q; glitter(v); }; e.onpointerup = e.onpointercancel = v => { if (TR && v.pointerId === TR.id) { TR.p = null; startMark(); } };
 }
 /* rings spread from where the writing starts, until the finger is there */
 function startMark() {
@@ -78,7 +92,7 @@ function dab(a, b) {
   /* following every dot writes the letter; the rest is filled in for the child */
   if ((done > .93 || (TR.D.length && TR.D.every(p => p.on))) && TR.P.length) { TR.ok = true; const l = LF(), first = !l.traced.includes(TR.l); TR.p = null; floodInk(b); startMark(); sparks(TR.e, 14); sfx.win(); const r = TR.e.getBoundingClientRect(); if (first) { l.traced.push(TR.l); Me.earn(3, 'كَتَبْنَا حَرْفًا'); badgeCheck(); save(); } TR.e.classList.add('yes'); const t = TR.l; speak(LNAME[t], () => { const d = wordWith(t); if (!d || BOOK.l !== t || !$('#trace')) return; $('.lp .wday')?.classList.add('pop'); heard(d.w); });$('#bNextL')?.classList.add('hint'); flyStar(TR.e, $('#bNextL')); }
 }
-function paintTrace() { const { g, m, ink, P, D, ok } = TR; g.clearRect(0, 0, 640, 560); if (!TR.q) { TR.q = Object.assign(document.createElement('canvas'), { width: ink.width, height: ink.height }); TR.q.getContext('2d').setTransform(TR.R, 0, 0, TR.R, 0, 0); } const q = TR.q, h = q.getContext('2d'); h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, 640, 560); h.drawImage(ink, 0, 0, 640, 560); h.globalCompositeOperation = 'destination-in'; h.drawImage(m, 0, 0, 640, 560); g.drawImage(m, 0, 0, 640, 560); g.drawImage(q, 0, 0, 640, 560); if (ok) return; g.fillStyle = '#8a5a34'; for (const p of D) if (!p.on) { g.beginPath(); g.arc(p.x, p.y, 7, 0, TAU); g.fill(); } /* the start mark sits on the dotted line while any of it is left */ const s = (D.some(p => !p.on) ? D : P).filter(p => !p.on).sort((a, b) => b.x - a.x || a.y - b.y)[0]; if (s) { g.beginPath(); g.arc(s.x, s.y, 17, 0, TAU); g.fillStyle = '#2c8780'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke(); } }
+function paintTrace() { const { g, big, ink, P, D, ok } = TR; g.clearRect(0, 0, 640, 560); g.drawImage(big, 0, 0, 640, 560); g.globalCompositeOperation = 'source-atop'; g.drawImage(ink, 0, 0, 640, 560); g.globalCompositeOperation = 'source-over'; if (ok) return; g.fillStyle = '#8a5a34'; for (const p of D) if (!p.on) { g.beginPath(); g.arc(p.x, p.y, 7, 0, TAU); g.fill(); } /* the start mark sits on the dotted line while any of it is left */ const s = (D.some(p => !p.on) ? D : P).filter(p => !p.on).sort((a, b) => b.x - a.x || a.y - b.y)[0]; if (s) { g.beginPath(); g.arc(s.x, s.y, 17, 0, TAU); g.fillStyle = '#2c8780'; g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke(); } }
 
 /* ---------- memory: a picture and its word ---------- */
 const someWords = n => { const l = LF().words.filter(k => DICT[k]), L = shuffle([...new Set(l)]).slice(0, n); for (const k of shuffle(Object.keys(DICT))) { if (L.length >= n) break; if (!L.includes(k)) L.push(k); } const seen = new Set(); return L.map(wordOf).filter(d => !seen.has(d.w) && seen.add(d.w)); };
@@ -97,7 +111,7 @@ function memTap(b) {
 /* ---------- letter bubbles: hear a letter, pop every bubble that has it ---------- */
 function bubbles(r = 0) {
   hush(); const got = LF().letters, pool = got.length > 5 ? got : ABC, weak = Object.keys(LF().weak || {}).filter(q => LF().weak[q] > 0 && q !== BOOK.game?.l), l = (BOOK.bubN = !BOOK.bubN) && weak.length ? pick(weak) : pick(pool.filter(q => q !== BOOK.game?.l)), bd = band('first'), tw = shuffle(ABC.filter(q => q !== l)).sort((a, b) => bd ? twin(l, b) - twin(l, a) : twin(l, a) - twin(l, b)).slice(0, [3, 4, 6][bd]), N = [8, 10, 12][bd], K = shuffle([...Array(4).fill(l), ...Array.from({ length: N - 4 }, (_, i) => tw[i % tw.length])]); BOOK.game = { t: 'bub', l, r, left: 4, bad: 0 };
-  sheet(`<button class="ic bk" data-bk="abc" aria-label="رُجُوعٌ">${svg('i-back')}</button><p class="bq"><button class="ic say in" data-bsay="${LNAME[l]}" aria-label="اِسْتِمَاعٌ">${svg('i-on')}</button> <span>${U.bubGo}</span> <b>${l}</b></p><div class="bubs">${K.map((q, i) => `<button data-bub="${q}" style="--i:${i};--h:${[195, 330, 45, 265, 140][i % 5]}">${q}</button>`).join('')}</div><p class="dots3">${[0, 1, 2].map(i => `<i class="${i < r ? 'ok' : ''}"></i>`).join('')}</p>`, 'wide book'); deal('.bubs'); speak(U.bubGo, () => { if (BOOK.game?.l === l) speak(LNAME[l]); });
+  const open = !$('#sheet').hidden && $('#sheet .bubs'); sheet(`<button class="ic bk" data-bk="abc" aria-label="رُجُوعٌ">${svg('i-back')}</button><p class="bq"><button class="ic say in" data-bsay="${LNAME[l]}" aria-label="اِسْتِمَاعٌ">${svg('i-on')}</button> <span>${U.bubGo}</span> <b>${l}</b></p><div class="bubs">${K.map((q, i) => `<button data-bub="${q}" style="--i:${i};--h:${[195, 330, 45, 265, 140][i % 5]}">${q}</button>`).join('')}</div><p class="dots3">${[0, 1, 2].map(i => `<i class="${i < r ? 'ok' : ''}"></i>`).join('')}</p>`, 'wide book'); if (open) steady(); deal('.bubs'); speak(U.bubGo, () => { if (BOOK.game?.l === l) speak(LNAME[l]); });
 }
 function bubTap(b) {
   const m = BOOK.game; if (!m || m.t !== 'bub' || b.classList.contains('gone') || !m.left) return; if (b.dataset.bub !== m.l) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); b.onanimationend = e => { if (e.animationName === 'no') b.classList.remove('no'); }; sfx.no(); speak(LNAME[m.l]); weakLetter(m.l, 1); save(); if (++m.bad > 1) document.querySelectorAll('[data-bub]').forEach(x => x.classList.toggle('hint', x.dataset.bub === m.l && !x.classList.contains('gone'))); return; }
@@ -114,11 +128,12 @@ CLICK_LATE.bRevBack = () => { const f = Q?.back; hush(); f?.(); };
 
 /* ---------- how its pages come to life ---------- */
 /* what is on a page arrives piece by piece */
-function arrive$(page) { if (!page || CALM) return; page.querySelectorAll(':is(.dir button,.abcg button,.bdg>div,.stamps>div,.mails button,section,.sum,.games)').forEach((e, i) => e.style.setProperty('--i', min(i, 18))); page.classList.add('in'); setTimeout(() => page.classList.remove('in'), 1100); }
+function arrive$(page) { if (!page || CALM) return; page.querySelectorAll(':is(.dir button,.abcg button,.bdg>div,.stamps>div,.mails button,section,.sum,.games)').forEach((e, i) => e.style.setProperty('--i', min(i, 18))); page.classList.add('in'); setTimeout(() => { page.classList.remove('in'); page.classList.add('done'); }, 1100); }
 function deal(sel) { const e = $('#sheet ' + sel); if (!e || CALM) return; [...e.children].forEach((b, i) => b.style.setProperty('--i', i)); e.classList.add('deal'); setTimeout(() => e.classList.remove('deal'), 1100); }
 document.head.append(Object.assign(document.createElement('style'), { textContent: `
 .bpage.in :is(.dir button,.abcg button,.bdg>div,.mails button,section,.sum,.games){animation:pagein .36s cubic-bezier(.3,1.5,.5,1) calc(var(--i,0)*28ms) backwards}
 @keyframes pagein{from{opacity:0;transform:translateY(20px) scale(.86)}}
+.bpage.done .dir>button:not(.pop){animation:none}
 .bpage.in .stamps>div{animation:stamp .42s cubic-bezier(.4,0,.6,1.4) calc(var(--i,0)*45ms) backwards}
 @keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-14deg)}}
 .book progress{-webkit-appearance:none;appearance:none;border:2.5px solid rgba(122,70,36,.55);border-radius:99px;background:#f3e2bb;overflow:hidden}
@@ -132,8 +147,9 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .bpage .btn:active,.lp .btn:active,.gw .btn:active{transform:translateY(4px) scale(.97)}
 .tg .lf{transform-box:fill-box;transform-origin:center;animation:leafin .45s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*22ms) backwards}
 @keyframes leafin{from{opacity:0;transform:scale(0)}}
-.tg .crown{transform-origin:150px 200px;animation:sway 5s ease-in-out infinite alternate}
-@keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.tg .treebox{display:grid}.tg .treebox>svg{grid-area:1/1}
+.tg svg.crown{overflow:visible;transform-origin:50% 69%;animation:treesway 5s ease-in-out infinite alternate}
+@keyframes treesway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
 .bdg .v3 i{position:relative;overflow:hidden}
 .bdg .v3 i::after{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);animation:shine 3.2s ease-in-out infinite;translate:-100% 0}
 @keyframes shine{40%,100%{translate:100% 0}}

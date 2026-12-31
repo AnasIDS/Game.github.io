@@ -23,10 +23,15 @@
   const LONG = ['dress', 'tiers', 'pinny', 'abaya', 'thobe', 'bisht', 'overall'];
   const COVERS = ['sun', 'wool', 'straw', 'captain', 'cap', 'kufi', 'ghutra'];   /* hats that hide the top of the hair */
   let uid = 0;
+  /* o.lite: for a picture put straight into the page. Each layer is named by a short blob: address, decoded from
+     base64 once, instead of being written out in full (a builder screen was over 1 MB of markup). Not for a picture
+     that goes into a data: address or a file, where a blob: address cannot be read. */
+  const BLOBS = new Map();
+  const blob = src => { let u = BLOBS.get(src); if (!u) { const i = src.indexOf(','), bin = atob(src.slice(i + 1)), n = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) n[j] = bin.charCodeAt(j); BLOBS.set(src, u = URL.createObjectURL(new Blob([n], { type: src.slice(5, src.indexOf(';')) }))); } return u; };
 
   function avatarSVG(me, o = {}) {
     const k = { ...me.look, ...(o.eyes && { eyes: o.eyes }), ...(o.mouth && { mouth: o.mouth }) }, w = me.wear, set = ART[me.g] || ART.boy;
-    const img = (n, at = '') => { const a = set[n]; return a ? `<image href="${a[4]}" x="${(X0 + a[0] * S).toFixed(2)}" y="${(Y0 + a[1] * S).toFixed(2)}" width="${(a[2] * S).toFixed(2)}" height="${(a[3] * S).toFixed(2)}" preserveAspectRatio="none" ${at}/>` : ''; };
+    const img = (n, at = '') => { const a = set[n]; return a ? `<image href="${o.lite ? blob(a[4]) : a[4]}" x="${(X0 + a[0] * S).toFixed(2)}" y="${(Y0 + a[1] * S).toFixed(2)}" width="${(a[2] * S).toFixed(2)}" height="${(a[3] * S).toFixed(2)}" preserveAspectRatio="none" ${at}/>` : ''; };
     let hair = w.head === 'hijab' ? '' : img('hair_' + (set['hair_' + k.hair] ? k.hair : LOOK.hair[me.g][0])), defs = '';
     if (hair && COVERS.includes(w.head)) { const id = 'mh' + ++uid; defs = `<clipPath id="${id}"><rect x="-40" y="${(Y0 + 600 * S).toFixed(1)}" width="400" height="600"/></clipPath>`; hair = `<g clip-path="url(#${id})">${hair}</g>`; }
     /* o.head: the head alone (to sit on a painted body): no clothes, and the body cut off below the chin */

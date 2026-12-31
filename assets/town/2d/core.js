@@ -116,9 +116,11 @@ function meFaceSet() {
     const face = paper(head.width, head.height), g = face.getContext('2d', { willReadFrequently: true }); g.drawImage(head, 0, 0);
     const y0 = 178 * head.height / 240 | 0, fd = g.getImageData(0, y0, face.width, face.height - y0), p = fd.data;
     for (let i = 0; i < p.length; i += 4) if (p[i] > 170 && p[i + 1] > 140 && p[i + 2] > 115) p[i + 3] = 0;
-    g.putImageData(fd, 0, y0); return face;
+    g.putImageData(fd, 0, y0); return plainCopy(face);
   })).catch(e => { ME_SET = null; throw e; });
 }
+/* a canvas that was read from is slow to draw from: what is drawn every frame is copied to a plain one */
+const plainCopy = q => { const o = paper(q.width, q.height); o.getContext('2d').drawImage(q, 0, 0); q.width = q.height = 0; return o; };
 /* the drawings are small for a big screen: the body is made twice as big, and its edges and black lines made crisp again */
 function meCrisp(q) {
   const o = paper(q.width * 2, q.height * 2), g = o.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, o.width, o.height);
@@ -128,7 +130,7 @@ function meCrisp(q) {
     if (was[i + 3] > 245 && was[i - 1] > 245 && was[i + 7] > 245 && was[i - W + 3] > 245 && was[i + W + 3] > 245) for (let k = 0; k < 3; k++) d[i + k] = was[i + k] * 2.4 - (was[i + k - 4] + was[i + k + 4] + was[i + k - W] + was[i + k + W]) * .35;
     d[i + 3] = (was[i + 3] - 128) * 1.7 + 128;
   }
-  g.putImageData(id, 0, 0); o.z = 2; return o;
+  g.putImageData(id, 0, 0); const p = plainCopy(o); p.z = 2; return p;
 }
 let meQ = Promise.resolve(); const meTurn = () => meQ = meQ.then(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))));
 const WAS = {};   /* the child's pictures in the old clothes, shown until the new ones are made */
@@ -157,6 +159,7 @@ async function mePoseInto(q, pose) {
     if (col) for (let k = 0; k < 3; k++) d[i + k] = min(255, col[k] * f);
   }
   og.putImageData(id, 0, 0);
+  await meTurn();   /* the recolouring and the sharpening are each given their own frame */
   const c2 = q.getContext('2d');
   /* long hair was painted over a light collar and carries a pale fringe: trimmed below the chin (a scarf or headdress is left alone) */
   const cut = heads;
@@ -202,7 +205,7 @@ const TINTS = new Map();
 function pic(n, col) {
   const b = im(n); if (!col) return b; const m = im(n + '_t'), key = n + col; if (TINTS.has(key)) return TINTS.get(key);
   if (b.width && !m.width && IMG[n + '_t'].fin) return b; if (!b.width || !m.width || SPARE < 1) return null; SPARE--; const mk = () => { const q = document.createElement('canvas'); q.width = b.width; q.height = b.height; return q; }, a = mk(), l = mk(), g = a.getContext('2d'), h = l.getContext('2d');
-  h.drawImage(m, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = col; h.fillRect(0, 0, l.width, l.height); g.drawImage(b, 0, 0); g.globalCompositeOperation = 'multiply'; g.drawImage(l, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(b, 0, 0);
+  h.drawImage(m, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = col; h.fillRect(0, 0, l.width, l.height); g.drawImage(b, 0, 0); g.globalCompositeOperation = 'multiply'; g.drawImage(l, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(b, 0, 0); l.width = l.height = 0;   /* a tablet has little room for canvases */
   if (TINTS.size > 90) TINTS.delete(TINTS.keys().next().value); TINTS.set(key, a); return a;
 }
 /* x,y is the anchor point (ax,ay as fractions of the picture); w is the drawn width, or h the height */
@@ -318,7 +321,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { hus
 /* ---------- voice: studio recordings only ---------- */
 let voTok = 0; const LIVE = { boy: {}, girl: {}, any: {} };
 /* on the website, recordings made later are picked up from the site's own list */
-if (location.protocol.startsWith('http') && window.TOWN_SITE) fetch('audio/manifest.json').then(r => r.ok ? r.json() : null).then(m => { if (m) { LIVE.boy = m.clipsByGender?.boy || {}; LIVE.girl = m.clipsByGender?.girl || {}; LIVE.any = m.clips || {}; } }).catch(() => {});
+if (location.protocol.startsWith('http') && window.TOWN_SITE) (window.AUDIO_MANIFEST ||= fetch('audio/manifest.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => { window.AUDIO_MANIFEST = null; throw e; })).then(m => { if (m) { LIVE.boy = m.clipsByGender?.boy || {}; LIVE.girl = m.clipsByGender?.girl || {}; LIVE.any = m.clips || {}; } }).catch(() => {});
 const recorded = t => { const g = GENDER(), l = LIVE[g][t] || LIVE.any[t], x = window.EXTRA_VOICE?.[g]?.[t]; return l ? l.file : x ? `audio/clips/${x}.mp3` : (window.TOWN_VOICE?.[g] || {})[t] ? `audio/clips/${window.TOWN_VOICE[g][t]}.mp3` : null; };
 function hush() { voTok++; Guide.talk(''); if (vo) { vo.onended = vo.onerror = null; vo.pause(); vo = null; } }
 function speak(text, done) {

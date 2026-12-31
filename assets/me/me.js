@@ -106,7 +106,7 @@ const Me = (() => {
   const LEMON = bad => `<svg viewBox="0 0 90 70" class="art" style="stroke:none"><ellipse cx="45" cy="63" rx="30" ry="5" fill="#3a1c0a" opacity=".2"/>${art(bad ? 'lemon_bad' : 'lemon', 10, 3, 70, 64)}</svg>`;
   const CUP = `<svg viewBox="0 0 60 76" class="cup" style="stroke:none">${art('lemonade', 0, 0, 60, 76)}</svg>`;
   const pic = n => n === 'jar' ? JAR : n === 'purse' ? coin(10, 70) : `<img src="${img(n)}" alt="" draggable="false">`;
-  const face = (o = {}) => avatarSVG(o.me || st || draft, { crop: 'face', ...o });
+  const face = (o = {}) => avatarSVG(o.me || st || draft, { crop: 'face', lite: 1, ...o });
 
   /* ================= wallet ================= */
   const tell = () => { dispatchEvent(new Event('me:change')); paintChips(); };
@@ -161,12 +161,12 @@ const Me = (() => {
   let draft = null, part = 'skin', done = null;
   function hello() {
     draft = null; act = { g: g => { draft = { g, ...structuredClone(AVATAR_START[g]), own: [] }; fx('pop'); part = 'skin'; builder(true); } };
-    panel(`<div class="hello"><img class="brand" src="assets/logo.webp" width="900" height="449" alt="الْأَشْبَالُ"><h2>${line('who')}</h2><div class="kids">${['boy', 'girl'].map(g => `<button data-a="g:${g}">${avatarSVG({ g, ...AVATAR_START[g] }, { wave: 1 })}<b>${g === 'boy' ? 'وَلَدٌ' : 'بِنْتٌ'}</b></button>`).join('')}</div></div>`, 'full'); say(line('who'));
+    panel(`<div class="hello"><img class="brand" src="assets/logo.webp" width="900" height="449" alt="الْأَشْبَالُ"><h2>${line('who')}</h2><div class="kids">${['boy', 'girl'].map(g => `<button data-a="g:${g}">${avatarSVG({ g, ...AVATAR_START[g] }, { lite: 1, wave: 1 })}<b>${g === 'boy' ? 'وَلَدٌ' : 'بِنْتٌ'}</b></button>`).join('')}</div></div>`, 'full'); say(line('who'));
   }
   const PARTS = [['skin', 'الْوَجْهُ'], ['eyes', 'الْعَيْنَانِ'], ['mouth', 'الْفَمُ'], ['hair', 'الشَّعْرُ'], ['glass', 'النَّظَّارَةُ']];
   function builder(first) {
     const me = first ? draft : st, L = AVATAR_LOOK, k = me.look; const vw = { skin: '92 56 136 136', eyes: '116 96 88 58', mouth: '122 124 76 56', hair: '74 30 172 190', glass: '106 96 108 60' };
-    const opt = (key, v, crop, n) => { const m = { g: me.g, look: { ...k, [key]: v }, wear: { ...me.wear, head: '', extra: '' }, dye: me.dye }; return `<button class="opt" aria-label="${AR(n)}" data-a="set:${key}:${v}" aria-pressed="${k[key] === v}">${avatarSVG(m, { crop })}</button>`; };
+    const opt = (key, v, crop, n) => { const m = { g: me.g, look: { ...k, [key]: v }, wear: { ...me.wear, head: '', extra: '' }, dye: me.dye }; return `<button class="opt" aria-label="${AR(n)}" data-a="set:${key}:${v}" aria-pressed="${k[key] === v}">${avatarSVG(m, { lite: 1, crop })}</button>`; };
     const dots = (key, cols) => `<div class="dots">${cols.map((c, i) => `<button data-a="set:${key}:${i}" aria-pressed="${k[key] === i}" style="background:${c}" aria-label="${AR(i + 1)}"></button>`).join('')}</div>`, grid = (key, list, crop) => `<div class="opts">${list.map((v, i) => opt(key, v, crop, i + 1)).join('')}</div>`;
     const body = { skin: () => grid('mark', L.mark, vw.skin), eyes: () => grid('eyes', L.eyes, vw.eyes), mouth: () => grid('mouth', L.mouth, vw.mouth), hair: () => grid('hair', L.hair[me.g], vw.hair), glass: () => grid('glass', L.glass, vw.glass) }[part]();
     act = {
@@ -174,7 +174,7 @@ const Me = (() => {
       dice: () => { for (const q of ['skin', 'hairCol', 'eyeCol']) k[q] = rnd(L[q].length); for (const q of ['eyes', 'mouth', 'face']) k[q] = L[q][rnd(L[q].length)]; k.hair = L.hair[me.g][rnd(L.hair[me.g].length)]; fx('coin'); builder(first); $('.stage svg', root)?.classList.add('hop'); $('.stage .dice', root)?.classList.add('spin'); if (!first) { save(); tell(); } },
       back: () => hello(), ok: () => { const old = oldCoins(); st = { v: 1, ...draft, coins: 20 + old, save: 0, given: 0, made: 0, once: {}, log: [], day: '', runs: {}, lv: {}, proj: {}, goal: '' }; draft = null; note(20 + old, 'هَدِيَّةُ الْبِدَايَةِ'); save(); fx('win'); const t = line('welcome'); close(); say(t); toast(t); if (done) { const f = done; done = null; f(); } },
     };
-    const inner = `<div class="parts">${PARTS.map(([a, n]) => `<button data-a="part:${a}" aria-pressed="${a === part}">${n}</button>`).join('')}</div>${body}`, side = `${avatarSVG(me)}<button class="mi dice" data-a="dice" aria-label="شَخْصِيَّةٌ مُفَاجِئَةٌ">${I.dice}</button>`;
+    const inner = `<div class="parts">${PARTS.map(([a, n]) => `<button data-a="part:${a}" aria-pressed="${a === part}">${n}</button>`).join('')}</div>${body}`, side = `${avatarSVG(me, { lite: 1 })}<button class="mi dice" data-a="dice" aria-label="شَخْصِيَّةٌ مُفَاجِئَةٌ">${I.dice}</button>`;
     const keep = $('.pane', root || document)?.scrollTop;
     if (first) { panel(`<div class="mp"><header><button class="mi" data-a="back" aria-label="رُجُوعٌ">${I.back}</button><h2>${line('build')}</h2>${btn('ok', 'هَذَا أَنَا!', 'go')}</header><div class="mbody two"><div class="stage">${side}</div><div class="pane">${inner}</div></div></div>`); } else { tab = 'me'; frame(inner, side); }
     if (keep) $('.pane', root).scrollTop = keep;
@@ -198,7 +198,7 @@ const Me = (() => {
     root.dataset.slot = slot; if (keep && same) $('.pane', root).scrollTop = keep;
   }
   const PLAIN = { girl: { top: 'tee', bottom: 'pants' }, boy: { top: 'tee', bottom: 'pants' } };
-  const thumb = (w, vb) => avatarSVG({ g: st.g, look: { ...st.look, glass: 'none' }, wear: { ...PLAIN[st.g], shoes: 'sneak', head: '', extra: '', [w.slot]: w.id }, dye: { tee: '#e9dcc4', pants: '#b9ac96', ...st.dye } }, { crop: vb });
+  const thumb = (w, vb) => avatarSVG({ g: st.g, look: { ...st.look, glass: 'none' }, wear: { ...PLAIN[st.g], shoes: 'sneak', head: '', extra: '', [w.slot]: w.id }, dye: { tee: '#e9dcc4', pants: '#b9ac96', ...st.dye } }, { lite: 1, crop: vb });
 
   /* ================= buying: what I have, what it costs, what is left ================= */
   function deal(q, yes, backTo) {
@@ -268,17 +268,17 @@ const Me = (() => {
     const k = R.k, good = R.miss <= 1, t = today(); if (st.day !== t) { st.day = t; st.runs = {}; } const n = st.runs[k] = (st.runs[k] || 0) + 1, before = st.lv[k] || 0; if (good) st.lv[k] = Math.min(3, before + 1);
     const pay = n > 3 ? 1 : k === 'stall' ? 3 + Math.min(5, Math.max(0, Math.round(B.win / 4))) : good ? 6 : 4, medal = k === 'stall' && !st.own.includes('medal'); if (medal) st.own.push('medal'); save(); earn(pay, LES.find(l => l[0] === k)[1]); fx('win');
     act = { again: () => run(k), list: lessons, give: () => { open('purse'); $('.give', root)?.scrollIntoView(); } };
-    frame(`<div class="lesson end">${avatarSVG(medal ? { ...st, wear: { ...st.wear, extra: 'medal' } } : st, { crop: 'bust', wave: 1 })}<h2>${line('done')}</h2><p class="got">${pile(pay, 46)}<b>+${AR(pay)}</b></p>${medal ? '<p>رَبِحْنَا وِسَامَ التَّاجِرِ الْأَمِينِ!</p>' : ''}<div class="row">${btn('again', 'مَرَّةً أُخْرَى', 'go')}${btn('give', 'أَتَصَدَّقُ مِنْهَا', 'soft')}${btn('list', 'كُلُّ الدُّرُوسِ', 'soft')}</div></div>`); say(line('done')); R = null;
+    frame(`<div class="lesson end">${avatarSVG(medal ? { ...st, wear: { ...st.wear, extra: 'medal' } } : st, { lite: 1, crop: 'bust', wave: 1 })}<h2>${line('done')}</h2><p class="got">${pile(pay, 46)}<b>+${AR(pay)}</b></p>${medal ? '<p>رَبِحْنَا وِسَامَ التَّاجِرِ الْأَمِينِ!</p>' : ''}<div class="row">${btn('again', 'مَرَّةً أُخْرَى', 'go')}${btn('give', 'أَتَصَدَّقُ مِنْهَا', 'soft')}${btn('list', 'كُلُّ الدُّرُوسِ', 'soft')}</div></div>`); say(line('done')); R = null;
   }
 
   /* ================= leaving: continue or start over ================= */
   const MINE = k => k !== 'friends_reports_v1' && (k === KEY || k === 'child_gender' || /^(friends_town|goodness_town|cooking_|princess_story|coloring_art_|friends_)/.test(k));
   function exit() {
     if (!st) return hello(); st.out = 1; save(); act = { go: () => { delete st.out; save(); fx('pop'); close(); }, over: sure };
-    panel(`<div class="hello bye">${avatarSVG(st, { wave: 1 })}<div><h2>${line('bye')}</h2><p class="me-who">${nick()}</p>${btn('go', 'أُتَابِعُ', 'go big')}${btn('over', 'أَبْدَأُ مِنْ جَدِيدٍ', 'soft')}</div></div>`, 'full'); say(line('bye'));
+    panel(`<div class="hello bye">${avatarSVG(st, { lite: 1, wave: 1 })}<div><h2>${line('bye')}</h2><p class="me-who">${nick()}</p>${btn('go', 'أُتَابِعُ', 'go big')}${btn('over', 'أَبْدَأُ مِنْ جَدِيدٍ', 'soft')}</div></div>`, 'full'); say(line('bye'));
   }
   function sure() {
-    act = { no: exit }; panel(`<div class="hello bye">${avatarSVG(st)}<div><h2>أَبْدَأُ مِنْ جَدِيدٍ؟</h2>${sayBar('again')}${btn('no', 'لَا، أَرْجِعُ', 'go big')}<button class="mb hold" id="meHold"><span>أَضْغَطُ مُطَوَّلًا لِلْبَدْءِ مِنْ جَدِيدٍ</span></button></div></div>`, 'full'); say(line('again'));
+    act = { no: exit }; panel(`<div class="hello bye">${avatarSVG(st, { lite: 1 })}<div><h2>أَبْدَأُ مِنْ جَدِيدٍ؟</h2>${sayBar('again')}${btn('no', 'لَا، أَرْجِعُ', 'go big')}<button class="mb hold" id="meHold"><span>أَضْغَطُ مُطَوَّلًا لِلْبَدْءِ مِنْ جَدِيدٍ</span></button></div></div>`, 'full'); say(line('again'));
     const h = $('#meHold'); let t; const off = () => { clearTimeout(t); h.classList.remove('on'); }; h.addEventListener('pointerdown', () => { h.classList.add('on'); t = setTimeout(wipe, 2500); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) h.addEventListener(e, off); h.addEventListener('contextmenu', e => e.preventDefault());
   }
   function wipe() { st = null; try { Object.keys(localStorage).filter(MINE).forEach(k => localStorage.removeItem(k)); } catch (e) {} dispatchEvent(new Event('me:wipe')); location.reload(); }

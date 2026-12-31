@@ -28,8 +28,9 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 @keyframes hover{50%{translate:0 -9px}}
 .path u{border-top:0;height:6px;background:radial-gradient(circle,#c49a63 2.6px,transparent 3.2px) 0 50%/9px 6px repeat-x}
 .path i.ok+u{background-image:radial-gradient(circle,#2c8780 2.8px,transparent 3.4px)}
-.path u:has(+i.now){background-image:radial-gradient(circle,#d98a1f 3px,transparent 3.6px);animation:march .8s linear infinite}
-@keyframes march{to{background-position:-9px 50%}}
+.path u:has(+i.now){background:none;position:relative;overflow:hidden}
+.path u:has(+i.now)::after{content:'';position:absolute;inset:0 -9px 0 0;background:radial-gradient(circle,#d98a1f 3px,transparent 3.6px) 0 50%/9px 6px repeat-x;animation:march .8s linear infinite}
+@keyframes march{to{transform:translateX(-9px)}}
 ` }));
 function planTrip(n = 0) {
   const all = [...ORDER()].filter(z => OPEN.has(z)).flatMap(zoneIds).filter(hasCh); let help = null; for (let i = 0; i < 3 && !help; i++) help = all.find(id => stars(id) === i); help ||= pick(all);

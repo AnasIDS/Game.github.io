@@ -52,6 +52,8 @@ $('#menu').addEventListener('scroll', edges, { passive: true }); addEventListene
 function setGender(g) { G.gender = g; document.body.dataset.gender = g; }
 /* ---------- order ---------- */
 function order(i) {
+  /* the shelf's pictures are opened while the friend asks, not in the first frame of the shelf */
+  setTimeout(() => { for (const k in POOL) IMG['ing_' + k]?.decode?.().catch(() => {}); }, 400);
   G.di = i; const d = D(), cu = d.customer; food = { dish: d, tops: [], got: [], q: [], broth: '#f59e0b' }; show('order'); parts = []; cheer(who());
   const t = tx(cu.orderBoy, cu.orderGirl); line = t; $('#order h2').textContent = cu.name; const p = $('#order p'); p.replaceChildren(); t.split(/[«»]/).forEach((s, i) => p.append(i % 2 ? el('mark', '', s) : s));
   const r = $('#order .replies'); r.replaceChildren(); cu.replies.forEach(a => { const s = tx(a.boy, a.girl), b = el('button', 'btn', s); b.onclick = () => { if (r.dataset.t == tok) return; r.dataset.t = tok; sfx.pop(); cheer(who()); [...r.children].forEach(x => x.classList.add(x === b ? 'chosen' : 'gone')); sayThen(s, gather, 8500); }; r.append(b); });

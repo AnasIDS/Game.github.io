@@ -7,7 +7,7 @@ const Guide = (() => {
   const SVG = `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="flip"><g class="bob">${POSE.map(p => `<image class="p-${p}" href="assets/drawings/art/hoopoe_${p}.webp" x="4" y="4" width="112" height="112" transform="matrix(-1 0 0 1 120 0)"/>`).join('')}</g></g></svg>`;
   let el, x = -120, y = 200, vx = 0, vy = 0, goal = null, until = 0, quiet = 0, nudges = 0, ring = null, talkT, last = 0, shown = true;
   const api = { home: null, ask: null, tap: null, wait: 11, svg: SVG, step, show, talk, point, rest, nudge, wipe, open, get el() { return el; } };
-  function make() { if (el) return; el = document.createElement('button'); el.id = 'hud'; el.type = 'button'; el.setAttribute('aria-label', 'يَا هُدْهُدُ، أَحْتَاجُ إِلَى مُسَاعَدَةٍ'); el.innerHTML = SVG; el.hidden = true; document.body.append(el);
+  function make() { if (el) return; el = document.createElement('button'); el.id = 'hud'; el.type = 'button'; el.setAttribute('aria-label', 'يَا هُدْهُدُ، أَحْتَاجُ إِلَى مُسَاعَدَةٍ'); el.innerHTML = '<span class="bobw">' + SVG + '</span>'; el.hidden = true; document.body.append(el);
     el.onclick = e => { e.stopPropagation(); if (typeof audio === 'function') audio(); if (typeof sfx !== 'undefined') sfx.pop(); quiet = 0; el.classList.add('hi'); setTimeout(() => el.classList.remove('hi'), 900); api.tap ? api.tap() : nudge(true); };
     for (const n of ['pointerdown', 'keydown', 'wheel']) addEventListener(n, e => { if (n === 'pointerdown' && e.target.closest?.('#hud')) return; quiet = 0; nudges = 0; if (goal && performance.now() > until - 2600) rest(); }, { capture: true, passive: true }); requestAnimationFrame(loop); }
   function loop(t) { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; step(dt); requestAnimationFrame(loop); }
@@ -24,7 +24,7 @@ const Guide = (() => {
     const fly = d > (el.classList.contains('fly') ? 12 : 30); el.classList.toggle('fly', fly); el.classList.toggle('point', !!p && !fly); if (fly && Math.abs(dx) > 14) el.classList.toggle('r', dx > 0); else if (!fly) el.classList.toggle('r', p ? false : h.face !== 'l');
     const tr = `translate(${x.toFixed(1)}px,${(y - Math.min(26, d * .12)).toFixed(1)}px)`; if (tr !== put) el.style.transform = put = tr;
     /* he leans into his flight and straightens as he lands */
-    const lean = fly && !CALM() ? Math.round(Math.max(-14, Math.min(14, dx * .06))) : 0; if (lean !== tilt) el.firstElementChild.style.rotate = (tilt = lean) + 'deg';
+    const lean = fly && !CALM() ? Math.round(Math.max(-14, Math.min(14, dx * .06))) : 0; if (lean !== tilt) el.firstElementChild.firstElementChild.style.rotate = (tilt = lean) + 'deg';
     quiet += dt; if (quiet > api.wait * (nudges + 1) && nudges < 6 && !goal && !document.hidden) { nudges++; quiet = 0; nudge(false); }
   }
   const clampX = (v, s) => Math.max(4, Math.min(innerWidth - s - 4, v));

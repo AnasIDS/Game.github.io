@@ -10,12 +10,11 @@
     <title>الْأَشْبَالُ: الْقِصَصُ</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%9F%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>.hidden{display:none}</style><!-- the windows stay shut even if the style sheet above never arrives -->
+        <style>.hidden{display:none}</style><!-- the windows stay shut even if the style sheet below never arrives -->
     <!-- خطوط عربية واضحة ومحببة للأطفال -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Marhey:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Marhey:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     <style>
         :root {
@@ -188,20 +187,22 @@
             animation: popSnapBox 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
+        /* the light stands still and the place breathes: animating the filter redrew the sticker's whole stack of shadows every frame */
         @keyframes slotPulse {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85)); }
-            50% { transform: translate(-50%, -50%) scale(1.06); filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.9)); }
+            0%, 100% { scale: 1; }
+            50% { scale: 1.06; }
         }
         .slot-active-pulse {
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.9));
             animation: slotPulse 1.35s ease-in-out infinite;
+            will-change: scale;
         }
 
-        @keyframes slotBoxPulse {
-            0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7)); }
-            50% { filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.95)); }
-        }
         .slot-box-active-pulse {
-            animation: slotBoxPulse 1.45s ease-in-out infinite;
+            filter: drop-shadow(0 0 12px rgba(242, 115, 90, 0.92));
+            animation: slotPulse 1.45s ease-in-out infinite;
+            will-change: scale;
         }
 
         @keyframes wiggle {
@@ -488,6 +489,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#f3cf8c">
     <link rel="stylesheet" href="assets/stories/look.css">
+<link rel="stylesheet" href="assets/stories/tw.css">
 </head>
 <body data-page="stories" class="text-slate-800 flex flex-col">
 
@@ -2815,8 +2817,10 @@
                 ghost.innerHTML = isIllustrated
                     ? `<div class="flex flex-col items-center gap-1">${buildWholeStickerCutout(pg.image, pieceObj, 152, 152)}<span class="sticker-placed-pill text-purple-950 font-black text-xs px-2.5 py-0.5 rounded-full">${pieceObj.name}</span></div>`
                     : `<div class="w-28 h-28 sm:w-32 sm:h-32">${ART[pieceObj.art]}</div>`;
-                ghost.style.left = `${startX}px`;
-                ghost.style.top = `${startY}px`;
+                /* moved with translate: left/top would lay the page out again at every move */
+                ghost.style.left = ghost.style.top = '0';
+                ghost.style.willChange = 'translate';
+                ghost.style.translate = `${startX}px ${startY}px`;
 
                 /* the time is set at once: a second finger must not swap the picture under the first */
                 activeDrag = { piece: pieceObj, cardEl, startX, startY, pointerId: e.pointerId, at: performance.now() };
@@ -2836,8 +2840,7 @@
                     }
                     if (moved) {
                         ev.preventDefault();
-                        ghost.style.left = `${ev.clientX}px`;
-                        ghost.style.top = `${ev.clientY - lift}px`;
+                        ghost.style.translate = `${ev.clientX}px ${ev.clientY - lift}px`;
                         const near = highlightNearestSlot(ev.clientX, ev.clientY - lift, pieceObj.id);
                         if (near && !wasNear) playTone(880, 0.06, 'sine', 0.1);   /* a click: let go now */
                         wasNear = near;
@@ -2897,25 +2900,22 @@
         }
 
         function highlightNearestSlot(clientX, clientY, pieceId) {
-            clearSlotHoverHighlights();
             const frame = document.getElementById('storyFrame');
             const rect = frame.getBoundingClientRect();
             const relX = ((clientX - rect.left) / rect.width) * 100;
             const relY = ((clientY - rect.top) / rect.height) * 100;
             const pg = getActivePages()[state.currentPageIdx];
             const target = getPageItems(pg).find(p => p.id === pieceId);
-            if (!target) return;
-
-            if (isPointInStickerTarget(relX, relY, target)) {
-                const slotEl = document.querySelector(`[data-slot-id="${pieceId}"]`);
-                if (slotEl) slotEl.classList.add('hover-near');
-                return true;
-            }
-            return false;
+            const near = !!target && isPointInStickerTarget(relX, relY, target);
+            const slotEl = near ? document.querySelector(`[data-slot-id="${pieceId}"]`) : null;
+            /* only what changes is touched: taking the light off and on again restarted its growing at every move */
+            clearSlotHoverHighlights(slotEl);
+            slotEl?.classList.toggle('hover-near', true);   /* writes nothing when it is already lit */
+            return near;
         }
 
-        function clearSlotHoverHighlights() {
-            document.querySelectorAll('.puzzle-slot.hover-near, .sticker-box-slot.hover-near').forEach(el => el.classList.remove('hover-near'));
+        function clearSlotHoverHighlights(keep) {
+            document.querySelectorAll('.puzzle-slot.hover-near, .sticker-box-slot.hover-near').forEach(el => { if (el !== keep) el.classList.remove('hover-near'); });
         }
 
         function attemptPlacePiece(selectedId, slotId) {
@@ -3830,23 +3830,26 @@
             }));
 
             if (confettiAnim) cancelAnimationFrame(confettiAnim);
-            function tick() {
+            let last = 0;
+            function tick(now) {
+                /* by the clock, not by the frame: a slow tablet showed it in slow motion, a 120 Hz one twice as fast */
+                const k = last && now ? Math.min(3, (now - last) * 0.06) : 1;
+                last = now || performance.now();
+                g.setTransform(dpr, 0, 0, dpr, 0, 0);
                 g.clearRect(0, 0, vw, vh);
                 let alive = 0;
                 for (const p of confettiParticles) {
-                    p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.r += p.vr;
+                    p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.08 * k; p.r += p.vr * k;
                     if (p.y < vh + 25) {
                         alive++;
-                        g.save();
-                        g.translate(p.x, p.y);
-                        g.rotate(p.r);
+                        const cos = Math.cos(p.r) * dpr, sin = Math.sin(p.r) * dpr;
+                        g.setTransform(cos, sin, -sin, cos, p.x * dpr, p.y * dpr);
                         g.fillStyle = p.c;
                         g.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
-                        g.restore();
                     }
                 }
                 if (alive > 0) confettiAnim = requestAnimationFrame(tick);
-                else g.clearRect(0, 0, vw, vh);
+                else { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, vh); }
             }
             tick();
         }
@@ -4083,7 +4086,8 @@
         function saveColoringSoon() {
             colState.dirty = colState.pageKey;
             clearTimeout(colState.saveT);
-            colState.saveT = setTimeout(flushColoringArt, 600);
+            colState.saveT = setTimeout(flushColoringArt, 2500);   /* a child rests under a second between strokes, and the next one must not stall */
+            readyColour();
         }
         function flushColoringArt() {
             if (colState.drawing) colState.dirty = colState.pageKey;
@@ -4544,10 +4548,8 @@
                 if (colState.brush === 'fill') { cursorEl.classList.add('hidden'); return; }
                 /* the ring is as wide as what the brush paints */
                 const d = Math.max(10, colState.size * 1.08 * scaleX * ({ eraser: 1.5, watercolor: 1.9, glitter: 0.85 }[colState.brush] || 1));
-                cursorEl.style.width = `${d}px`;
-                cursorEl.style.height = `${d}px`;
-                cursorEl.style.left = `${lx}px`;
-                cursorEl.style.top = `${ly}px`;
+                if (cursorEl.dataset.d !== String(d)) { cursorEl.dataset.d = d; cursorEl.style.width = cursorEl.style.height = `${d}px`; cursorEl.style.left = cursorEl.style.top = '0'; }
+                cursorEl.style.translate = `${lx}px ${ly}px`;   /* with the -50% of its class this centres it, with no new layout */
                 cursorEl.style.borderColor = colState.brush === 'eraser' ? '#e11d48' : colState.color;
                 cursorEl.classList.remove('hidden');
             };
@@ -4643,6 +4645,7 @@
             }
             const key = getColoringPageKey(pg);
             /* undo steps are kept for the open page only: whole sheets for every page can make iPad Safari reload */
+            flushColoringArt();   /* unsaved paint is kept before the sheet is laid again from what was saved */
             if (key !== colState.pageKey) { colState.history = {}; colState.redoStack = {}; colState.drawing = false; }
             colState.pageKey = key;
             restoreColoringArt(colState.pageKey);

@@ -51,7 +51,7 @@ const nearStop = (p, ok = () => true) => { let b = null, d = 1e9; for (const e o
 
 /* ---------- the other drivers ---------- */
 let TRAFFIC = [];
-function newTraffic() { const E = MAP.edges.filter(e => edgeOpen(e) && !e.gate), n = MAP.id === 'jungle' || MAP.id === 'beach' ? 2 : min(9, 3 + E.length / 7 | 0); TRAFFIC = Array.from({ length: n }, (_, i) => { const e = E[(i * 7 + 3) % E.length], f = i % 2; const q = lane(e.pts, 4 + i % 20, f); return { k: MAP.id === 'jungle' ? 'van' : ['sedan', 'van', 'sedan', 'bus', 'sedan', 'van'][i % 6], col: ['#5b86c9', '#f3e2c0', '#7cb857', '#f2ab2e', '#e58aa5', '#8a6db5', '#c8d6da', '#2c8780', '#d3553c'][i % 9], e, f, d: i * 30, v: 0, top: 120 + i * 11, x: q.x, y: q.y, a: q.a, roll: 0, age: -i * .08, pit: 0 }; }); }
+function newTraffic() { const E = MAP.edges.filter(e => edgeOpen(e) && !e.gate), n = MAP.id === 'jungle' || MAP.id === 'beach' ? 2 : min(9, 3 + E.length / 7 | 0); TRAFFIC = Array.from({ length: n }, (_, i) => { const e = E[(i * 7 + 3) % E.length], f = i % 2; const q = lane(e.pts, 4 + i % 20, f); return { k: MAP.id === 'jungle' ? 'van' : ['sedan', 'van', 'sedan', 'bus', 'sedan', 'van'][i % 6], col: ['#5b86c9', '#f3e2c0', '#7cb857', '#f2ab2e', '#e58aa5', '#8a6db5', '#c8d6da', '#2c8780', '#d3553c'][i % 9], e, f, d: i * 30, v: 0, top: 120 + i * 11, x: q.x, y: q.y, a: q.a, roll: 0, age: -i * .08, pit: 0 }; }); if (typeof mode !== 'undefined' && mode === 'map') warmCars(); }
 function stepCar(q, dt) {
   const L = plen(q.e.pts), P = q.f ? q.e.pts : (q.e.rev ??= [...q.e.pts].reverse()), p = along(P, q.d), tx = p.x - sin(p.a) * LANE, ty = p.y + cos(p.a) * LANE, fx = q.x + cos(q.a) * 95, fy = q.y + sin(q.a) * 95;
   const stop = roadHolds(fx, fy) || hypot(me.x - fx, me.y - fy) < 85 || TRAFFIC.some(o => o !== q && hypot(o.x - fx, o.y - fy) < 62 && cos(o.a - q.a) > .2); q.v = lerp(q.v, stop ? 0 : q.top * (abs(sin(p.a - q.a)) > .35 ? .6 : 1), 1 - Math.exp(-dt * (stop ? 6 : 1.6)));
@@ -61,7 +61,7 @@ function stepCar(q, dt) {
 }
 
 /* ---------- clouds over what is still hidden ---------- */
-let PUFF; const puff = () => { if (PUFF) return PUFF; const a = im('s/art/fog'), e = document.createElement('canvas'); e.width = 360; e.height = 260; if (!a.width) return e; e.getContext('2d').drawImage(a, 0, 36, 360, 190); PUFF = e; return PUFF; };
+let PUFF; const puff = () => { if (PUFF) return PUFF; const a = im('s/art/fog'), e = document.createElement('canvas'); if (!a.width) return null; e.width = 360; e.height = 260; e.getContext('2d').drawImage(a, 0, 36, 360, 190); PUFF = e; return PUFF; };
 const SIGN = { z: null, t: 0, seen: 0 };
 let VEIL; const veil = () => { if (VEIL) return VEIL; VEIL = document.createElement('canvas'); VEIL.width = VEIL.height = 128; const g = VEIL.getContext('2d'); g.shadowColor = '#eef6fa'; g.shadowBlur = 14; g.shadowOffsetX = 256; g.fillStyle = '#eef6fa'; g.beginPath(); g.roundRect(16 - 256, 16, 96, 96, 22); g.fill(); g.fill(); return VEIL; };
 const LIFT = {}; /* neighbourhood being uncovered: seconds since */
@@ -73,7 +73,7 @@ function drawClouds(t, dt, L, R, T, B) {
     const has = (dx, dy) => MAP.zones.some(q => OPEN.has(q.k) && LIFT[q.k] == null && abs((q.x0 + q.x1) / 2 - (z.x0 + z.x1) / 2 - dx * 3000) < 700 && abs((q.y0 + q.y1) / 2 - (z.y0 + z.y1) / 2 - dy * 1600) < 500);
     const m = 150, x0 = z.x0 + (has(-1, 0) ? m : -60), x1 = z.x1 - (has(1, 0) ? m : -60), y0 = z.y0 + (has(0, -1) ? 70 : -60), y1 = z.y1 - (has(0, 1) ? 170 : -60); c.save(); c.globalAlpha = 1 - ease(f * 1.4); c.drawImage(veil(), x0 + 20, y0, x1 - x0 - 40, y1 - y0 + 10); c.restore();
     c.save(); c.globalAlpha = clamp(2 - f * 2.2); const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, nx = Math.ceil((x1 - x0) / 300), ny = Math.ceil((y1 - y0) / 225);
-    for (let pass = 0; pass < 2; pass++) for (let r = 0; r < ny; r++) for (let q = 0; q < nx; q++) { const edge = !r || !q || r === ny - 1 || q === nx - 1; if (pass ? edge || (q * 5 + r * 3) % 7 : !edge) continue; let x = x0 + (q + .5) * (x1 - x0) / nx + (r % 2 ? 50 : -50), y = y0 + (r + .5) * (y1 - y0) / ny; const s = (pass ? 1.25 : 1.12) + ((q * 7 + r * 5) % 5) * .08, w = 430 * s; x += sin(t * .4 + q * 1.7 + r) * 14 + (x - cx) * f * 1.6; y += cos(t * .35 + q + r * 2.1) * 9 + (y - cy) * f * 1.3; if (x + w < L || x - w > R || y + w < T || y - w > B) continue; c.drawImage(im2, x - w / 2, y - w * .36, w, w * .72); }
+    for (let pass = 0; pass < 2; pass++) for (let r = 0; r < ny; r++) for (let q = 0; q < nx; q++) { const edge = !r || !q || r === ny - 1 || q === nx - 1; if (pass ? edge || (q * 5 + r * 3) % 7 : !edge) continue; let x = x0 + (q + .5) * (x1 - x0) / nx + (r % 2 ? 50 : -50), y = y0 + (r + .5) * (y1 - y0) / ny; const s = (pass ? 1.25 : 1.12) + ((q * 7 + r * 5) % 5) * .08, w = 430 * s; x += sin(t * .4 + q * 1.7 + r) * 14 + (x - cx) * f * 1.6; y += cos(t * .35 + q + r * 2.1) * 9 + (y - cy) * f * 1.3; if (!im2 || x + w / 2 < L || x - w / 2 > R || y + w * .36 < T || y - w * .36 > B) continue; c.drawImage(im2, x - w / 2, y - w * .36, w, w * .72); }
     c.restore();
     if (!f && z.k === next) { const Q = zoneIds([...ORDER()].filter(q => OPEN.has(q)).pop()).filter(hasCh), k = clamp(.55 / CAM.z, 1, 2.6), px = clamp(cx, L + 170 * k, R - 170 * k), py = clamp(cy, T + 130 * k, B - 130 * k); if (px > x0 && px < x1 && py > y0 && py < y1) { const pop = SIGN.z === z.k && t - SIGN.seen < .3 ? back(min(1, (t - SIGN.t) * 2.4)) : (SIGN.t = t, .01); SIGN.z = z.k; SIGN.seen = t; c.save(); c.translate(px, py + (CALM ? 0 : sin(t * 1.8) * 7)); c.scale(k * pop, k * pop); c.globalAlpha = .4; c.drawImage(soft('60,40,30', .3, .55), -178, -44, 356, 136); c.globalAlpha = 1; rr(-150, -52, 300, 104, 34); c.fillStyle = '#fffdf6'; c.fill(); c.lineWidth = 7; c.strokeStyle = '#f2c66a'; c.stroke(); label('حَيٌّ جَدِيدٌ يَنْتَظِرُنَا', 0, -20, 25, INK, null); Q.forEach((id, i) => { const x = (i - (Q.length - 1) / 2) * 46; spr(bpic(id), x, 20, 44, { a: stars(id) ? .45 : 1, c: bcol(id) }); if (!stars(id)) return; star(x, 36, 11); c.fillStyle = '#f6c02f'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); }); c.restore(); } }
   }
@@ -91,7 +91,7 @@ const leanX = x => clamp((x - CAM.x) * LEAN.a, -1.25, 1.25) * .15 * LEAN.k, lean
 function stand(x, y, fn, sway = 0) { c.save(); c.translate(x, y); c.transform(1, 0, -leanX(x) - sway, leanY(y), 0, 0); c.translate(-x, -y); fn(); c.restore(); }
 /* the shadow a picture throws on the ground: its own outline, laid down to the right */
 const SHADES = new Map();
-function shadeOf(n) { let q = SHADES.get(n); if (q) return q; const i = im(n); if (!i.width || SPARE < 1) return null; SPARE--; q = document.createElement('canvas'); q.width = Math.ceil(i.width / 3); q.height = Math.ceil(i.height / 3); const g = q.getContext('2d'); g.drawImage(i, 0, 0, q.width, q.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1c3216'; g.fillRect(0, 0, q.width, q.height); SHADES.set(n, q); return q; }
+function shadeOf(n) { let q = SHADES.get(n); if (q) return q; const i = im(n); if (!i.width) return null; q = document.createElement('canvas'); q.width = Math.ceil(i.width / 3); q.height = Math.ceil(i.height / 3); const g = q.getContext('2d'); g.drawImage(i, 0, 0, q.width, q.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1c3216'; g.fillRect(0, 0, q.width, q.height); SHADES.set(n, q); return q; }
 /* the matrix of the map, so that hundreds of small pictures need one step each */
 const WM = { k: 1, e: 0, f: 0, off: false }, home2 = () => { if (WM.off) { c.setTransform(WM.k, 0, 0, WM.k, WM.e, WM.f); WM.off = false; } };
 function castShade(n, x, y, l, t, w, h) { const q = shadeOf(n); if (!q) return; const k = WM.k; c.setTransform(k, 0, -.5 * k, .24 * k, WM.e + k * x, WM.f + k * y); c.drawImage(q, l, t, w, h); WM.off = true; }
@@ -99,12 +99,16 @@ function standPic(g, b, x, y, k, sway) { const z = WM.k; c.setTransform(z, 0, (-
 /* small creatures of each land */
 const WALK = Array.from({ length: 7 }, (_, i) => ({ i, t: i * 3.7 }));
 function drawWorld(t, dt) {
-  c.setTransform(V.d, 0, 0, V.d, 0, 0); c.fillStyle = { city: '#a9cf78', jungle: '#86b85c', works: '#b9cf90', beach: '#f1ddb0' }[MAP.id]; c.fillRect(0, 0, V.w, V.h);
+  c.setTransform(V.d, 0, 0, V.d, 0, 0);
   c.save(); c.translate(V.w / 2, V.h / 2); c.scale(CAM.z, CAM.z); c.translate(-CAM.x, -CAM.y); WM.k = CAM.z * V.d; WM.e = V.d * (V.w / 2 - CAM.x * CAM.z); WM.f = V.d * (V.h / 2 - CAM.y * CAM.z); WM.off = false; const now = performance.now();
   const L = CAM.x - V.w / 2 / CAM.z, R = CAM.x + V.w / 2 / CAM.z, T = CAM.y - V.h / 2 / CAM.z, B = CAM.y + V.h / 2 / CAM.z, s = im('t_' + MAP.id), vis = (x, y, m) => x > L - m && x < R + m && y > T - m && y < B + m * 1.6;
   /* the soft picture of the whole land shows only where a sharp piece is not there yet */
-  let whole = CAM.z * V.d <= .42; const TL = []; if (!whole) for (let r = max(0, floor(T / 550)); r <= min(MAP.rows - 1, floor(B / 550)); r++) for (let q = max(0, floor(L / 600)); q <= min(MAP.cols - 1, floor(R / 600)); q++) { if (covered(q * 600, r * 550)) continue; const g = tile(`t_${MAP.id}_${r}_${q}`), f = g.width ? min(1, (now - g.at) / 260) : 0; if (f < 1) whole = true; if (f > 0) TL.push([g, q * 600, r * 550, f]); }
-  if (s.width && (whole || L < 0 || T < 0 || R > MAP.W || B > MAP.H)) c.drawImage(s, 0, 0, MAP.cols * 600, MAP.rows * 550); for (const [g, x, y, f] of TL) { c.globalAlpha = f; c.drawImage(g, x, y, 600.6, 550.6); } c.globalAlpha = 1;
+  let whole = CAM.z * V.d <= .42; const TL = [], holes = []; if (!whole) for (let r = max(0, floor(T / 550)); r <= min(MAP.rows - 1, floor(B / 550)); r++) for (let q = max(0, floor(L / 600)); q <= min(MAP.cols - 1, floor(R / 600)); q++) { if (covered(q * 600, r * 550)) { holes.push([q * 600, r * 550]); continue; } const g = tile(`t_${MAP.id}_${r}_${q}`), f = g.width ? min(1, (now - g.at) / 260) : 0; if (f < 1) whole = true; if (f > 0) TL.push([g, q * 600, r * 550, f]); }
+  /* the ground colour goes only where no picture will cover it: a whole screen less to paint */
+  const out = L < 0 || T < 0 || R > MAP.W || B > MAP.H, ground = { city: '#a9cf78', jungle: '#86b85c', works: '#b9cf90', beach: '#f1ddb0' }[MAP.id];
+  if (out || whole && !s.width) { c.save(); c.setTransform(V.d, 0, 0, V.d, 0, 0); c.fillStyle = ground; c.fillRect(0, 0, V.w, V.h); c.restore(); }
+  else if (!whole) { c.fillStyle = ground; for (const [x, y] of holes) c.fillRect(x, y, 600.6, 550.6); }
+  if (s.width && (whole || out)) c.drawImage(s, 0, 0, MAP.cols * 600, MAP.rows * 550); for (const [g, x, y, f] of TL) { c.globalAlpha = f; c.drawImage(g, x, y, 600.6, 550.6); } c.globalAlpha = 1;
   /* water */
   const lk = MAP.lake; if (vis(lk.x, lk.y, 400)) {
     for (let i = 0; i < 9; i++) { const a = i * 2.4 + 1, x = lk.x + cos(a) * lk.rx * .7 * ((i % 3 + 1) / 3), y = lk.y + sin(a) * lk.ry * .65 * ((i % 4 + 1) / 4), k = (sin(t * 1.6 + i * 2) - .2) / .8; if (k > 0) { c.strokeStyle = `rgba(255,255,255,${k * .75})`; c.lineWidth = 1.5 + 3 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 4 - 10 * k, y); c.lineTo(x + 4 + 10 * k, y); c.stroke(); } }
@@ -157,7 +161,8 @@ function drawMe(t) {
 }
 const jig = {}, held = {}; let PRESS = null;
 /* the building under a point of the map */
-function placeAt(p) { let best = null, bd = 1e9; for (const q of Object.values(MAP.place)) { const h = q.w * ratio(bpic(pid(q.k))); if (p.x > q.x - q.w * .56 && p.x < q.x + q.w * .56 && p.y > q.y - h - 60 && p.y < q.y + 36) { const d = hypot(p.x - q.x, p.y - q.y + h / 2); if (d < bd) { bd = d; best = q; } } } return best; }
+function placeAt(p) { let best = null, bd = 1e9; for (const q of Object.values(MAP.place)) { if (p.x <= q.x - q.w * .56 || p.x >= q.x + q.w * .56 || p.y >= q.y + 36 || p.y <= q.y - q.w * 1.5 - 60) continue;   /* asking a picture its height loads it: only those under the finger */
+    const h = q.w * ratio(bpic(pid(q.k))); if (p.y > q.y - h - 60) { const d = hypot(p.x - q.x, p.y - q.y + h / 2); if (d < bd) { bd = d; best = q; } } } return best; }
 function building(p, t) {
   const id = pid(p.k), n = bpic(id), i = im(n); if (!i.width) return; const j = jig[id] ? max(0, jig[id] - FDT * 2.1) : 0; jig[id] = j; const k = sin(j * 9) * j * .07, pr = held[id] = lerp(held[id] || 0, PRESS === id ? 1 : 0, 1 - Math.exp(-FDT * 16)), sx = 1 - k + pr * .022, sy = 1 + k - pr * .035;
   if (p.gate) { const w = p.w * 1.25; spr(n, p.x, p.y + 66, w, { ay: 1, sx, sy }); if (!placeOpen(p)) { c.save(); c.translate(p.x, p.y + 52); spr('s/art/barrier', 0, 14, w * .7, { ay: 1 }); c.restore(); } return; }
@@ -176,7 +181,7 @@ function marker(p, t, next, g) {
 const STARS = {}, ASKED = {};
 /* the arrow over the next place: painted once, round and golden with a pale rim and a soft shadow */
 let ARR; const nextArrow = () => { if (ARR) return ARR; ARR = document.createElement('canvas'); ARR.width = 192; ARR.height = 208; const g = ARR.getContext('2d'); g.scale(2, 2); g.translate(48, 76); const path = () => { g.beginPath(); g.moveTo(0, 14); g.lineTo(-33, -20); g.lineTo(-15, -20); g.lineTo(-15, -60); g.quadraticCurveTo(0, -66, 15, -60); g.lineTo(15, -20); g.lineTo(33, -20); g.closePath(); }; g.lineJoin = 'round'; path(); g.shadowColor = 'rgba(80,40,10,.45)'; g.shadowBlur = 16; g.shadowOffsetY = 8; g.strokeStyle = '#fff6de'; g.lineWidth = 16; g.stroke(); g.shadowColor = 'transparent'; const f = g.createLinearGradient(-30, -60, 25, 12); f.addColorStop(0, '#ffe680'); f.addColorStop(.55, '#ffc62f'); f.addColorStop(1, '#f09a1e'); g.fillStyle = f; g.strokeStyle = '#f09a1e'; g.lineWidth = 6; g.stroke(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-8, -54); g.lineTo(-8, -26); g.stroke(); return ARR; };
-const ROWS = []; function starRow(n) { if (ROWS[n]) return ROWS[n]; const on = im('s/art/star'), off = im('s/art/star_off'), e = document.createElement('canvas'); if (on.width && off.width) { ROWS[n] = e; e.width = 372; e.height = 162; const g = e.getContext('2d'); g.scale(3, 3); for (let j = 0; j < 3; j++) g.drawImage(j < n ? on : off, 62 + (j - 1) * 36 - 19, (j === 1 ? 25 : 30) - 19, 38, 37); return e; } e.width = 372; e.height = 162; swap(e, g => { g.scale(3, 3); g.translate(62, 30); for (let j = 0; j < 3; j++) { star((j - 1) * 36, j === 1 ? -5 : 0, 18, 0); c.fillStyle = j < n ? '#f6c02f' : '#fff3da'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#6b412a'; c.lineJoin = 'round'; c.stroke(); } }); return e; }
+const ROWS = [], DRAWN = []; function starRow(n) { if (ROWS[n]) return ROWS[n]; const on = im('s/art/star'), off = im('s/art/star_off'); if (DRAWN[n] && !(on.width && off.width)) return DRAWN[n]; const e = document.createElement('canvas'); if (on.width && off.width) { ROWS[n] = e; e.width = 372; e.height = 162; const g = e.getContext('2d'); g.scale(3, 3); for (let j = 0; j < 3; j++) g.drawImage(j < n ? on : off, 62 + (j - 1) * 36 - 19, (j === 1 ? 25 : 30) - 19, 38, 37); return e; } DRAWN[n] = e; e.width = 372; e.height = 162; swap(e, g => { g.scale(3, 3); g.translate(62, 30); for (let j = 0; j < 3; j++) { star((j - 1) * 36, j === 1 ? -5 : 0, 18, 0); c.fillStyle = j < n ? '#f6c02f' : '#fff3da'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#6b412a'; c.lineJoin = 'round'; c.stroke(); } }); return e; }
 const placeRing = (p, t, a = 1) => { const x = p.foot ?? p.x, y = p.stop.y + 6, b = CALM ? 0 : sin(t * 4); c.save(); c.globalAlpha = a * .55; c.drawImage(soft('255,211,74', .2, .6), x - 150, y - 58, 300, 116); c.globalAlpha = a * (.7 + .25 * b); c.lineWidth = 10; c.strokeStyle = '#ffd34a'; ell(x, y, 112 + b * 9, 41 + b * 4); c.stroke(); c.lineWidth = 3.5; c.strokeStyle = '#fff6d8'; ell(x, y, 112 + b * 9, 41 + b * 4); c.stroke(); if (!CALM) { const f = (t * .8) % 1; c.globalAlpha = a * .6 * (1 - f); c.lineWidth = 6; c.strokeStyle = '#ffd34a'; ell(x, y, 112 + f * 56, 41 + f * 21); c.stroke(); } c.restore(); };
 function pinHeart(x, y, r, f, st = 1) { c.beginPath(); c.moveTo(x, y + r * .95); c.bezierCurveTo(x - r * 1.6, y - r * .1, x - r * .75, y - r * 1.2, x, y - r * .35); c.bezierCurveTo(x + r * .75, y - r * 1.2, x + r * 1.6, y - r * .1, x, y + r * .95); c.fillStyle = f; c.fill(); if (st) { c.lineWidth = r * .2; c.strokeStyle = '#fff6e1'; c.stroke(); } }
 /* the way ahead fades in when the drive starts and fades away after it */
@@ -241,10 +246,25 @@ let FDT = 1 / 60; function stepWorld(t, dt) { FDT = dt; if (me.jump) me.jump = m
   c.save(); c.translate(V.w / 2, V.h / 2); c.scale(CAM.z, CAM.z); c.translate(-CAM.x, -CAM.y); for (const p of mparts) { p.t += dt; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = clamp(1.4 - p.t * 2); c.fillStyle = p.col; const z = back(min(1, p.t * 9)) * (1 - clamp((p.t - .35) / .4) * .6) + .01; if (p.k === 'star') star(p.x, p.y, 11 * z, p.t * 4); else ell(p.x, p.y, 5 * z, 9 * z, Math.atan2(-p.vx, p.vy)); c.fill(); if (p.k === 'star') { c.fillStyle = 'rgba(255,255,255,.8)'; star(p.x, p.y, 5 * z, p.t * 4); c.fill(); } } mparts = mparts.filter(p => p.t < .7); c.restore(); lifeSky(t, dt); moreSky(t, dt);
 }
 /* ground and houses farther along the way are fetched before they come into view */
-let aheadT = 0; function lookAhead(t) {
-  if (t - aheadT < .3 && t >= aheadT) return; aheadT = t; const L = []; if (me.path) for (const d of [700, 1300]) L.push(along(me.path, min(me.len, me.d + d))); else if (hypot(vel.x, vel.y) > 200) L.push({ x: CAM.x + vel.x * .5, y: CAM.y + vel.y * .5 }); const w = V.w / 2 / CAM.z, h = V.h / 2 / CAM.z;
-  for (const p of L) { if (CAM.z * V.d > .42) for (let r = max(0, floor((p.y - h) / 550)); r <= min(MAP.rows - 1, floor((p.y + h) / 550)); r++) for (let q = max(0, floor((p.x - w) / 600)); q <= min(MAP.cols - 1, floor((p.x + w) / 600)); q++) if (!covered(q * 600, r * 550)) tile(`t_${MAP.id}_${r}_${q}`); for (const s of Object.values(MAP.place)) if (abs(s.x - p.x) < w + 300 && abs(s.y - p.y) < h + 400) { const id = pid(s.k), n = bpic(id); im(n); if (bcol(id)) im(n + '_t'); if (G.sky !== 'day' && !s.gate) im(n + '_l'); if (BYPLACE[id]) im(BYPLACE[id].who); } }
+function viewNames(p, z) {
+  const w = V.w / 2 / z, h = V.h / 2 / z, ground = [], houses = [];
+  if (z * V.d > .42) for (let r = max(0, floor((p.y - h) / 550)); r <= min(MAP.rows - 1, floor((p.y + h) / 550)); r++) for (let q = max(0, floor((p.x - w) / 600)); q <= min(MAP.cols - 1, floor((p.x + w) / 600)); q++) if (!covered(q * 600, r * 550)) ground.push(`t_${MAP.id}_${r}_${q}`);
+  for (const s of Object.values(MAP.place)) if (abs(s.x - p.x) < w + 300 && abs(s.y - p.y) < h + 400) { const id = pid(s.k), n = bpic(id); houses.push(n); if (bcol(id)) houses.push(n + '_t'); if (G.sky !== 'day' && !s.gate) houses.push(n + '_l'); if (BYPLACE[id]) houses.push(BYPLACE[id].who); }
+  return { ground, houses };
 }
+function fetchView(p, z) { const n = viewNames(p, z); n.ground.forEach(tile); n.houses.forEach(im); return n; }
+/* the vehicles in every direction, so none is first shown as a plain drawn shape */
+const warmCars = () => { for (const k of new Set([G.ride, ...TRAFFIC.map(q => q.k)])) rideNames(k).forEach(im); };
+/* a new land is uncovered when its pictures are there, so nothing pops in (it never waits long) */
+function viewReady() { const n = fetchView(CAM, CAM.z); warmCars(); return Promise.race([ready(['t_' + MAP.id, ...n.ground, ...n.houses]), new Promise(r => setTimeout(r, 1800))]); }
+/* while the child is still at home, the street outside is fetched, so the map opens sharp */
+addEventListener('load', () => setTimeout(function warm() { if (mode === 'map') return; if (mode === 'start') return void setTimeout(warm, 1000); const z = Z().go; fetchView({ x: me.x, y: me.y - 90 }, z); warmCars(); }, 1500));
+let aheadT = 0; function lookAhead(t) {
+  if (t - aheadT < .3 && t >= aheadT) return; aheadT = t; const L = []; if (me.path) for (const d of [700, 1300]) L.push(along(me.path, min(me.len, me.d + d))); else if (hypot(vel.x, vel.y) > 200) L.push({ x: CAM.x + vel.x * .5, y: CAM.y + vel.y * .5 });
+  for (const p of L) fetchView(p, CAM.z);
+  if (CAM.goal) fetchView(CAM.goal, CAM.want || CAM.z);   /* a glide to a new neighbourhood */
+}
+
 /* change to another land */
 function enterLand(id, at) { MAP = LANDS[id]; G.land = id; G.at = at; me.boat = null; me.path = null; reckon(); putMe(at); newTraffic(); newFinds(); trainX = -900; CAM.x = me.x; CAM.y = me.y - 90; CAM.z = CALM ? Z().go : Z().go * .8; CAM.want = CALM ? null : Z().go; CAM.goal = null; if (Me.st) stamp(id); save(); }
 

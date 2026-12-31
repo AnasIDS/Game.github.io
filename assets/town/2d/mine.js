@@ -34,8 +34,11 @@ function meStanding() {
     const [body, ...heads] = await Promise.all([picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ body: 1, crop: ME_STAND }))), ...await meFaces(ME_STAND)]);
     const w = 536, h = 1052, X = x => (x - 26) * 2, Y = y => (y + 16) * 2;
     const layer = f => { const l = paper(w, h), g = l.getContext('2d'); f(g); return l; };
+    /* ten large layers: one in a turn, so the screen keeps moving while they are made */
+    const rest = () => new Promise(r => setTimeout(r, 20)), faces = [];
     q.whole = layer(g => g.drawImage(body, 0, 0, w, h));
-    q.heads = heads.map(i => layer(g => g.drawImage(i, 0, 0, w, h)));
+    for (const i of heads) { await rest(); faces.push(layer(g => g.drawImage(i, 0, 0, w, h))); }
+    q.heads = faces;
     q.w = w; q.h = h; q.pivot = [X(160), Y(172)]; q.ok = 1;
   })().catch(() => { setTimeout(() => { if (ME_PARTS === q) ME_PARTS = null; }, 5000); });
   return ME_OLD;
@@ -180,7 +183,8 @@ function drawMine(q, g, y) {
   /* a movement starts at its first drawing; on the trampoline the drawing follows the bounce */
   const f = doing && meFrame(doing, !q.use ? H.t - q.doingAt : abs(sin(H.t * 5)) > .4 ? ME_CLIPS.jump[2] : 0);
   if (f) {
-    const F = f.i.parts, W0 = f.was.parts, how = ME_CLIPS[doing], per = posed ? k : g.h / 432;
+    /* a movement is drawn at the size of the figure that stood there before: by height when standing, by head when in a pose */
+    const F = f.i.parts, W0 = f.was.parts, how = ME_CLIPS[doing], per = posed ? k * P.s / F.s : g.h / 668;
     const up = !q.use && (doing === 'jump' || doing === 'hop') && f.n ? sin(PI * f.ph) * 46 : 0, step = doing === 'walk' || doing === 'run' ? abs(sin(PI * f.ph)) * 6 : 0;
     /* the new drawing takes the old one's place at once (two shown together gave double lines); a small settle softens the change */
     const e = CALM || q.use || H.t - q.doingAt < .1 ? 1 : min(1, f.gone / .1), settle = CALM || q.use || doing === 'walk' || doing === 'run' ? 1 : 1 - .014 * sin(PI * min(1, f.gone / .16));

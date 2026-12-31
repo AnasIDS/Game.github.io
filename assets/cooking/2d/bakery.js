@@ -60,7 +60,7 @@ function cookiePath(k, r) {
   else for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, q = r * (.86 + .14 * cos(a * 6)); c.lineTo(cos(a) * q, sin(a) * q); } c.closePath();
 }
 /* the painted cookies and toppings */
-const PAINTED = Object.fromEntries(['star', 'moon', 'heart', 'flower'].flatMap(k => ['cookie_' + k, 'cookie_' + k + '_b']).concat(['berry', 'cream', 'dates', 'pist', 'flower'].map(k => 'top_' + k)).map(n => [n, Object.assign(new Image(), { src: `assets/drawings/art/${n}.webp` })]));
+const PAINTED = Object.fromEntries(['star', 'moon', 'heart', 'flower'].flatMap(k => ['cookie_' + k, 'cookie_' + k + '_b']).concat(['berry', 'cream', 'dates', 'pist', 'flower'].map(k => 'top_' + k)).map(n => [n, HERE === 'kitchen' ? new Image() : Object.assign(new Image(), { src: `assets/drawings/art/${n}.webp` })]));   /* cookies and their toppings are never made in the kitchen */
 const painted = (n, h, ay = .5) => { const i = PAINTED[n]; if (i.width) c.drawImage(i, -h * i.width / i.height / 2, -h * ay, h * i.width / i.height, h); };
 function cookie(q, g) {
   c.save(); c.translate(q.x, q.y); c.scale(1, .86); c.rotate(q.r || 0); c.lineJoin = 'round'; const R = q.s || 58; painted('cookie_' + q.k, R * 2.2); if (g > 0) { const a = c.globalAlpha; c.globalAlpha = a * Math.min(1, g); painted('cookie_' + q.k + '_b', R * 2.2); c.globalAlpha = a; }

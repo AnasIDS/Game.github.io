@@ -5,6 +5,7 @@ let rideTurn = 0, rideT = 0, rideHop = 0, rideSeen = '';
 const FEEL = { boy: ['bicycle', 'sport', 'motor', 'jeep', 'quad', 'tractor', 'scooter', 'boat', 'car'], girl: ['scooter', 'bicycle', 'car', 'jeep', 'motor', 'quad', 'sport', 'boat', 'tractor'] };
 const ridePaint = k => G.paint[k] || (k === 'car' ? G.car : RIDES[k].col || '#2c8780');
 function garage(sel, hello) {
+  if (sel) rideNames(sel).forEach(im);
   const beach = MAP.id === 'beach', L = Object.keys(RIDES).filter(k => !RIDES[k].npc).filter(k => beach ? RIDES[k].rare : !RIDES[k].rare).sort((a, b) => FEEL[G.gender].indexOf(a) - FEEL[G.gender].indexOf(b)); for (const k of G.rides) if (!L.includes(k)) L.push(k); sel = sel || (beach ? L[0] : G.ride); const r = RIDES[sel], has = G.rides.includes(sel);
   sheet(`<h2>${PLACE_NAMES[beach ? 'kites' : 'garage']}</h2><div class="gar"><div class="stand"><canvas id="rideCv" width="640" height="440"></canvas><b>${r.name}</b><div class="cols">${COLORS.map(q => `<button data-paint="${q}" data-k="${sel}" style="--c:${q}" aria-label="لَوْنٌ" aria-pressed="${ridePaint(sel) === q}"></button>`).join('')}</div>${r.water ? (has ? '<p class="small">نُقْرَةٌ عَلَى الْمَاءِ فِي الْبُحَيْرَةِ تُحَرِّكُ الْقَارِبَ</p>' : `<button class="btn${r.price > G.coins ? ' soft poor' : ''}" data-ridebuy="${sel}">أَشْتَرِي ${Me.coin(1, 26)} ${ar(r.price)}</button>`) : has ?(G.ride === sel ? `<button class="btn" disabled>مَرْكَبَتِي الْآنَ</button>` : `<button class="btn" data-rideuse="${sel}">أَرْكَبُ</button>`) : `<button class="btn${r.price > G.coins ? ' soft poor' : ''}" data-ridebuy="${sel}">أَشْتَرِي ${Me.coin(1, 26)} ${ar(r.price)}</button>`}</div>
     <div class="dir rides">${L.map(k => `<button data-ride="${k}" class="${k === G.ride ? 'mine' : !G.rides.includes(k) && RIDES[k].price > G.coins ? 'poor' : ''}" aria-pressed="${k === sel}"><canvas data-rk="${k}" width="220" height="150"></canvas><b>${RIDES[k].name}</b><em>${G.rides.includes(k) ? svg('i-check') : svg('i-coin') + ar(RIDES[k].price)}</em></button>`).join('')}</div></div>`, 'wide');
@@ -69,7 +70,7 @@ function ticketSheet() {
 }
 CLICK_LATE.tkGo = () => Me.deal({ name: 'تَذْكِرَةُ الشَّاطِئِ', price: TICKET, src: src('p_ticket') }, () => ride('beach', 'bstation', U.toBeach)); CLICK_LATE.tkJar = () => { closeSheet(); Me.open('purse'); };
 /* the journey: the train crosses the screen, then the new land */
-function ride(land, at, say) { closeSheet(); hush(); G.land = land; G.at = at; save();   /* paid: the trip counts even if the game is closed on the way */ mode = 'trip'; document.body.dataset.mode = 'trip'; $('#ui').innerHTML = ''; $('#tl').innerHTML = ''; $('#ticket').innerHTML = ''; TRIP = { t: 0, land, at, say }; ready(['v_loco', 'v_wagon', 'v_wagon_t', 't_' + land]); play('water', { v: .2 }); sfx.whoosh(); }
+function ride(land, at, say) { closeSheet(); hush(); G.land = land; G.at = at; save();   /* paid: the trip counts even if the game is closed on the way */ mode = 'trip'; document.body.dataset.mode = 'trip'; $('#ui').innerHTML = ''; $('#tl').innerHTML = ''; $('#ticket').innerHTML = ''; TRIP = { t: 0, land, at, say }; ready(['v_loco', 'v_wagon', 'v_wagon_t', 't_' + land, 'b_station', 'b_bstation', 'mebust', 'p_shell1', 'f_tree']); play('water', { v: .2 }); sfx.whoosh(); }
 let TRIP = null;
 function stepTrip(dt) {
   const q = TRIP, t = q.t += dt, toSea = q.land === 'beach'; c.setTransform(V.d * V.s, 0, 0, V.d * V.s, V.d * V.ox, V.d * V.oy); const pr = clamp(t / 5.5), f = toSea ? pr : 1 - pr, sea = clamp(f * 1.6 - .4), run = 240 * 5.5 * (pr - sin(pr * TAU) * .62 / TAU) + max(0, t - 5.5) * 90, speed = 1 - .62 * cos(pr * TAU);
@@ -83,10 +84,10 @@ function stepTrip(dt) {
   const p = clamp(t / 5.5), mid = (V.L + V.R) / 2, y = V.T + 110, w = min(340, (V.R - V.L) * .6) / 2;
   c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,250,235,.9)'; c.lineWidth = 22; c.beginPath(); c.moveTo(mid - w + 40, y); c.lineTo(mid + w - 40, y); c.stroke(); c.strokeStyle = '#d9c29a'; c.lineWidth = 10; c.stroke(); const done = (mid - w + 40) + (2 * w - 80) * (toSea ? p : 1 - p); c.strokeStyle = '#ffc62f'; c.beginPath(); c.moveTo(toSea ? mid - w + 40 : mid + w - 40, y); c.lineTo(done, y); c.stroke(); c.restore();
   spr('b_station', mid - w, y, 76); spr('b_bstation', mid + w, y, 76); spr('v_loco', mid + (w - 56) * (2 * (toSea ? p : 1 - p) - 1), y - 6, 62, { flip: !toSea });
-  if (t > 5.5 && !q.out) { q.out = 1; through(() => { TRIP = null; parts = []; enterLand(q.land, q.at); toMapMode(q.say); }, { label: PLACE_NAMES[q.at] }); }
+  if (t > 5.5 && !q.out) { q.out = 1; through(() => { TRIP = null; parts = []; enterLand(q.land, q.at); toMapMode(q.say); return viewReady(); }, { label: PLACE_NAMES[q.at] }); }
 }
 /* driving through a gate */
-function gate(id) { const to = { toJungle: ['jungle', 'toCity', U.toJungle], toWorks: ['works', 'toCity', U.toWorks], toCity: ['city', MAP.id === 'jungle' ? 'toJungle' : 'toWorks', U.toCity] }[id]; curtain(() => { enterLand(to[0], to[1]); toMapMode(to[2]); }); }
+function gate(id) { const to = { toJungle: ['jungle', 'toCity', U.toJungle], toWorks: ['works', 'toCity', U.toWorks], toCity: ['city', MAP.id === 'jungle' ? 'toJungle' : 'toWorks', U.toCity] }[id]; curtain(() => { enterLand(to[0], to[1]); toMapMode(to[2]); return viewReady(); }); }
 const curtain = f => through(f, { label: 'هَيَّا بِنَا!' });
 
 /* ---------- treasures of the sea ---------- */

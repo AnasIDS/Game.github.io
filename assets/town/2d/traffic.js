@@ -26,8 +26,10 @@ function roadPlan() {
     let best = 70, i = -1; me.path.forEach((p, k) => { const d = hypot(p.x - s.x, p.y - s.y); if (d < best) { best = d; i = k; } });
     const at = i < 0 ? -1 : S[i] - (s.kind === 'school' ? 120 : 140); if (at > 260 && at < me.len - 40) AHEAD.push({ s, at });
   }
-  AHEAD.sort((a, b) => a.at - b.at);
+  AHEAD.sort((a, b) => a.at - b.at); AHEAD.forEach(n => roadPic(n.s));
 }
+/* the button's little picture is ready before the button is */
+const ROADPIC = {}; const roadPic = s => { const n = s.kind === 'school' ? 'road_school' : 'road_red'; return ROADPIC[n] ||= Object.assign(new Image(), { src: src(n), alt: '' }); };
 const roadBtn = (() => {
   const b = document.createElement('button'); b.id = 'roadBtn'; b.hidden = true; document.body.append(b);
   const css = document.createElement('style'); css.textContent = '#roadBtn{position:fixed;left:50%;bottom:calc(196px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;min-width:190px;min-height:96px;padding:10px 36px;border:6px solid #fff6e2;border-radius:999px;background:#d3553c;color:#fff;font-weight:700;font-size:40px;line-height:1.4;font-family:inherit;box-shadow:0 8px 0 rgba(60,30,15,.35);animation:roadPulse .7s ease-in-out infinite alternate;touch-action:manipulation}#roadBtn.slow{background:#e5941f}#roadBtn.done{animation:none;background:#4f9a45}#roadBtn{transition:scale .12s ease-out,background-color .25s}#roadBtn:active{scale:.93;box-shadow:0 3px 0 rgba(60,30,15,.35)}@keyframes roadPulse{to{transform:translateX(-50%) scale(1.09)}}@media (prefers-reduced-motion:reduce){#roadBtn{animation:none}}'; document.head.append(css);
@@ -53,7 +55,7 @@ function roadLimit(dt) {
     while (AHEAD.length && me.d > AHEAD[0].at - 200) AHEAD.shift();
     const n = AHEAD[0]; if (!n || n.at - me.d > 760) return 1e9; AHEAD.shift();
     if (now < roadRest) return 1e9; /* not one rule straight after another: this light stays green */
-    RULE = { ...n, pressed: 0, missed: 0, wait: 0, go: 0 }; roadBtn.innerHTML = `<img src="${src(n.s.kind === 'school' ? 'road_school' : 'road_red')}" alt="">${ROAD_SAY[n.s.kind].btn[boyGirl()]}`; roadBtn.className = n.s.kind === 'school' ? 'slow' : ''; roadShow(); play('ding', { v: .5, rate: .85 });
+    RULE = { ...n, pressed: 0, missed: 0, wait: 0, go: 0 }; roadBtn.replaceChildren(roadPic(n.s), ROAD_SAY[n.s.kind].btn[boyGirl()]); roadBtn.className = n.s.kind === 'school' ? 'slow' : ''; roadShow(); play('ding', { v: .5, rate: .85 });
   }
   const r = RULE, left = r.at - me.d, school = r.s.kind === 'school';
   if (!r.pressed && !r.missed && left < 110) { r.missed = 1; roadHide(); roadTell(ROAD_SAY[r.s.kind].coach); }
