@@ -113,8 +113,8 @@ function rareShop(only, hello) { const L = SANDBOX_CATALOG.filter(q => q.only ==
 /* arriving at the places of the seaside */
 /* Every story belongs to a friend, and every friend has a house in the city. The house opens the friend's own card:
    who lives here, how good the friendship is, and the friend's story. at: the place next door where the friend is met and helped */
-const FRIENDS = { maryam: { who: 's/fr_maryam', at: 'lantern' } };
-const friendHome = k => { const f = FRIENDS[k], say = U['hello_' + k]; sheet(`<img class="hero" src="${src(f.who)}" alt=""><div><h2>${PLACE_NAMES[k]}</h2>${heartsHTML(f.at)}<p class="talk">${say}</p><button class="tale" data-x="0" data-k="${k}"><img src="assets/stories/${STORY[k][0]}/cover.webp" alt=""><b>${EXTRA[k][0][0]}</b></button></div>`, 'card place friend'); speak(say); };
+const FRIENDS = { maryam: { who: 's/fr_maryam', at: 'lantern', hello: 'أَهْلًا بِكُمْ فِي بَيْتِ مَرْيَمَ! هَيَّا نَقْرَأْ قِصَّتَهَا!' } };
+const friendHome = k => { const f = FRIENDS[k], say = f.hello; sheet(`<img class="hero" src="${src(f.who)}" alt=""><div><h2>${PLACE_NAMES[k]}</h2>${heartsHTML(f.at)}<p class="talk">${say}</p><button class="tale" data-x="0" data-k="${k}"><img src="assets/stories/${STORY[k][0]}/cover.webp" alt=""><b>${EXTRA[k][0][0]}</b></button></div>`, 'card place friend'); speak(say); };
 const SHORE = { maryam: () => friendHome('maryam'), coral: () => rareShop('coral', true), kites: () => rareShop('kites', true), finds: () => sellFinds(true), summer: () => { closeSheet(); Me.open('wear', 'rare'); }, bstation: () => sheet(`<h2>${PLACE_NAMES.bstation}</h2><img class="hero" src="${src('b_bstation')}" alt=""><div class="row"><button class="btn" id="tkBack">نَعُودُ إِلَى الْمَدِينَةِ</button><button class="btn soft" id="shX2">نَبْقَى قَلِيلًا</button></div>`, 'card') };
 CLICK_LATE.tkBack = () => ride('city', 'station', U.toCity); CLICK_LATE.shX2 = () => closeSheet();
 document.addEventListener('pointerdown', e => { if (e.target.id === 'rideCv') { rideHop = 1; horn(showRide === 'bus' ? .7 : 1); } });
