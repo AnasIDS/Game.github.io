@@ -499,7 +499,7 @@ def main() -> int:
             # --only audio/recheck.txt: of those, only the recordings named in this list (new_074_b, one per line)
             if "--only" in args:
                 names = set((ROOT / args[args.index("--only") + 1]).read_text(encoding="utf-8").split())
-                candidates = [c for c in candidates if Path(c[1]).stem in names]
+                candidates = [c for c in candidates if pathlib.Path(c[1]).stem in names]
 
             seen_f = set()
             queue = []
