@@ -461,6 +461,18 @@ def main() -> int:
             all_rest.sort(key=lambda x: (-len(x[2]), x[1]))
             candidates.extend(all_rest)
 
+            # --new-from new_1393: listen only to the recordings of audio/new-lines.csv from that file on
+            if "--new-from" in args:
+                import csv
+
+                first = args[args.index("--new-from") + 1]
+                with open(ROOT / "audio/new-lines.csv", encoding="utf-8-sig", newline="") as fh:
+                    candidates = [
+                        ("girl", f"audio/clips/{r['file']}", r["text"])
+                        for r in csv.DictReader(fh)
+                        if r["file"] >= first and (ROOT / "audio/clips" / r["file"]).exists()
+                    ]
+
             seen_f = set()
             queue = []
             for g, f, t in candidates:

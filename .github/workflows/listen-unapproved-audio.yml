@@ -4,6 +4,11 @@ name: Listen to Unapproved Audio (Gemini)
 # audio/audio_qa_approved.json. Nothing is committed or re-recorded.
 on:
   workflow_dispatch:
+    inputs:
+      new_from:
+        description: 'Only the new-lines recordings from this file on, such as new_1393 (empty: every unapproved clip)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -21,7 +26,8 @@ jobs:
       - name: Listen to every unapproved clip
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python3 scripts/audit_audio_quality.py --llm-audio --limit 0 --batch-size 12 --report-only
+          NEW_FROM: ${{ inputs.new_from }}
+        run: python3 scripts/audit_audio_quality.py --llm-audio --limit 0 --batch-size 12 --report-only ${NEW_FROM:+--new-from "$NEW_FROM"}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
