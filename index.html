@@ -1178,6 +1178,7 @@
         }
 
         function getStoryStats(story) {
+            if (story.movie) { let n = 0; try { n = JSON.parse(localStorage.getItem('friends_maryam_v1')).done.length; } catch (e) {} const all = story.totalPlannedPages; return { placed: n, total: all, pagesDone: n, pageCount: all }; }
             const pages = story.pages || [];
             let placed = 0, total = 0, pagesDone = 0;
             pages.forEach(pg => {
@@ -1214,7 +1215,7 @@
                 for (const story of got) {
                     {
                         {
-                            if (story && story.id && Array.isArray(story.pages) && story.pages.length) {
+                            if (story && story.id && Array.isArray(story.pages) && (story.pages.length || story.movie)) {
                                 story.pages.forEach(pg => {
                                     (pg.stickers || []).forEach(st => {
                                         if (st.cutoutImage) st.cutoutImage = bust(st.cutoutImage);
@@ -1230,7 +1231,8 @@
                 if (!loaded.length) return retryCatalog();
                 if (loaded.length < urls.length) retryCatalog();
                 storiesCatalog = loaded;
-                if (storiesCatalog.length && !storiesCatalog.some(s => s.id === state.activeStoryId)) {
+                /* an acted story has a page of its own and is never the open sticker book */
+                if (storiesCatalog.length && !storiesCatalog.some(s => s.id === state.activeStoryId && !s.movie)) {
                     state.activeStoryId = storiesCatalog[0].id;
                 }
                 updateGlobalCounters();
@@ -2156,6 +2158,8 @@
         }
 
         function startStoryAdventure(storyId = null) {
+            const movie = storiesCatalog.find(s => s.id === storyId)?.movie;
+            if (movie) return location.replace(movie + '?from=shelf' + (Me.inTown ? '&in=town' : ''));
             initAudio();
             playPopSound();
             if (storyId && storiesCatalog.some(s => s.id === storyId)) {

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<!-- an acted story: a book on the city's shelf; story-maryam.html?alone opens it by itself -->
+<script>if (!/in=town|from=shelf|alone/.test(location.search + window.name)) location.replace('town.html');</script>
+<title>الْأَشْبَالُ: مَرْيَمُ وَقَمَرُ الْجِيرَانِ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="assets/me/me.css">
+<meta name="theme-color" content="#1d1830">
+<style>
+html,body{margin:0;height:100%;background:#1d1830;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#s{position:absolute;inset:0;margin:auto;width:min(100vw,133.333vh);width:min(100vw,133.333dvh);aspect-ratio:4/3;container-type:inline-size}
+canvas{width:100%;height:100%;display:block;border-radius:1.2cqw}
+#cap{position:absolute;top:1.6cqw;left:50%;transform:translate(-50%,-130%);opacity:0;transition:.3s;background:#fffaf0f2;color:#4a2a1a;border-radius:2.4cqw;padding:1cqw 2.6cqw;font:600 3cqw/1.75 "Geeza Pro","Noto Naskh Arabic",system-ui;max-width:86%;width:max-content;box-sizing:border-box;text-align:center;pointer-events:none;box-shadow:0 .4cqw 1.4cqw #0004}
+#cap.on{transform:translate(-50%,0);opacity:1}#cap b{color:#b4532a}
+#cap i{display:inline-block;width:3.4cqw;height:3.4cqw;border-radius:50%;vertical-align:middle;border:.3cqw solid #8a5a34}
+button{font:600 1.5cqw system-ui;border:0;border-radius:1.4cqw;background:#fff7;color:#4a2a1a;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:.4cqw solid #ffd36e;outline-offset:.2cqw}
+#dots{position:absolute;bottom:.9cqw;left:1cqw;display:flex;gap:.5cqw;direction:ltr}
+#dots button{width:3.6cqw;height:4.4cqw;padding:0;vertical-align:middle}#dots img{width:3.4cqw;height:3.4cqw;display:block;margin:auto}
+#dots .done{background:#bfe3a6cc}#dots .on{background:#ffd36e;outline:.3cqw solid #ffd36e}
+#bar2{position:absolute;bottom:.9cqw;right:1cqw;display:flex;gap:.9cqw}#bar2[hidden],#cover[hidden],[hidden]{display:none!important}
+#bar2 button{width:6cqw;height:5cqw;min-width:38px;min-height:36px;padding:0;background:#fff3da;border:.3cqw solid #8a5a34;display:grid;place-items:center}
+#bar2 svg{width:3.4cqw;height:3.4cqw;fill:none;stroke:#4a2a1a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#snd .x,#snd.off .w{display:none}#snd.off .x{display:inline}#snd.off{background:#e6cfa0}
+#out{background:#2c8780!important;border-color:#17534e!important}#out svg{stroke:#fffaf0}
+#out.now{animation:b 1.1s ease-in-out infinite}@keyframes b{50%{transform:scale(1.14)}}
+#again{display:none}#again.on{display:block;position:absolute;inset:0;margin:auto;width:13cqw;height:13cqw;border-radius:50%;font-size:7cqw;background:#ffd36e;top:55%}
+#cover{position:absolute;inset:0;border-radius:1.2cqw;background:#1d1830 url(assets/stories/maryam_sharing/cover.webp) center/cover;display:grid;place-items:center;z-index:2}
+#go,#bar{position:absolute;bottom:5cqw;right:6cqw}#cover h1{position:absolute;top:3cqw;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;background:#fffaf0f2;color:#4a2a1a;border-radius:2.4cqw;padding:.6cqw 3.4cqw;font:700 4.4cqw/1.8 "Geeza Pro","Noto Naskh Arabic",system-ui}
+#go{width:19cqw;height:19cqw;border-radius:50%;background:#ffd36e;border:.7cqw solid #fffaf0;box-shadow:0 1cqw 3cqw #0008;animation:b 1.6s ease-in-out infinite}#go svg{width:10cqw;fill:#4a2a1a;display:block;margin:auto}
+.me-toast.pay{top:24%!important;bottom:auto!important}
+#bar{width:30cqw;height:2.4cqw;accent-color:#ffd36e}
+@media(prefers-reduced-motion:reduce){#go,#out.now{animation:none}}
+</style>
+</head>
+<body>
+<div id="s">
+  <canvas id="c" width="1600" height="1200" aria-label="مَرْيَمُ وَقَمَرُ الْجِيرَانِ"></canvas>
+  <div id="cap" aria-live="polite"></div>
+  <div id="dots"></div>
+  <div id="bar2" hidden>
+    <button id="rep" aria-label="مَرَّةً أُخْرَى"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200M7.500 3v4h4"/></svg></button>
+    <button id="snd" aria-label="الصَّوْتُ"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12.500 19V5L7.500 9.500Z"/><path class="w" d="M16 9c1.500 1.700 1.500 4.300 0 6M18.500 6.500c3 3.200 3 7.800 0 11"/><path class="x" d="m16.500 9.500 5 5m0-5-5 5"/></svg></button>
+    <button id="out" aria-label="الرُّجُوعُ"><svg viewBox="0 0 24 24"><path d="M3.500 11.500 12 4l8.500 7.500M6 10v9.500h4.200v-5h3.600v5H18V10"/></svg></button>
+  </div>
+  <button id="again" aria-label="مَرَّةً أُخْرَى">↻</button>
+  <div id="cover"><h1>مَرْيَمُ وَقَمَرُ الْجِيرَانِ</h1><progress id="bar" max="1" value="0"></progress><button id="go" hidden aria-label="اِبْدَأْ"><svg viewBox="0 0 24 24"><path d="M17.500 4.500v15L5.500 12Z"/></svg></button></div>
+</div>
+<script src="assets/me/me.js"></script>
+<script src="assets/stories/maryam_sharing/scene.js"></script>
+<script src="assets/stories/maryam_sharing/story.js"></script>
+<script src="assets/me/comfort.js"></script>
+<script src="assets/me/report.js"></script>
+<script>window.reportContext = storyContext;</script>
+</body>
+</html>
