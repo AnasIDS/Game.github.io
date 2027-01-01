@@ -499,7 +499,7 @@ def main() -> int:
             seen_f = set()
             queue = []
             for g, f, t in candidates:
-                if f in seen_f or f in approved:
+                if f in seen_f or (f in approved and not blind):
                     continue
                 seen_f.add(f)
                 queue.append((g, f, t))
@@ -527,7 +527,7 @@ def main() -> int:
                         continue
                     llm_checked += 1
                     if blind:
-                        said, want = (re.sub(r"[^\u0621-\u064a]", "", str(x)) for x in (res.get("heard", ""), t))
+                        said, want = (re.sub(r"[^\u0621-\u064a]", "", str(x)).replace("ءا", "آ") for x in (res.get("heard", ""), t))
                         same = said.translate(str.maketrans("أإٱىة", "ااايه")) == want.translate(str.maketrans("أإٱىة", "ااايه"))
                         print(f"  {'same' if same and res.get('pass', True) else 'DIFF'} {f} | {t} | heard: {res.get('heard', '')} | {res.get('issue', '')}", flush=True)
                         continue
