@@ -38,7 +38,8 @@ function planTrip(n = 0) {
   const near = turn(['neigh', 'grandpa', 'sara', 'flowers', 'sport', 'build', 'mosque', 'hospital', 'fire', 'school'].filter(k => k !== help && k !== oven && k !== book)) || all.find(k => k !== help);
   G.trip = { n, at: 0, carry: null, s: [{ t: 'help', k: help }, oven && { t: oven === 'bakery' ? 'bake' : 'cook', k: oven }, near && { t: 'give', k: near }, book && { t: 'read', k: book }, { t: 'home', k: 'home' }].filter(Boolean) }; save();
 }
-const step = () => { if (!G.trip) planTrip(); const s = G.trip.s[G.trip.at]; if (s?.t === 'read' && s.k === 'lantern') s.k = 'maryam'; /* a journey saved before Maryam had her own house */ return s; };
+const step = () => { if (!G.trip) planTrip(); return G.trip.s[G.trip.at]; };
+for (const s of G.trip?.s || []) if (s.t === 'read' && s.k === 'lantern') s.k = 'maryam';   /* a journey saved before Maryam had her own house */
 /* where to go now: a parcel already on the car, then the journey; other lands have their own next place */
 function goal() {
   if (ERR.now && MAP.id === 'city') return { t: 'give', k: ERR.now.to }; if (MAP.id !== 'city') { const k = nextPlace(); return k ? { t: 'help', k } : null; } return helping() ? { t: 'help', k: nearest() } : step();
