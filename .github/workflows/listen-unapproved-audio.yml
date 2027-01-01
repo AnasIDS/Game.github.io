@@ -9,6 +9,22 @@ on:
         description: 'Only the new-lines recordings from this file on, such as new_1393 (empty: every unapproved clip)'
         required: false
         default: ''
+      new_to:
+        description: 'With new_from: the last file to listen to, such as new_1096'
+        required: false
+        default: ''
+      blind:
+        description: 'Write down what is heard without showing the script (prints, approves nothing)'
+        type: boolean
+        default: false
+      only:
+        description: 'With new_from: a file in the repository that lists the recordings to listen to'
+        required: false
+        default: ''
+      batch:
+        description: 'How many clips Gemini hears at once (1: no clip can be mixed up with another)'
+        required: false
+        default: '12'
 
 permissions:
   contents: read
@@ -27,7 +43,11 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NEW_FROM: ${{ inputs.new_from }}
-        run: python3 scripts/audit_audio_quality.py --llm-audio --limit 0 --batch-size 12 --report-only ${NEW_FROM:+--new-from "$NEW_FROM"}
+          NEW_TO: ${{ inputs.new_to }}
+          ONLY: ${{ inputs.only }}
+          BATCH: ${{ inputs.batch }}
+          BLIND: ${{ inputs.blind && '--blind' || '' }}
+        run: python3 scripts/audit_audio_quality.py --llm-audio --limit 0 --batch-size "$BATCH" --report-only ${NEW_FROM:+--new-from "$NEW_FROM"} ${NEW_TO:+--new-to "$NEW_TO"} ${ONLY:+--only "$ONLY"} $BLIND
       - uses: actions/upload-artifact@v4
         if: always()
         with:
