@@ -251,7 +251,7 @@ def collect_phrases() -> list[str]:
                 continue
             data = json.loads(jf.read_text(encoding="utf-8"))
             title = data.get("title", "")
-            if title:
+            if title and not data.get("movie"):  # an acted story ends with its own lines
                 add_both_genders(f"مَا شَاءَ اللَّهُ! أَكْمَلْتِ قِصَّةَ {title} بِنَجَاحٍ رَائِعٍ!")
             for pg in data.get("pages", []):
                 add(pg.get("storyText", ""))
