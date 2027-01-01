@@ -58,7 +58,9 @@ const EXTRA = {
   kitchen: [['هَيَّا نَطْبُخْ!', () => openFrame('cooking.html?in=town', 'kitchen'), 'c/dish_soup']], bakery: [['هَيَّا نَخْبِزْ!', () => openFrame('cooking.html?in=town&place=bakery', 'bakery'), 'p_loaf']],
   shop: [['نَتَسَوَّقُ', () => shop('furn', true), 'f_sofa']], tailor: [['ثِيَابٌ لِي', () => { closeSheet(); Me.open('wear'); }, 'p_shirt']], garage: [['نَخْتَارُ مَرْكَبَةً', () => garage(null, true), 'v_car']], station: [['رِحْلَةٌ إِلَى الشَّاطِئِ', () => ticketSheet(), 'p_ticket']], market: [['دُكَّانِي الصَّغِيرُ', () => { closeSheet(); Me.open('learn'); }, 'p_oldcoin']],
 };
-for (const [k, [id]] of Object.entries(STORY)) (EXTRA[k] ||= []).push(['نَقْرَأُ قِصَّةً', () => openFrame(id === 'maryam_sharing' ? 'story-maryam.html?in=town' : STORY_PAGE + '?in=town&story=' + id, k), 's/zl_1_2', 1]);
+/* the stories played by drawn actors have a page each */
+const MOVIE = { maryam_sharing: 'story-maryam.html', sara_parents: 'story-sara.html' };
+for (const [k, [id]] of Object.entries(STORY)) (EXTRA[k] ||= []).push(['نَقْرَأُ قِصَّةً', () => openFrame(MOVIE[id] ? MOVIE[id] + '?in=town' : STORY_PAGE + '?in=town&story=' + id, k), 's/zl_1_2', 1]);
 
 EXTRA.library.push(['كُلُّ الْقِصَصِ', () => openFrame(STORY_PAGE + '?in=town&view=stories', 'library'), 'c/char_zayd']);
 

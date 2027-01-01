@@ -1178,7 +1178,7 @@
         }
 
         function getStoryStats(story) {
-            if (story.movie) { let n = 0; try { n = JSON.parse(localStorage.getItem('friends_maryam_v1')).done.length; } catch (e) {} const all = story.totalPlannedPages; return { placed: n, total: all, pagesDone: n, pageCount: all }; }
+            if (story.movie) { let n = 0; try { n = JSON.parse(localStorage.getItem(story.movie.replace('story-', 'friends_').replace('.html', '_v1'))).done.length; } catch (e) {} const all = story.totalPlannedPages; return { placed: n, total: all, pagesDone: n, pageCount: all }; }
             const pages = story.pages || [];
             let placed = 0, total = 0, pagesDone = 0;
             pages.forEach(pg => {
