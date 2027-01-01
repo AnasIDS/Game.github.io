@@ -286,6 +286,7 @@ def llm_audit_batch(
     api_key: str,
     model: str = "gemini-3.5-flash-lite",
     retries: int = 5,
+    blind: bool = False,
 ) -> list[dict]:
     """Audit multiple (gender, rel_file, expected_text) clips in ONE Gemini request (12x fewer RPM hits!)."""
     import time
@@ -304,9 +305,23 @@ def llm_audit_batch(
             )
         }
     ]
+    if blind:
+        # the script is not shown, so the listener cannot simply agree with it
+        parts = [
+            {
+                "text": (
+                    "You are an expert Arabic phonetician. Below are numbered audio clips of spoken Modern Standard Arabic.\n"
+                    "Transcribe EXACTLY the sounds you hear in each clip into 'heard', with full tashkeel. "
+                    "Do not correct mistakes: if a word is mispronounced, or a hamza, long vowel, shadda or letter is missing, added or changed, "
+                    "write it the way it was actually said and describe it in 'issue'. "
+                    "Set pass=false if any word is mispronounced or is not a real word.\n"
+                    "Return one JSON entry per clip using index 1..N. Write Arabic directly in UTF-8 (no \\u escapes)."
+                )
+            }
+        ]
     for i, (g, rel_file, expected_text) in enumerate(items, 1):
         mp3_bytes = (ROOT / rel_file).read_bytes()
-        parts.append({"text": f"CLIP {i} ({g}) SCRIPT: {expected_text}"})
+        parts.append({"text": f"CLIP {i}" if blind else f"CLIP {i} ({g}) SCRIPT: {expected_text}"})
         parts.append({"inline_data": {"mime_type": "audio/mpeg", "data": base64.b64encode(mp3_bytes).decode("ascii")}})
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -375,6 +390,7 @@ def main() -> int:
     run_llm_audio = "--llm-audio" in args
     check_all = "--all" in args
     require_approved = "--require-approved" in args
+    blind = "--blind" in args
     limit = 0 if check_all else 25
     if "--limit" in args:
         idx = args.index("--limit")
@@ -466,12 +482,19 @@ def main() -> int:
                 import csv
 
                 first = args[args.index("--new-from") + 1]
+                last = args[args.index("--new-to") + 1] if "--new-to" in args else ""
+                number = lambda name: int(name.split(".")[0].split("_")[1])
+                candidates = []
                 with open(ROOT / "audio/new-lines.csv", encoding="utf-8-sig", newline="") as fh:
-                    candidates = [
-                        ("girl", f"audio/clips/{r['file']}", r["text"])
-                        for r in csv.DictReader(fh)
-                        if r["file"] >= first and (ROOT / "audio/clips" / r["file"]).exists()
-                    ]
+                    for r in csv.DictReader(fh):
+                        if number(r["file"]) < number(first) or (last and number(r["file"]) > number(last)):
+                            continue
+                        # a line has one recording (new_1469.mp3) or a boy's and a girl's (new_1094_b.mp3, new_1094_g.mp3)
+                        stem = r["file"].removesuffix(".mp3")
+                        for g, end in (("girl", ""), ("boy", "_b"), ("girl", "_g")):
+                            f = f"audio/clips/{stem}{end}.mp3"
+                            if (ROOT / f).exists():
+                                candidates.append((g, f, r["text"]))
 
             seen_f = set()
             queue = []
@@ -491,7 +514,7 @@ def main() -> int:
             batches = [queue[i : i + batch_size] for i in range(0, len(queue), batch_size)]
             for b_idx, batch in enumerate(batches, 1):
                 try:
-                    results = llm_audit_batch(batch, api_key)
+                    results = llm_audit_batch(batch, api_key, blind=blind)
                 except Exception as e:
                     print(f"  WARN batch {b_idx}/{len(batches)} failed: {e}", flush=True)
                     if delay_sec > 0:
@@ -503,6 +526,11 @@ def main() -> int:
                     if not res:
                         continue
                     llm_checked += 1
+                    if blind:
+                        said, want = (re.sub(r"[^\u0621-\u064a]", "", str(x)) for x in (res.get("heard", ""), t))
+                        same = said.translate(str.maketrans("أإٱىة", "ااايه")) == want.translate(str.maketrans("أإٱىة", "ااايه"))
+                        print(f"  {'same' if same and res.get('pass', True) else 'DIFF'} {f} | {t} | heard: {res.get('heard', '')} | {res.get('issue', '')}", flush=True)
+                        continue
                     p_score = int(res.get("pronunciation_score", 5))
                     # Accept 1..5 (>=4), 1..10 (>=8), or 1..100 (>=80) scoring
                     if p_score <= 5:
