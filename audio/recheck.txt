@@ -21,8 +21,6 @@ new_269_b
 new_269_g
 new_304_b
 new_304_g
-new_306_b
-new_306_g
 new_319_b
 new_319_g
 new_323_b
