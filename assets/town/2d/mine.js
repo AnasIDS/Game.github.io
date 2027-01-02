@@ -1,9 +1,9 @@
 /* The child's own character in the house is alive: it breathes, blinks, smiles, moves its head, does a little of what its pose is
    about, and it waves with its right hand and says «السَّلَامُ عَلَيْكُمْ» when the child comes home or taps it.
-   The pictures are split into a body and a head and put together again in every frame. */
+   It is one painted, dressed picture that bends (assets/me/rig.js), with the head on top: standing, walking and sitting are the
+   same picture, so the clothes never change. */
 'use strict';
 const ME_GREET = 'السَّلَامُ عَلَيْكُمْ!', ME_WAVE = 2.8;
-const ME_STAND = '26 -16 268 526';   /* the painted standing figure, in the avatar's own units */
 /* the meFaces: as chosen, a blink, a wide smile, joy (eyes shut and smiling), surprise */
 const ME_FACES = [{}, { eyes: 'happy' }, { face: 'grin' }, { face: 'laugh' }, { face: 'wow' }, { face: 'sad' }, { face: 'shy' }, { face: 'think' }, { face: 'yawn' }];
 const ME_BLINK = 1, ME_SMILE = 2, ME_JOY = 3, ME_WOW = 4, ME_SAD = 5, ME_SHY = 6, ME_THINK = 7, ME_YAWN = 8;
@@ -25,90 +25,71 @@ const meFaceArt = name => ME_ART[Me.st.g + name] ||= fetch(`assets/drawings/face
 const meFaces = crop => Promise.all(ME_FACES.map(async o => picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ head: 1, crop, ...o, face: o.face && await meFaceArt(o.face).then(a => { if (!a) meRetry(); return a; }) })))));
 let ME_PARTS = null, ME_OLD = null, meAgain = 0;   /* ME_OLD: the last whole figure, shown while the new one is made */
 /* a face that did not come is asked for again, once in half a minute */
-/* a figure is ten large canvases (22 MB): a tablet has little room for them, so they are given back as soon as they are not shown */
-const meFree = q => { if (q) for (let l of [q.whole, ...(q.heads || [])]) while (l) { const h = l.half; l.width = l.height = 0; l = h; } };
+const ME_HEAD = [30, -16, 260, 330];   /* the part of the avatar's box that holds the head and long hair */
+/* the large canvases are given back as soon as they are not shown */
+const meFree = q => { if (q) { q.rig?.free(); for (let l of q.heads || []) while (l) { const h = l.half; l.width = l.height = 0; l = h; } } };
 const meAnew = () => { if (ME_PARTS?.ok) { if (ME_OLD !== ME_PARTS) meFree(ME_OLD); ME_OLD = ME_PARTS; } ME_PARTS = null; };
-const meRetry = () => meAgain ||= setTimeout(() => { meAgain = 0; meAnew(); ME_SET = null; }, 30000);
+const meRetry = () => meAgain ||= setTimeout(() => { meAgain = 0; meAnew(); }, 30000);
 function meStanding() {
   if (ME_PARTS) return ME_PARTS.ok ? ME_PARTS : ME_OLD;
   const q = ME_PARTS = { ok: 0 };
   (async () => {
-    const [body, ...heads] = await Promise.all([picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ body: 1, crop: ME_STAND }))), ...await meFaces(ME_STAND)]);
+    const wear = Me.st.wear, [body, ...heads] = await Promise.all([picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ body: 1, crop: MeRig.CROP }))), ...await meFaces(ME_HEAD.join(' '))]);
     if (ME_PARTS !== q) return;   /* the clothes changed again meanwhile */
-    const w = 536, h = 1052, X = x => (x - 26) * 2, Y = y => (y + 16) * 2;
-    const layer = f => { const l = paper(w, h), g = l.getContext('2d'); f(g); return l; };
-    /* ten large layers: one in a turn, so the screen keeps moving while they are made */
-    const rest = () => new Promise(r => setTimeout(r, 20)), faces = q.heads = [];
-    q.whole = layer(g => g.drawImage(body, 0, 0, w, h));
-    for (const i of heads) { await rest(); if (ME_PARTS !== q) return meFree(q); faces.push(layer(g => g.drawImage(i, 0, 0, w, h))); }
-    q.w = w; q.h = h; q.pivot = [X(160), Y(172)]; q.ok = 1; meFree(ME_OLD); ME_OLD = null;
+    const layer = (i, w, h) => { const l = paper(w, h); l.getContext('2d').drawImage(i, 0, 0, w, h); return l; };
+    /* large layers: one in a turn, so the screen keeps moving while they are made */
+    const rest = () => new Promise(r => setTimeout(r, 20)), faces = q.heads = [], w = ME_HEAD[2] * 2, h = ME_HEAD[3] * 2;
+    q.rig = new MeRig.Rig(layer(body, 536, 1052), { wide: wear.extra === 'float' });
+    for (const i of heads) {
+      await rest(); if (ME_PARTS !== q) return meFree(q); const l = layer(i, w, h);
+      /* long hair was painted over a light collar and carries a pale fringe: trimmed below the chin (a scarf or headdress is left alone) */
+      if (!wear.head) { const y0 = (178 - ME_HEAD[1]) * 2, g = l.getContext('2d'), fd = g.getImageData(0, y0, w, h - y0), p = fd.data; for (let j = 0; j < p.length; j += 4) if (p[j] > 170 && p[j + 1] > 140 && p[j + 2] > 115) p[j + 3] = 0; g.putImageData(fd, 0, y0); faces.push(plainCopy(l)); } else faces.push(l);
+    }
+    q.head = (g, n) => meDraw(q.heads[n] || q.heads[0], ME_HEAD[0] - 160, ME_HEAD[1] - 172, ME_HEAD[2], ME_HEAD[3]);
+    q.ok = 1; meFree(ME_OLD); ME_OLD = null;
   })().catch(() => { setTimeout(() => { if (ME_PARTS === q) ME_PARTS = null; }, 5000); });
   return ME_OLD;
 }
 let meLook; addEventListener('me:change', () => { const key = JSON.stringify([Me.st.g, Me.st.look, Me.st.wear]); if (key !== meLook) { if (meLook) H.newLook = 1; meLook = key; meAnew(); } });
 
-/* the drawn movements: sheet, pair on the sheet, seconds for each of the two drawings, face */
+/* the movements (MeRig.POSE): what the face does meanwhile, and what is in the hand: [picture, height, hand] */
 const ME_CLIPS = {
-  stand: [3, 2, 7, 0],   /* between movements: hands behind, then a small turn of the foot */
-  wave: [1, 0, .28, ME_SMILE], bow: [1, 1, .6, ME_SMILE], shake: [1, 2, .35, ME_SMILE], cheer: [1, 3, .3, ME_JOY],
-  clap: [2, 0, .2, ME_JOY], jump: [2, 1, .34, ME_JOY], dance: [2, 2, .34, ME_JOY], proud: [2, 3, .8, ME_SMILE],
-  wow: [3, 1, .4, ME_WOW], shy: [3, 2, .55, ME_SHY], excited: [3, 3, .24, ME_SMILE],
-  walk: [4, 0, .22, ME_SMILE], run: [4, 1, .15, ME_SMILE], tiptoe: [4, 2, .3, 0], hop: [4, 3, .26, ME_JOY],
-  date: [5, 0, .8, ME_SMILE], drink: [5, 1, .9, 0], soup: [5, 2, .6, ME_SMILE], biscuits: [5, 3, .9, ME_SMILE],
-  sweep: [6, 0, .45, 0], wash: [6, 1, .3, ME_SMILE], wipe: [6, 2, .4, 0], box: [6, 3, .6, ME_SMILE],
-  page: [7, 0, .9, 0], write: [7, 1, .4, ME_THINK], dua: [7, 2, 1, ME_BLINK], point: [7, 3, .5, ME_SMILE],
-  kick: [8, 0, .35, ME_JOY], throw: [8, 1, .45, ME_SMILE], swing: [8, 2, .7, ME_JOY], blocks: [8, 3, .6, 0],
+  rest: 0, wave: ME_SMILE, bow: ME_SMILE, shake: ME_SMILE, cheer: ME_JOY, clap: ME_JOY, jump: ME_JOY, dance: ME_JOY, proud: ME_SMILE, wow: ME_WOW, shy: ME_SHY, excited: ME_SMILE,
+  tiptoe: 0, hop: ME_JOY, date: ME_SMILE, drink: 0, soup: ME_SMILE, biscuits: ME_SMILE, box: ME_SMILE, page: 0, wash: ME_SMILE, dua: ME_BLINK, point: ME_SMILE, kick: ME_JOY, throw: ME_SMILE, swing: ME_JOY, blocks: 0, pet: ME_SMILE, water: 0, sit: 0,
 };
-const ME_TAPS = ['clap', 'jump', 'dance', 'cheer', 'throw', 'proud', 'excited', 'hop', 'shake', 'wow', 'bow', 'sweep', 'box', 'wipe', 'shy', 'tiptoe'], ME_IDLE = ['shy', 'proud', 'point', 'excited', 'cheer', 'tiptoe'];
-/* the drawn movements are used for every child, in the colours of its clothes */
+const ME_HOLDS = { drink: ['p_cup', 46, 0], date: ['ing_date', 30, 0], soup: ['p_glass', 50, 0], biscuits: ['p_cookie', 34, 0], water: ['p_can', 76, 1] };
+/* these are done towards one side */
+const ME_SIDED = ['point', 'kick', 'pet', 'water', 'hop'];
+const ME_TAPS = ['clap', 'jump', 'dance', 'cheer', 'proud', 'excited', 'hop', 'shake', 'wow', 'bow', 'shy', 'tiptoe'], ME_IDLE = ['shy', 'proud', 'point', 'excited', 'cheer', 'tiptoe'];
 const meClips = () => !!Me.st;
-/* what is being done now: the name of a movement, or nothing (the still pose) */
+/* what is being done now: the name of a movement */
 function meDoing(q, t, since) {
-  if (!meClips()) return null;
-  if (q === H.held) return 'excited';
-  if (q.use) return 'jump';
-  if (q.walk) return q.walk.run ? 'run' : 'walk';
-  /* between movements the drawn standing figure is used, so the clothes do not change shape; a long garment keeps its own painting */
-  /* a long garment or something extra is not on the drawings: that child stands in its own painting */
-  const rest = q.pose || AVATAR_LONG.includes(Me.st.wear.top) || Me.st.wear.extra ? null : 'stand';
-  if (since < ME_WAVE) return q.pose ? null : 'wave';
+  if (since < ME_WAVE && !q.pose) return 'wave';
   if (q.clip && H.t - q.clip.at < meLasts(q.clip.n)) return q.clip.n;
-  if (CALM) return q.pose === 'pray' ? 'dua' : rest;
   const thing = q.pose && byU(q.at)?.k;
   switch (q.pose) {
-    case undefined: if (t % 13 > 6) meWarm(ME_IDLE[((t + 7) / 13 | 0) % ME_IDLE.length]); return t % 13 > 10 ? ME_IDLE[(t / 13 | 0) % ME_IDLE.length] : rest;
-    case 'tea': return ['drink', 'date', 'drink', 'soup', 'drink', 'biscuits'][(t / 5 | 0) % 6];
-    case 'read': return (t / 6 | 0) % 3 === 2 ? 'write' : 'page';
-    case 'kick': return 'kick';
+    case 'tea': return CALM ? 'drink' : ['drink', 'date', 'drink', 'soup', 'drink', 'biscuits'][(t / 5 | 0) % 6];
+    case 'read': return 'page';
+    case 'kick': case 'pet': return q.pose;
     case 'pray': return 'dua';
-    case 'water': return thing === 'wash' ? 'wash' : null;
-    case 'play': return thing === 'blocks' ? 'blocks' : null;
-    case 'sit': return thing === 'swing' ? 'swing' : null;
-    default: return null;
+    case 'water': return thing === 'wash' ? 'wash' : 'water';
+    case 'play': return 'blocks';
+    case 'sit': return thing === 'swing' ? 'swing' : 'sit';
   }
+  return !CALM && t % 13 > 10 ? ME_IDLE[(t / 13 | 0) % ME_IDLE.length] : 'rest';
 }
-/* a movement lasts whole turns of its two drawings */
-const meLasts = n => { const s = ME_CLIPS[n][2] * 2; return Math.ceil(2.6 / s) * s; };
-/* the drawing to show for a movement, once both of its drawings are ready */
-function meFrame(name, t) {
-  const [sheet, pair, sec] = ME_CLIPS[name], a = im(`mepose_mv_${sheet}_${pair * 2}`), b = im(`mepose_mv_${sheet}_${pair * 2 + 1}`);
-  if (!a.parts || !b.parts) return null;
-  const x = CALM ? 0 : t % (sec * 2), n = x < sec ? 0 : 1, gone = x - n * sec;   /* seconds since this drawing came */
-  return { i: n ? b : a, was: n ? a : b, n, gone, ph: gone / sec };
-}
-/* asks for the two drawings of each movement, so that they are ready when wanted */
-function meWarm(...names) { if (meClips()) for (const n of names) { const [sheet, pair] = ME_CLIPS[n]; im(`mepose_mv_${sheet}_${pair * 2}`); im(`mepose_mv_${sheet}_${pair * 2 + 1}`); } }
+const meLasts = () => 2.6;
 /* something new was brought into the room: the standing character is surprised and glad, and turns to it */
 function meNotice(thing) {
   if (!meClips() || thing.k === 'me') return;
   const q = room().items.find(o => o.k === 'me' && !o.pose && !o.on); if (!q || q.walk) return;
-  q.clip = { n: 'wow', at: H.t, f: thing.x < q.x ? 1 : 0 }; meWarm('wow');
+  q.clip = { n: 'wow', at: H.t, f: thing.x < q.x ? 1 : 0 };
 }
 /* the standing character is glad about something, or turns and points at it (x); one movement at a time */
 function meCheer(n = 'cheer', x) {
   if (mode !== 'home') return;
   const q = room().items.find(o => o.k === 'me' && !o.pose && !o.on && !o.walk); if (!q || !meClips() || q === H.held || (q.clip && H.t - q.clip.at < 1.2)) return;
-  q.clip = { n, at: H.t, f: x == null ? q.f : +(x < q.x) }; meWarm(n);
+  q.clip = { n, at: H.t, f: x == null ? q.f : +(x < q.x) };
 }
 /* a tap on the floor: the standing character goes there */
 function meWalk(e) {
@@ -117,7 +98,6 @@ function meWalk(e) {
   const x = clamp(w.x, -HS + 60, HS - 60), y = clamp(w.y, fy + 20, 750), d = hypot(x - q.x, y - q.y); if (d < 60) return;
   delete q.pose; q.on = null; q.use = 0;
   q.walk = { x, y, run: d > 520, at: H.t, from: [q.x, q.y], for: d / (d > 520 ? 360 : 180) }; q.walk.f = x < q.x ? 1 : 0; q.clip = null; sfx.tick(2);
-  im(`mepose_mv_4_${q.walk.run ? 2 : 0}`); im(`mepose_mv_4_${q.walk.run ? 3 : 1}`);
 }
 function meStep(q) {
   const w = q.walk; if (!w) return; if (q === H.held) { delete q.walk; return; }
@@ -134,7 +114,6 @@ function meTap(q) {
   if (q.clip && H.t - q.clip.at < 1.2) { H.act[q.u] = H.t; return; }
   if (q.pose || !meClips()) { H.act[q.u] = H.t; return; }
   H.tapN = ((H.tapN ?? -1) + 1) % ME_TAPS.length; q.clip = { n: ME_TAPS[H.tapN], at: H.t }; H.act[q.u] = H.t; delete q.walk;
-  meWarm(ME_TAPS[(H.tapN + 1) % ME_TAPS.length]);
 }
 
 /* a picture much bigger than it is shown loses its lines when shrunk in one step: it is halved ahead of time, and the nearest
@@ -146,74 +125,47 @@ function meDraw(img, x, y, w = img.width / (img.z || 1), h = img.height / (img.z
   c.imageSmoothingQuality = 'high'; c.drawImage(s, x, y, w, h);
 }
 
-/* draws the living character in the place g; false while its pictures are not ready (the still picture is drawn then) */
+const meSwap = P => ({ ...P, x: -P.x, lean: -P.lean, tilt: -P.tilt, arm: [P.arm[1], P.arm[0]], foot: [P.foot[1], P.foot[0]] });
+/* an open book in both hands */
+function meBook(x, y, k) {
+  c.save(); c.translate(x, y); c.scale(k, k); c.lineJoin = 'round'; c.lineWidth = 2.4; c.strokeStyle = '#5a2f1c';
+  for (const g of [-1, 1]) { c.fillStyle = '#c9503f'; c.beginPath(); c.moveTo(0, 2); c.lineTo(g * 40, -8); c.lineTo(g * 40, -52); c.lineTo(0, -42); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#fff8e6'; c.beginPath(); c.moveTo(0, -3); c.quadraticCurveTo(g * 18, -15, g * 36, -11); c.lineTo(g * 36, -54); c.quadraticCurveTo(g * 18, -58, 0, -46); c.closePath(); c.fill(); c.stroke(); }
+  c.restore();
+}
+/* draws the living character in the place g; false while its picture is not ready (the still picture is drawn then) */
 function drawMine(q, g, y) {
   if (!Me.st || g.abed) return false;
   meStep(q);
-  const posed = q.pose && g.img, p = posed ? im(g.img) : meStanding(); if (!p || !(posed ? p.parts : p.ok)) return false;
-  const P = posed ? p.parts : p, W = posed ? p.width : p.w, T = posed ? p.height : p.h, k = g.h / T;
-  const flip = H.wave && H.t - H.wave < ME_WAVE && !q.pose ? 0 : q.walk ? q.walk.f : q.clip && H.t - q.clip.at < meLasts(q.clip.n) ? q.clip.f ?? q.f : q.f;
-  const t = H.t + (q.u.charCodeAt(1) || 0), tap = H.act[q.u] ? H.t - H.act[q.u] : 9, since = H.wave ? H.t - H.wave : 99, hi = since < ME_WAVE;
-  let hop = 0, lean = 0, nod = 0, tilt = 0;
+  const p = meStanding(); if (!p) return false;
+  const k = g.h / 526, t = H.t + (q.u.charCodeAt(1) || 0), tap = H.act[q.u] ? H.t - H.act[q.u] : 9, since = H.wave ? H.t - H.wave : 99, hi = since < ME_WAVE, st = fxOf(q), still = ['pray', 'sit', 'sleep'].includes(q.pose);
+  const doing = meDoing(q, t, since); if (q.doing !== doing) { q.doing = doing; q.doingAt = H.t; }
+  const go = !q.clip && q.pose ? q.f : q.clip ? q.clip.f ?? q.f : q.f; let P, sided = 0;
+  if (q === H.held) P = MeRig.make({ over: 1, arm: [[84, 170 + sin(t * 5) * 6, 0], [84, 170 - sin(t * 5) * 6, 0]], foot: [[sin(t * 5) * 8, 4], [-sin(t * 5) * 8, 4]] });
+  else if (q.use) P = MeRig.make({ over: 1, arm: [[80, 130, 0], [80, 130, 0]], foot: [[6, 6], [6, 6]] });
+  else if (q.walk) {
+    /* the feet keep to the floor: the step is counted by the way gone */
+    const w = q.walk, dx = w.x - w.from[0], dy = w.y - w.from[1]; st.way = (st.way || 0) + hypot(q.x - (st.px ?? q.x), q.y - (st.py ?? q.y)); q.f = w.f;
+    P = MeRig.gait(CALM ? 0 : st.way / ((w.run ? 150 : 76) * k), abs(dx) > abs(dy) * .6 ? Math.sign(dx) : 0, w.run);
+  } else { P = (MeRig.POSE[doing] || MeRig.POSE[{ date: 'drink', soup: 'drink', biscuits: 'drink' }[doing]] || MeRig.POSE.rest)(CALM ? .6 : ['rest', 'sit'].includes(doing) ? t : H.t - q.doingAt); sided = ME_SIDED.includes(doing) && go; }
+  st.px = q.x; st.py = q.y; if (sided) P = meSwap(P);
   if (!CALM) {
-    /* the breathing is in the head only: a body scaled all the time shimmers */
-    nod = sin(t * 2.1) * 1.6; tilt = .028 * sin(t * .73) + .012 * sin(t * 1.9); if (t % 7 < .55) nod += sin(PI * (t % 7) / .55) * 7;
-    if (q.pose === 'read' || q.pose === 'tea') { const d = max(0, sin(t * .9)); nod += d * d * 7; tilt += d * .02; }
-    else if (q.pose === 'pet') lean = -.025 + .03 * sin(t * 2.2);
-    else if (q.pose === 'play') lean = .025 * sin(t * 3);
-    else if (q.pose === 'kick' && t % 2.6 < .5) hop = sin(PI * (t % 2.6) / .5) * 16;
-    else if (q.pose === 'water') { lean = .018 * sin(t * 1.6); const n = t / 1.7 | 0; if (n !== q.drip) { q.drip = n; burst(g.x + (q.f ? -1 : 1) * g.w * .24, y - g.h * .2, 3, { k: 'drop', col: '#bfe8f4', s: 7, v: 50, up: 0 }); } }
-    else if (q.pose === 'sit' && CAT[byU(q.at)?.k]?.id === 'swing') lean = .05 * sin(t * 1.8);
+    if (t % 7 < .55) P.tilt += sin(PI * (t % 7) / .55) * .05;
+    if (H.held && H.held !== q && !q.pose && !q.walk) P.tilt += clamp((H.held.x - q.x) / 3000, -.08, .08);   /* it watches what is being moved */
+    if (tap < .9 && !still && !q.walk) P.jump += sin(PI * tap / .9) * 30;
+    if (doing === 'water' && !q.walk) { const n = t / 1.7 | 0; if (n !== q.drip) { q.drip = n; burst(g.x + (sided ? -1 : 1) * 96 * k, y - 230 * k, 3, { k: 'drop', col: '#bfe8f4', s: 7, v: 50, up: 0 }); } }
   }
-  const still = ['pray', 'sit', 'sleep'].includes(q.pose);
-  if (tap < .9 && !still && !CALM) { hop += sin(PI * tap / .9) * 26; lean += sin(tap * 14) * .045 * (1 - tap / .9); }
-  if (q.walk && !CALM && !meFrame(q.walk.run ? 'run' : 'walk', t)) hop += abs(sin(H.t * 11)) * 9;   /* the drawings step by themselves */
-  if (hi) tilt += .06 * min(1, since * 3, (ME_WAVE - since) * 3);
-  if (H.held && H.held !== q && !q.pose && !q.walk) tilt += clamp((H.held.x - q.x) / 3000, -.08, .08) * (flip ? -1 : 1);   /* it watches what is being moved */
+  /* one pose flows into the next */
+  const S = st.pose = CALM ? P : MeRig.ease(st.pose, P, min(.05, H.dt || .016), q.walk ? 20 : 12);
+  let face = q === H.held ? ME_SMILE : q.walk ? (q.walk.run ? ME_JOY : 0) : ME_CLIPS[doing] || 0;
+  if (doing === 'rest') face = (G.sky === 'night' ? [0, ME_YAWN, 0, ME_SMILE, 0, ME_YAWN] : [0, ME_SMILE, 0, ME_THINK, 0, ME_SMILE, 0, ME_YAWN])[(t / 3 | 0) % (G.sky === 'night' ? 6 : 8)]; else if (!face && q.pose) face = CALM ? 0 : meFeeling(q.pose, t);
+  if (hi && !q.pose) face = since % 1.4 < 1 ? ME_SMILE : ME_JOY; if (!face && t % 4.3 < .14) face = ME_BLINK;
+  if (tap < 1.4 && q.pose !== 'pray' || H.cheese) face = ME_JOY;
   /* the shadow grows small as the feet leave the floor */
-  const floorShade = high => { const air = 1 - min(.4, high / 150); if (q.on == null) { shadow(g.x, g.y, g.w * .46 * air, max(10, g.h * .05) * air, .26 * air); shadow(g.x, g.y - 1, g.w * .26 * air, max(5, g.h * .022) * air, .34 * air * air); } };
-  /* turning round takes a moment, and arriving settles with a little dip */
-  const st = fxOf(q); if (st.mf !== flip) { if (st.mf != null) st.turn = H.t; st.mf = flip; }
-  const turn = CALM ? 1 : .3 + .7 * ease((H.t - (st.turn ?? -9)) / .2), came = (H.t - (st.came ?? -9)) / .34, dip = CALM || came >= 1 ? 0 : sin(PI * came) * .055;
-  /* a drawn movement, when there is one for this moment */
-  let doing = meDoing(q, t, since);
-  /* a movement still loading shows the drawn standing figure, not the old painting */
-  if (doing && !meFrame(doing, t) && !posed && !AVATAR_LONG.includes(Me.st.wear.top)) doing = 'stand';
-  if (q.doing !== doing) { q.doing = doing; q.doingAt = H.t; }
-  /* a small squash as one picture gives way to another, so that the change reads as movement */
-  const fresh = CALM ? 1 : clamp((H.t - q.doingAt) / .22), squash = 1 - .045 * sin(PI * fresh);
-  /* a movement starts at its first drawing; on the trampoline the drawing follows the bounce */
-  const f = doing && meFrame(doing, !q.use ? H.t - q.doingAt : abs(sin(H.t * 5)) > .4 ? ME_CLIPS.jump[2] : 0);
-  if (f) {
-    /* a movement is drawn at the size of the figure that stood there before: by height when standing, by head when in a pose */
-    const F = f.i.parts, W0 = f.was.parts, how = ME_CLIPS[doing], per = posed ? k * P.s / F.s : g.h / 668;
-    const up = !q.use && (doing === 'jump' || doing === 'hop') && f.n ? sin(PI * f.ph) * 46 : 0, step = doing === 'walk' || doing === 'run' ? abs(sin(PI * f.ph)) * 6 : 0;
-    /* the new drawing takes the old one's place at once (two shown together gave double lines); a small settle softens the change */
-    const e = CALM || q.use || H.t - q.doingAt < .1 ? 1 : min(1, f.gone / .1), settle = CALM || q.use || doing === 'walk' || doing === 'run' ? 1 : 1 - .014 * sin(PI * min(1, f.gone / .16));
-    let face = doing === 'stand' ? (G.sky === 'night' ? [0, ME_YAWN, 0, ME_SMILE, 0, ME_YAWN] : [0, ME_SMILE, 0, ME_THINK, 0, ME_SMILE, 0, ME_YAWN])[(t / 3 | 0) % (G.sky === 'night' ? 6 : 8)] : how[3]; if (!face && t % 4.3 < .14) face = ME_BLINK;
-    if (tap < 1.2 && q.pose && q.pose !== 'pray' || H.cheese) face = ME_JOY;
-    floorShade(hop + up * per);
-    c.save(); c.translate(g.x, y - (posed ? 0 : g.h * 16 / 526) - (up + step) * per - hop); c.rotate(lean * .6 + (q.walk && !CALM ? (flip ? -1 : 1) * (q.walk.run ? .07 : .03) : 0)); c.scale((flip ? -1 : 1) * per * turn, per); c.scale(2 - squash + dip, squash * settle * (1 - dip));
-    meDraw(F.body, -F.pivot[0], -F.foot);
-    /* one head, which travels from the old neck to the new one */
-    const hy = lerp(W0.pivot[1] - W0.foot, F.pivot[1] - F.foot, e);
-    c.translate(0, hy + nod * .5); c.rotate(tilt * .7); meDraw(F.heads[face], -100 * F.s, -172 * F.s, 200 * F.s, 240 * F.s);
-    c.restore(); return true;
-  }
-  let face = CALM ? 0 : meFeeling(q.pose || 'stand', t);
-  if (!face && t % 4.3 < .14) face = ME_BLINK;
-  if (!still) { if (tap < .5) face = ME_WOW; else if (tap < 2.2) face = ME_JOY; }
-  else if (q.pose === 'sit' && tap < 1.6) face = ME_JOY;
-  if (hi) face = since % 1.4 < 1 ? ME_SMILE : ME_JOY;
-  if (H.cheese) face = ME_JOY;
-  floorShade(hop);
-  c.save(); c.translate(g.x, y - hop); c.scale((flip ? -1 : 1) * k * turn * (1 + dip), k * (1 - dip)); c.translate(0, -T);
-  c.translate(0, T); c.rotate(lean); c.scale(2 - squash, squash); c.translate(-W / 2, -T);
-  meDraw(posed ? P.body : P.whole, 0, 0);
-  const [hx, hy] = P.pivot;
-  c.save(); c.translate(hx, hy + nod); c.rotate(tilt + (posed ? METILT[q.pose] || 0 : 0));
-  if (posed) { const s = P.s; meDraw(P.heads[face], -100 * s, -172 * s, 200 * s, 240 * s); } else meDraw(P.heads[face], -hx, -hy);
-  c.restore();
+  const high = S.jump * k, air = 1 - min(.4, high / 150); if (q.on == null) { shadow(g.x, g.y, g.w * .46 * air, max(10, g.h * .05) * air, .26 * air); shadow(g.x, g.y - 1, g.w * .26 * air, max(5, g.h * .022) * air, .34 * air * air); }
+  c.save(); c.translate(g.x, y - 16 * k - high); c.scale(k, k); p.rig.draw(c, S, m => p.head(m, face));
+  const hold = !q.walk && q !== H.held && ME_HOLDS[doing];
+  if (hold && H.t - q.doingAt > .25) { const h = p.rig.hands[sided ? 1 - hold[2] : hold[2]]; spr(hold[0], h[0] - 160 + (hold[2] ? (sided ? -22 : 22) : 0), h[1] - 494 - 4, 0, { h: hold[1], ay: .6, flip: hold[2] && !sided ? 1 : 0 }); }
+  if (doing === 'page' && !q.walk) { const [a, b] = p.rig.hands; meBook((a[0] + b[0]) / 2 - 160, max(a[1], b[1]) - 494 + 10, 1); }
   c.restore();
   return true;
 }

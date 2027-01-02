@@ -34,11 +34,10 @@ const SEATS = { sofa: 2 };   /* how many can sit side by side; everything else h
 const SEAT_AT = { cushion: .5, deskchair: .55, swing: .68, shellchair: .66, carbed: .5, canopy: .62, hammock: .55 };   /* seat height, from the top of things that hold nothing on top */
 function poseWith(q, near, rank) {
   const fy = SPACES[H.id].fy, sitting = t => room().items.filter(o => o !== q && o.at === t.u && o.pose), busy = t => sitting(t).length >= (SEATS[t.k] || 1);
-  const o = near.map(o => ({ ...o, p: poseFor(CAT[o.t.k]) })).filter(o => o.p && (q.k !== 'me' || o.p === 'sleep' || mePoses()) && (o.p !== 'pray' || q.k === 'me' && Me.st && ME_MOVES[Me.st.g]) && !(SEATED[o.p] && busy(o.t))).sort((a, b) => !!SEATED[b.p] - !!SEATED[a.p] || rank(a) - rank(b))[0];
+  const o = near.map(o => ({ ...o, p: poseFor(CAT[o.t.k]) })).filter(o => o.p && (q.k !== 'me' || Me.st) && (o.p !== 'pray' || q.k === 'me') && !(SEATED[o.p] && busy(o.t))).sort((a, b) => !!SEATED[b.p] - !!SEATED[a.p] || rank(a) - rank(b))[0];
   if (!o) return false;
-  if (q.k === 'me') { im('mesleep'); if (mePoses()) for (const n in MEBODY[Me.st.g]) im('mepose_' + n); } else for (const n of Object.keys(SEATED).concat('tea', 'read', 'pet', 'kick', 'water', 'play')) im(`s/pose_${q.k}_${n}`);
+  if (q.k !== 'me') for (const n of Object.keys(SEATED).concat('tea', 'read', 'pet', 'kick', 'water', 'play')) im(`s/pose_${q.k}_${n}`);
   const t = o.t; q.pose = o.p; q.at = t.u; q.use = 0; delete q.walk; delete q.clip;
-  if (q.k === 'me') meWarm(...{ tea: ['drink', 'date', 'soup', 'biscuits'], read: ['page', 'write'], kick: ['kick'], pray: ['dua'], water: ['wash'], play: ['blocks'], sit: ['swing'] }[o.p] || []);
   if (SEATED[o.p]) { q.on = t.u; q.dx = 0; q.y = t.y; q.f = 0;
     /* a sofa: each takes a cushion, the one nearer to where it was put unless someone is there */
     if (SEATS[t.k] === 2) { const [other] = sitting(t); let side = q.x >= o.b.x ? 1 : -1; if (other && other.dx) side = -Math.sign(other.dx); q.dx = side * .17; if (other && !other.dx) other.dx = -q.dx; } }
@@ -47,21 +46,36 @@ function poseWith(q, near, rank) {
   if (o.p === 'water') burst(o.b.x, o.b.y - o.b.h * .6, 14, { k: 'drop', col: '#bfe8f4', s: 10 });
   return true;
 }
-/* asleep in bed: the child's own head on the pillow, the rest under a blanket */
+/* asleep in bed: the child lies on the pillow, under the bed's own quilt. For each bed, as parts of its picture: where the chin is,
+   the turn, the size, and the front part (quilt, rails) that covers the child */
+const ABED = {
+  bed: [.36, .345, -1.03, .5, [[.25, 1], [.25, .64], [.268, .47], [.36, .378], [.48, .287], [.62, .29], [1, .36], [1, 1]]],
+  canopy: [.4, .535, -1.03, .5, [[.25, 1], [.25, .7], [.27, .635], [.355, .56], [.52, .508], [.66, .52], [1, .6], [1, 1]]],
+  bunk: [.72, .25, 1.35, .44, [[0, .1], [.5, .2], [.625, .212], [.7, .275], [.745, .395], [.745, 1], [0, 1]]],
+  carbed: [.6, .3, 1.15, .44, [[0, 0], [.53, .17], [.55, .32], [.64, .325], [.72, .37], [.8, .42], [1, .42], [1, 1], [0, 1]]],
+  hammock: [.385, .64, -1.38, .36, [[.26, 1], [.28, .655], [.34, .735], [.42, .785], [.5, .8], [.58, .785], [.66, .735], [.72, .655], [.74, 1]]],
+};
 function drawAbed(b) {
-  const z = b.z, x0 = b.x + 24 * z, breath = CALM ? 0 : sin(H.t * 1.6) * 3 * z;
-  spr('mesleep', b.x, b.y, 0, { h: 118 * z, ay: .5, rot: -1.05 });
-  spr('s/art/blanket_c', (x0 + b.to) / 2, b.seat + 22 * z, (b.to - x0) * 1.12, { ay: 1, sy: (78 * z + breath * 2) / ((b.to - x0) * 1.12 * .735), c: b.col || '#7fb2d9' });
-  if (!CALM) { const f = H.t % 3 / 3; spr('s/art/m_sleep', b.x + 44 * z + f * 30, b.y - 70 * z - f * 50, 0, { h: 24 + f * 24, a: sin(f * PI) }); }
+  const t = b.t, g = geo(t), k = CAT[t.k], A = ABED[t.k] || ABED.bed, W = g.w, T = g.h, rig = meStanding(), br = CALM ? 0 : sin(H.t * 1.6);
+  c.save(); c.translate(g.x, g.y - T * g.base); if (t.f) c.scale(-1, 1); c.translate(-W / 2, 0);
+  if (rig) { c.save(); c.translate(A[0] * W, A[1] * T); c.rotate(A[2] + br * .008); c.scale(A[3] * b.z, A[3] * b.z); c.translate(0, 322); rig.rig.draw(c, MeRig.make({ arm: [[44, 302, 0], [44, 302, 0]], tilt: .05 }), m => rig.head(m, ME_BLINK)); c.restore(); }
+  c.beginPath(); A[4].forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * W, y * T)); c.closePath(); c.clip();
+  spr(k.img, W / 2, 0, 0, { h: T, ay: 0, c: k.col ? t.c || COLORS[0] : null });
+  /* the soft shape of the body under the quilt, which breathes */
+  if (t.k !== 'hammock') { c.translate(A[0] * W, A[1] * T); c.rotate(A[2]); const L = 250 * A[3] * b.z, w = (74 + br * 2) * A[3] * b.z; c.globalAlpha *= .34; for (const [dx, col] of [[w * (A[2] < 0 ? -.34 : .34), '120,84,60'], [w * (A[2] < 0 ? .1 : -.1), '255,252,240']]) c.drawImage(soft(col, 0, .45), dx - w * .62, L * .3, w * 1.24, L * .95); }
+  c.restore();
+  if (!CALM) { const f = H.t % 3 / 3; spr('s/art/m_sleep', b.x + 44 * b.z + f * 30, b.y - 70 * b.z - f * 50, 0, { h: 24 + f * 24, a: sin(f * PI) }); }
 }
 function poseGeo(q) {
-  const t = byU(q.at), abed = q.k === 'me' && q.pose === 'sleep', name = abed ? 'mesleep' : q.k === 'me' ? (q.pose === 'pray' ? 'mepose_mv_7_4' : `mepose_${q.pose}`) : `s/pose_${q.k}_${q.pose}`; if (!t || q.k === 'me' && !abed && !mePoses()) { if (q.on === q.at) q.on = null; delete q.pose; return null; }
+  const t = byU(q.at), abed = q.k === 'me' && q.pose === 'sleep', mine = q.k === 'me', name = mine ? 'me' : `s/pose_${q.k}_${q.pose}`; if (!t || mine && !Me.st) { if (q.on === q.at) q.on = null; delete q.pose; return null; }
   const i = im(name), k = CAT[q.k], fy = SPACES[H.id].fy; if (!i.width) return null;
   const seated = q.pose in SEATED; if (seated ? q.on !== t.u : abs(t.x - q.x) > 420 || abs(t.y - q.y) > 240) { if (!seated) delete q.pose; return null; }   /* the thing was taken away */
-  const tg = seated ? geo(t) : null, z = lerp(.84, 1.14, clamp(((seated ? t.y : q.y) - fy) / (750 - fy))) * q.s, h = k.h * z * i.height / (q.k === 'me' && !seated ? 432 : POSES[q.k]), w = h * i.width / i.height;
-  if (abed) { const at = CAT[t.k].top ?? .55, seat = tg.y - tg.h * tg.base + tg.h * at; return { x: tg.x - tg.w * .06, y: seat + 16 * z, h: 100 * z, w: tg.w * .7, z, base: 1, img: name, abed: { x: tg.x - tg.w * .2, y: seat - 26 * z, to: tg.x + tg.w * .36, seat, z, col: t.c } }; }
+  const tg = seated ? geo(t) : null, z = lerp(.84, 1.14, clamp(((seated ? t.y : q.y) - fy) / (750 - fy))) * q.s, h = mine ? k.h * z : k.h * z * i.height / POSES[q.k], w = h * i.width / i.height;
+  if (abed) { const A = ABED[t.k] || ABED.bed, x = tg.x + (A[0] - .5) * tg.w * (t.f ? -1 : 1), y = tg.y - tg.h * tg.base + A[1] * tg.h; return { x, y: y + 50 * tg.z / t.s, h: 120 * tg.z / t.s, w: 130 * tg.z / t.s, z, base: 1, img: name, abed: { t, x, y, z: k.h * tg.z / t.s / 263 } }; }
   if (!seated) return { x: q.x, y: q.y, h, w, z, base: 1, img: name };
   const at = CAT[t.k].top ?? SEAT_AT[t.k] ?? .55, seat = tg.y - tg.h * tg.base + tg.h * at;
+  /* the painted child sits with its hips 149 of its 526 parts above the floor line it is drawn from */
+  if (mine) return { x: tg.x + (q.dx || 0) * tg.w, y: seat + h * 165 / 526, h, w, z, base: 1, img: name };
   return { x: tg.x + (q.dx || 0) * tg.w, y: seat + h * (1 - SEATED[q.pose]) * (i.bodyH || i.height) / i.height, h, w, z, base: 1, img: name };
 }
 /* what the child does with a thing that is not sat on, slept in or held: a drawn movement for each, so that nothing is just stood beside */
@@ -78,12 +92,12 @@ function interact(q) {
   const seat = near.filter(o => USE[o.t.k]).sort((a, b) => rank(a) - rank(b))[0];
   if (seat) {
     const taken = room().items.some(o => o !== q && o.on === seat.t.u && o.use);
-    if (!taken) { q.on = seat.t.u; q.use = 1; if (q.k === 'me') meWarm('jump'); q.dx = 0; q.y = seat.t.y; H.act[seat.t.u] = H.t; MOOD[q.u] = { e: '🎉', t: H.t }; sfx.tick(3); return; }
+    if (!taken) { q.on = seat.t.u; q.use = 1; q.dx = 0; q.y = seat.t.y; H.act[seat.t.u] = H.t; MOOD[q.u] = { e: '🎉', t: H.t }; sfx.tick(3); return; }
   }
   if (q.k === 'me' && meClips()) {
     /* a rug is always underfoot: anything else beside the child comes first */
     const by = near.sort((a, b) => (CAT[a.t.k].cat === 'rug') - (CAT[b.t.k].cat === 'rug') || rank(a) - rank(b))[0];
-    if (by) { const k = CAT[by.t.k], n = meWith(k); q.clip = { n, at: H.t, f: +(by.b.x < q.x) }; meWarm(n); H.act[by.t.u] = H.act[q.u] = H.t; MOOD[q.u] = { e: moodOf(k) || '🎉', t: H.t }; sfx.tick(4);
+    if (by) { const k = CAT[by.t.k], n = meWith(k); q.clip = { n, at: H.t, f: +(by.b.x < q.x) }; H.act[by.t.u] = H.act[q.u] = H.t; MOOD[q.u] = { e: moodOf(k) || '🎉', t: H.t }; sfx.tick(4);
       if (k.lamp && !by.t.l) { by.t.l = 1; sfx.ding(); save(); } if (moodOf(k) === '💧') burst(by.b.x, by.b.y - by.b.h * .6, 14, { k: 'drop', col: '#bfe8f4', s: 10 }); }
     return;
   }
@@ -209,14 +223,14 @@ function homeIdle() {
   if (CALM || !Me.st || H.sel || H.held || H.p || H.t - (H.poke || 0) <= 25) return;
   H.poke = H.t; const q = room().items.find(o => o.k === 'me' && !o.pose && !o.on && !o.walk); if (!q) return;
   const x = clamp(q.x + pick([-1, 1]) * rnd(90, 160), max(-HS + 60, H.x - half() + 90), min(HS - 60, H.x + half() - 90));
-  q.walk = { x, y: q.y, at: H.t, from: [q.x, q.y], for: abs(x - q.x) / 90 + .1, f: +(x < q.x), stroll: 1 }; meWarm('walk');
+  q.walk = { x, y: q.y, at: H.t, from: [q.x, q.y], for: abs(x - q.x) / 90 + .1, f: +(x < q.x), stroll: 1 };
 }
 /* ---------- fingers ---------- */
 const undoState = () => { const b = $('#bUndo'); if (b) b.style.opacity = H.undo.length ? '' : '.45'; }; const snap = () => { H.undo.push(JSON.stringify(G.rooms[H.id], lean)); if (H.undo.length > 40) H.undo.shift(); undoState(); };
 function hitThing(p) { const L = drawOrder(); for (let i = L.length; i--;) { const q = L[i], g = geo(q), m = max(0, (64 - min(g.w, g.h)) / 2), y0 = g.y - g.h * g.base; if (abs(p.x - g.x) < g.w * .44 + m && p.y > y0 + g.h * .04 - m && p.y < y0 + g.h * .97 + m) return q; } return null; }
 const H_IN = {
   down(e) { if (H.p) return; H.poke = H.t; H.glide = 0; const p = toRoom(e); if (homeTap(p)) return; const q = hitThing(p); H.p = { x: p.x, y: p.y, cx: e.clientX, cy: e.clientY, sx: e.clientX, sy: e.clientY, far: 0, q, hx: H.x, id: e.pointerId }; if (q) { const g = geo(q); H.p.gx = g.x - p.x; H.p.gy = g.y - p.y; } },
-  move(e) { const p = H.p; if (!p || e.pointerId !== p.id) return; p.cx = e.clientX; p.cy = e.clientY; p.far = max(p.far, hypot(e.clientX - p.sx, e.clientY - p.sy)); if (p.far < 14) return; const w = toRoom(e); if (p.q) { if (!H.held) { if (!p.fresh) snap(); H.held = p.q; p.q.on = null; p.q.use = 0; delete p.q.pose; delete p.q.walk; delete p.q.clip; if (p.q.k === 'me') meWarm('excited'); const L = room().items; L.push(L.splice(L.indexOf(p.q), 1)[0]); sfx.pop(); select(null); } H.held.x = w.x + p.gx; H.held.y = w.y + p.gy; const over = H.open && e.clientY > V.h - H.tray + 10; document.body.classList.toggle('drop', over); } else { const was = H.x; H.x = p.hx - (e.clientX - p.sx) / hs(); clampH(); p.v = H.x - was; p.at = performance.now(); } },
+  move(e) { const p = H.p; if (!p || e.pointerId !== p.id) return; p.cx = e.clientX; p.cy = e.clientY; p.far = max(p.far, hypot(e.clientX - p.sx, e.clientY - p.sy)); if (p.far < 14) return; const w = toRoom(e); if (p.q) { if (!H.held) { if (!p.fresh) snap(); H.held = p.q; p.q.on = null; p.q.use = 0; delete p.q.pose; delete p.q.walk; delete p.q.clip; const L = room().items; L.push(L.splice(L.indexOf(p.q), 1)[0]); sfx.pop(); select(null); } H.held.x = w.x + p.gx; H.held.y = w.y + p.gy; const over = H.open && e.clientY > V.h - H.tray + 10; document.body.classList.toggle('drop', over); } else { const was = H.x; H.x = p.hx - (e.clientX - p.sx) / hs(); clampH(); p.v = H.x - was; p.at = performance.now(); } },
   up(e) { const p = H.p; if (!p || (e.pointerId != null && e.pointerId !== p.id)) return; H.p = null; document.body.classList.remove('drop'); const q = H.held; H.held = null; if (e.type === 'pointercancel') { if (q) { settle(q); save(); } return; }   /* the tablet took the finger away: nothing was meant */
     if (q) { if (H.open && p.cy > V.h - H.tray + 10) { if (p.fresh) { q.x = H.x; q.y = 660; settle(q); select(q); save(); return; }   /* just taken out: it is put down, not thrown away */ removeThing(q, !p.fresh); return; } settle(q); sfx.tumble(); if (p.fresh) meNotice(q); if (!q.on && CAT[q.k].at === 'floor') burst(q.x, q.y, 8, { k: 'dot', col: '#fff6e2', s: 10, v: 190, up: 30 }); interact(q); select(q); save(); } else if (p.far < 14) { if (p.q) { if (!wakeLife(p.q)) { wake(p.q); const rug = !H.open && CAT[p.q.k].at === 'rug';   /* a rug is floor too: the child walks onto it */ if (!p.q.use && !p.q.pose) interact(p.q); select(rug ? null : p.q); if (rug) meWalk(e); save(); } } else { if (!H.sel) burst(p.x, p.y, 5, { col: '#fff3b0', s: 9, v: 160, g: 300 }); select(null); meWalk(e); } } else if (p.v && performance.now() - p.at < 80) H.glide = p.v; }
 };
@@ -285,7 +299,7 @@ function slideRooms(from, to) {
   const keys = Object.keys(SPACES), way = keys.indexOf(to) > keys.indexOf(from) ? 1 : -1, e = document.createElement('canvas'); e.width = cv.width >> 1; e.height = cv.height >> 1; e.getContext('2d').drawImage(cv, 0, 0, e.width, e.height);
   e.style.cssText = `position:fixed;left:0;top:0;width:${V.w}px;height:${V.h}px;pointer-events:none`; cv.after(e); e.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${way * 9}%) scale(1.03)` }], { duration: 340, easing: 'cubic-bezier(.3,0,.3,1)', fill: 'forwards' }); setTimeout(() => e.remove(), 360);
 }
-function openHome(id) { if (H.held) { settle(H.held); H.held = null; }   /* a thing still in the hand is put down in its own room */ if (mode === 'home' && id && id !== H.id && !CALM) slideRooms(H.id, id); HFX.clear(); H.ghosts = []; H.openAt = H.t; H.nk = null; H.panTo = null; mode = 'home'; meWarm('stand', 'wave', 'walk', 'run', 'clap'); hush(); H.id = id || H.id; tidyRoom(); H.sel = null; H.held = null; H.p = null; H.undo = []; parts = []; CACHE.task = null; badgeCheck(); post(); H.poke = H.t; H.glide = 0;
+function openHome(id) { if (H.held) { settle(H.held); H.held = null; }   /* a thing still in the hand is put down in its own room */ if (mode === 'home' && id && id !== H.id && !CALM) slideRooms(H.id, id); HFX.clear(); H.ghosts = []; H.openAt = H.t; H.nk = null; H.panTo = null; mode = 'home'; hush(); H.id = id || H.id; tidyRoom(); H.sel = null; H.held = null; H.p = null; H.undo = []; parts = []; CACHE.task = null; badgeCheck(); post(); H.poke = H.t; H.glide = 0;
   const m = room().items.find(o => o.k === 'me'); if (m && abs(m.x - H.x) > half() - 100) H.x = m.x;   /* the child is in view on coming in */
   clampH(); untidy(); homeUI(); hailHome(); if (H.newLook) { H.newLook = 0; setTimeout(() => meCheer('proud'), 1200); } }
 function homeUI() {

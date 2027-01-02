@@ -48,145 +48,15 @@ const NONE = { width: 0, height: 0, complete: false }; let SPARE = 1e9; /* how m
 const bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
 const meURL = (n, fresh) => { if (fresh || !URLS[n]) { const o = n === 'mesleep' ? { crop: '56 20 208 208', eyes: 'happy' } : { crop: n === 'me' ? '' : 'bust' }; URLS[n] = 'data:image/svg+xml,' + encodeURIComponent(Me.st ? Me.svg(o) : avatarSVG({ g: 'girl', ...AVATAR_START.girl }, n === 'mesleep' ? o : {})); } return URLS[n]; };
 const IMG = {}, URLS = {}; let loading = 0, PICS = 0;   /* PICS: how many pictures have arrived */
-/* the child's character in a pose: a painted body with a blank head (assets/drawings/pose_boy_* and pose_girl_*), its shirt, trousers and shoes
-   given the colours of what the child is wearing, and the child's own head on top. For each body: the middle of its neck (not of the
-   painted head, which leans forward), the bottom of the painted head, the head height. */
-const MEBODY = {
-  boy: { sit: [107, 140, 135], tea: [86, 145, 140], read: [87, 146, 141], pet: [139, 146, 140], kick: [131, 138, 133], water: [91, 146, 140], play: [145, 147, 142] },
-  girl: { sit: [108, 140, 135], tea: [87, 147, 142], read: [85, 148, 143], pet: [138, 148, 143], kick: [128, 136, 131], water: [91, 143, 138], play: [144, 145, 140] },
-};
-/* a head leans a little towards what the child is doing */
-const METILT = { read: .04, pet: -.08, water: .09, play: -.06 };
-/* the movement drawings (assets/drawings/mv_boy_<sheet>_<n>.webp), in pairs that are shown in turn: neck, bottom and height of the head */
-const ME_MOVES = { boy: {
-  1: [[129,134,134],[125,134,134],[73,136,136],[44,140,140],[113,134,134],[127,134,134],[141,134,134],[131,133,133]],
-  2: [[63,135,135],[62,135,135],[132,138,138],[115,133,133],[137,131,131],[98,132,132],[96,137,137],[97,137,137]],
-  3: [[85,138,138],[93,137,137],[63,133,133],[139,134,134],[78,136,136],[78,137,137],[96,134,134],[93,135,135]],
-  4: [[99,133,133],[98,134,134],[159,138,138],[163,138,138],[82,136,136],[80,136,136],[145,134,134],[143,135,135]],
-  5: [[81,139,139],[84,138,138],[84,139,139],[114,140,140],[87,139,139],[93,139,139],[98,139,139],[159,139,139]],
-  6: [[152,139,139],[98,139,139],[92,139,139],[93,139,139],[158,138,138],[148,139,139],[135,134,134],[142,132,132]],
-  7: [[91,140,140],[89,140,140],[84,140,140],[129,140,140],[102,134,134],[98,133,133],[92,132,132],[95,132,132]],
-  8: [[143,134,134],[131,135,135],[141,133,133],[129,128,128],[99,132,132],[97,132,132],[154,140,140],[150,141,141]],
-} };
-/* where the head leans out over a shoulder it goes where it was drawn (and covers what it hid): how far that is from the neck */
-const ME_LEAN = { boy: { mv_1_3: [51, 143, 61, 144], mv_3_0: [90, 141, 79, 141], mv_3_1: [85, 141, 74, 141], mv_3_2: [63, 135, 65, 146], mv_8_3: [129, 140, 129, 148] } };   /* [chin x, chin y, collar x, collar y] */
-/* hands and necks take the face's colour, a whole patch at a time (pixel by pixel they came out blotchy). A patch that is
-   mostly brown (a box, a broom, a date) is left as it was painted. */
-function meSkin(d, w, h) {
-  const like = i => d[i + 3] > 120 && d[i] > 140 && d[i + 1] > 80 && d[i] > d[i + 1] * 1.08 && d[i] < d[i + 1] * 1.75 && d[i + 2] > d[i] * .36, seen = new Uint8Array(w * h), skin = [];
-  for (let p = 0; p < w * h; p++) {
-    if (seen[p] || !like(p * 4)) continue;
-    const st = [p], all = []; seen[p] = 1; let peach = 0;
-    while (st.length) { const t = st.pop(), i = t * 4; all.push(t); if (d[i] > 185 && d[i + 2] > d[i] * .6) peach++; for (const u of [t % w ? t - 1 : -1, t % w < w - 1 ? t + 1 : -1, t - w, t + w]) if (u >= 0 && u < w * h && !seen[u] && like(u * 4)) { seen[u] = 1; st.push(u); } }
-    if (peach > all.length * .45) skin.push(...all);
-  }
-  return skin;
-}
-/* the girl's own, in a long skirt (drawn larger): the same movements in the same order */
-ME_MOVES.girl = {
-  1: [[196,206,206], [190,205,205], [113,209,209], [65,215,215], [169,205,205], [191,204,204], [214,205,205], [198,205,205]],
-  2: [[112,207,207], [115,207,207], [202,211,211], [177,204,204], [212,201,201], [156,201,201], [147,210,210], [151,210,210]],
-  3: [[159,212,212], [135,211,211], [115,204,204], [214,205,205], [113,208,208], [124,211,211], [145,207,207], [144,207,207]],
-  4: [[150,206,206], [148,206,206], [237,212,212], [247,211,211], [138,208,208], [132,209,209], [217,206,206], [218,207,207]],
-  5: [[149,213,213], [148,212,212], [158,214,214], [189,214,214], [148,214,214], [150,213,213], [176,212,212], [243,213,213]],
-  6: [[235,214,214], [155,214,214], [161,212,212], [158,212,212], [233,213,213], [219,213,213], [206,205,205], [217,204,204]],
-  7: [[138,215,215], [136,215,215], [126,216,216], [200,216,216], [151,206,206], [146,205,205], [140,202,202], [144,202,202]],
-  8: [[218,207,207], [197,207,207], [216,205,205], [196,197,197], [145,202,202], [149,203,203], [233,217,217], [233,216,216]],
-};
-/* the leaning necks are the same poses: measured from the neck, at the drawing's size */
-ME_LEAN.girl = Object.fromEntries(Object.entries(ME_LEAN.boy).map(([k, v]) => { const [, i, n] = k.split('_'), [bx, by, bh] = ME_MOVES.boy[i][n], [gx, gy, gh] = ME_MOVES.girl[i][n], f = gh / bh; return [k, v.map((q, j) => (j % 2 ? gy : gx) + (q - (j % 2 ? by : bx)) * f)]; }));
-/* a skirt or a long dress moves as the girl's drawings; trousers as the other set */
-const meSet = () => Me.st.g === 'girl' && (Me.st.wear.bottom === 'skirt' || AVATAR_LONG.includes(Me.st.wear.top)) ? 'girl' : 'boy';
-const mePoses = () => !!(Me.st && MEBODY[Me.st.g]);
 const picture = u => new Promise((r, no) => { const i = new Image(); i.onload = () => r(i); i.onerror = no; i.src = u; });
 const paper = (w, h) => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; };
-/* the main colour of one piece of clothing: the middle one of its pixels that are not outline */
-async function clothCol(name) {
-  const a = window.AVATAR_ART[Me.st.g][name]; if (!a) return null;
-  const q = paper(48, 48), g = q.getContext('2d', { willReadFrequently: true }); g.drawImage(await picture(a[4]), 0, 0, 48, 48);
-  const d = g.getImageData(0, 0, 48, 48).data, L = [];
-  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] > 150) L.push([d[i], d[i + 1], d[i + 2]]);
-  return L.length ? L.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2])[L.length >> 1] : null;
-}
-let ME_SET = null;
-/* long hair was painted over a light collar and carries a pale fringe: trimmed below the chin (a scarf or headdress is left alone) */
-function meFaceSet() {
-  return ME_SET ||= meFaces('60 0 200 240').then(all => all.map(head => {
-    if (Me.st.wear.head) return head;
-    const face = paper(head.width, head.height), g = face.getContext('2d', { willReadFrequently: true }); g.drawImage(head, 0, 0);
-    const y0 = 178 * head.height / 240 | 0, fd = g.getImageData(0, y0, face.width, face.height - y0), p = fd.data;
-    for (let i = 0; i < p.length; i += 4) if (p[i] > 170 && p[i + 1] > 140 && p[i + 2] > 115) p[i + 3] = 0;
-    g.putImageData(fd, 0, y0); return plainCopy(face);
-  })).catch(e => { ME_SET = null; throw e; });
-}
 /* a canvas that was read from is slow to draw from: what is drawn every frame is copied to a plain one */
 const plainCopy = q => { const o = paper(q.width, q.height); o.getContext('2d').drawImage(q, 0, 0); q.width = q.height = 0; return o; };
-/* the drawings are small for a big screen: the body is made twice as big, and its edges and black lines made crisp again */
-function meCrisp(q) {
-  const o = paper(q.width * 2, q.height * 2), g = o.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, o.width, o.height);
-  const id = g.getImageData(0, 0, o.width, o.height), d = id.data, was = d.slice(), W = o.width * 4;
-  for (let i = W + 4; i < d.length - W - 4; i += 4) {
-    if (!was[i + 3]) continue;
-    if (was[i + 3] > 245 && was[i - 1] > 245 && was[i + 7] > 245 && was[i - W + 3] > 245 && was[i + W + 3] > 245) for (let k = 0; k < 3; k++) d[i + k] = was[i + k] * 2.4 - (was[i + k - 4] + was[i + k + 4] + was[i + k - W] + was[i + k + W]) * .35;
-    d[i + 3] = (was[i + 3] - 128) * 1.7 + 128;
-  }
-  g.putImageData(id, 0, 0); const p = plainCopy(o); p.z = 2; return p;
-}
-let meQ = Promise.resolve(); const meTurn = () => meQ = meQ.then(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))));
-const WAS = {};   /* the child's pictures in the old clothes, shown until the new ones are made */
-async function mePoseInto(q, pose) {
-  const g = Me.st.g, w = Me.st.wear, mv = pose.startsWith('mv_') && pose.split('_'), [hx, hb, hh] = mv ? ME_MOVES[meSet()][mv[1]][mv[2]] : MEBODY[g][pose], s = .93 * hh / 122;   /* 122: the avatar's head, in its own units */
-  const [body, heads, top, low, shoe] = await Promise.all([picture(mv ? `assets/drawings/mv_${meSet()}_${mv[1]}_${mv[2]}.webp` : `assets/drawings/pose_${g}_${pose}.webp`), meFaceSet(), clothCol(w.top), clothCol(AVATAR_LONG.includes(w.top) ? w.top : w.bottom), clothCol(w.shoes)]);
-  await meTurn();   /* one figure is built in a frame, so the screen does not stop */
-  const px = 60, py = 70; q.width = body.width + px * 2; q.height = body.height + py; q.bodyH = body.height;
-  const head = heads[0];
-  /* the face's own skin colour, so that neck and hands match it */
-  const probe = paper(1, 1).getContext('2d', { willReadFrequently: true }); probe.drawImage(head, 100 * head.width / 200, 140 * head.height / 240, 1, 1, 0, 0, 1, 1);
-  const skin = [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-  const o = paper(body.width, body.height), og = o.getContext('2d', { willReadFrequently: true }); og.drawImage(body, 0, 0);
-  const id = og.getImageData(0, 0, o.width, o.height), d = id.data, cloth = i => d[i + 3] > 200 && d[i + 2] > d[i] * 1.4 && d[i + 2] > d[i + 1] * 1.2;
-  /* where the collar is, under the middle of the neck: the head is set just above it, the same on every body */
-  const dips = [];
-  for (let x = hx - 8; x <= hx + 8; x += 2) for (let y = hb - 25; y < hb + 40; y++) if (cloth((y * o.width + x) * 4)) { dips.push(y); break; }
-  const dip = dips.length ? dips.sort((a, b) => a - b)[dips.length >> 1] : hb + 9, collar = dip > hb + 22 || dip < hb - 6 ? hb + 9 : dip, chin = collar - 11;
-  /* what is left of the painted neck above the collar goes (it left pale specks): the neck drawn behind takes its place */
-  const lean = mv && ME_LEAN[meSet()][pose];
-  if (!lean) for (let y = max(0, hb - 30); y < collar + 2; y++) for (let x = max(0, hx - 34); x < min(o.width, hx + 34); x++) { const i = (y * o.width + x) * 4; if (!(d[i + 2] > d[i] * 1.12) && !(mv && !(d[i] > 185 && d[i + 1] > 125 && d[i + 2] > 95))) d[i + 3] = 0; }   /* in the movements, things held near the chin stay */
-  for (const p of meSkin(d, o.width, o.height)) { const i = p * 4, f = d[i] / 238; for (let k = 0; k < 3; k++) d[i + k] = min(255, skin[k] * f); d[i + 3] = d[i + 3] || 0; }
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i], gr = d[i + 1], b = d[i + 2]; let col, f;
-    if (b > r * 1.6 && b > gr * 1.4) { col = top; f = b / (mv ? 232 : 175); } else if (r > gr * 1.8 && b > gr * 1.8) { col = low; f = max(r, b) / 215; } else if (max(r, gr, b) - min(r, gr, b) < 22 && r > 45 && r < 150) { col = shoe; f = r / 90; }
-    if (col) for (let k = 0; k < 3; k++) d[i + k] = min(255, col[k] * f);
-  }
-  og.putImageData(id, 0, 0);
-  await meTurn();   /* the recolouring and the sharpening are each given their own frame */
-  const c2 = q.getContext('2d');
-  /* long hair was painted over a light collar and carries a pale fringe: trimmed below the chin (a scarf or headdress is left alone) */
-  const cut = heads;
-  /* the neck lies behind the collar */
-  const nx = lean ? lean[0] : hx, ny = lean ? lean[1] : chin;
-  if (!lean) { c2.fillStyle = `rgb(${skin.map(v => v * .86 | 0)})`; c2.strokeStyle = '#5a2f1c'; c2.lineWidth = 2.5; c2.beginPath(); c2.roundRect(px + hx - 17 * s, py + chin - 30 * s, 34 * s, 46 * s, 9 * s); c2.fill(); c2.stroke(); }
-  else { c2.lineCap = 'round'; const neck = (width, colour) => { c2.strokeStyle = colour; c2.lineWidth = width; c2.beginPath(); c2.moveTo(px + lean[0], py + lean[1] - 14); c2.lineTo(px + lean[2], py + lean[3]); c2.stroke(); }; neck(27 * s + 2.4, '#6b4030'); neck(27 * s, `rgb(${skin.map(v => v * .86 | 0)})`); }
-  c2.drawImage(o, px, py);
-  const under = hh > 180 ? q : meCrisp(q);   /* the larger drawings are sharp as they are */
-  /* the lowest painted row is where the feet (or the seat) touch the floor */
-  let foot = o.height - 1; rows: for (; foot > 0; foot--) for (let x = 0; x < o.width; x++) if (d[(foot * o.width + x) * 4 + 3] > 140) break rows;
-  q.parts = { body: under, heads: cut, s, pivot: [px + nx, py + ny], foot: py + foot + 1 };
-  c2.translate(px + nx, py + ny); c2.rotate(METILT[pose] || 0); c2.drawImage(cut[0], -100 * s, -172 * s, 200 * s, 240 * s);
-}
-function mePose(n) {
-  /* only the movements seen lately are kept */
-  if (n.startsWith('mepose_mv_')) { const old = Object.keys(IMG).filter(k => k.startsWith('mepose_mv_')).sort((a, b) => IMG[a].use - IMG[b].use); while (old.length > 19) delete IMG[old.shift()]; }
-  const q = IMG[n] = paper(0, 0); q.use = NOWT; loading++;
-  const end = () => { q.fin = 1; loading--; q.dispatchEvent(new Event('fin')); };
-  mePoseInto(q, n.slice(7)).then(() => { q.ok = 1; q.at = performance.now(); delete WAS[n]; end(); }, () => { end(); setTimeout(() => { if (IMG[n] === q) delete IMG[n]; }, 5000); });
-  return WAS[n] || NONE;
-}
 const src = n => n.startsWith('art:') ? URLS[n] ??= localStorage.getItem('coloring_art_wall_' + n.slice(4)) || '' : /^me(bust|sleep)?$/.test(n) ? meURL(n) : window.PACK?.has(n) ? PACK.src(n) : n.startsWith('s/') ? `assets/drawings/${n.slice(2)}.webp` : n.startsWith('c/') ? `assets/cooking/2d/${n.slice(2)}.webp` : `${DIR}${n}.webp`;
 /* a picture counts as there only when it is unpacked, so drawing it never holds up a frame */
 const WEB = location.protocol.startsWith('http') && !!window.createImageBitmap, SMALL = min(innerWidth, innerHeight) * min(devicePixelRatio || 1, 2) < 1000; const BIGB = /^b_/; let HELD = 0;
 function im(n) {
-  let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : WAS[n] || NONE); } if (n.startsWith('mepose_')) return mePose(n); i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
+  let i = IMG[n]; if (i) { i.use = NOWT; return i.bmp || (i.ok ? i : NONE); } i = IMG[n] = new Image(); i.decoding = 'async'; i.use = NOWT; loading++;
   const end = () => { if (i.fin) return; i.fin = 1; loading--; PICS++; i.dispatchEvent(new Event('fin')); }, plain = () => { const u = src(n); if (u) i.src = u; else end(); };
   /* online a picture is unpacked beside the game into a bitmap that is ready to draw */
   const go = async () => { if (!WEB || n.startsWith('art:') || /^me(bust|sleep)?$/.test(n)) return plain(); try {
@@ -353,7 +223,7 @@ addEventListener('pagehide', () => { if (saveT) saveNow(); }); document.addEvent
 /* the child's character is a picture like any other: 'me' (whole) and 'mebust' (in the car) */
 const HERO = () => 'me';
 { const old = G.coins; delete G.coins; delete G.gender; Object.defineProperty(G, 'coins', { get: () => Me.coins, set: v => { Me.coins = v; } }); Object.defineProperty(G, 'gender', { get: () => Me.g }); }
-let meKey; function redrawMe() { const key = JSON.stringify(Me.st && [Me.st.g, Me.st.look, Me.st.wear]); if (key === meKey) return; meKey = key; ME_SET = null; for (const n in IMG) if (n.startsWith('mepose_')) { if (IMG[n].ok) WAS[n] = IMG[n]; delete IMG[n]; } for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
+let meKey; function redrawMe() { const key = JSON.stringify(Me.st && [Me.st.g, Me.st.look, Me.st.wear]); if (key === meKey) return; meKey = key; for (const n of ['me', 'mebust', 'mesleep']) { const i = new Image(); i.onload = () => { i.ok = i.fin = 1; IMG[n] = i; }; i.src = meURL(n, 1); IMG[n] ??= i; } }
 addEventListener('me:change', redrawMe);
 /* like speak, but the game still moves on when another line cuts this one off */
 function speakThen(text, done) { let ran = false, w; const go = () => { if (ran) return; ran = true; clearInterval(w); done(); }; speak(text, go); const tok = voTok; w = setInterval(() => { if (tok !== voTok && !document.hidden && (!vo || vo.paused || vo.ended)) go(); }, 700); }
