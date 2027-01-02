@@ -3,6 +3,12 @@ let mode = 'start'; const BYPLACE = Object.fromEntries(QUESTS.map(q => [q.place,
 const svg = n => `<svg><use href="#${n}"/></svg>`, ic = (id, i, l) => `<button class="ic" id="${id}" aria-label="${l}">${svg(i)}</button>`, way = (id, i, l) => `<button class="wayout" id="${id}" aria-label="${l}">${i.startsWith('i-') ? svg(i) : `<img src="${src(i)}" alt="">`}<b>${l}</b></button>`, ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]), G2 = (k) => U[k + (G.gender === 'boy' ? 'Boy' : 'Girl')];
 let lineT; function line(t) { const r = $('#ribbon'); if (!r) return; r.classList.remove('bye'); r.hidden = !t; if (t) { const p = r.querySelector('p'); if (p.textContent !== t) { p.textContent = t; p.classList.remove('new'); void p.offsetWidth; p.classList.add('new'); } } clearTimeout(lineT); if (mode !== 'task') lineT = setTimeout(() => { r.classList.add('bye'); lineT = setTimeout(() => { r.hidden = true; r.classList.remove('bye'); }, 260); }, 2600 + t.length * 55); }
 const hintLine = line;
+/* the hoopoe's words never stay in the way: a touch on the city or the room sends them off, and while something is being moved in a task they can be seen through */
+addEventListener('pointerdown', e => {
+  const r = $('#ribbon'); if (!r || r.hidden || e.target.closest?.('#hud,#ribbon,#sheet')) return;
+  if (mode === 'task') { r.classList.add('thin'); return; } clearTimeout(lineT); r.classList.add('bye'); lineT = setTimeout(() => { r.hidden = true; r.classList.remove('bye'); }, 260);
+}, { capture: true, passive: true });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => $('#ribbon')?.classList.remove('thin'), { capture: true, passive: true });
 const bump = () => {}; // the coin chip belongs to me.js and updates itself
 function sheet(h, cls = '') { document.querySelector('.sheet-out')?.remove(); const s = $('#sheet'), old = !s.hidden && s.querySelector('.page'), same = old && old.querySelector('h2')?.textContent, y = old ? old.scrollTop : 0; s.at = performance.now(); const from = s.hidden && document.activeElement; s.innerHTML = `<div class="page ${cls}">${ic('shX', 'i-x', 'إِغْلَاقٌ')}${h}</div>`; s.hidden = false; if (same && s.querySelector('h2')?.textContent === same) { const p = s.firstElementChild; p.style.animation = 'none'; p.classList.add('still'); p.scrollTop = y; } if (from !== false) { s.from = from; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); $('#shX').focus({ preventScroll: true }); } }
 /* the window that is closing fades where it stood; its copy takes no taps and keeps no names */

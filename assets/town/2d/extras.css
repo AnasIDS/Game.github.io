@@ -18,3 +18,6 @@
 .fstar{position:fixed;left:0;top:0;width:48px;height:48px;z-index:50;pointer-events:none}.fstar svg{width:48px;height:48px;fill:var(--gold);stroke:var(--line);stroke-width:1.4}
 #hud.yay svg{animation:yay .85s ease-in-out}
 @keyframes yay{30%{transform:translateY(-18px) rotate(-14deg)}65%{transform:translateY(-6px) rotate(360deg)}100%{transform:rotate(360deg)}}
+/* the hoopoe's words: smaller on small screens, and see-through while a finger moves something */
+[data-mode=task] #ribbon{transition:opacity .18s}#ribbon.thin,#ribbon.thin p{pointer-events:none!important}#ribbon.thin{opacity:.14}
+@media(max-width:700px){#ribbon{padding-top:4px;padding-bottom:4px;min-height:56px}#ribbon p{font-size:15.5px;line-height:1.6}}
