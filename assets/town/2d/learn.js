@@ -71,7 +71,7 @@ let Q = null; /* the running lesson */
    easy and down faster when it was not. The child is never told. Words that were missed come back in later lessons. */
 const SK = () => G.skill ||= { n: 0, again: {} }, skill = k => SK()[k] ?? .9, band = k => skill(k) < .6 ? 0 : skill(k) < 1.4 ? 1 : 2, FEWER = { hear: [2, 3, 4], read: [2, 3, 4], first: [2, 3, 4], missing: [2, 3, 4] };
 function learnt(kind, bad, id) {
-  const s = SK(); s[kind] = clamp(skill(kind) + (bad ? bad > 1 ? -.35 : -.15 : .14), 0, 2); if (id) { const a = s.again[id]; if (bad) s.again[id] = { kind, due: s.n + 2, left: 2 }; else if (a) { if (--a.left <= 0) { delete s.again[id]; save(); return true; } a.due = s.n + 3; } } save();
+  const s = SK(); s[kind] = clamp(skill(kind) + (bad ? bad > 1 ? -.35 : -.15 : .14), 0, 2); if (id) { const a = s.again[id]; if (bad) s.again[id] = { kind, due: s.n + 2, left: 2 }; else if (a) { if (--a.left <= 0) { delete s.again[id]; save(); return true; } a.due = s.n + 3; } } Level.moved(skill); save();
 }
 /* letters the child has mixed up come round again in the bubbles */
 function weakLetter(l, d) { l = l?.replace(/[أإآ]/, 'ا'); if (!ABC.includes(l)) return; const w = LF().weak ||= {}; w[l] = max(0, (w[l] || 0) + d); }
@@ -85,7 +85,8 @@ const dotsAt = (n, i) => { $('#ticket').innerHTML = `<ol>${Array.from({ length: 
 const picEl = (d, c2 = '') => `<span class="pic ${c2}">${thumb(d.pic, d.col)}</span>`, sayB = () => `<button class="ic say" id="lSay" aria-label="اِسْتِمَاعٌ">${svg('i-on')}</button>`;
 function runWords(k) {
   lesson(k, 1); const h = HALF[k]; delete HALF[k]; if (h) { Object.assign(Q, h); return round(); } const L = shuffle(wordsAt(k)), len = d => lettersOf(d.w).length, spell = [...L].sort((a, b) => len(a) - len(b)).find(d => len(d) >= 3) || L[0], rest = L.filter(d => d !== spell);
-  Q.L = L; Q.rounds = [['hear', rest[0]], ['read', rest[1]], ['first', rest[2]], ['missing', rest[3]], ['spell', spell]]; const s = SK(); s.n++; const due = Object.entries(s.again).filter(([id, a]) => a.due <= s.n && DICT[id] && !L.some(d => d.id === id)).sort((a, b) => a[1].due - b[1].due); due.slice(0, due.length > 2 ? 2 : 1).forEach(([id, a], i) => { const d = wordOf(id); Q.rounds.splice(2 + i * 2, 0, [(a.kind === 'spell' || a.kind === 'missing') && lettersOf(d.w).length < 3 ? 'read' : a.kind, d, 1]); }); save(); round();
+  Q.L = L; /* a child who does not read yet listens more and has nothing to spell; one who reads sentences listens less and spells more */
+  Q.rounds = Level.lv === 0 ? [['hear', rest[0]], ['hear', rest[1]], ['first', rest[2]], ['hear', rest[3]], ['read', spell]] : Level.lv === 3 ? [['read', rest[0]], ['missing', rest[1]], ['first', rest[2]], ['spell', lettersOf(rest[3].w).length > 2 ? rest[3] : spell], ['spell', spell]] : [['hear', rest[0]], ['read', rest[1]], ['first', rest[2]], ['missing', rest[3]], ['spell', spell]]; const s = SK(); s.n++; const due = Object.entries(s.again).filter(([id, a]) => a.due <= s.n && DICT[id] && !L.some(d => d.id === id)).sort((a, b) => a[1].due - b[1].due); due.slice(0, due.length > 2 ? 2 : 1).forEach(([id, a], i) => { const d = wordOf(id); Q.rounds.splice(2 + i * 2, 0, [(a.kind === 'spell' || a.kind === 'missing') && lettersOf(d.w).length < 3 ? 'read' : a.kind, d, 1]); }); save(); round();
 }
 function round() {
   /* every picture of the lesson is asked for at its start, so later questions do not wait for theirs */
@@ -129,7 +130,8 @@ function tapShelf(b) {
 let A = null;
 function arrange(w, full, done) {
   let o; do o = shuffle(w.map((t, i) => i)); while (o.every((v, i) => v === i)); A = { w, full, done, next: 0, miss: 0, bad: 0, bd: band('order') };
-  $('#ui').innerHTML = `<section id="spell" class="${w.length > 3 ? 'long' : ''}"><p>${SENTENCE}</p><div class="slots">${w.map(() => '<i></i>').join('')}</div><div class="tiles">${o.map(i => `<button data-i="${i}">${w[i]}</button>`).join('')}</div></section>`; const S0 = document.querySelectorAll('.slots i'); S0[0].classList.add('next'); if (!A.bd && w.length > 2) { const t = [...document.querySelectorAll('.tiles button')].find(x => x.dataset.i === '0'); t.classList.add('used'); S0[0].textContent = w[0]; S0[0].classList.replace('next', 'ok'); S0[1].classList.add('next'); A.next = 1; } speak(SENTENCE);
+  $('#ui').innerHTML = `<section id="spell" class="${w.length > 3 ? 'long' : ''}"><p>${SENTENCE}</p><div class="slots">${w.map(() => '<i></i>').join('')}</div><div class="tiles">${o.map(i => `<button data-i="${i}">${w[i]}</button>`).join('')}</div></section>`; const S0 = document.querySelectorAll('.slots i'); S0[0].classList.add('next'); /* the first word is given at the easy level; a child who does not read yet only adds the last two */
+  if (!A.bd && w.length > 2) for (const n = Level.lv === 0 ? w.length - 2 : 1; A.next < n; A.next++) { const i = A.next, t = [...document.querySelectorAll('.tiles button')].find(x => x.dataset.i === String(i)); t.classList.add('used'); S0[i].textContent = w[i]; S0[i].classList.replace('next', 'ok'); S0[i + 1].classList.add('next'); } speak(SENTENCE);
 }
 /* nothing touched in a sentence for a while: the words are asked for again, then the next tile glows */
 let waitN = 0, waitAt = performance.now(); addEventListener('pointerdown', () => { waitN = 0; waitAt = performance.now(); }, true);

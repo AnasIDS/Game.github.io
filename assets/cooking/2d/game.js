@@ -93,8 +93,8 @@ function spell() {
   show('spell'); const d = D(), box = $('#spell'); box.classList.remove('won'); wrongs = 0; sp = { at: 0, miss: 0 };
   const w = $('.word'), sl = $('.slots'), ti = $('.tiles'); w.textContent = ''; sl.replaceChildren(...d.letters.map(l => el('i', '', l.ch))); sl.children[0].classList.add('next');
   /* a dish already cooked well gets one or two more look-alike tiles to choose from */
-  const extra = []; for (const q of DISHES.flatMap(x => [...x.letters, ...x.distractors]).sort(() => random() - .5)) { if (extra.length >= Math.min(2, (G.best[d.id] || 0) - 1)) break; if (![...d.letters, ...d.distractors, ...extra].some(z => z.ch === q.ch)) extra.push(q); }
-  const mixd = [...d.letters, ...d.distractors, ...extra].map(l => ({ l, r: random() })).sort((a, b) => a.r - b.r);
+  const extra = []; for (const q of DISHES.flatMap(x => [...x.letters, ...x.distractors]).sort(() => random() - .5)) { if (extra.length >= Math.min(3, Math.max((G.best[d.id] || 0) - 1, (window.Level?.lv ?? 1) - 1))) break; if (![...d.letters, ...d.distractors, ...extra].some(z => z.ch === q.ch)) extra.push(q); }
+  const mixd = [...d.letters, ...(window.Level?.lv === 0 ? [] : d.distractors), ...extra].map(l => ({ l, r: random() })).sort((a, b) => a.r - b.r);
   sl.onclick = e => { if (e.target.classList.contains('next')) speak(d.letters[sp.at].speak); };   /* the empty place says which sound it waits for */
   ti.replaceChildren(...mixd.map(({ l }) => { const b = el('button', '', l.ch); tile(b, l); return b; }));
   [...ti.children].forEach((b, i) => anim(b, [{ translate: '0 46px', scale: .4, opacity: 0 }, { translate: '0 0', scale: 1, opacity: 1 }], 360, { delay: 250 + i * 70 })); [...sl.children].forEach((b, i) => anim(b, [{ scale: .3, opacity: 0 }, { scale: 1, opacity: 1 }], 300, { delay: 120 + i * 90 })); anim($('.word'), [{ opacity: 0 }, { opacity: 1 }], 200);
