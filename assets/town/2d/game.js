@@ -22,7 +22,7 @@ function begin() {
   if (!G.seen.kit) { G.seen.kit = 1; if (!G.done.length) { G.roof = G.gender === 'boy' ? '#4a7fb5' : '#c9608f'; G.car = G.paint.car = G.gender === 'boy' ? '#2f6fb0' : '#d9668f'; } for (const k of FIRST[G.gender]) if (!G.own.includes(k)) G.own.push(k); save(); }
   document.body.dataset.gender = G.gender; const back = G.land === 'beach'; reckon(); enterLand(back ? 'beach' : 'city', back && LANDS.beach.place[G.at] ? G.at : back ? 'bstation' : 'home'); if (back) return toMapMode();
   clockSky(); H.open = false; const hi = !G.seen.guide; openHome('bedroom'); G.seen.home = G.seen.guide = 1; if (!G.trip) planTrip(); save(); if (step().t === 'home') return showChest();
-  if (hi) { line(U.guideHello); speak(U.guideHello, () => mode === 'home' && setTimeout(() => mode === 'home' && Guide.nudge(true), 500)); } else if (!homeNews()) { const t = dayHello() || G2('homeHello'); line(t); speak(t); }
+  if (hi && Guide.met) setTimeout(() => mode === 'home' && Guide.nudge(true), 600); else if (hi) { line(Guide.hello); speak(Guide.hello, () => mode === 'home' && setTimeout(() => mode === 'home' && Guide.nudge(true), 500)); } else if (!homeNews()) { const t = dayHello() || G2('homeHello'); line(t); speak(t); }
 }
 
 /* ---------- map ---------- */

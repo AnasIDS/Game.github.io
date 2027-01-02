@@ -52,7 +52,7 @@ const Start = (() => {
     el?.remove(); hush(); Guide.show(false); el = document.createElement('section'); el.id = 'road0'; el.setAttribute('aria-label', 'لُعْبَةُ الْبِدَايَةِ'); R = { done, again, lit: 0, used: new Set(), n: 3, res: {}, hist: [] };
     el.innerHTML = `<div class="way0"><img class="city0" src="${src('b_mosque')}" alt="">${Array.from({ length: LAMPS }, (_, i) => `<i class="lamp0" style="right:${at(i)}%"><img src="${src('s/ms_2_1')}" alt=""></i>`).join('')}<div class="kid0" style="right:9%">${Me.svg({ lite: 1 })}</div></div><div class="card0"></div>`; document.body.append(el); el.onclick = tap; ages();
   }
-  const ask = (t, h) => `<p class="ask0"><button class="hoop0" data-h="1" aria-label="${h}"><img src="assets/drawings/art/hoopoe_talk.webp" alt=""></button><span>${t}</span></p>`;
+  const ask = (t, h) => `<p class="ask0"><button class="hoop0" data-h="1" aria-label="${h}"><img src="${Guide.face}" alt=""></button><span>${t}</span></p>`;
   function ages() {
     const t = START.age[G.gender === 'boy' ? 0 : 1], r = R; r.at = 'age'; q$('.card0').innerHTML = `${ask(t, 'اِسْتِمَاعٌ')}<div class="opts0 ages">${Level.AGES.map(a => `<button data-age="${a}" aria-pressed="${Level.age === a}">${ar(a)}${a === 10 ? '+' : ''}</button>`).join('')}</div><div class="who0"><label>اِسْمُ الطِّفْلِ، يَكْتُبُهُ أَحَدُ الْكِبَارِ: <input id="stName" type="text" maxlength="20" autocomplete="off" value="${Me.name}"></label><button data-skip="1">تَخَطَّ اللُّعْبَةَ</button></div>`; say(t); idle();
   }
@@ -89,7 +89,7 @@ const Start = (() => {
     (function rest() { if (!alive(r)) return; if (r.lit < LAMPS) { light(); return setTimeout(rest, CALM ? 60 : 260); } q$('.card0').innerHTML = `${ask(START.end, 'اِسْتِمَاعٌ')}<button class="chest0" aria-label="صُنْدُوقُ الْمُفَاجَآتِ"><img src="assets/drawings/art/chest_shut.webp" alt=""></button>`; sfx.win(); confetti(); say(START.end); })();
   }
   function openChest(b) { const r = R; if (b.classList.contains('open')) return; b.classList.add('open'); b.firstChild.src = 'assets/drawings/art/chest_open.webp'; sfx.win(); confetti(); if (!r.again) Me.earn(15, 'لُعْبَةُ الْبِدَايَةِ'); setTimeout(() => alive(r) && leave(), 1900); }
-  function leave() { const f = R.done; named(); clearTimeout(waitT); hush(); R = null; const e = el; el = null; Guide.show(true); if (CALM) e.remove(); else { e.style.pointerEvents = 'none'; e.animate([{ opacity: 1 }, { opacity: 0 }], 350).onfinish = () => e.remove(); } f && f(); }
+  function leave() { const f = R.done, r0 = R; named(); clearTimeout(waitT); hush(); R = null; const e = el; el = null; Guide.show(true); const again = r0?.again; if (CALM) e.remove(); else { e.style.pointerEvents = 'none'; e.animate([{ opacity: 1 }, { opacity: 0 }], 350).onfinish = () => e.remove(); } again ? f && f() : Guide.choose(() => f && f()); }
   return { open, get on() { return !!el; }, get r() { return R; } };
 })();
 

@@ -10,7 +10,7 @@ const Me = (() => {
     for (let i = 0; i < 60; i++) { try { localStorage.setItem(k, v); return true; } catch (e) { const old = Object.keys(localStorage).filter(q => q.startsWith('coloring_art_') && !q.startsWith('coloring_art_wall') && q !== k); if (!old.length) return false; localStorage.removeItem(old[0]); } } return false;
   }
   /* what the grown-ups chose: loudness of voices and effects, calm motion, sky by the clock, minutes until a pause */
-  const PREF = 'friends_prefs_v1', pref = { voice: 1, fx: 1, calm: 0, clock: 1, rest: 30, pic: 0, big: 0, sayStars: 0 }; try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(PREF)) || {})) if (k in pref && Number.isFinite(v)) pref[k] = v; } catch (e) {}
+  const PREF = 'friends_prefs_v1', pref = { voice: 1, fx: 1, calm: 0, clock: 1, rest: 30, pic: 0, big: 0, sayStars: 0, pal: 0 }; try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(PREF)) || {})) if (k in pref && Number.isFinite(v)) pref[k] = v; } catch (e) {}
   /* iPad and iPhone ignore an audio element's volume, so no slider is offered for it there */
   let volOK = false; try { const a = new Audio(); a.volume = .5; volOK = a.volume === .5; } catch (e) {}
   const masters = new Set(), loud = () => { for (const g of masters) g.gain.value = pref.fx; document.documentElement.classList.toggle('calm', !!pref.calm); document.documentElement.classList.toggle('big', !!pref.big); }; loud();
@@ -133,7 +133,7 @@ const Me = (() => {
   /* whatever buttons the page put there (sound, day and night) fold into the menu; leaving the game is only offered in the city */
   function mount(at) {
     const kept = [...at.children]; at.innerHTML = `<button class="me-chip" aria-label="أَنَا وَعُمْلَاتِي"></button><div class="me-menu"><button class="me-more" aria-label="الْقَائِمَةُ" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><div class="me-pop" hidden></div></div>`;
-    const p = $('.me-pop', at); p.append(...kept); if (!inTown) p.insertAdjacentHTML('beforeend', `<button class="me-out" aria-label="خُرُوجٌ">${I.out}</button>`); paintChips(at);   /* the header may not be on the page yet */
+    const p = $('.me-pop', at); p.append(...kept); if (typeof Guide !== 'undefined') { const b = document.createElement('button'); b.className = 'me-pal'; b.setAttribute('aria-label', 'الْمُسَاعِدُ'); b.innerHTML = `<img src="${Guide.face}" alt="">`; b.onclick = () => { p.hidden = true; Guide.choose(() => { b.firstChild.src = Guide.face; }); }; p.append(b); } if (!inTown) p.insertAdjacentHTML('beforeend', `<button class="me-out" aria-label="خُرُوجٌ">${I.out}</button>`); paintChips(at);   /* the header may not be on the page yet */
   }
   const fold = m => document.querySelectorAll('.me-pop').forEach(p => { const on = p.parentNode === m && p.hidden; p.hidden = !on; p.previousElementSibling.setAttribute('aria-expanded', on); });
   addEventListener('pointerdown', e => { if (!e.target.closest?.('.me-menu')) fold(null); }, true);

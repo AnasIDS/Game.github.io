@@ -1,26 +1,18 @@
-/* The hoopoe who shows the way, the doorway between places, and the corner that always leads out. Shared by every page. */
+/* The helper who shows the way, the doorway between places, and the corner that always leads out. Shared by every page. */
 #hud{position:fixed;left:0;top:0;width:92px;height:92px;z-index:8600;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;will-change:transform;-webkit-tap-highlight-color:transparent}
 #hud[hidden]{display:none}
 #hud:focus-visible{outline:4px solid #f2ab2e;border-radius:40px}
-#hud svg{width:100%;height:100%;display:block;overflow:visible;stroke-width:initial;fill:initial;stroke:none;filter:drop-shadow(0 5px 3px rgba(50,24,8,.32))}
-#hud .flip{transition:transform .25s;transform-origin:50% 50%}#hud.r .flip{transform:scaleX(-1)}
+#hud canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 2px rgba(50,24,8,.3))}#hud.fly canvas{filter:none}
+/* the drawings face right */
+#hud .flip{display:block;width:100%;height:100%;transition:transform .2s;transform:scaleX(-1)}#hud.r .flip{transform:none}
 /* he bobs as one piece outside the drawing: moving a part inside the svg repaints it, shadow and all, every frame */
 #hud .bobw{display:block;width:100%;height:100%;animation:hud-ride 2.6s ease-in-out infinite;transform-origin:50% 86.7%;will-change:transform}#hud.r .bobw{animation-name:hud-ride-r}
-#hud .crest{transition:transform .3s;transform-origin:66px 38px;transform:scaleX(.62) rotate(16deg)}#hud.talk .crest,#hud.fly .crest,#hud.hi .crest{transform:none}
-#hud .wing{transform-origin:74px 62px}#hud.fly .wing{animation:hud-flap .2s ease-in-out infinite alternate}#hud .wing2{opacity:0;transform-origin:70px 60px}#hud.fly .wing2{opacity:1;animation:hud-flap2 .2s ease-in-out infinite alternate}
-#hud.fly .legs{opacity:0}#hud.fly svg{filter:none}
-#hud .lid{animation:hud-blink 4.4s infinite;transform-origin:47px 45px;transform:scaleY(0)}
-#hud.talk .jaw{animation:hud-jaw .26s ease-in-out infinite alternate;transform-origin:36px 51px}
 #hud.point .bobw{animation:hud-point .55s ease-in-out infinite}#hud.r.point .bobw{animation-name:hud-point-r}
 #hud::after{content:'';position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:50%;border:2.5px solid #6b412a;background:#f2ab2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a2b1a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12.500 19V5L7.500 9.500ZM16 9c1.500 1.700 1.500 4.300 0 6M18.500 6.500c3 3.200 3 7.800 0 11'/%3E%3C/svg%3E") center/19px no-repeat;transition:scale .2s}
 #hud.fly::after,#hud.point::after{scale:0}
 @keyframes hud-bob{50%{transform:translateY(-3px) rotate(-2deg)}}
 @keyframes hud-ride{50%{transform:translateY(-2.5%) rotate(-2deg)}}@keyframes hud-ride-r{50%{transform:translateY(-2.5%) rotate(2deg)}}
 @keyframes hud-point{50%{transform:translateY(7.5%) rotate(-7deg)}}@keyframes hud-point-r{50%{transform:translateY(7.5%) rotate(7deg)}}
-@keyframes hud-flap{from{transform:rotate(-58deg)}to{transform:rotate(26deg)}}
-@keyframes hud-flap2{from{transform:rotate(-40deg)}to{transform:rotate(34deg)}}
-@keyframes hud-blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
-@keyframes hud-jaw{to{transform:rotate(-13deg)}}
 .hud-ring{outline:5px solid #ffd34a!important;outline-offset:5px;animation:hud-ring .7s ease-in-out infinite alternate}
 @keyframes hud-ring{to{outline-offset:10px}}
 
@@ -40,23 +32,22 @@
 @media(max-height:520px){.wayout{height:48px}#hud{width:70px;height:70px}}
 @media(prefers-reduced-motion:reduce){#hud *,#door *{animation:none!important;transition-duration:.01s!important}}
 
-/* the painted hoopoe: one pose shows at a time */
-#hud image{opacity:0}#hud .p-stand{opacity:1;animation:hud-open 4.6s steps(1) infinite}#hud .p-blink{animation:hud-blink 4.6s steps(1) infinite}
-#hud.talk .p-stand{animation:hud-open .34s steps(1) infinite}#hud.talk .p-talk{animation:hud-half .34s steps(1) infinite}#hud.talk .p-blink{animation:none}
-#hud.point .p-stand,#hud.fly .p-stand,#hud.point .p-blink,#hud.fly .p-blink{opacity:0;animation:none}
-#hud.point .p-point{opacity:1}#hud.point.talk .p-talk{opacity:0;animation:none}
-#hud.fly .p-up{animation:hud-open .26s steps(1) infinite;opacity:1}#hud.fly .p-down{animation:hud-half .26s steps(1) infinite}#hud.fly .p-talk{animation:none;opacity:0}
-@keyframes hud-open{0%{opacity:1}50%{opacity:0}}@keyframes hud-half{0%{opacity:0}50%{opacity:1}}
-#hud .p-stand{animation-name:hud-most}#hud .p-blink{animation-name:hud-rare}@keyframes hud-most{0%{opacity:1}95%{opacity:0}}@keyframes hud-rare{0%{opacity:0}95%{opacity:1}}
-#hud.talk .p-stand{animation-name:hud-open}
-
 /* a press on the hoopoe is felt; he straightens softly after flying */
-#hud svg{transition:scale .2s cubic-bezier(.3,1.8,.5,1),rotate .25s ease-out}#hud:active svg{scale:.86}
+#hud canvas{transition:scale .2s cubic-bezier(.3,1.8,.5,1),rotate .25s ease-out}#hud:active canvas{scale:.86}
 /* the doorway's picture and name pop up once the circle has closed */
 #door>div{scale:.6;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}#door.shut>div{scale:1}
-html.calm #door>div,html.calm #hud svg{transition-duration:.01s}
+html.calm #door>div,html.calm #hud canvas{transition-duration:.01s}
 
-/* in flight the body rides the wingbeat: it dips as the wings lift and rises as they push down */
-#hud.fly .p-up,#hud.fly .p-down{animation-duration:.24s}
-#hud.fly .bobw{animation:hud-wing .24s ease-in-out infinite}
-@keyframes hud-wing{0%,50%,100%{transform:none}25%{transform:translateY(2.5%) scaleY(.97)}75%{transform:translateY(-3.33%) scaleY(1.03)}}
+#hud.fly .bobw{animation:none}#hud.fly[data-pal=shark] .bobw{animation:hud-ride 1s ease-in-out infinite}
+
+/* choosing the helper */
+#pals{position:fixed;inset:0;z-index:8700;display:grid;place-items:center;background:rgba(40,22,10,.55);direction:rtl;padding:12px;animation:pals-in .25s;transition:opacity .25s;overflow:auto}#pals.off{opacity:0;pointer-events:none}@keyframes pals-in{from{opacity:0}}
+#pals>div{background:#fff6e1;border:5px solid #b27a48;border-radius:36px;padding:14px 22px 20px;display:grid;justify-items:center;gap:12px;max-width:940px;box-shadow:0 14px 0 #6b412a66}
+#pals h2{margin:0;color:#6b2a1a;font:700 clamp(24px,4vw,38px)/1.8 Marhey,'Baloo Bhaijaan 2',sans-serif}
+.pals{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.pals button{width:160px;padding:8px 6px 6px;border:4px solid #e0bd86;border-radius:26px;background:#fffdf6;cursor:pointer;touch-action:manipulation;transition:scale .2s cubic-bezier(.3,1.7,.5,1),background .2s;color:#6b2a1a;font:700 21px/1.9 Marhey,'Baloo Bhaijaan 2',sans-serif}
+.pals canvas{width:100%;aspect-ratio:1;display:block}.pals b{display:block}
+.pals [aria-pressed=true]{border-color:#2c8780;background:#dcf3ec;scale:1.05}.pals button:focus-visible,.pal-ok:focus-visible{outline:4px solid #f2ab2e;outline-offset:2px}
+.pal-ok{width:84px;height:68px;border:4px solid #17534e;border-radius:30px;background:#2c8780;box-shadow:0 6px 0 #17534e;cursor:pointer;display:grid;place-items:center}.pal-ok:active{transform:translateY(4px);box-shadow:0 2px 0 #17534e}.pal-ok svg{width:42px;fill:none;stroke:#fffaf0;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.pals button{width:calc(50% - 8px);max-width:150px;font-size:18px}.pals{gap:8px}#pals>div{padding:8px 12px 14px;gap:6px}.pals canvas{width:84%;margin:auto}}
+@media(max-height:520px){.pals button{width:118px;font-size:17px;padding:4px}.pals{flex-wrap:nowrap;gap:8px}#pals>div{padding:4px 14px 12px;gap:4px}.pal-ok{height:52px}}
