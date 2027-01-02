@@ -21,3 +21,8 @@
 /* the hoopoe's words: smaller on small screens, and see-through while a finger moves something */
 [data-mode=task] #ribbon{transition:opacity .18s}#ribbon.thin,#ribbon.thin p{pointer-events:none!important}#ribbon.thin{opacity:.14}
 @media(max-width:700px){#ribbon{padding-top:4px;padding-bottom:4px;min-height:56px}#ribbon p{font-size:15.5px;line-height:1.6}}
+/* its height is always that of its words: two rules that pin its top and its bottom together once stretched it over the whole room */
+#ribbon{height:fit-content!important}
+@media(max-width:1000px){[data-mode=home].bare:has(#tools:not([hidden])) #ribbon{bottom:auto}}
+/* the name of a thing at home is one or two words: a small label is enough */
+[data-mode=home] #ribbon.name{width:fit-content!important;min-width:0!important}
