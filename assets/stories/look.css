@@ -104,3 +104,5 @@ body:has(#wordPracticeModal:not(.hidden)),body:has(#storyFinishModal:not(.hidden
 #storyFinishModal .text-6xl .em{animation:lk-bob 1s infinite}
 #checkWriteBtn.ready:not(.animate-wiggle){animation:lk-bob 1s infinite}
 #colCompleteBtn.ready:not(.animate-wiggle){animation:lk-bob 1s infinite}
+/* small page buttons, finger-sized touch: the free space around them counts too */
+#pagesNavStrip button{position:relative}#pagesNavStrip button::after{content:'';position:absolute;inset:-13px -4px}

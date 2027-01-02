@@ -25,21 +25,23 @@ const meFaceArt = name => ME_ART[Me.st.g + name] ||= fetch(`assets/drawings/face
 const meFaces = crop => Promise.all(ME_FACES.map(async o => picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ head: 1, crop, ...o, face: o.face && await meFaceArt(o.face).then(a => { if (!a) meRetry(); return a; }) })))));
 let ME_PARTS = null, ME_OLD = null, meAgain = 0;   /* ME_OLD: the last whole figure, shown while the new one is made */
 /* a face that did not come is asked for again, once in half a minute */
-const meAnew = () => { ME_OLD = ME_PARTS?.ok ? ME_PARTS : ME_OLD; ME_PARTS = null; };
+/* a figure is ten large canvases (22 MB): a tablet has little room for them, so they are given back as soon as they are not shown */
+const meFree = q => { if (q) for (let l of [q.whole, ...(q.heads || [])]) while (l) { const h = l.half; l.width = l.height = 0; l = h; } };
+const meAnew = () => { if (ME_PARTS?.ok) { if (ME_OLD !== ME_PARTS) meFree(ME_OLD); ME_OLD = ME_PARTS; } ME_PARTS = null; };
 const meRetry = () => meAgain ||= setTimeout(() => { meAgain = 0; meAnew(); ME_SET = null; }, 30000);
 function meStanding() {
   if (ME_PARTS) return ME_PARTS.ok ? ME_PARTS : ME_OLD;
   const q = ME_PARTS = { ok: 0 };
   (async () => {
     const [body, ...heads] = await Promise.all([picture('data:image/svg+xml,' + encodeURIComponent(Me.svg({ body: 1, crop: ME_STAND }))), ...await meFaces(ME_STAND)]);
+    if (ME_PARTS !== q) return;   /* the clothes changed again meanwhile */
     const w = 536, h = 1052, X = x => (x - 26) * 2, Y = y => (y + 16) * 2;
     const layer = f => { const l = paper(w, h), g = l.getContext('2d'); f(g); return l; };
     /* ten large layers: one in a turn, so the screen keeps moving while they are made */
-    const rest = () => new Promise(r => setTimeout(r, 20)), faces = [];
+    const rest = () => new Promise(r => setTimeout(r, 20)), faces = q.heads = [];
     q.whole = layer(g => g.drawImage(body, 0, 0, w, h));
-    for (const i of heads) { await rest(); faces.push(layer(g => g.drawImage(i, 0, 0, w, h))); }
-    q.heads = faces;
-    q.w = w; q.h = h; q.pivot = [X(160), Y(172)]; q.ok = 1;
+    for (const i of heads) { await rest(); if (ME_PARTS !== q) return meFree(q); faces.push(layer(g => g.drawImage(i, 0, 0, w, h))); }
+    q.w = w; q.h = h; q.pivot = [X(160), Y(172)]; q.ok = 1; meFree(ME_OLD); ME_OLD = null;
   })().catch(() => { setTimeout(() => { if (ME_PARTS === q) ME_PARTS = null; }, 5000); });
   return ME_OLD;
 }

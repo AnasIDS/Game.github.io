@@ -48,13 +48,14 @@ function startRide(k) {
   $('#tl').innerHTML = way('bBack', 'i-map', 'الْمَدِينَةُ');
   const words = shuffle(today()[1].split(' ').filter(id => DICT[id] && (k !== 'carousel' || lettersOf(DICT[id][1]).length <= 5)));
   RIDE = { k, ask: U[ask], words: words.slice(0, n), all: words, i: 0, a: 0, last: 0 };
+  for (const id of k === 'ducks' ? words : RIDE.words) { const d = wordOf(id); im(d.pic); if (d.col) im(d.pic + '_t'); }   /* the later rounds do not wait for their pictures */
   fairRound(); requestAnimationFrame(spin);
 }
 
 function fairRound() {
   if (RIDE.i >= RIDE.words.length) return fairWon();
   const d = wordOf(RIDE.words[RIDE.i]), k = RIDE.k, ls = lettersOf(d.w); dotsAt(RIDE.words.length, RIDE.i);
-  Object.assign(RIDE, { d, miss: 0, at: 0, lock: false });
+  Object.assign(RIDE, { d, miss: 0, at: 0, lock: false, wait: 0, asks: 0 });
   let body = '';
   if (k === 'wheel') {
     const L = shuffle([ls[0], ...shuffle(ABC.filter(x => x !== ls[0] && !(x === 'ا' && /[أإآ]/.test(ls[0])))).slice(0, 5)]);
@@ -64,7 +65,7 @@ function fairRound() {
     body = `<b class="bigw ghost">${d.w}</b><div class="letters">${ls.map((_, i) => `<i class="${i ? '' : 'next'}"></i>`).join('')}</div><div class="stage round"><span class="post"></span>${L.map((l, i) => `<button class="horse" data-fr="${l}" data-a="${i / L.length}">${thumb('f_horse', HUES[i % 6])}<em>${l}</em></button>`).join('')}</div>`;
   } else {
     const L = shuffle([d, ...shuffle(RIDE.all.filter(id => id !== d.id)).slice(0, 2).map(wordOf)]);
-    body = `<b class="bigw">${d.w}</b><div class="stage pond">${L.map((x, i) => `<button class="duck" data-fr="${x.id}" data-a="${i / 3}">${picEl(x)}${thumb('p_ducky')}</button>`).join('')}</div>`;
+    body = `<b class="bigw">${d.w}</b><div class="stage pond">${L.map((x, i) => `<button class="duck" data-fr="${x.id}" aria-label="${x.w}" data-a="${i / 3}">${picEl(x)}${thumb('p_ducky')}</button>`).join('')}</div>`;
   }
   $('#ui').innerHTML = `<section id="quiz" class="ride"><p>${fairSay(RIDE.ask)}<span>${RIDE.ask}</span></p>${k === 'wheel' ? `<div class="target">${picEl(d)}<b class="bigw">${d.w}</b></div>` : ''}${body}</section>`;
   paintThumbs($('#quiz')); fairMove(0);
@@ -88,17 +89,23 @@ function fairMove(dt) {
   }
   if (z.wheel) z.wheel.style.transform = `rotate(${RIDE.a}turn)`;
 }
+/* nobody has touched anything for a while: the question again, then the right one glows */
+function fairWait(dt) {
+  if (RIDE.lock || Me.busy || talking()) { RIDE.wait = 0; return; } if (RIDE.asks > 2 || (RIDE.wait += dt) < 12) return; RIDE.wait = 0; const d = RIDE.d, r0 = RIDE; if (RIDE.asks++) { RIDE.miss = Math.max(2, RIDE.miss); fairHint(); } speak(RIDE.ask, () => RIDE === r0 && r0.d === d && !r0.lock && speak(d.w));
+}
+const fairWant = () => { const d = RIDE.d, ls = lettersOf(d.w); return RIDE.k === 'ducks' ? d.id : RIDE.k === 'wheel' ? ls[0] : ls[RIDE.at]; }, fairHint = () => document.querySelector(`#quiz [data-fr="${fairWant()}"]:not(:disabled)`)?.classList.add('hint');
+addEventListener('pointerdown', () => { if (RIDE) RIDE.wait = RIDE.asks = 0; }, true);
 function spin(now) {
   if (!RIDE || mode !== 'learn') { RIDE = null; return; }
-  fairMove(RIDE.last ? Math.min(.05, (now - RIDE.last) / 1000) : 0); RIDE.last = now; requestAnimationFrame(spin);
+  const gap = RIDE.last ? (now - RIDE.last) / 1000 : 0; fairMove(Math.min(.05, gap)); fairWait(Math.min(.5, gap)); RIDE.last = now; requestAnimationFrame(spin);
 }
 
 function fairTap(b) {
   if (!RIDE || RIDE.lock || b.disabled) return;
-  const d = RIDE.d, ls = lettersOf(d.w), want = RIDE.k === 'ducks' ? d.id : RIDE.k === 'wheel' ? ls[0] : ls[RIDE.at]; if (RIDE.k === 'ducks') sfx.splash();
+  const d = RIDE.d, ls = lettersOf(d.w), want = fairWant(); if (RIDE.k === 'ducks') sfx.splash();
   if (b.dataset.fr !== want) {
     b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.no(); const r0 = RIDE; speak(G2('gentleRetry'), () => RIDE === r0 && !r0.lock && speak(r0.d.w));
-    if (++RIDE.miss > 1) document.querySelector(`#quiz [data-fr="${want}"]:not(:disabled)`)?.classList.add('hint');
+    if (++RIDE.miss > 1) fairHint();
     return;
   }
   document.querySelectorAll('#quiz .hint').forEach(x => x.classList.remove('hint'));

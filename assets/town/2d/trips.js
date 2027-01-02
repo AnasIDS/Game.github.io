@@ -45,12 +45,14 @@ const doorOf = k => ({ label: PLACE_NAMES[k], pic: src(bpic(k)), at: mode === 'm
 let inside = null; /* told when the page inside is painted */
 function openFrame(url, k) {
   if (FRAME) return; closeSheet(); hush(); S.ctx?.suspend(); saveNow(); const s = step(); if (/cooking/.test(url) && MAP.id === 'city') { const nx = G.trip.s[G.trip.at + 1]; if ((s.t === 'cook' || s.t === 'bake') && nx?.t === 'give') url += '&give=1'; }
-  through(() => { const f = FRAME = document.createElement('div'); f.id = 'inside'; f.innerHTML = `<iframe title="${PLACE_NAMES[k]}" name="${url.slice(url.indexOf('?')).replace(/&/g, '&amp;')}" src="${url}" allow="autoplay; fullscreen"></iframe>`; document.body.append(f); return new Promise(r => { inside = r; setTimeout(r, 7000); }); }, doorOf(k));
+  through(() => { const f = FRAME = document.createElement('div'); f.id = 'inside'; f.innerHTML = `<iframe title="${PLACE_NAMES[k]}" name="${url.slice(url.indexOf('?')).replace(/&/g, '&amp;')}" src="${url}" allow="autoplay; fullscreen"></iframe>`; document.body.append(f); frameCheck(f); return new Promise(r => { inside = r; setTimeout(r, 7000); }); }, doorOf(k));
 }
+/* a page that never came (no network) has no way out of its own: the child is brought back to the city */
+function frameCheck(f) { setTimeout(() => { if (FRAME !== f || f.ready) return; let here = false; try { here = f.firstChild.contentDocument.scripts.length > 0; } catch (e) {} if (!here) closeFrame(); }, 15000); }
 function closeFrame() { if (!FRAME) return; through(() => { FRAME?.remove(); FRAME = null; Me.reload(); S.ctx?.resume(); toMapMode(); }, { label: 'حَيُّ الْخَيْرِ', pic: rideShot(G.ride) }); }
 addEventListener('message', e => {
   if (!FRAME || e.source !== FRAME.firstChild.contentWindow || typeof e.data !== 'string') return; const [a, b, x] = e.data.split(':'); if (a !== 'town') return;
-  if (b === 'back') closeFrame(); else if (b === 'ready') inside?.(); else if (b === 'cooked' && /^\w+$/.test(x || '')) didStep('cook', { k: 'c/dish_' + x, n: '' }); else if (b === 'read') didStep('read'); else if (b === 'art' && /^\w+$/.test(x || '')) hangArt(x);
+  if (b === 'back') closeFrame(); else if (b === 'ready') { FRAME.ready = 1; inside?.(); } else if (b === 'cooked' && /^\w+$/.test(x || '')) didStep('cook', { k: 'c/dish_' + x, n: '' }); else if (b === 'read') didStep('read'); else if (b === 'art' && /^\w+$/.test(x || '')) hangArt(x);
 });
 /* which story lives where */
 const STORY = { library: ['zayd_library'], park: ['yusuf_honesty'], garden: ['layla_patience'], maryam: ['maryam_sharing'], vet: ['omar_kindness'], lake: ['sama_hala_kindness'], bakery: ['sama_zeina'], sara: ['sara_parents'] };
@@ -96,7 +98,7 @@ const curtain = f => through(f, { label: 'هَيَّا بِنَا!' });
 function pickFind(f) {
   FIND.splice(FIND.indexOf(f), 1); G.sand.left--; const [n, v] = SEA[f.k]; mapBurst(f, '#ffe08a', 'star'); floatUp(f.x, f.y, () => spr('p_' + f.k, 0, 0, 0, { h: 40 }));
   if (f.k === 'ring') { sfx.ding(); save(); G.finds.ring = 1; return askRing(); }
-  G.finds[f.k] = (G.finds[f.k] || 0) + 1; save(); sfx.serve(); if (v >= 20) { sfx.win(); sheet(`<img class="hero" src="${src('p_' + f.k)}" alt=""><h2>${n}</h2><p class="talk">مَا شَاءَ اللَّهُ! هَذِهِ قِطْعَةٌ نَادِرَةٌ، يَشْتَرِيهَا ${PLACE_NAMES.finds}.</p>`, 'card'); } line(n); speak(n); ticket();
+  if (!FIND.length && G.sand.left > 0) newFinds();   /* the sea brings the rest of today's */ G.finds[f.k] = (G.finds[f.k] || 0) + 1; save(); sfx.serve(); if (v >= 20) { sfx.win(); sheet(`<img class="hero" src="${src('p_' + f.k)}" alt=""><h2>${n}</h2><p class="talk">مَا شَاءَ اللَّهُ! هَذِهِ قِطْعَةٌ نَادِرَةٌ، يَشْتَرِيهَا ${PLACE_NAMES.finds}.</p>`, 'card'); } line(n); speak(n); ticket();
 }
 function askRing() { sheet(`<img class="hero" src="${src('p_ring')}" alt=""><div><p class="talk">${U.ringAsk}</p><div class="row col"><button class="btn soft" data-ring="1">${U.ringGood}</button><button class="btn soft" data-ring="0">${U.ringBad}</button></div></div>`, 'card'); readRing(); }
 /* the question, then each answer in turn while its button glows */
@@ -111,7 +113,7 @@ function sellFinds(hello) {
   sheet(`<h2>${PLACE_NAMES.finds}</h2>${L.length ? `<div class="dir">${L.map(([k, n]) => `<button data-sell="${k}"><img src="${src('p_' + k)}" alt=""><b>${SEA[k][0]}</b><em>${svg('i-coin')}${ar(SEA[k][1])}</em><i class="n">${ar(n)}</i></button>`).join('')}</div>` : `<p class="talk">${U.findNone}</p>`}`, 'wide'); if (hello) speak(L.length ? U.findHello : U.findNone);
 }
 function sell(k) { const from = $(`#sheet [data-sell="${k}"] img`)?.getBoundingClientRect(); if (from && !CALM) { const f = new Image(); f.src = src('p_' + k); f.style.cssText = `position:fixed;z-index:60;pointer-events:none;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;object-fit:contain`; document.body.append(f); f.animate([{ opacity: 1 }, { translate: '0 -90px', scale: 1.15, opacity: 1, offset: .45 }, { translate: '0 -150px', scale: .3, opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = () => f.remove(); } G.finds[k]--; save(); Me.earn(SEA[k][1], SEA[k][0]); sfx.serve(); sellFinds(); $(`#sheet [data-sell="${k}"] .n`)?.classList.add('pop'); if (!G.finds.ring && !$('#sheet [data-sell]')) speak(U.findNone); }
-function rareShop(only, hello) { const L = SANDBOX_CATALOG.filter(q => q.only === only); sheet(`<h2>${PLACE_NAMES[only]}</h2><div class="dir shop">${L.map(q => `<button data-buy="${q.id}" ${owned(q) ? 'disabled' : ''}>${thumb(q.img, shownCol(q))}<b>${q.name}</b><em>${owned(q) ? svg('i-check') : svg('i-coin') + ar(q.price)}</em></button>`).join('')}</div>${only === 'kites' ? `<div class="row"><button class="btn" data-ride="buggy">${RIDES.buggy.name}</button></div>` : ''}`, 'wide'); paintThumbs($('#sheet')); if (hello) speak(U.shopHello); }
+function rareShop(only, hello) { const L = SANDBOX_CATALOG.filter(q => q.only === only); sheet(`<h2>${PLACE_NAMES[only]}</h2><div class="dir shop">${L.map(q => `<button data-buy="${q.id}"${owned(q) ? ' class="have"' : ''}>${thumb(q.img, shownCol(q))}<b>${q.name}</b><em>${owned(q) ? svg('i-check') : svg('i-coin') + ar(q.price)}</em></button>`).join('')}</div>${only === 'kites' ? `<div class="row"><button class="btn" data-ride="buggy">${RIDES.buggy.name}</button></div>` : ''}`, 'wide'); paintThumbs($('#sheet')); if (hello) speak(U.shopHello); }
 /* arriving at the places of the seaside */
 /* Every story belongs to a friend, and every friend has a house in the city. The house opens the friend's own card:
    who lives here, how good the friendship is, and the friend's story. at: the place next door where the friend is met and helped */

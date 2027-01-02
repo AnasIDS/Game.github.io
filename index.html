@@ -873,14 +873,14 @@
     </main>
 
     <!-- ============ نافذة تهجئة وكتابة الملصق / الكلمة (نطق + تهجئة + كتابة بقلم الآيباد) ============ -->
-    <div id="wordPracticeModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-5">
+    <div id="wordPracticeModal" role="dialog" aria-modal="true" aria-labelledby="modalPracticeTitle" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-5">
         <div class="bg-white rounded-3xl max-w-4xl w-full p-3 sm:p-6 border-4 border-purple-300 shadow-2xl animate-pop flex flex-col gap-2 sm:gap-3.5 max-h-[96dvh] overflow-y-auto">
             <div class="flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="text-xl sm:text-2xl shrink-0">✏️</span>
                     <h3 id="modalPracticeTitle" class="font-title text-base sm:text-2xl text-purple-700 leading-snug">تعلّمي وتهجّي واكتبي الكلمة بالقلم!</h3>
                 </div>
-                <button id="writeCloseBtn" onclick="closeWordPracticeModal()" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-slate-100 text-slate-600 font-black text-lg sm:text-xl">✕</button>
+                <button id="writeCloseBtn" aria-label="إِغْلَاقٌ" onclick="closeWordPracticeModal()" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-slate-100 text-slate-600 font-black text-lg sm:text-xl">✕</button>
             </div>
 
             <!-- صورة الملصق + الكلمة وحروفها للتهجئة والنطق -->
@@ -954,10 +954,10 @@
     </div>
 
     <!-- ============ نافذة الاحتفال بإنهاء القصة كاملة ============ -->
-    <div id="storyFinishModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="storyFinishModal" role="dialog" aria-modal="true" aria-labelledby="storyFinishTitle" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-amber-300 shadow-2xl animate-pop text-center flex flex-col gap-4">
             <div id="storyFinishPic" class="text-6xl">👑🏆🦋🎉</div>
-            <h3 class="font-title text-3xl text-purple-700">أنتِ بطلة القصة!</h3>
+            <h3 id="storyFinishTitle" class="font-title text-3xl text-purple-700">أنتِ بطلة القصة!</h3>
             <p id="storyFinishDesc" class="text-lg font-bold text-slate-600 leading-relaxed">
                 ما شاء الله! أكملتِ جميع صفحات هذه القصة بذكاء وإبداع!
             </p>
@@ -1013,7 +1013,7 @@
     </div>
 
     <!-- رسالة سريعة (Toast) -->
-    <div id="toastMsg" class="pointer-events-none hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-purple-800 text-white font-bold px-6 py-3 rounded-2xl shadow-2xl z-50 text-base sm:text-lg text-center max-w-[92vw]"></div>
+    <div id="toastMsg" role="status" class="pointer-events-none hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-purple-800 text-white font-bold px-6 py-3 rounded-2xl shadow-2xl z-50 text-base sm:text-lg text-center max-w-[92vw]"></div>
 
     <script>
         /* =====================================================================
@@ -1229,6 +1229,7 @@
                     }
                 }
                 if (!loaded.length) return retryCatalog();
+                loaded.forEach((s, i) => { loaded[i] = storiesCatalog.find(o => o.id === s.id) || s; });   /* an open book stays the same book when a missing one is fetched again */
                 if (loaded.length < urls.length) retryCatalog();
                 storiesCatalog = loaded;
                 /* an acted story has a page of its own and is never the open sticker book */
@@ -1247,10 +1248,10 @@
         }
 
         /* a weak network: ask for the shelf again, a few times */
-        let catalogTries = 0;
-        function retryCatalog() { if (catalogTries++ < 5) setTimeout(loadStoriesCatalog, 3000); }
+        let catalogTries = 0, shelfAt = 0;
+        function retryCatalog() { if (catalogTries++ < 5) setTimeout(loadStoriesCatalog, 3000); else if (!storiesCatalog.length) setTimeout(shelfAgain, 12000); }
         /* back on the network, or back to the app, with an empty shelf: try again */
-        const shelfAgain = () => { if (!document.hidden && !storiesCatalog.length) { catalogTries = 0; loadStoriesCatalog(); } };
+        const shelfAgain = () => { if (!document.hidden && !storiesCatalog.length && Date.now() - shelfAt > 2500) { shelfAt = Date.now(); catalogTries = 0; loadStoriesCatalog(); } };
         addEventListener('online', shelfAgain); document.addEventListener('visibilitychange', shelfAgain);
 
         function saveState() {
@@ -1361,7 +1362,9 @@
         }
 
         // تحميل فهرس مقاطع Edge-TTS Neural المُولّدة تلقائياً عبر GitHub Actions
-        let manifestReady = null;
+        let manifestReady = null, clipsAsked = 0;
+        /* the list of recordings was lost on a weak network: ask again when something is to be said */
+        function askClips() { if (state.edgeStatus === 'missing' && Date.now() - clipsAsked > 5000) { clipsAsked = Date.now(); manifestReady = loadEdgeAudioManifest(); } }
         async function loadEdgeAudioManifest() {
             state.edgeStatus = 'loading';
             updateVoiceUI();
@@ -1392,7 +1395,8 @@
             return extra ? { file: `audio/clips/${extra}.mp3` } : null;
         }
 
-        function playEdgeClip(entry, rate = 0.92, onWordIndex = null) {
+        function playEdgeClip(entry, rate = 0.92, onWordIndex = null, again = false) {
+            const mine = speechToken;
             return new Promise((resolve) => {
                 if (!entry || !entry.file) { resolve(false); return; }
                 const audio = new Audio(`./${entry.file}`);
@@ -1411,6 +1415,8 @@
                     finished = true;
                     if (activeWordRaf) { cancelAnimationFrame(activeWordRaf); activeWordRaf = null; }
                     if (activeEdgeAudio === audio) activeEdgeAudio = null;
+                    /* a recording lost on the way is asked for once more */
+                    if (!ok && !again && mine === speechToken) { setTimeout(() => mine === speechToken ? playEdgeClip(entry, rate, onWordIndex, true).then(resolve) : resolve(false), 800); return; }
                     resolve(ok);
                 };
 
@@ -1480,7 +1486,8 @@
             } catch (e) {}
         }
 
-        function playPopSound() { playTone(520, 0.1, 'sine', 0.12); }
+        let popAt = -100;
+        function playPopSound() { if (performance.now() - popAt < 60) return; popAt = performance.now(); playTone(520, 0.1, 'sine', 0.12); }   /* two steps of one tap make one sound */
         function playWrongSound() {
             playTone(230, 0.14, 'triangle', 0.14, 0);
             playTone(185, 0.18, 'triangle', 0.14, 0.11);
@@ -1679,7 +1686,9 @@
         }
 
         const lightLetter = i => [...document.getElementById('modalWordLetters').children].forEach((b, n) => b.classList.toggle('spelling', n === i));
+        const beak = on => Guide.el?.classList.toggle('talk', on);   /* the hoopoe's beak moves only while a recording plays */
         function stopAllSpeech() {
+            beak(false);
             document.querySelectorAll('.spelling').forEach(el => el.classList.remove('spelling'));
             state.activeAudioEl?.pause(); state.activeAudioEl = null;
             speechToken++;
@@ -1804,19 +1813,14 @@
 
         async function speakOneInternal(text, rate, myToken, rawFallbackText = null) {
             /* the list of recordings is still on its way: wait for it, not for the device voice */
+            askClips();
             if (manifestReady && state.edgeStatus !== 'ready') { await manifestReady; if (myToken !== speechToken) return; }
             if (myToken !== speechToken) return;
 
             // صوت استوديو ElevenLabs حصرياً (مع التحقق من النص الأصلي إذا تغيّر بتبديل الجنس)
             const clip = lookupEdgeClip(text) || (rawFallbackText && rawFallbackText !== text ? lookupEdgeClip(rawFallbackText) : null);
-            if (clip) {
-                const ok = await playEdgeClip(clip, rate, null);
-                if (myToken !== speechToken) return;
-                if (ok) return;
-            }
-
-            if (myToken !== speechToken) return;
-            await speakNativeArabic(text, rate);
+            /* no recording to be had: quiet, never the device's own voice */
+            if (clip) { beak(true); await playEdgeClip(clip, rate, null); if (myToken === speechToken) beak(false); }
         }
 
         function adaptArabicGender(text) {
@@ -1946,7 +1950,7 @@
                 if (myToken !== speechToken) return;
                 if (!txt) continue;
                 onItem?.(i);
-                window.Guide?.talk?.(txt);
+                Guide.talk(txt);   /* Guide is a const: it is not on window */
                 await speakOneInternal(adaptArabicGender(txt), rate, myToken, txt);
                 if (myToken !== speechToken) return;
                 await new Promise(r => setTimeout(r, pauseMs));
@@ -2171,7 +2175,7 @@
                 state.selectedTapPieceId = null;
                 /* a finished book starts afresh, with its stickers to place again */
                 const all = pages.flatMap(getPageItems);
-                if (all.length && all.every(x => state.placedPieces[x.id])) { all.forEach(x => delete state.placedPieces[x.id]); state.currentPageIdx = 0; }
+                if (all.length && all.every(x => state.placedPieces[x.id])) { state.completedPages['story_' + storyId] = true; all.forEach(x => delete state.placedPieces[x.id]); state.currentPageIdx = 0; }
                 saveState();
             } else {
                 const pages = getActivePages();
@@ -2260,11 +2264,11 @@
             playPopSound();
             stopAllSpeech();
             state.currentPageIdx = idx;
-            state.selectedTapPieceId = null;
+            state.selectedTapPieceId = null; writeWait = 0;
             saveState();
             renderCurrentPage(true);
             const f = document.getElementById('storyFrame'); f.classList.remove('animate-snap-box'); void f.offsetWidth; f.classList.add('animate-snap-box');
-            scrollTo({ top: 0, behavior: 'smooth' });
+            scrollTo({ top: 0, behavior: calmMotion() ? 'auto' : 'smooth' });
         }
 
         /* reading again starts with empty pictures; the gold ribbon stays */
@@ -2319,6 +2323,8 @@
             const pg = pages[state.currentPageIdx];
             if (!pg) return;
             if (state.storyMode === 'coloring') {
+                const bin = document.querySelector('#coloringToolsPanel [onclick^=askClear]');
+                if (hasColouring() && !bin.dataset.sure) { askClear(bin); bin.scrollIntoView({ block: 'nearest' }); return; }   /* the bin lights up and asks: a whole painting does not go in one tap */
                 coloringClear();
                 return;
             }
@@ -2370,7 +2376,7 @@
         }
 
         /* a cut-out lost on a weak network is asked for once more */
-        document.addEventListener('error', e => { const im = e.target; if (im.tagName !== 'IMG' || im.dataset.again || !im.closest('#storyFrame,#piecesTray')) return; im.dataset.again = 1; setTimeout(() => { const u = im.getAttribute('src'); im.setAttribute('src', u + (u.includes('?') ? '&' : '?') + 'again=1'); }, 2000); }, true);
+        document.addEventListener('error', e => { const im = e.target; if (im.tagName !== 'IMG' || im.dataset.again || !im.closest('#storyFrame,#piecesTray,#storiesLibraryGrid,#modalStickerPreview')) return; im.dataset.again = 1; setTimeout(() => { const u = im.getAttribute('src'); im.setAttribute('src', u + (u.includes('?') ? '&' : '?') + 'again=1'); }, 2000); }, true);
 
         function renderCurrentPage(shouldSpeakPrompt = true) {
             document.getElementById('storyFrame').onclick = tapNearPlace;
@@ -2437,7 +2443,7 @@
                 const nx = getActivePages()[state.currentPageIdx + 1]; if (nx && nx.image) new Image().src = nx.image;
                 getPageItems(nx).forEach(s => s.cutoutImage && (new Image().src = s.cutoutImage));
             }
-            document.getElementById('sceneCompleteBadge').classList.toggle('hidden', !allPlaced);
+            document.getElementById('sceneCompleteBadge').classList.toggle('hidden', !allPlaced || state.storyMode === 'coloring');   /* it speaks of the stickers, and lay over the sheet to be coloured */
 
             // رسم أماكن الملصقات / الظلال داخل الإطار
             const slotsLayer = document.getElementById('sceneSlotsLayer');
@@ -2471,6 +2477,7 @@
                             </span>
                         `;
                         slot.onclick = (e) => {
+                            if (Date.now() < writeWait) return;
                             if (state.selectedTapPieceId) return tapSlot(e, pc.id);
                             playPopSound();
                             openStickerWriteModal(pc, pg, null);
@@ -2552,7 +2559,7 @@
                     const isTapSel = state.selectedTapPieceId === pc.id;
 
                     const card = document.createElement('div');
-                    card.dataset.pieceId = pc.id;
+                    card.dataset.pieceId = pc.id; card.tabIndex = 0; card.setAttribute('role', 'button');
                     card.className = `jigsaw-tray-piece bg-white border-2 border-purple-200 rounded-2xl p-1.5 flex flex-col items-center justify-between gap-1 shadow-sm min-h-[96px] ${
                         isRequested ? 'requested' : ''
                     } ${isTapSel ? 'selected-tap' : ''}`;
@@ -2684,6 +2691,7 @@
             const rate = state.speechRate || 0.92;
 
             // 1. صوت استوديو ElevenLabs الفصيح مع تزامن الكلمات الدقيق
+            askClips();
             if (manifestReady && state.edgeStatus !== 'ready') { await manifestReady; if (myReadToken !== state.activeReadingToken) return; }
             if (state.edgeStatus === 'ready') {
                 const clip = lookupEdgeClip(pg.storyText);
@@ -2731,7 +2739,7 @@
                 }
             }, stepMs);
 
-            await speakNativeArabic(pg.storyText, rate);
+            await new Promise(r => setTimeout(r, approxTotalMs));   /* no recording: the words light up one by one, without the device's voice */
 
             clearInterval(highlightTimer);
             if (myReadToken === state.activeReadingToken) {
@@ -2743,7 +2751,7 @@
         /* =====================================================================
            8. نظام السحب والإفلات السلس لقلم Apple Pencil واللمس
            ===================================================================== */
-        let activeDrag = null;
+        let activeDrag = null, writeWait = 0;   /* until when the writing window is on its way: nothing else is picked up */
         const dropMisses = {};   /* near misses per sticker: after two the target grows */
 
         const calmMotion = () => window.Me?.pref?.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2806,10 +2814,15 @@
         function flashPlace(id) { const s = document.querySelector(`[data-slot-id="${id}"]`); if (!s) return; s.classList.add('hover-near'); setTimeout(() => s.classList.remove('hover-near'), 1200); }
 
         function attachPieceDragHandlers(cardEl, pieceObj, pg, isIllustrated = false) {
+            const choose = () => { playPopSound(); state.selectedTapPieceId = pieceObj.id; speakSequence([pieceObj.name, pieceObj.prompt], 200); renderCurrentPage(false); };
+            /* a switch, a keyboard or a screen reader has no finger to drag with: the first press takes the sticker, the next one puts it in */
+            const press = () => { if (Date.now() < writeWait) return; if (state.selectedTapPieceId === pieceObj.id) placeFromTray(pieceObj); else { choose(); trayCard(pieceObj.id)?.focus(); } };
+            cardEl.onclick = e => { if (e.detail === 0) press(); };
+            cardEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) press(); } };
             cardEl.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
                 initAudio();
-                if (performance.now() - (activeDrag?.at || -1e9) < 4000) return;
+                if (performance.now() - (activeDrag?.at || -1e9) < 4000 || Date.now() < writeWait) return;
                 cardEl.style.scale = '.94';
 
                 const startX = e.clientX;
@@ -2868,10 +2881,7 @@
                     if (ev.type === 'pointercancel') return;
 
                     if (!moved) {
-                        playPopSound();
-                        state.selectedTapPieceId = pieceObj.id;
-                        speakSequence([pieceObj.name, pieceObj.prompt], 200);
-                        renderCurrentPage(false);
+                        choose();
                         return;
                     }
                     if (getActivePages()[state.currentPageIdx] !== pg) return;   /* the page was turned while dragging */
@@ -2966,7 +2976,7 @@
                     launchConfetti();
                     showToast(`🎉 أحسنتِ! استمعي الآن لقصة الصفحة ${getArabicPageNum(pg.page)}!`);
                     readSoon(550);
-                    setTimeout(() => document.getElementById('storyReaderCard')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 300);
+                    setTimeout(() => document.getElementById('storyTextContainer')?.scrollIntoView({ block: 'nearest', behavior: calmMotion() ? 'auto' : 'smooth' }), 300);
                 } else {
                     const nextPiece = getNextUnplacedPiece(pg);
                     if (nextPiece) {
@@ -2978,8 +2988,9 @@
             // إذا كان الملصق يحمل كلمة للتهجئة والكتابة (في القصص المصورة) والكتابة التلقائية مفعّلة -> تفتح النافذة فوراً!
             if (state.autoWritePopup && pieceObj.word && Array.isArray(pieceObj.letters) && pieceObj.letters.length) {
                 showToast(`🌟 ممتازة! هيا نتهجّى ونكتب كلمة «${pieceObj.word}» بالقلم!`);
+                writeWait = Date.now() + 1100;
                 setTimeout(() => {
-                    if (getActivePages()[state.currentPageIdx] === pg && !document.getElementById('storyScreen').classList.contains('hidden')) openStickerWriteModal(pieceObj, pg, runPostPlacementFlow);
+                    if (getActivePages()[state.currentPageIdx] === pg && state.storyMode !== 'coloring' && !document.getElementById('storyScreen').classList.contains('hidden')) openStickerWriteModal(pieceObj, pg, runPostPlacementFlow);
                 }, 1100);
                 return;
             }
@@ -3019,12 +3030,17 @@
             if (pg) speakArabic(pg.keywordSpoken);
         }
 
+        /* the game does not talk into the child's own recording: it ends there, kept but not played back over the words */
+        function hushRecording() { if (state.activeRecorder) { state.activeRecorder.quiet = true; stopWordRecording(); } }
+
         function speakModalWord() {
+            hushRecording();
             const data = getCurrentPracticeData();
             speakArabic(data.wordSpoken);
         }
 
         function speakModalWordSlow() {
+            hushRecording();
             const data = getCurrentPracticeData();
             speakSequence([...(data.phonetics || []), data.wordSpoken], 250, lightLetter);
         }
@@ -3045,7 +3061,23 @@
             }, afterClose);
         }
 
-        let modalSayT = 0, writeTries = 0;
+        let modalSayT = 0, writeTries = 0, writeIdleT = 0, writeNudges = 0;
+        /* nobody touches the writing window for a while: the task is said again, and what is still missing from the word lights up */
+        function writeIdle() {
+            clearTimeout(writeIdleT);
+            if (writeNudges >= 3) return;
+            writeIdleT = setTimeout(() => {
+                if (document.getElementById('wordPracticeModal').classList.contains('hidden')) return;
+                if (document.hidden || writeDoneT || state.isWriting || state.activeRecorder || state.activeAudioEl || activeEdgeAudio) return writeIdle();
+                const d = getCurrentPracticeData(), r = state.writeStrokes.length && !writeWipeNext ? evaluateArabicHandwriting(d.word) : null;
+                writeNudges++;
+                if (r?.hintCanvas) { writeHintCanvas = r.hintCanvas; redrawWriteCanvas(); }
+                wiggle(r?.ok ? document.getElementById('checkWriteBtn') : wCanvas);
+                speakArabic(r?.hintCanvas ? 'أَحْسَنْتِ، أَكْمِلِي كِتَابَةَ بَقِيَّةِ حُرُوفِ الْكَلِمَةِ!' : d.autoSpell ? `اُكْتُبِي كَلِمَةَ ${d.wordSpoken} بِالْقَلَمِ!` : `اُكْتُبِي كَلِمَةَ ${d.wordSpoken} بِقَلَمِكِ السِّحْرِيِّ!`);
+                writeIdle();
+            }, 14000);
+        }
+        document.getElementById('wordPracticeModal').addEventListener('pointerdown', () => { writeNudges = 0; writeIdle(); }, true);
         function openWordPracticeModal(customTarget = null, afterClose = null) {
             playPopSound();
             if (state.writePalmOnly) toggleWritePalm();
@@ -3078,6 +3110,7 @@
                 b.className = 'btn-bubbly bg-white border-2 border-purple-200 text-purple-700 font-black text-2xl px-3.5 py-1.5 rounded-xl';
                 b.textContent = ch;
                 b.onclick = () => {
+                    hushRecording();
                     playPopSound();
                     speakArabic((data.phonetics && data.phonetics[idx]) || ch);
                     lightLetter(idx);   /* after speaking: stopping the last sound clears the light */
@@ -3087,7 +3120,9 @@
             });
 
             /* a word that belongs to a step is written, not skipped: the ways out appear after two honest tries */
-            writeTries = 0; emptyTries = 0; writeSeq++; writeDoneT = 0;
+            writeTries = 0; emptyTries = 0; writeSeq++; writeDoneT = 0; writeWait = 0;
+            state.isWriting = false; state.currentWriteStroke = null;   /* a finger still down when the last window closed must not lock this one */
+            writeNudges = 0; writeIdle();
             document.getElementById('writeSkipBtn').classList.add('hidden');
             document.getElementById('writeCloseBtn').classList.toggle('hidden', !!pendingAfterPracticeClose);
 
@@ -3115,7 +3150,7 @@
             stopWordRecording();
             window.stopEar?.();
             stopAllSpeech();
-            writeSeq++; writeDoneT = 0; clearTimeout(writeAutoT);
+            writeSeq++; writeDoneT = 0; clearTimeout(writeAutoT); clearTimeout(writeIdleT);
             document.getElementById('wordPracticeModal').classList.add('hidden');
             const cb = pendingAfterPracticeClose;
             pendingAfterPracticeClose = null;
@@ -3295,8 +3330,12 @@
             const ch = wCanvas.clientHeight;
             if (cw < 10 || ch < 10) return;
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            /* turned the tablet in the middle of a word: the old lines no longer sit on the letters */
-            if (wWidth > 10 && wHeight > 10 && Math.abs(cw / ch - wWidth / wHeight) > 0.15 * (wWidth / wHeight)) { state.writeStrokes = []; writeHintCanvas = null; }
+            /* turned the tablet in the middle of a word: the lines already written move and grow with the letters */
+            if (state.writeStrokes.length && (cw !== wWidth || ch !== wHeight)) {
+                const word = getCurrentPracticeData().word, k = getWriteGuideFontSize(word, cw, ch) / getWriteGuideFontSize(word, wWidth, wHeight);
+                for (const s of state.writeStrokes) for (const p of s.pts) { p.nx = 0.5 + (p.nx - 0.5) * wWidth * k / cw; p.ny = 0.54 + (p.ny - 0.54) * wHeight * k / ch; }
+                writeHintCanvas = null;
+            }
             wWidth = cw;
             wHeight = ch;
             const targetW = Math.round(wWidth * dpr);
@@ -3654,6 +3693,7 @@
         let writeDoneT = 0, writeSeq = 0, emptyTries = 0;
         function celebrateWordWritten() {
             if (writeDoneT) return;
+            hushRecording();
             const data = getCurrentPracticeData();
             const res = evaluateArabicHandwriting(data.word);
             const checkBtn = document.getElementById('checkWriteBtn');
@@ -3703,8 +3743,7 @@
             launchConfetti();
             Me.earn(2, 'كَتَبْتُ كَلِمَةً', 'word_' + data.word, 1);
             showToast(`🌟 ما شاء الله! خطّكِ في كلمة «${data.word}» صحيح وجميل (${res.score}%)!`);
-            const cb = pendingAfterPracticeClose;
-            pendingAfterPracticeClose = null;
+            /* what comes after stays with the window: closed early during the praise, the story still goes on */
             const said = speakArabic(`مَا شَاءَ اللَّهُ! كَتَبْتِ كَلِمَةَ ${data.wordSpoken} بِخَطٍّ جَمِيلٍ!`);
             /* the praise is heard to the end before the window closes; never longer than six seconds */
             const seq = ++writeSeq, pause = ms => new Promise(r => setTimeout(r, ms));
@@ -3712,8 +3751,7 @@
             Promise.race([Promise.all([said, pause(1250)]), pause(6000)]).then(() => {
                 if (seq !== writeSeq) return;
                 writeDoneT = 0;
-                closeWordPracticeModal(false);
-                if (typeof cb === 'function') setTimeout(cb, 350);
+                closeWordPracticeModal();
             });
         }
 
@@ -3729,10 +3767,11 @@
                 showToast('التسجيل الصوتي متاح عند فتح اللعبة في Safari 🎙️');
                 return;
             }
+            let stream = null;
             try {
                 stopAllSpeech();
                 recPending = true;
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).finally(() => { recPending = false; });
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true }).finally(() => { recPending = false; });
                 if (document.getElementById('wordPracticeModal').classList.contains('hidden')) { stream.getTracks().forEach(t => t.stop()); return; }
                 const rec = new MediaRecorder(stream);
                 const chunks = [];
@@ -3746,10 +3785,10 @@
                         const blob = new Blob(chunks, { type: rec.mimeType || 'audio/mp4' });
                         if (state.wordRecordings[data.recKey]) URL.revokeObjectURL(state.wordRecordings[data.recKey]);
                         state.wordRecordings[data.recKey] = URL.createObjectURL(blob);
-                        if (!document.getElementById('wordPracticeModal').classList.contains('hidden')) {
+                        if (!rec.quiet && !document.getElementById('wordPracticeModal').classList.contains('hidden')) {
                         playSnapSound();
                         showToast('🎙️ تم تسجيل صوتكِ! اضغطي «اسمعي صوتكِ»');
-                        setTimeout(() => { if (!document.getElementById('wordPracticeModal').classList.contains('hidden') && getCurrentPracticeData().recKey === data.recKey) playWordRecording(); }, 500);
+                        setTimeout(() => { if (!writeDoneT && !document.getElementById('wordPracticeModal').classList.contains('hidden') && getCurrentPracticeData().recKey === data.recKey) playWordRecording(); }, 500);
                         }
                     }
                     updateWordRecButtons();
@@ -3759,6 +3798,7 @@
                 updateWordRecButtons();
                 setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 5000);
             } catch (e) {
+                stream?.getTracks().forEach(t => t.stop()); state.activeRecorder = null; updateWordRecButtons();   /* the microphone does not stay open behind a recorder that failed */
                 showToast('يرجى السماح بالميكروفون لتسجيل النطق 🎙️');
             }
         }
@@ -3872,7 +3912,7 @@
             const want = go.get('story'); let tries = 0;
             window.fromBuilding = !!want;
             showScreen('stories');   /* the shelf is there even if the wanted story never comes */
-            if (want) (function wait() { if (storiesCatalog.some(x => x.id === want)) { startStoryAdventure(want); window.fromBuilding = false; } else if (tries++ < 250) setTimeout(wait, 100); else window.fromBuilding = false; })();
+            if (want) (function wait() { if (document.body.dataset.screen === 'story') { window.fromBuilding = false; return; } if (storiesCatalog.some(x => x.id === want)) { startStoryAdventure(want); window.fromBuilding = false; } else if (tries++ < 250) setTimeout(wait, 100); else window.fromBuilding = false; })();
             applyGenderTheme();
             updateGlobalCounters();
             loadStoriesCatalog();
@@ -3972,10 +4012,7 @@
                 b.title = hex;
                 b.onclick = () => {
                     colState.color = hex;
-                    if (colState.brush === 'eraser') {
-                        const mk = document.querySelector('#coloringToolsPanel [data-brush="crayon"]');
-                        setColoringBrush('crayon', mk);
-                    }
+                    paintAgain();
                     box.querySelectorAll('.col-swatch').forEach(s => s.classList.remove('active'));
                     b.classList.add('active');
                     saveColTool();
@@ -3997,6 +4034,7 @@
             if (!COLORING_PALETTE.includes(colState.color)) { customWrap.style.background = colState.color; customWrap.classList.add('active'); }
             picker.oninput = (e) => {
                 colState.color = e.target.value;
+                paintAgain();
                 customWrap.style.background = colState.color;
                 saveColTool();
                 box.querySelectorAll('.col-swatch').forEach(s => s.classList.remove('active'));
@@ -4019,13 +4057,16 @@
                     bC.className = 'px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1 text-purple-800 hover:bg-purple-50';
                 }
             }
-            stopAllSpeech();
+            stopAllSpeech(); clearTimeout(promptT);
             playPopSound();
-            renderCurrentPage(false);
+            renderCurrentPage(state.storyMode === 'stickers');   /* back at the stickers, the hoopoe says which one is next */
         }
 
         function saveColTool() { try { localStorage.setItem('coloring_tool', JSON.stringify([colState.brush, colState.color, colState.size])); } catch (_) {} }
+        /* a colour chosen with the eraser or the rainbow in hand: back to the brush that paints with it */
+        function paintAgain() { if (colState.brush === 'eraser' || colState.brush === 'rainbow') setColoringBrush(colState.paint || 'crayon'); }
         function setColoringBrush(brush, btnEl) {
+            if (colState.brush !== 'eraser' && colState.brush !== 'rainbow') colState.paint = colState.brush;
             colState.brush = brush;
             document.querySelectorAll('#coloringToolsPanel .col-tool-btn').forEach(b => b.classList.remove('active'));
             const target = btnEl || document.querySelector(`#coloringToolsPanel [data-brush="${brush}"]`);
@@ -4098,13 +4139,16 @@
             if (colState.dirty && colState.dirty === colState.pageKey) persistColoringArt();
         }
         document.addEventListener('visibilitychange', flushColoringArt);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) stopAllSpeech(); });   /* or the next line of a row would start behind the closed cover */
         addEventListener('pagehide', flushColoringArt);
 
         function persistColoringArt() {
             const paintCanvas = document.getElementById('coloringPaintCanvas');
             if (!paintCanvas || !colState.pageKey) return;
             clearTimeout(colState.saveT); colState.dirty = '';
-            const url = paintCanvas.toDataURL('image/png');
+            /* a crayon page is 1.4 MB as PNG and the browser keeps about five: a smaller form, where it is known, so fewer older pages are pushed out */
+            let url = colState.pngOnly ? '' : paintCanvas.toDataURL('image/webp', 0.92);
+            if (!url.startsWith('data:image/webp')) { colState.pngOnly = true; url = url || paintCanvas.toDataURL('image/png'); }
             colState.savedArt[colState.pageKey] = url;
             try {
                 // Save compact version best-effort to localStorage
@@ -4618,6 +4662,7 @@
             };
             paintCanvas.addEventListener('pointerup', stopDrawing);
             paintCanvas.addEventListener('pointercancel', stopDrawing);
+            paintCanvas.addEventListener('lostpointercapture', stopDrawing);
             paintCanvas.addEventListener('pointerleave', (e) => {
                 stopDrawing(e);
                 if (cursorEl) cursorEl.classList.add('hidden');
@@ -4631,6 +4676,7 @@
             const toolsPanel = document.getElementById('coloringToolsPanel');
             if (!colLayer || !slotsLayer || !trayPanel || !toolsPanel) return;
             flushColoringArt();   /* before the sheet changes page or shape */
+            colState.drawing = false;   /* the sheet left under a finger: its lift is never heard, and no other finger could paint again */
 
             colLayer.classList.toggle('hidden', !active);
             slotsLayer.classList.toggle('hidden', active);
@@ -4724,7 +4770,21 @@
 button{transition:scale .2s cubic-bezier(.3,1.6,.5,1),translate .12s}
 .jigsaw-tray-piece:active,.col-tool-btn:active,.col-size-btn:active,.col-swatch:active,.color-swatch:active,#pagesNavStrip button:active,.mode2 button:active,#wordPracticeModal button:active,#voiceModal button:active{scale:.92}
 html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
-html.calm #toastMsg:not(.hidden){animation:none}
+html.calm #toastMsg:not(.hidden),html.calm .hung{animation:none!important}
+/* less motion asked for on the tablet itself: nothing bobs, breathes or pulses for ever */
+@media(prefers-reduced-motion:reduce){.slot-box-active-pulse,.slot-active-pulse,.animate-float,.animate-bounce,.animate-snap-box,.hud-ring,#nextPageBtn,#checkWriteBtn.ready,#colCompleteBtn.ready,#storyFinishModal .em{animation:none!important}}
+#sceneCompleteBadge{pointer-events:none}
+/* a phone on its side: no room for the line of words over the sheet and the finish button, as on a phone held upright */
+@media(max-height:520px){body.coloring:not(.can-next) #voicePromptBanner,body.coloring:not(.can-next) #hud{display:none!important}}
+/* the words of a finished page fit beside the picture, so showing them does not push the picture under the header (the title is already above it) */
+#storyTextContainer{scroll-margin:120px 0}
+@media(min-width:900px) and (min-height:521px) and (orientation:landscape){.page-done #storyReaderCard>div:first-child>div:first-child{display:none}.page-done #readerAudioControls{flex-wrap:nowrap;width:100%;justify-content:center}.page-done #readerAudioControls .btn-bubbly{font-size:14px!important;padding-inline:9px!important}}
+/* the chosen pen stands clear of the one beside it */
+#wordPracticeModal .color-swatch{margin-inline:4px}
+/* colouring on a tablet: every brush, colour and the finish button fit on the screen, and the hoopoe's line lies beside the tools or the stickers, not over the last of them */
+@media(min-width:600px) and (min-height:521px){#coloringToolsPanel h3{display:none}#coloringToolsPanel>.flex:first-child{justify-content:center}#coloringToolsPanel>.grid{grid-template-columns:repeat(8,minmax(0,1fr))}#coloringPalette{gap:2px}}
+@media(min-width:600px) and (min-height:521px) and (orientation:landscape){#coloringToolsPanel{gap:5px}#coloringToolsPanel>.grid{grid-template-columns:repeat(4,minmax(0,1fr))}#coloringToolsPanel .col-tool-btn{flex-direction:column;gap:0;padding:3px 1px!important;font-size:13px!important;line-height:1.5}#coloringToolsPanel .flex.items-center.justify-between{gap:4px}
+body[data-screen=story]:not(.page-done) #voicePromptBanner{inset-inline:16px auto;margin:0!important;width:min(820px,calc(100vw - max(0px,(100vw - 1240px)/2) - min(100vw,1240px)*.25 - 52px))}}
 @media(prefers-reduced-motion:reduce){#storiesLibraryGrid>*,#piecesTray>*{animation:none}#toastMsg:not(.hidden){animation:none}}
 </style>
 <script>

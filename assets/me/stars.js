@@ -18,7 +18,7 @@
   };
 
   const css = document.createElement('style');
-  css.textContent = '#sayStars{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9999;font-size:64px;pointer-events:none;white-space:nowrap;direction:rtl;animation:saystars 2.4s ease forwards}#sayStars i{font-style:normal;opacity:.25;filter:grayscale(1)}@keyframes saystars{0%{scale:.3;opacity:0}15%{scale:1.15;opacity:1}25%,80%{scale:1;opacity:1}100%{opacity:0}}#sayStars img{animation:saystar .5s cubic-bezier(.3,1.8,.5,1) backwards}#sayStars img:nth-child(1){animation-delay:.2s}#sayStars img:nth-child(2){animation-delay:.42s}#sayStars img:nth-child(3){animation-delay:.64s}@keyframes saystar{from{scale:0;rotate:-90deg;opacity:0}}html.calm #sayStars,html.calm #sayStars img{animation-duration:2.4s;animation-delay:0s}html.calm #sayStars img{animation:none}';
+  css.textContent = '#sayStars{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9999;font-size:64px;pointer-events:none;white-space:nowrap;direction:rtl;animation:saystars 2.4s ease forwards}#sayStars i{font-style:normal;opacity:.25;filter:grayscale(1)}@keyframes saystars{0%{scale:.3;opacity:0}15%{scale:1.15;opacity:1}25%,80%{scale:1;opacity:1}100%{opacity:0}}#sayStars img{animation:saystar .5s cubic-bezier(.3,1.8,.5,1) backwards}#sayStars img:nth-child(1){animation-delay:.2s}#sayStars img:nth-child(2){animation-delay:.42s}#sayStars img:nth-child(3){animation-delay:.64s}@keyframes saystar{from{scale:0;rotate:-90deg;opacity:0}}html.calm #sayStars,html.calm #sayStars img{animation:none!important}@media(prefers-reduced-motion:reduce){#sayStars,#sayStars img{animation:none!important}}';
   document.head.append(css);
   function show(n) {
     document.getElementById('sayStars')?.remove();

@@ -89,7 +89,7 @@ function runWords(k) {
 }
 function round() {
   /* every picture of the lesson is asked for at its start, so later questions do not wait for theirs */
-  if (!Q.i) for (const d of [...Q.L, ...Q.rounds.map(r => r[1])]) { im(d.pic); if (d.col) im(d.pic + '_t'); }
+  if (!Q.asked) for (const d of [...Q.L, ...Q.rounds.map(r => r[1])]) { im(d.pic); if (d.col) im(d.pic + '_t'); } Q.asked = 1;
   if (Q.i >= Q.rounds.length) return Q.done ? Q.done() : won(Q.k, 1); const [kind, d, rev] = Q.rounds[Q.i], bd = band(kind), nOpt = (FEWER[kind] || [])[bd], ls = lettersOf(d.w), ask = { hear: U.hearPick, read: U.readPick, first: U.firstLetter, missing: U.missing, spell: U.spellIt }[kind]; dotsAt(Q.rounds.length, Q.i); Object.assign(Q, { kind, d, rev, bd, miss: 0, bad: 0, lock: false }); let body;
   const others = near(Q.L.filter(x => x !== d && x.w !== d.w), x => alike(d, x), bd, nOpt - 1), wrong = l => near(ABC.filter(x => x !== l && !ls.includes(x) && !(x === 'ا' && /[أإآ]/.test(l))), x => twin(l, x) ? 1 : 0, bd, nOpt - 1), opts = (L, cls, f, ok) => `<div class="opts ${cls} n${L.length}">${shuffle(L).map(x => `<button${x.w ? ` aria-label="${x.w}"` : ''} data-l="${ok(x) ? 1 : 0}">${f(x)}</button>`).join('')}</div>`, boxes = (i, all) => `<div class="letters">${ls.map((l, j) => `<i class="${j === i ? 'gap' : all ? 'gap' : ''}">${j === i || all ? '' : l}</i>`).join('')}</div>`;
   if (kind === 'hear') body = `<b class="bigw">${d.w}</b>` + opts([d, ...others], 'pics', x => picEl(x), x => x === d);
@@ -131,6 +131,9 @@ function arrange(w, full, done) {
   let o; do o = shuffle(w.map((t, i) => i)); while (o.every((v, i) => v === i)); A = { w, full, done, next: 0, miss: 0, bad: 0, bd: band('order') };
   $('#ui').innerHTML = `<section id="spell" class="${w.length > 3 ? 'long' : ''}"><p>${SENTENCE}</p><div class="slots">${w.map(() => '<i></i>').join('')}</div><div class="tiles">${o.map(i => `<button data-i="${i}">${w[i]}</button>`).join('')}</div></section>`; const S0 = document.querySelectorAll('.slots i'); S0[0].classList.add('next'); if (!A.bd && w.length > 2) { const t = [...document.querySelectorAll('.tiles button')].find(x => x.dataset.i === '0'); t.classList.add('used'); S0[0].textContent = w[0]; S0[0].classList.replace('next', 'ok'); S0[1].classList.add('next'); A.next = 1; } speak(SENTENCE);
 }
+/* nothing touched in a sentence for a while: the words are asked for again, then the next tile glows */
+let waitN = 0, waitAt = performance.now(); addEventListener('pointerdown', () => { waitN = 0; waitAt = performance.now(); }, true);
+setInterval(() => { if (!A || A.next >= A.w.length || !$('#spell') || document.hidden || Me.busy || talking() || waitN > 2) { waitAt = performance.now(); return; } if (performance.now() - waitAt < 12000) return; waitAt = performance.now(); if (waitN++) [...document.querySelectorAll('.tiles button')].find(x => !x.classList.contains('used') && A.w[+x.dataset.i] === A.w[A.next])?.classList.add('hint'); speak(SENTENCE); }, 1000);
 function word(b) {
   if (!A || b.classList.contains('used')) return; const i = +b.dataset.i, s = document.querySelectorAll('.slots i'), same = A.w[i] === A.w[A.next];
   if (!same) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx.no(); A.bad++; if (++A.miss > 1) offerWhole(); if (A.miss > 1 || !A.bd) [...document.querySelectorAll('.tiles button')].find(x => !x.classList.contains('used') && A.w[+x.dataset.i] === A.w[A.next]).classList.add('hint'); speak(G2('wordRetry')); return; }

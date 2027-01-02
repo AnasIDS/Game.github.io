@@ -67,6 +67,7 @@
 <script src="assets/cooking/2d/game.js"></script>
 <script src="assets/me/comfort.js"></script>
 <script src="assets/me/report.js"></script>
+<script>setTimeout(() => { if (!window.READY && !sessionStorage.getItem('friends_retry_kitchen')) { sessionStorage.setItem('friends_retry_kitchen', '1'); location.reload(); } }, 30000);   /* one file lost on the way: try once more */</script>
 <link rel="stylesheet" href="assets/me/painted.css">
 </body>
 </html>

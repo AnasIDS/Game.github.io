@@ -54,11 +54,11 @@ function flyStar(from, to) {
   s.animate([{ transform: `translate(${x - 24}px,${y - 24}px) scale(.4)` }, { transform: `translate(${(x + b.x) / 2 - 24}px,${Math.min(y, b.y) + 40}px) scale(1.5) rotate(180deg)`, offset: .5 }, { transform: `translate(${b.x + b.width / 2 - 24}px,${b.y + b.height / 2 - 24}px) scale(.4) rotate(360deg)` }], { duration: 750, easing: 'ease-in-out', fill: 'both' });
   setTimeout(() => s.remove(), 800);
 }
-const wonPlain = won; won = (k, j) => { wonPlain(k, j); cheerGuide(); };
+const wonPlain = won; won = (k, j) => { wonPlain(k, j); if (MAP.id !== 'city') didStep('help'); cheerGuide(); };   /* a friend helped in the jungle, the factories or by the sea counts for the journey too */
 
 /* waiting a while in a word game: the speaker breathes, to say "press me" */
-let still = performance.now(); addEventListener('pointerdown', () => { still = performance.now(); $('#lSay')?.classList.remove('nag'); $('#sheet .bq .say')?.classList.remove('nag'); }, true);
-setInterval(() => { if (document.hidden || performance.now() - still <= 10000) return; if (mode === 'learn' && Q && !Q.lock) $('#lSay:not(.mute)')?.classList.add('nag'); if (BOOK.game?.t === 'qz') $('#sheet .bq .say:not(.mute)')?.classList.add('nag'); }, 1000);
+let still = performance.now(); addEventListener('pointerdown', () => { still = performance.now(); document.querySelectorAll('.nag').forEach(b => b.classList.remove('nag')); }, true);
+setInterval(() => { if (talking()) still = performance.now(); if (document.hidden || performance.now() - still <= 10000) return; if (!Me.busy && $('#sheet').hidden) { if ($('#win')) $('#wMap')?.classList.add('nag'); else if ($('#ask') && !$('#ask .yes')) $('#aSay:not(.mute)')?.classList.add('nag'); else if ($('#spell')) { offerWhole(); $('#wholeSay')?.classList.add('nag'); } } if (mode === 'learn' && Q && !Q.lock) $('#lSay:not(.mute)')?.classList.add('nag'); if (BOOK.game?.t === 'qz') $('#sheet .bq .say:not(.mute)')?.classList.add('nag'); }, 1000);
 
 /* the phone's Back button closes what is open; with nothing open it leaves the game as usual */
 const openThing = () => !Me.st ? null : $('#rest') ? () => CLICK_LATE.bRestGo() : $('#chest') ? () => { if ($('#jEnd')) endChest(); } : $('#guest') ? () => guestGone() : mode === 'trip' ? () => {} : Me.busy ? () => Me.close() : FRAME ? closeFrame : !$('#sheet').hidden ? () => { closeSheet(); hush(); } : $('#night') ? () => { if ($('#night').classList.contains('zz')) CLICK_LATE.bWake(); else { $('#night').remove(); document.body.classList.remove('dim', 'treat'); hush(); } } : mode === 'learn' && Q?.back ? () => CLICK_LATE.bRevBack() : mode === 'task' || mode === 'learn' ? toCity : mode === 'home' && H.open ? () => deco(false) : null;

@@ -41,7 +41,7 @@ const Guide = (() => {
   const wide = e => { const i = e.firstChild; i.style.width = i.style.height = 2.3 * Math.hypot(innerWidth, innerHeight) + 'px'; };
   function reveal(e) { if (!e.isConnected) return; const i = e.firstChild; i.style.left = i.style.top = '50%'; e.classList.remove('shut'); void i.offsetWidth; wide(e); e.style.pointerEvents = 'none'; setTimeout(() => e.remove(), 460); }
   /* close, do the work (it may return a promise), open again */
-  function wipe(f, { label, pic, at, min = 260 } = {}) { const e = cover(label, pic, at); wide(e); void e.firstChild.offsetWidth; requestAnimationFrame(() => { e.firstChild.style.width = e.firstChild.style.height = ''; e.classList.add('shut'); }); setTimeout(() => { const t = performance.now(); Promise.resolve(f()).catch(() => {}).then(() => setTimeout(() => reveal(e), Math.max(0, min - performance.now() + t))); }, 430); }
+  function wipe(f, { label, pic, at, min = 260 } = {}) { const e = cover(label, pic, at); wide(e); void e.firstChild.offsetWidth; requestAnimationFrame(() => { e.firstChild.style.width = e.firstChild.style.height = ''; e.classList.add('shut'); }); setTimeout(() => { const t = performance.now(); Promise.resolve().then(f).catch(() => {}).then(() => setTimeout(() => reveal(e), Math.max(0, min - performance.now() + t))); }, 430); }
   /* the new picture is already there: only open */
   function open() { const e = cover(); e.classList.add('shut'); requestAnimationFrame(() => reveal(e)); setTimeout(() => reveal(e), 60); }
   return api;

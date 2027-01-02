@@ -46,7 +46,7 @@
     let L = []; try { L = JSON.parse(localStorage.getItem('coloring_art_wall') || '[]'); } catch (x) {} L = L.filter(k => k !== key); if (!Me.keep('coloring_art_wall_' + key, url)) return ''; L.push(key); while (L.length > 24) localStorage.removeItem('coloring_art_wall_' + L.shift()); Me.keep('coloring_art_wall', JSON.stringify(L)); tell('art:' + key); return url;
   }
   const done0 = completeColoringPage; window.completeColoringPage = () => {
-    done0(); if (!hasColouring()) return; document.body.classList.add('can-next'); let url = ''; try { url = framePicture(); } catch (x) {} if (!url) return; document.querySelector('.hung')?.remove(); const b = document.createElement('div'); b.className = 'hung'; b.innerHTML = `<img src="${url}" alt=""><b>نُعَلِّقُ رَسْمَتَنَا عَلَى حَائِطِ غُرْفَتِنَا!</b>`; document.body.append(b); setTimeout(() => b.remove(), 4200);
+    if (document.querySelector('.hung')) return; /* it is being framed already */ done0(); if (!hasColouring()) return; document.body.classList.add('can-next'); let url = ''; try { url = framePicture(); } catch (x) {} if (!url) return; const b = document.createElement('div'); b.className = 'hung'; b.innerHTML = `<img src="${url}" alt=""><b>نُعَلِّقُ رَسْمَتَنَا عَلَى حَائِطِ غُرْفَتِنَا!</b>`; document.body.append(b); setTimeout(() => b.remove(), 4200);
   };
   /* ---------- the page is done: tell the city ---------- */
   const earn0 = Me.earn; Me.earn = (n, why, key, again) => { if (/^(page|color|story)_/.test(key || '')) tell('read'); return earn0(n, why, key, again); };
@@ -57,7 +57,7 @@
   Guide.home = () => { if (Me.busy || ['wordPracticeModal', 'storyFinishModal', 'voiceModal'].some(open)) return null; const s = Guide.el?.offsetWidth || 92, q = $('voicePromptBanner').getBoundingClientRect(); if (document.body.classList.contains('coloring') && innerWidth < 700) return null; return q.width ? { x: q.left - 6, y: q.bottom - s + 4, face: 'r' } : { x: 14, y: innerHeight - s - 14, face: 'r' }; };
   Guide.line = speakArabic;
   Guide.ask = asked => {
-    if (at === 'stories') return { at: document.querySelector('.sbook.now') || document.querySelector('.sbook'), text: $('promptText').textContent }; if (at !== 'story' || state.storyMode === 'coloring') return { text: $('promptText').textContent };
+    if (at === 'stories') return { at: document.querySelector('.sbook.now') || document.querySelector('.sbook'), text: $('promptText').textContent }; if (at !== 'story') return { text: $('promptText').textContent }; if (state.storyMode === 'coloring') return { at: document.querySelector('#coloringPalette .col-swatch'), text: $('promptText').textContent };
     const pg = getActivePages()[state.currentPageIdx], p = getNextUnplacedPiece(pg); if (p && !asked) demoDrag(p); return p ? { at: document.querySelector(`#piecesTray [data-piece-id="${p.id}"]`), text: p.prompt } : { at: $('nextPageBtn'), text: '' };
   };
   Guide.tap = () => { if (at === 'story' && state.storyMode !== 'coloring') { Guide.nudge(false); repeatCurrentPrompt(); } else if (at === 'story') Guide.point($('colCompleteBtn')); else Guide.nudge(true); };

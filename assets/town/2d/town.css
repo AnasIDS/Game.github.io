@@ -82,7 +82,7 @@ progress::-webkit-progress-bar{background:#fff}progress::-webkit-progress-value{
 .dir img,.dir canvas{position:static;display:block;width:92%;height:84px;object-fit:contain;margin:0 auto 4px}
 .dir i{position:absolute;top:-8px;left:-6px}.dir i svg{fill:var(--gold);stroke:var(--line);width:34px;height:34px}
 .dir em,.th em{font-style:normal;display:inline-flex;align-items:center;gap:3px;background:var(--ink);color:#ffe9b8;border-radius:12px;padding:0 10px;font-size:16px}
-.dir em svg,.th em svg{width:16px;height:16px;fill:var(--gold);stroke:var(--gold)}.dir button:disabled{opacity:.6}.dir button:disabled em{background:var(--teal)}.dir button:disabled em svg{fill:none;stroke:#fff}
+.dir em svg,.th em svg{width:16px;height:16px;fill:var(--gold);stroke:var(--gold)}.dir :is(button:disabled,.have){opacity:.6}.dir :is(button:disabled,.have) em{background:var(--teal)}.dir :is(button:disabled,.have) em svg{fill:none;stroke:#fff}
 .stabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .stabs button,#tabs button,#rooms button{width:50px;height:50px;flex:none;border:3px solid var(--line);border-radius:16px;background:#fffdf6;padding:3px;display:grid;place-items:center}
 .stabs canvas,#tabs canvas,#rooms canvas{position:static}.stabs :is(img,canvas),#tabs :is(img,canvas),#rooms :is(img,canvas){width:100%;height:36px;object-fit:contain}
@@ -340,7 +340,9 @@ body:has(#sheet:not([hidden]) .page:is(.wide,.book,.adult,.giftp)) #hud{z-index:
 .mem .ok{animation:pop .45s}.mem .no{animation:no .45s}
 body.drop #bin svg{animation:no .45s infinite}
 .th:active,.sw:active,#tabs button:active,#rooms button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-@media(min-width:700px) and (min-height:521px){#tools .cols button{width:42px;height:42px}}
+@media(min-height:521px){#tools .cols button,#tools .ic{width:48px;height:48px}}@media(min-width:700px) and (min-height:521px){.paint span{grid-template-columns:repeat(6,48px);gap:2px 4px}.paint button{width:48px;height:48px}}
+/* the undo and camera buttons stay free under the tools of a chosen thing */
+@media(min-width:700px) and (max-width:939px) and (min-height:521px){body:not(.bare) #tools:not(.up){bottom:calc(var(--tray,200px) + 84px)}}@media(min-width:940px) and (max-width:1180px) and (min-height:521px){body:not(.bare) #tools:not(.up){left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 236px);margin:0}}
 #quiz.ride [data-fr].yes>*{animation:pop .5s}#quiz.ride [data-fr]:active:not(:disabled)>*{transform:scale(.9)}
 /* town map and outings */
 #pins button.far::after{content:'';position:absolute;left:50%;top:50%;margin:-9px;border:9px solid transparent;border-left-color:var(--line);transform:rotate(var(--a)) translateX(42px)}
@@ -455,3 +457,5 @@ body.drop #bin svg{animation:no .45s infinite}
 .ad input:not([type=range]):not([type=checkbox]),.ad select,.ad textarea,#gateIn{transition:border-color .2s,box-shadow .2s}.ad input:focus,.ad select:focus,.ad textarea:focus,#gateIn:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(44,135,128,.25);outline:0}
 .days i{transform-origin:50% 100%;animation:bar .5s cubic-bezier(.3,1.3,.5,1) backwards}@keyframes bar{from{scale:1 0}}.days div:nth-child(2) i{animation-delay:.05s}.days div:nth-child(3) i{animation-delay:.1s}.days div:nth-child(4) i{animation-delay:.15s}.days div:nth-child(5) i{animation-delay:.2s}.days div:nth-child(6) i{animation-delay:.25s}.days div:nth-child(7) i{animation-delay:.3s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+/* on a low screen the way on stays in sight while the presents scroll above it */
+@media(max-height:520px){#win>.row{position:sticky;bottom:-14px;z-index:1;background:var(--paper);padding:8px 0 14px;margin-bottom:-14px}}

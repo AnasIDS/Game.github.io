@@ -34,6 +34,10 @@ button:focus-visible{outline:.4cqw solid #ffd36e;outline-offset:.2cqw}
 .me-toast.pay{top:24%!important;bottom:auto!important}
 #bar{width:30cqw;height:2.4cqw;accent-color:#ffd36e}
 @media(prefers-reduced-motion:reduce){#go,#out.now{animation:none}}
+/* room under the picture (upright) or beside it (phone on its side): the buttons move there and grow */
+@media(max-aspect-ratio:11/10){#dots,#bar2{bottom:auto;top:calc(100% + 12px)}#dots{left:0;right:170px;flex-wrap:wrap;gap:6px}#dots button{width:44px;height:48px;font-size:18px}#dots img{width:34px;height:34px}#bar2 button{width:50px;height:48px}#bar2 svg{width:28px;height:28px}}
+@media(min-aspect-ratio:17/10) and (max-height:600px){#bar2{bottom:auto;top:0;right:auto;left:calc(100% + 10px);flex-direction:column}#bar2 button{width:50px;height:48px}#bar2 svg{width:28px;height:28px}#dots{left:auto;right:calc(100% + 8px);top:0;bottom:0;width:96px;flex-wrap:wrap;align-content:flex-start;gap:4px}#dots button{width:44px;height:44px;font-size:16px}#dots img{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){#cap{transition:none}}
 </style>
 </head>
 <body>

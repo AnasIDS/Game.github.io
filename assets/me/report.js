@@ -48,9 +48,15 @@
     if (self !== top) { try { if (parent.reportContext) return; } catch (e) {} }   /* inside the town, the town's flag is used */
     let version = ''; fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => { version = v.version; }).catch(() => {});
     const css = document.createElement('style'); css.textContent = `
-#rpFlag{position:fixed;left:0;top:44%;z-index:2147483000;width:44px;height:44px;border:2px solid #4a2a1a;border-left:0;border-radius:0 14px 14px 0;background:#fff8e8;font-size:18px;opacity:.75;cursor:pointer;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#rpFlag{position:fixed;left:0;top:44%;z-index:2147483000;width:48px;height:48px;border:2px solid #4a2a1a;border-left:0;border-radius:0 14px 14px 0;background:#fff8e8;font-size:18px;opacity:.75;cursor:pointer;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #rpFlag:active{width:64px;opacity:1;transition:width 1.2s linear}
 body[data-mode=start] #rpFlag{display:none}
+/* over a story the left edge is picture, stickers and brushes: the flag waits in the gap under the header */
+/* in the town it waits under the menu button: lower down it lay on puzzle tiles, letters and hearts */
+body[data-mode] #rpFlag{top:calc(env(safe-area-inset-top) + 78px)}
+/* acted stories: the top corner is the one place without puzzle pieces or paints */
+body:has(#s>#cover) #rpFlag,body:has(#inside iframe[src^="story-"]) #rpFlag{top:max(6px,env(safe-area-inset-top))}
+body[data-page=stories] #rpFlag,body:has(#inside iframe[src^="index.html"]) #rpFlag{top:max(61px,calc(env(safe-area-inset-top) + 53px))}
 #rpBox{position:fixed;inset:0;z-index:2147483001;background:rgba(40,20,8,.55);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:Marhey,'Tajawal',sans-serif}
 #rpBox>div{background:#fff8e8;color:#4a2a1a;border:3px solid #4a2a1a;border-radius:22px;width:min(460px,100%);max-height:100%;overflow:auto;padding:16px;text-align:center}
 #rpBox h2{margin:2px 0 10px;font-size:20px}

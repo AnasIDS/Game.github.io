@@ -9,7 +9,8 @@
 #spell>p .say{display:inline-grid;vertical-align:middle;margin-inline-start:12px}
 .giftp .talk+.say{margin:8px auto 0}
 .ic.say.mute{filter:grayscale(1);opacity:.45}
-.ic.say.nag{animation:breathe .8s infinite;box-shadow:0 0 0 6px rgba(242,171,46,.5)}
+.ic.say.nag,.btn.nag{animation:breathe .8s infinite;box-shadow:0 0 0 6px rgba(242,171,46,.5)}
+.ic.say,.ic.say.in{width:50px;height:50px}
 .dir .shut .cloud{width:74px;height:84px;margin:12px auto;fill:#fff;stroke:#8fb0c2;stroke-width:2.5}
 .dir button.gold{border-color:#a86d08;background:#fff0b8;box-shadow:0 4px 0 #a86d08}
 .lrow li.ok::after{content:'✓';color:var(--teal)}

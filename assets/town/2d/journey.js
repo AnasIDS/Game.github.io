@@ -3,7 +3,7 @@
    of time, and playing anywhere else is always allowed. The hoopoe and the big gold button both follow it. */
 'use strict';
 const inCity = id => { const p = LANDS.city.place[keyOf(id)]; return !!p && !p.gate && OPEN.has(p.z); };
-const KIND = { help: ['نُسَاعِدُ', 'i-heart'], cook: ['نَطْبُخُ', 'i-pot'], bake: ['نَخْبِزُ', 'i-pot'], give: ['نُوصِلُ', 'i-box'], read: ['نَقْرَأُ', 'i-book'], home: ['نَفْتَحُ الصُّنْدُوقَ', 'i-chest'] };
+const KIND = { help: ['نُسَاعِدُ', 'i-heart'], cook: ['نَطْبُخُ', 'i-pot'], bake: ['نَخْبِزُ', 'i-pot'], give: ['نُوصِلُ', 'i-box'], read: ['نَقْرَأُ', 'i-book'], home: ['نَفْتَحُ الصُّنْدُوقَ', 'i-chest'], back: [PLACE_NAMES.toCity, 'i-map'], sell: [PLACE_NAMES.finds, 'i-coin'] };
 const GIFTBOX = { k: 's/sz_9_4', n: 'عُلْبَةُ الْهَدِيَّةِ' };
 let JOY = 0; /* a step was just finished: the path on top celebrates it */
 /* little sparks over the page (chest, treats, the book's games); a panel leaving fades instead of vanishing */
@@ -42,18 +42,21 @@ const step = () => { if (!G.trip) planTrip(); return G.trip.s[G.trip.at]; };
 for (const s of G.trip?.s || []) if (s.t === 'read' && s.k === 'lantern') s.k = 'maryam';   /* a journey saved before Maryam had her own house */
 /* where to go now: a parcel already on the car, then the journey; other lands have their own next place */
 function goal() {
-  if (ERR.now && MAP.id === 'city') return { t: 'give', k: ERR.now.to }; if (MAP.id !== 'city') { const k = nextPlace(); return k ? { t: 'help', k } : null; } return helping() ? { t: 'help', k: nearest() } : step();
+  if (ERR.now && MAP.id === 'city') return { t: 'give', k: ERR.now.to }; if (MAP.id !== 'city') { const k = nextPlace(); return k ? { t: 'help', k } : MAP.id === 'beach' ? Object.entries(G.finds).some(([k, n]) => n && SEA[k]) ? { t: 'sell', k: 'finds' } : { t: 'back', k: 'bstation' } : { t: 'back', k: 'toCity' }; } const b = beyond(); return helping() ? { t: 'help', k: nearest() } : b ? { t: 'help', k: b } : step();
 }
-const goalLine = g => ERR.now && MAP.id === 'city' ? U.tripGift : !g ? '' : { help: U.tripHelp, cook: U.tripCook, bake: U.tripBake, give: G.trip.carry?.k.startsWith('c/') ? U.tripGive : U.tripGift, read: U.tripRead, home: U.tripHome }[g.t];
+/* the whole city is helped: the friends who still wait live behind the gates, so the journey's help leads there */
+function beyond() { if (step().t !== 'help' || !cityDone()) return null; const g = [['toJungle', 'jungle'], ['toWorks', 'works']].find(([, l]) => ids(l).some(id => hasCh(id) && !stars(id))); return g ? g[0] : null; }
+const goalLine = g => ERR.now && MAP.id === 'city' ? U.tripGift : !g ? '' : { help: U.tripHelp, cook: U.tripCook, bake: U.tripBake, give: G.trip.carry?.k.startsWith('c/') ? U.tripGive : U.tripGift, read: U.tripRead, home: U.tripHome }[g.t] || PLACE_NAMES[g.k];
 /* anything of the right kind counts, wherever the child chose to do it */
 function didStep(t, carry) {
   const s = step(); if (!s || !(s.t === t || t === 'cook' && s.t === 'bake')) return false; const T0 = G.trip; T0.at++; if (carry) T0.carry = carry; else if (t === 'give') T0.carry = null; else if (t === 'help' && step().t === 'give') T0.carry = GIFTBOX; if (T0.carry) im(T0.carry.k); JOY = performance.now(); save(); return true;
 }
 const load = () => ERR.now ? ERR.now.k : G.trip?.carry?.k; /* what the car carries */
 function pathHTML(cls = '') {
-  const q = G.trip; return `<span class="path ${cls}">${q.s.map((s, i) => `<i class="${i < q.at ? 'ok' : i === q.at ? 'now' : ''}${JOY && i === q.at - 1 ? ' joy' : ''}"${i === q.at && s.t !== 'home' ? ` data-go="${s.k}"` : ''}>${s.t === 'home' ? CHEST(0) : `<img src="${src(bpic(s.k))}" alt="${PLACE_NAMES[s.k]}">`}<em>${svg(i < q.at ? 'i-check' : KIND[s.t][1])}</em></i>`).join('<u></u>')}</span>`;
+  const q = G.trip, far = MAP.id === 'city' && beyond(); return `<span class="path ${cls}">${q.s.map((s, i) => (i === q.at && far ? { t: 'help', k: far } : s)).map((s, i) => `<i class="${i < q.at ? 'ok' : i === q.at ? 'now' : ''}${JOY && i === q.at - 1 ? ' joy' : ''}"${i === q.at && s.t !== 'home' ? ` data-go="${s.k}"` : ''}>${s.t === 'home' ? CHEST(0) : `<img src="${src(bpic(s.k))}" alt="${PLACE_NAMES[s.k]}">`}<em>${svg(i < q.at ? 'i-check' : KIND[s.t][1])}</em></i>`).join('<u></u>')}</span>`;
 }
-function nextHTML() { const g = goal(); return g ? `${g.t === 'home' ? CHEST(0) : `<img src="${src(bpic(g.k))}" alt="">`}<b>${KIND[g.t][0]}</b>${svg('i-go')}` : ''; }
+let NEXTK = '';   /* what the big button shows now */
+function nextHTML() { const g = goal(); NEXTK = g ? g.t + g.k : ''; return g ? `${g.t === 'home' ? CHEST(0) : `<img src="${src(bpic(g.k))}" alt="">`}<b>${KIND[g.t][0]}</b>${svg('i-go')}` : ''; }
 function goNext() { const g = goal(); if (!g) return; sfx.pop(); if (mode === 'home') return leaveHome(() => setTimeout(() => visit(goal().k), 500)); CAM.follow = true; visit(g.k); }
 /* arriving where the journey leads goes straight in: no menu in between */
 function arriveStep(k) {
@@ -87,10 +90,13 @@ Guide.home = () => {
   if (r && !r.hidden) { const q = r.getBoundingClientRect(); if (q.width) return { x: q.left - 6, y: q.bottom - s + 4, face: 'r' }; }
   return { x: 14, y: innerHeight - s - 14 - (mode === 'home' && !$('#tray').hidden ? H.tray : 0), face: 'r' };
 };
-Guide.line = t => { line(t); speak(t); };
+Guide.line = t => { line(t); speak(t); }; let toldAt = -6e4;
 Guide.ask = asked => {
   if (mode === 'task') return T && !T.over ? { text: U['hint_' + T.q.place] } : null; if ($('#jChest')) return $('#jChest').disabled ? null : { at: $('#jChest'), text: U.tripHome };
   if ($('#guest') && GUEST) return { at: $('#gOpen:not([disabled])') || $('[data-treat]:not([disabled])') || $('#gPut') || $('#gEnd'), text: GUEST.say };
-  if (me.path) return asked && mode === 'map' && me.to ? { at: screenOf(me.to) } : null; const g = goal(), text = goalLine(g), b = $('#bNext'); if (!g || mode === 'home' && !b?.offsetParent) return null;
+  if ($('#night')) return $('#night').classList.contains('zz') ? { at: $('#bWake'), text: U.duaSleep } : $('#night .yes') ? null : { at: $('#night .bless'), text: U.thankAsk };
+  if (me.path && !asked) return null; if (me.path && mode === 'map' && me.to) return { at: screenOf(me.to), text: PLACE_NAMES[me.to] }; const g = goal(), text = goalLine(g), b = $('#bNext'); if (!g || mode === 'home' && !b?.offsetParent) return null;
+  /* a child who waits long on the map is also told, not only shown */
+  if (!asked && mode === 'map' && performance.now() - toldAt > 6e4) { toldAt = performance.now(); murmur(text); }
   if (asked && mode === 'map') { const p = screenOf(g.k)(); if (p && p.x > 60 && p.x < V.w - 60 && p.y > 90 && p.y < V.h - 160) return { at: screenOf(g.k), text }; } return { at: b, text };
 };

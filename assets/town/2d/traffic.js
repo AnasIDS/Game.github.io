@@ -55,7 +55,7 @@ function roadLimit(dt) {
     while (AHEAD.length && me.d > AHEAD[0].at - 200) AHEAD.shift();
     const n = AHEAD[0]; if (!n || n.at - me.d > 760) return 1e9; AHEAD.shift();
     if (now < roadRest) return 1e9; /* not one rule straight after another: this light stays green */
-    RULE = { ...n, pressed: 0, missed: 0, wait: 0, go: 0 }; roadBtn.replaceChildren(roadPic(n.s), ROAD_SAY[n.s.kind].btn[boyGirl()]); roadBtn.className = n.s.kind === 'school' ? 'slow' : ''; roadShow(); play('ding', { v: .5, rate: .85 });
+    RULE = { ...n, pressed: 0, missed: 0, wait: 0, go: 0 }; roadBtn.replaceChildren(roadPic(n.s), ROAD_SAY[n.s.kind].btn[boyGirl()]); roadBtn.className = n.s.kind === 'school' ? 'slow' : ''; roadShow(); play('ding', { v: .5, rate: .85 }); { const w = ROAD_SAY[n.s.kind].btn[boyGirl()]; if (!talking()) speak(w); }   /* the word on the button is heard: many cannot read it */
   }
   const r = RULE, left = r.at - me.d, school = r.s.kind === 'school';
   if (!r.pressed && !r.missed && left < 110) { r.missed = 1; roadHide(); roadTell(ROAD_SAY[r.s.kind].coach); }
